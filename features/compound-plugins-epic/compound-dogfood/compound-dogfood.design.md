@@ -3,7 +3,7 @@
 **Last update:** 2026-11-23
 **Feature:** compound-dogfood
 **Infix:** COMPOUNDDOGFOOD
-**Status:** APPROVED (2026-11-23 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-23, commit f2bf092)
 **Sources:** [story](compound-dogfood.story.md), [brainstorm](compound-dogfood.brainstorm.md), [epic](../compound-plugins.epic.md)
 
 ## Goal

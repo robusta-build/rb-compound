@@ -34,6 +34,8 @@ One step each:
 - Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `**Status:**` line to `APPROVED`.
 - Test-first: `rb-compound:tddman` implements the design; `LFG` starts it.
 
+The features live in `features/` of the checkout: `features/<epic>/<feature>/`, and `features/<epic>/__done/<feature>/` once delivered.
+
 ## Agents
 
 Thirteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `medium` except designman and boss, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
