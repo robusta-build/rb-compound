@@ -2,6 +2,7 @@
 # Design: features/harness/goal-trial/goal-trial.design.md
 # Requirements: R-GOALTRIAL-01, R-GOALTRIAL-02, R-GOALTRIAL-03, R-GOALTRIAL-21
 # Usage: bash run-trial.sh [--dry-run]. Launched by Nicolas only (D22).
+# Second run (D24): keeps the run1 files, sets CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 for the session only.
 set -euo pipefail
 
 DRY=0
@@ -14,11 +15,21 @@ CLAUDE_HOME="$HOME/.claude"
 ANCHOR=10a0d3072fc436d22d97b85cde6e26e076565fc2
 SETTINGS="$STORY_DIR/goal-trial.settings.json"
 TRANSCRIPT="$STORY_DIR/goal-trial.transcript.jsonl"
+RUN1_REPORT="$STORY_DIR/goal-trial.run1.report.md"
+RUN1_TRANSCRIPT="$STORY_DIR/goal-trial.run1.transcript.jsonl"
 SESSION_ID="$(uuidgen | tr 'A-Z' 'a-z')"
 CONDITION='The conversation shows that `boss atw features/compound-plugins-epic on epic/compound-plugins-epic` has ended, either with its final report listing every story of the epic as SUBMITTED after a passing test run, or with its line `Stopped: motive <n> — <story> — <what happened>` where <n> is a number from 1 to 7 of the Boss'"'"'s stop list.'
 
 step() { printf '\n== %s\n' "$*"; }
 run() { if [ "$DRY" = 1 ]; then printf '[dry-run] %s\n' "$*"; else "$@"; fi; }
+
+step "0. Kept files of the first run"
+for kept in "$RUN1_REPORT" "$RUN1_TRANSCRIPT"; do
+  [ -e "$kept" ] || { echo "essai non lancé : fichier du premier essai absent : $kept"; exit 1; }
+done
+[ ! -e "$TRANSCRIPT" ] \
+  || { echo "essai non lancé : $TRANSCRIPT existe déjà, un second lancement l'effacerait"; exit 1; }
+echo "ok first run kept, no transcript to overwrite"
 
 step "1. Preconditions (R-GOALTRIAL-01)"
 for batch in stop-list decision-register atw-instructions rloq-atw reintegration-steps; do
@@ -54,7 +65,7 @@ run git -C "$CLONE" commit -m "chore(goal-trial): remove the root CLAUDE.md of t
 [ "$DRY" = 1 ] || { echo "clone commit:"; git -C "$CLONE" rev-parse HEAD; }
 
 step "6. Trial session (session id $SESSION_ID)"
-CMD=(claude -p "/goal $CONDITION"
+CMD=(env CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/goal $CONDITION"
   --plugin-dir "$WORKTREE"
   --session-id "$SESSION_ID"
   --settings "$SETTINGS"
