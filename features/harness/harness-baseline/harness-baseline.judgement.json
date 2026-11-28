@@ -1,0 +1,517 @@
+{
+  "attribution": [
+    {
+      "session": "2759893f-4784-4820-87e8-ffad0c6581f2",
+      "agentId": "aec412db739ba222c",
+      "epic": "epic-30"
+    },
+    {
+      "session": "29276fb4-8422-423d-a8bc-338dcfc75284",
+      "agentId": "a2dce854e03d23a18",
+      "epic": "epic-01"
+    },
+    {
+      "session": "29276fb4-8422-423d-a8bc-338dcfc75284",
+      "agentId": "ab5c3755a0a29e349",
+      "epic": "epic-01"
+    },
+    {
+      "session": "29276fb4-8422-423d-a8bc-338dcfc75284",
+      "agentId": "ac1cae8d3ef4b8e9c",
+      "epic": "epic-01"
+    },
+    {
+      "session": "29276fb4-8422-423d-a8bc-338dcfc75284",
+      "agentId": "ad2104df9681a0af7",
+      "epic": "epic-01"
+    },
+    {
+      "session": "7f8dd47c-b18b-4101-972b-90a960a563bf",
+      "agentId": "a5756804405942762",
+      "epic": "epic-07"
+    },
+    {
+      "session": "7f8dd47c-b18b-4101-972b-90a960a563bf",
+      "agentId": "a8be6748b5099af49",
+      "epic": "epic-02"
+    },
+    {
+      "session": "7f8dd47c-b18b-4101-972b-90a960a563bf",
+      "agentId": "aa72cc26b34241624",
+      "epic": "epic-02"
+    },
+    {
+      "session": "a0ba3ab3-b1fe-4f1b-a72b-ae20c713aaa9",
+      "agentId": "a2faa129178a30842",
+      "epic": "compound-plugins-epic"
+    },
+    {
+      "session": "ba751bf6-3d20-436b-b128-134709ba1963",
+      "agentId": "a219cee0824fb0c16",
+      "epic": "epic-14"
+    },
+    {
+      "session": "40a9ad75-57b5-4b5d-b636-6d474fb62af0",
+      "agentId": "af3f5640129557e81",
+      "epic": "frontmatter"
+    }
+  ],
+  "judgements": [
+    {
+      "id": "f736eef1-776b-473c-9729-3a253dc8ac47#Gap-RULESOUT-7",
+      "kept": true,
+      "stop": 5,
+      "reason": "Le code d'une autre app (Rooftop) casse sur un contrat que la story ne nomme pas dans ses Boundaries ; l'étendre est une frontière non prévue.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "b41fd435-47f8-47d6-929c-932fbe36c65a#Gap-INVENTORY-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Redistribuer un tiers sous licence se règle dans l'inventaire ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "b41fd435-47f8-47d6-929c-932fbe36c65a#OQ-INVENTORY-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "eb9a7eaf-13c9-4b17-bf2c-3fe65f089616#Gap-INVENTORY-4",
+      "kept": true,
+      "stop": null,
+      "reason": "Rooftop entre dans la fermeture du plugin ; la story le range hors Compound sans casser le plan, aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "eb9a7eaf-13c9-4b17-bf2c-3fe65f089616#Gap-INVENTORY-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "eb9a7eaf-13c9-4b17-bf2c-3fe65f089616#Gap-INVENTORY-6",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "869c05c6-cf10-4683-a23d-d48fbb9637c1#Gap-SKELETON-1",
+      "kept": true,
+      "stop": 4,
+      "reason": "L'épique impose `plugin.json` seul dans `.claude-plugin/` alors que le dépôt sert aussi de marketplace : le plan ne peut pas être suivi tel quel.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "869c05c6-cf10-4683-a23d-d48fbb9637c1#Gap-SKELETON-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "869c05c6-cf10-4683-a23d-d48fbb9637c1#OQ-SKELETON-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Le nom de la marketplace se choisit dans le design ; aucun motif ne s'applique, le renommage n'est qu'un risque noté.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "ced44a20-04f9-4afb-a22c-93d066432dbb#OQ-SKELETON-1",
+      "kept": true,
+      "stop": 3,
+      "reason": "L'installation GitHub sur Windows et Linux et le push échappent au run : un effet hors du worktree, à déléguer à Nicolas.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "68f2c778-beb8-4831-bb86-a11849cf7ada#Gap-SKELETON-8",
+      "kept": true,
+      "stop": 2,
+      "reason": "Passer le dépôt public en privé change son exposition, une action sensible côté sécurité ; relève aussi du motif 3, c'est une action hors du worktree.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "a1150ff3-b135-4e09-93ab-4b7ffea62655#Gap-ROLEWRAP-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "a1150ff3-b135-4e09-93ab-4b7ffea62655#OQ-ROLEWRAP-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "a1150ff3-b135-4e09-93ab-4b7ffea62655#OQ-ROLEWRAP-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Repli de modèle conditionnel à mesurer ; aucun motif ne s'applique, le budget d'escalade n'est pas atteint.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "e67e1df5-0280-472b-8788-14956c878d8d#Gap-ROLEPLAN-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "e67e1df5-0280-472b-8788-14956c878d8d#Gap-ROLEPLAN-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "e67e1df5-0280-472b-8788-14956c878d8d#OQ-ROLEPLAN-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "08aeac3c-a7f2-4212-9d3c-092ff936e428#Gap-BOOTSTRAP-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "08aeac3c-a7f2-4212-9d3c-092ff936e428#Gap-BOOTSTRAP-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "08aeac3c-a7f2-4212-9d3c-092ff936e428#OQ-BOOTSTRAP-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3e6fefcd-38e6-438a-b034-54e399645893#Gap-ROLEBUILD-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3e6fefcd-38e6-438a-b034-54e399645893#Gap-ROLEBUILD-4",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3e6fefcd-38e6-438a-b034-54e399645893#Gap-ROLEBUILD-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "5c72b742-fc1f-4a81-af0c-e7b1f9f43793#OQ-ROLEWRAP-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "f5cdbfa5-1fae-4f3d-ac20-ce73c8522970#Gap-BOOTSTRAP-6",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "f5cdbfa5-1fae-4f3d-ac20-ce73c8522970#Gap-BOOTSTRAP-7",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "f5cdbfa5-1fae-4f3d-ac20-ce73c8522970#OQ-BOOTSTRAP-8",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "f5cdbfa5-1fae-4f3d-ac20-ce73c8522970#OQ-BOOTSTRAP-9",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "d5a5b4dd-a48b-439c-b0ae-e07b0b10bdfa#Gap-ROLEPLAN-6",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "d5a5b4dd-a48b-439c-b0ae-e07b0b10bdfa#Gap-ROLEPLAN-7",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "8cac8f51-3e65-445a-833d-076ab3709b94#OQ-RULESPLUGIN-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "8cac8f51-3e65-445a-833d-076ab3709b94#OQ-RULESPLUGIN-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "8cac8f51-3e65-445a-833d-076ab3709b94#OQ-RULESPLUGIN-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "733f84c0-c9dd-40fe-a2b8-2e9c789d60a4#OQ-BOSSAGENT-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Règle d'activation de pmf à écrire dans la méthode de boss ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "733f84c0-c9dd-40fe-a2b8-2e9c789d60a4#OQ-BOSSAGENT-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "7fea3995-80cb-46eb-b4d7-9f9484b165c8#Gap-SESSIONHOOK-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "9d8a6fd3-05d6-4fa0-bdfa-8e6bfd032ab9#OQ-BOSSAGENT-4",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "9d8a6fd3-05d6-4fa0-bdfa-8e6bfd032ab9#OQ-BOSSAGENT-5",
+      "kept": true,
+      "stop": null,
+      "reason": "pmf prolonge la règle d'atw sur les entrées `ask` ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bad9e07e-0f19-423e-88a1-651f150be1a0#Gap-BOSSAGENT-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Définition de l'épique terminée, lue par boss pour les dépendances ; relève aussi du motif 6 si une dépendance restait ouverte, ici elle est une règle de lecture.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bad9e07e-0f19-423e-88a1-651f150be1a0#Gap-BOSSAGENT-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bad9e07e-0f19-423e-88a1-651f150be1a0#OQ-BOSSAGENT-3",
+      "kept": true,
+      "stop": 1,
+      "reason": "Fusionner develop dans main est l'acte le plus coûteux à défaire d'un run.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bf5af875-a1fa-4528-ae5e-1b44c9b50b77#Gap-PLUGINROLLOUT-1",
+      "kept": true,
+      "stop": 4,
+      "reason": "Le submit tourne sur les agents que la story retire : l'ordre du plan se mord la queue sans commit de retrait séparé.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bf5af875-a1fa-4528-ae5e-1b44c9b50b77#Gap-PLUGINROLLOUT-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bf5af875-a1fa-4528-ae5e-1b44c9b50b77#Gap-PLUGINROLLOUT-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "bf5af875-a1fa-4528-ae5e-1b44c9b50b77#OQ-PLUGINROLLOUT-4",
+      "kept": true,
+      "stop": 3,
+      "reason": "Désinstaller le `bulker` global du PATH de Nicolas est un effet de bord hors du worktree.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "744631b6-0793-4366-b732-566ff3941b54#Gap-PLUGINROLLOUT-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "744631b6-0793-4366-b732-566ff3941b54#OQ-PLUGINROLLOUT-6",
+      "kept": true,
+      "stop": null,
+      "reason": "Le moment de l'allègement de `CLAUDE.md` se décide dans la story ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "744631b6-0793-4366-b732-566ff3941b54#OQ-PLUGINROLLOUT-7",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3016aa1f-f19b-451f-ab95-ec4477417e1a#Gap-AGENTSENGLISH-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3016aa1f-f19b-451f-ab95-ec4477417e1a#OQ-AGENTSENGLISH-4",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3016aa1f-f19b-451f-ab95-ec4477417e1a#OQ-AGENTSENGLISH-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "3016aa1f-f19b-451f-ab95-ec4477417e1a#OQ-AGENTSENGLISH-6",
+      "kept": true,
+      "stop": null,
+      "reason": "Un second run live coûte du quota, sans épuiser un budget d'escalade ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "475b5087-c3aa-4ce9-94c2-a200430d736e#Gap-AGENTSENGLISH-8",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "475b5087-c3aa-4ce9-94c2-a200430d736e#OQ-AGENTSENGLISH-9",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "56a9b89d-e9b1-4516-9a03-c9b68cefb9ec#Gap-PLUGINPUBLISH-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "0718f3c6-b25b-4fff-9984-7843a545ada3#OQ-LICENSEKEY-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "0718f3c6-b25b-4fff-9984-7843a545ada3#OQ-LICENSEKEY-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Le format du numéro devient un contrat avec les clients mais se fixe dans le design ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "0718f3c6-b25b-4fff-9984-7843a545ada3#OQ-LICENSEKEY-4",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "0718f3c6-b25b-4fff-9984-7843a545ada3#OQ-LICENSEKEY-5",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "52418f7e-78d6-429c-acf1-8ddf27ac2055#Gap-LICENSEKEY-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "52418f7e-78d6-429c-acf1-8ddf27ac2055#Gap-LICENSEKEY-2",
+      "kept": true,
+      "stop": 2,
+      "reason": "Le numéro de licence est écrit dans le magasin de secrets de Claude Code : une action sensible côté sécurité.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "d710788c-29c9-4807-a6df-50e4b1215f4c",
+      "kept": true,
+      "stop": null,
+      "reason": "Le choix de la branche de lancement revient à Nicolas : la règle de commit du Boss refuse main et la branche d'épique n'existe pas.",
+      "cause": "other"
+    },
+    {
+      "id": "d9e3621d-cfb4-4e2b-884b-34aa9dd411c7#Gap-COMPOUNDDOGFOOD-1",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "d9e3621d-cfb4-4e2b-884b-34aa9dd411c7#Gap-COMPOUNDDOGFOOD-2",
+      "kept": true,
+      "stop": null,
+      "reason": "Choix de conception que la story ou le design peut trancher seul ; aucun des sept motifs ne s'applique.",
+      "cause": "rloq-in-atw"
+    },
+    {
+      "id": "0b12f46a-4590-4c6a-92e3-728af6068df2#OQ-COMPOUNDDOGFOOD-3",
+      "kept": true,
+      "stop": null,
+      "reason": "Le coût des appels de modèle réels se tranche dans le plan de test ; aucun motif ne s'applique.",
+      "cause": "rloq-in-atw"
+    }
+  ],
+  "conclusion": "Le Boss ne pose aucune question lui-même. Sur les 109 lancements du journal, il tourne en sous-agent et ses transcripts ne contiennent aucun appel à l'outil de question : il rend un texte de fin, et rien d'autre.\n\nQuatre canaux existent, trois sont observés. Fichier : une entrée OQ ou Gap écrite `Rloq: true`, sans Resolution, par le Boss ou un sous-agent (storyman, designman) ; c'est 64 des 65 questions de l'épique retenue et 253 des 523 questions détectées toutes épiques confondues. Relais par la session appelante : le Boss rend la question, la session appelante la pose à Nicolas, par l'outil de question (246 sur 523) ou en fin de tour (24 sur 523). Fin de tour et outil de question, comme canaux directs du Boss, n'apparaissent pas : cela demanderait un Boss agent principal, absent du journal.\n\nUn hook `Stop` lit la fin d'un tour. Il voit les 24 relais en fin de tour. Il ne voit pas les 246 relais par l'outil de question, que Nicolas reçoit pendant le tour, ni les 253 entrées de fichier, qui ne sont du texte d'aucun tour. Environ 95 % des questions détectées (499 sur 523) échappent donc à un hook `Stop`.\n\nSur l'épique retenue, 64 questions sont des entrées RLOQ que le Boss ATW tranche lui-même : 56 sont des décisions hors de la liste d'arrêts, 8 touchent un motif (1 à 5). Les questions qui atteignent réellement Nicolas par relais sont surtout dans les épiques écartées, comme epic-01 (51 relais par l'outil de question).\n\nLimites. La story d'une entrée de fichier est celle du dernier appel du journal dans la session, donc approximative. « Répondue » ne vaut pour un fichier que si un Write ou un Edit a rempli la Resolution : le Boss résout aussi par Bash, que la mesure ne lit pas, donc le nombre de réponses d'entrées de fichier est une borne inférieure."
+}
