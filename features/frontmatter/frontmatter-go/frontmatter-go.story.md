@@ -58,7 +58,7 @@ Node et Python ne sont pas disponibles sur les machines des développeurs, Windo
 - changed la section Compatibility de `README.md` : ligne Go et cinq plateformes ; la mention de Node reste tant que `hooks.json` lance `node`
 - created la description de la construction et du lancement dans `go/README.md`
 - created `go/go.archi.md` et changed `rb-compound.archi.md` : le module Go figure dans la carte du plugin
-- changer l'étape submit de `skills/compound-routine/SKILL.md` : elle lance `go run ./cmd/build check` quand les commits d'une story touchent `go/` (AC-GOFOUNDATION-5)
+- changed l'étape submit de `skills/compound-routine/SKILL.md` : elle lance `go run ./cmd/build check` quand les commits d'une story touchent `go/` (AC-GOFOUNDATION-5)
 
 ## Dependencies
 

@@ -23,7 +23,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 3. Design: `rb-compound:designman` writes `<feature>.design.md` DRAFT. Code starts on APPROVED only, written by the user or `rb-compound:boss`.
 4. Code: `rb-compound:tddman` or `rb-compound:codeman`. The main agent keeps the design's `## Progress` block (§Files).
 5. Commit: asked to the user.
-6. Submit: `rb-compound:storyman submit <feature>` runs `rb-compound:docman` on the story's plan, then `rb-compound:archiman`, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rb-compound:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
+6. Submit: when the commits of the story touch `go/`, `go run ./cmd/build check` runs from `go/` and stops the submit on a non-zero exit. `rb-compound:storyman submit <feature>` runs `rb-compound:docman` on the story's plan, then `rb-compound:archiman`, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rb-compound:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
 7. Push and merge: the user's.
 8. Done, once merged: `rb-compound:storyman done <feature>` or `rb-compound:epicman done <epic>`, then `rb-compound:doneman` archives into `__done/` and `wk close <feature>` removes the worktree.
 
