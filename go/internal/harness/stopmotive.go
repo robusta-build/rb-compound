@@ -1,7 +1,10 @@
-// Package harness holds the vocabulary of the ATW harness: the stop motives.
+// Package harness holds the vocabulary of the ATW harness: the stop motives and the decision register reader.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
+//
+// Design: ./features/harness/decision-register/decision-register.design.md
+// Requirements: R-DECISIONREG-41, R-DECISIONREG-42, R-DECISIONREG-43, R-DECISIONREG-44, R-DECISIONREG-45, R-DECISIONREG-46, R-DECISIONREG-63
 package harness
 
 import (

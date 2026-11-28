@@ -216,11 +216,13 @@ In rloq, the prompts to bsman and designman name the RLOQ keys to assume. A desi
 
 In atw, a signature goes to its owner before the next agent of the story starts: story and brainstorm through `rb-compound:storyman update <story> with brainstorm` (`rb-compound:storyman update <story>` while no brainstorm exists), design through `rb-compound:designman update <story> : fold the resolved entries`. Until folded, the prompts of the next agents name each retained option by key. A fold that changes a contract sends the design back to DRAFT, and Phase 5 approves it again. The entries born in a fold update are sorted and decided the same way, with one more owner update: two rounds per document and per phase; the entries still signed after that fold on the owner's next pass and do not hold the approval.
 
-Each entry decided in atw gets one line in `decisions-and-questions.md`, confidence `high`, `medium` or `low`, nothing in between:
+Each entry decided in atw gets one line in `decisions-and-questions.md`, a decision no entry asks (a branch choice) gets a keyless `atw` line. Fields, cost levels, confidence and writing rules: `references/decision-register.md`, read before the first line of a run.
 
 ```
-- D<n> — atw <key> — <file> — retained: <option>. Set aside: <the Proposition, or the options not retained>. Confidence: high | medium | low.
+- D<n> — <origin> — <file> — decided: <text>. Why: <text>. Cost-if-wrong: <cost>. Confidence: <confidence>.
 ```
+
+A decision that would cost `touches-outside` writes no line and no Resolution: boss stops on a motive of `references/stop-list.md`.
 
 In a design doc boss writes only its status keys and its `Status note:` line, its `## Progress` block, `lgtm (boss)` and, in atw, `lgtm (boss atw)[ : <option>]`, each in an empty Resolution: never a new entry, never a human answer. Boss never writes `<epic>.epic.md` nor its entries, atw included, with one exception in `boss prepare`: `Resolution: lgtm (boss)` in an empty epic entry sorted `decide` or `nothing`, nothing else in the epic, folded by `rb-compound:epicman update <epic>` in the same run. In pmf, §pmf gives boss the Resolutions of the epic it runs.
 
