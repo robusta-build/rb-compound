@@ -73,7 +73,9 @@ Ligne du registre, une par décision, lue par une seule regex :
 
 - change la ligne `D<n>` de `skills/boss-method/SKILL.md` §Sorting Open Questions — why : trois champs et coût imposé remplacent « retained / set aside »
 - create un exemple de ligne et la table des trois niveaux dans `skills/boss-method/references/` — why : le Boss et le relecteur y lisent le format exact
-- change `README.md` §registre de décisions s'il existe — why : le coût imposé est visible de l'utilisateur
+- change `go/README.md` — why : le package `internal/harness` reçoit `register.go`, qui lit le registre
+- change `go/go.archi.md` — why : le package `internal/harness` et son API `ReadRegister` y sont décrits
+- change `README.md` §boss, puce `atw` — why : le coût imposé est visible de l'utilisateur (le README n'a pas de §registre de décisions)
 
 ## Dependencies
 
