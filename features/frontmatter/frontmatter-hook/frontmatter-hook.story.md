@@ -50,7 +50,7 @@ Zoom : les packages du plugin.
 
 Client code: `hooks/hooks.json`.
 
-- Invocation : `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound hook`, sans extension ni argument, stdin : le JSON du hook, stdout : le JSON de sortie `SessionStart`. Sous Windows le même chemin est à vérifier sur un PC avant la livraison ; sinon `hooks.json` reçoit une entrée par OS.
+- Invocation : `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound hook`, sans extension ni argument, stdin : le JSON du hook, stdout : le JSON de sortie `SessionStart`. Sous Windows le même chemin est à vérifier sur un PC avant la livraison. Un seul handler : aucun champ de hook ne choisit par OS.
 - Codes de sortie : 0 succès, 1 échec de lecture du skill ou contexte trop long (message sur stderr), le contexte n'est alors pas émis.
 
 Le package `internal/hook` porte le contexte et la lecture de la licence ; le hook en est le seul client, la licence n'a pas de package propre. Cette story ne change pas les autres APIs de `go` : `internal/hook` n'est appelé que par la sous-commande.
@@ -66,4 +66,4 @@ Le package `internal/hook` porte le contexte et la lecture de la licence ; le ho
 
 - Dep 1 : `frontmatter-go` (landed) : exécutable, entrées par OS et reconstruction des binaires commités (`go run ./cmd/build build`, puis `check`).
 - Dep 2 : aucune dépendance au package `frontmatter` ; le B4 se lance en parallèle de `frontmatter-migrate` et `frontmatter-bulker`.
-- Dep 3 : la vérification Windows du chemin de commande est faite sur un PC avant la livraison ; seul macOS est testé ici.
+- Dep 3 : la vérification Windows du chemin de commande est faite sur un PC avant la livraison ; seul macOS est testé ici. Une vérification en échec rouvre la story par `storyman update`.

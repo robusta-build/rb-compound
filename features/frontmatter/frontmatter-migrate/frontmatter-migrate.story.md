@@ -74,7 +74,7 @@ func Check(kind DocKind, file, text string) []Finding
 
 ## Documentation updates
 
-- change `skills/compound-routine/references/frontmatter.md` — why : `migrate`, ses codes de sortie, les règles de conflit et de fins de ligne
+- change `skills/compound-routine/references/frontmatter.md` — why : `migrate`, ses codes de sortie dont le 4 (échec d'écriture), les règles de conflit et de fins de ligne ; les raisons de `check` : `repaired-line` et `bold-marker` en avertissement, celles du parseur (`unclosed-block`, `not-key-value`, `unsupported-yaml`, `structured-value`) en erreur
 - change `go/README.md` et `go/go.archi.md` — why : les sous-commandes `migrate` et `check` ; la sous-commande `frontmatter` n'est plus « sans commande » (archiman)
 - change `rb-compound.archi.md` — why : le skill `frontmatter` et le module `go` qui ne se limite plus à `version` (archiman root)
 

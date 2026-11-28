@@ -71,6 +71,7 @@ Lit l'infix par `frontmatter.Parse` (`Meta.Get("infix")`), repli sur le marqueur
 - change `go/README.md` and `go/go.archi.md` — why: la sous-commande `bulker` et le package `internal/bulker`
 - change `README.md` §Compatibility et §bulker, `rb-compound.archi.md` — why: plus de Node pour `bulker`
 - change `agents/bulkman.md` — why: la commande lancée n'est plus `node`
+- change `skills/compound-routine/references/ubiquitous-language.md` §edit — why: il cite `edit-document.ts` et `apply-edits.ts`, supprimés avec `bulker/` ; renvoyer au code Go de `go/internal/bulker`
 
 ## Dependencies
 
