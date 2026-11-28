@@ -9,6 +9,8 @@ sources: '[story](session-hook.story.md), [brainstorm](session-hook.brainstorm.m
 ---
 # Design: the `SessionStart` hook of `rb-compound` that injects `compound-routine`
 
+Archive note (FIX-FRONTMATTER-2): the scripts `hooks/session-start.mjs` and `hooks/license.mjs` cited below were deleted when the hook was ported to Go, `go/bin/rb-compound hook` (story `frontmatter-hook`). Their behavior now lives in `go/internal/hook/`; the text below describes the original Node design.
+
 Status note: in rb-compound, commit fb91fa8 in <claude-config>
 
 ## Goal

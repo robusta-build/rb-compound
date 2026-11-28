@@ -101,7 +101,7 @@ if [ -n "$pp_commit" ]; then PP_BASE="$(git -C "$CHECKOUT" rev-parse "$pp_commit
 # Names of the plugin, read from the checkout (R-PLUGINPUBLISH-82).
 AGENT_NAMES="$(ls "$CHECKOUT/agents" 2>/dev/null | sed -n 's/\.md$//p' | sort)"
 SKILL_NAMES="$({ ls "$CHECKOUT/skills" 2>/dev/null; ls "$CHECKOUT/commands" 2>/dev/null | sed -n 's/\.md$//p'; } | sort -u)"
-HOOK_HEADER="$(sed -n "s/^const HEADER = '\(.*\)';$/\1/p" "$CHECKOUT/hooks/session-start.mjs" 2>/dev/null | head -1)"
+HOOK_HEADER="$(echo '{}' | CLAUDE_PLUGIN_ROOT="$CHECKOUT" "$CHECKOUT/go/bin/rb-compound" hook 2>/dev/null | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null | head -1)"
 corpus_words() { cat "$CHECKOUT"/agents/* "$CHECKOUT"/commands/* "$CHECKOUT/README.md" 2>/dev/null; find "$CHECKOUT/skills" "$CHECKOUT/hooks" -type f ! -path '*/scripts/*' -print0 2>/dev/null | xargs -0 cat 2>/dev/null; }
 corpus_words > "$TMP/corpus.txt"
 ABSENT_SLANG=""; for w in $ABSENT_SLANG_CANDIDATES; do grep -q -i -w -e "$w" "$TMP/corpus.txt" || ABSENT_SLANG="$ABSENT_SLANG $w"; done
@@ -412,8 +412,8 @@ live_pass9() {
       jq -e -s --arg a "$a" '[.[] | select(.type == "system" and .subtype == "init") | .agents // [] | .[] | (if type == "object" then .name else . end) | select(. == $a)] | length == 0' "$j" >/dev/null 2>&1 || echo "live 9: init agents holds the bare name $a"
     done
     jq -e -s '[.[] | select(.type == "system" and .subtype == "init") | .plugins // [] | .[] | tostring | select((contains("\"name\":\"rb-compound\"") or contains("builtin")) | not)] | length == 0' "$j" >/dev/null 2>&1 || echo "live 9: init plugins holds a plugin other than rb-compound"
-    # Hook response: additionalContext opens on the header of hooks/session-start.mjs.
-    [ -n "$HOOK_HEADER" ] || echo "live 9: no HEADER constant found in hooks/session-start.mjs"
+    # Hook response: additionalContext opens on the header printed by go/bin/rb-compound hook.
+    [ -n "$HOOK_HEADER" ] || echo "live 9: no header printed by go/bin/rb-compound hook"
     jq -e -s --arg h "$HOOK_HEADER" '
       [.[] | select(.type == "system") | select(tostring | test("SessionStart"))
        | [.. | strings] | .[]

@@ -97,6 +97,9 @@ func TestParityWithTheCapturedNodeOutputs(t *testing.T) {
 			var skill []byte
 			if c.Skill != "missing" {
 				skill = mustRead(t, "testdata/skills/"+c.Skill+".md")
+				if c.Name == "crlf" && !bytes.Contains(skill, []byte("\r\n")) {
+					t.Fatal("fixture crlf.md holds no CRLF: check the eol rule of .gitattributes")
+				}
 			}
 			root := pluginWith(t, skill)
 			code, out, errOut := runHook(root, c.Stdin, c.Env, fixedDraw(c.Draw))
