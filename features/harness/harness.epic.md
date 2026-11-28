@@ -86,15 +86,13 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 
 - 2026-11-28 — [stop-list](stop-list/stop-list.story.md), SUBMITTED, commit efed34e. Action 1. Liste fermée de sept motifs dans `skills/boss-method/references/stop-list.md` (nouveau), citée par le chemin ATW de `skills/boss-method/SKILL.md` ; les numéros 1 à 7 sont des constantes Go (`go/internal/harness/stopmotive.go`) avec un test qui les compare au fichier. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [harness-baseline](harness-baseline/harness-baseline.story.md), SUBMITTED, commit 9385499. Mesure de départ en Go (`baseline.go`, `extract` et `report`) sur les journaux `action-audit` et les transcripts : 523 questions détectées sur 35 épiques candidates, épique retenue et rejouable `compound-plugins-epic` (65 questions, 64 en entrées de fichier RLOQ, 56 hors liste d'arrêts, 8 touchent un motif 1 à 5). Aucun fichier du plugin modifié. Rapport : [harness-baseline.report.md](harness-baseline/harness-baseline.report.md).
+- 2026-11-28 — [decision-register](decision-register/decision-register.story.md), SUBMITTED, commit d1b41c8. Action 2. Ligne de registre à trois champs (décidé, pourquoi, coût si faux parmi `reversible-in-story`, `reversible-in-epic`, `touches-outside`) plus une confiance, décrite dans `skills/boss-method/references/decision-register.md` (nouveau) et citée par `skills/boss-method/SKILL.md` ; lecteur Go `harness.ReadRegister` (`go/internal/harness/register.go`), une regex, les lignes sans `decided:` ni `Cost-if-wrong:` restent des lignes héritées. Validée par Nicolas (boss atw harness).
 
 ## À faire
 
-Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), réécrire le texte (B2 à B4), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
+Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 et B4), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
-* Batch B2
-    - [decision-register](decision-register/decision-register.story.md) — story écrite, pas commencée. Action 2. Étend `decisions-and-questions.md` (format de `skills/boss-method/SKILL.md` §Sorting Open Questions) : trois champs (décidé, pourquoi, coût si faux), coût parmi trois niveaux imposés, « touche l'extérieur » refusé comme décision et renvoyé à un arrêt. Le format se lit par regex pour que la porte de merge le contrôle. Touche une autre section de `SKILL.md` que stop-list.
-
-* Batch B3 — bloqué par B2
+* Batch B3
     - [atw-instructions](atw-instructions/atw-instructions.story.md) — story écrite, pas commencée. Action 3, pièces 2 et 3. Consigne ATW séparée (`skills/boss-method/references/atw.md`, nouveau), chargée à la place du mode normal : liste d'arrêts, protocole de décision, mises à jour obligatoires, questions interdites nommées. Transmission du mode à chaque lancement de storyman, bsman, designman, tddman ; en ATW un sous-agent rend un des quatre statuts, jamais une question en attente. Touche `agents/boss.md`, `skills/boss-method/` et les `skills/*-method/` des sous-agents.
 
 * Batch B4 — bloqué par B3
@@ -129,6 +127,7 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré),
 - 2026-11-28 — Un bug hors périmètre déclaré devient un ticket Fixman et les stories qui n'en dépendent pas avancent ; arrêt motif 5 seulement si la suite en dépend (OQ-HARNESS-7, lgtm de Nicolas).
 - 2026-11-28 — Un fichier `compound.yaml` nomme les modèles des trois paliers `cheap`, `medium`, `high` ; les agents sont liés à un palier, jamais à un modèle, et le harnais résout le modèle du moment. Les types de modèles changent trop souvent pour être écrits en dur. Vaut pour la revue finale de l'épique et le relecteur de la porte de merge (OQ-HARNESS-8, Nicolas ; la Proposition « le modèle le plus capable, en dur » est écartée).
 - 2026-11-28 — Mesure de départ (harness-baseline) : le Boss ne pose aucune question lui-même, il tourne en sous-agent et rend un texte de fin. Ses questions passent par trois canaux : entrée de fichier RLOQ, relais par l'outil de question de la session appelante, relais en fin de tour. Un hook `Stop` ne voit que les relais en fin de tour : environ 95 % des questions détectées (499 sur 523) lui échappent. Conséquence pour B2 à B5 : l'effort porte sur la consigne ATW et la réponse aux RLOQ (action 4), le hook `Stop` seul ne suffit pas.
+- 2026-11-28 — Le registre de décisions ajoute une confiance (`high`, `medium`, `low`) au coût : le coût dit l'enjeu, la confiance dit le doute du Boss. Une ligne se lit par une seule regex (`harness.ReadRegister`) ; les lignes héritées de `decisions-and-questions.md` restent telles quelles, un numéro `D<n>` n'est jamais réutilisé, une ligne écrite n'est jamais éditée (decision-register).
 - 2026-11-28 — Le relecteur est un agent mince de plus, nommé par la story d'après la convention des agents, avec sa méthode en skill ; ajouter un agent change l'API du plugin (OQ-HARNESS-14, lgtm de Nicolas).
 
 ## Open Questions & Gaps

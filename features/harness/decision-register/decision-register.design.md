@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: decision-register
 infix: DECISIONREG
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: 'd1b41c8'
 sources: '[story](./decision-register.story.md), [brainstorm](./decision-register.brainstorm.md), [epic](../harness.epic.md), [decision log](../decisions-and-questions.md)'
 ---
 # Design: three-field decision register with an imposed cost

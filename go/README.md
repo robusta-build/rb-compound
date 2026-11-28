@@ -13,6 +13,7 @@ The plugin executable `rb-compound`, written in Go. Module `github.com/robusta-b
 - `internal/hook/`: the subcommand `hook`, the SessionStart hook of `hooks/hooks.json`: the routine context, the license reminder, the JSON output.
 - `internal/frontmatter/`: the YAML frontmatter of a text, never a file: the read, the schema per kind, the migration of one text and the check of one text. A read is strict YAML first, then a line-by-line `key: value` repair; a structured value is an error naming its line.
 - `internal/frontmattercmd/`: the subcommand `frontmatter`, the walk of a project and the writes to disk.
+- `internal/harness/`: the stop motives, and the decision register of an epic read by `ReadRegister` from `decisions-and-questions.md`. A new-format line must match whole and is reported with its line number when it does not; a legacy line is kept as is.
 - `internal/platform/`: the five platforms, and the choice of one from an OS and an architecture.
 
 ## Binaries
