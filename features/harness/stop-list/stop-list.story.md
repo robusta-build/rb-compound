@@ -3,10 +3,11 @@ lastUpdate: '2026-11-28'
 feature: stop-list
 epic: '[harness](../harness.epic.md)'
 infix: STOPLIST
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'efed34e'
 ---
 # Story : Une liste fermée de sept motifs d'arrêt, écrite une seule fois
-
 
 ## Story
 
@@ -14,18 +15,34 @@ status: ACTIVE
 
 ## Contexte & objectif
 
-Action 1 du plan, batch B2. Aujourd'hui les arrêts du Boss sont dispersés dans `skills/boss-method/SKILL.md` (§Pipeline Overview) et la règle « demande à l'humain » pèse plus lourd que le mode ATW. La liste de sept motifs est déjà arrêtée par Nicolas (épique, Décisions structurantes) : cette story l'écrit à un seul endroit et la rend vérifiable.
+Action 1 du plan, batch B2. Les sept motifs d'arrêt du Boss en ATW sont écrits à un seul endroit, `skills/boss-method/references/stop-list.md`, cité par `SKILL.md`, et leurs numéros sont des constantes Go que le hook de B7 validera. Le mode rloq garde sa liste.
 
-En ATW, les sept motifs remplacent la liste d'arrêts de `SKILL.md` §Pipeline Overview côté arrêt demandé à l'humain. Tests rouges et agent BLOCKED passent par la boucle Fixman puis le motif 7. La fin de la demande (`until`) et le verrou entre batches restent des fins de course, pas des motifs. Le mode rloq garde sa liste.
+## Livré
 
-Cette story livre la liste et ses numéros. Le registre de décisions (decision-register), la consigne ATW complète (atw-instructions) et le hook (atw-stop-hook) viennent dans leurs stories.
+### Requirements
 
-## Prompt et code
+- R-STOPLIST-01 : `skills/boss-method/references/stop-list.md` exists, in English, with the skeleton and the seven lines of §Boundaries; one numbered list only, every other list a `- ` bullet list.
+- R-STOPLIST-02 : The file opens on its scope: ATW only; rloq keeps the stops of `SKILL.md` §Pipeline Overview; pmf keeps §pmf.
+- R-STOPLIST-03 : `## Rules` states one number per stop, the smallest when two apply; a motive on one story stops the whole run; the `Stopped:` report line; no eighth number.
+- R-STOPLIST-04 : `## Not a stop` names each case of §Boundaries with what the Boss does instead: decide and log, per `SKILL.md` §Sorting Open Questions.
+- R-STOPLIST-05 : `## Ends of run, not motives` names `until <step>` and the lock between batches.
+- R-STOPLIST-06 : Until fixman-budgets, motive 7 covers, in ATW: red tests after the two retries of Phase 6, an agent BLOCKED, the design check still failing after its one update, a submit that stops; each of them stops the run.
+- R-STOPLIST-21 : §Pipeline Overview keeps today's stops for rloq and, for ATW, cites `references/stop-list.md` and names `<stop>` and the lock as ends of run.
+- R-STOPLIST-22 : The `atw` bullet of the two modes cites `references/stop-list.md`.
+- R-STOPLIST-23 : Phases 5, 6 and 7 keep the story-level stop for rloq; in ATW the same events are motive 7 and stop the run.
+- R-STOPLIST-24 : Phase 8 adds, in ATW, the `Stopped: motive <n> — <story> — <detail>` line right after the header.
+- R-STOPLIST-25 : §References names `references/stop-list.md`, read in ATW before the first stop decision.
+- R-STOPLIST-26 : `SKILL.md` carries none of the seven labels; §Sorting Open Questions and §pmf are not edited.
+- R-STOPLIST-41 : `go/internal/harness/stopmotive.go` declares `StopMotive`, the seven constants, `ErrInvalidMotive`, `IsValid` and `Parse` of §Boundaries; standard library only.
+- R-STOPLIST-42 : `IsValid` is true for 1 to 7 only.
+- R-STOPLIST-43 : `Parse` accepts exactly one ASCII digit from 1 to 7; any other text, the empty one included, is refused with an error wrapping `ErrInvalidMotive` that quotes the text.
+- R-STOPLIST-44 : `go/bin/` and `fingerprint.txt` are rebuilt in the commit that adds the package.
+- R-STOPLIST-61 : It extracts the motives of `stop-list.md` with `(?m)^(\d+)\. (.+?) — (.+)$`; a line starting with digits and a dot that does not match fails, naming the line.
+- R-STOPLIST-62 : It compares the numbers of the file with `{n in -1..100 : IsValid(n)}`; each difference fails naming the number and the side that holds it; a number twice in the file fails naming it.
+- R-STOPLIST-63 : It checks that `SKILL.md` contains `references/stop-list.md` and none of the labels read from the file, case-insensitive; a label found fails naming it.
+- R-STOPLIST-64 : The comparison of R-STOPLIST-62 runs also on inline texts, so that an added, removed or renumbered motive is shown to fail without touching the real file.
 
-- Prompt : `skills/boss-method/references/stop-list.md` (nouveau), les sept motifs avec numéro, libellé et exemple ; le chemin ATW de `skills/boss-method/SKILL.md` la cite sans la recopier. Le jugement « ce cas tombe-t-il dans la liste » reste au Boss.
-- Code : les numéros 1 à 7 comme jeu de constantes dans un fichier Go, premier fichier du package `go/internal/harness` (module `go`, `go/go.mod` ; nom du fichier fixé par designman ; les programmes du harnais sont en Go, décision structurante de l'épique du 2026-11-28), plus un test qui lit les numéros du fichier et les compare aux constantes. Le hook de B7 valide un motif d'après ces constantes.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-STOPLIST-1 : Étant donné le Boss en ATW qui envisage de s'arrêter, quand il cherche les motifs permis, alors il trouve les sept motifs, numérotés de 1 à 7, dans un seul fichier, chacun avec son libellé et un exemple ; le fichier dit que les sept motifs gouvernent le mode ATW seul, le mode rloq garde sa liste.
 - AC-STOPLIST-2 : Étant donné le chemin ATW de `skills/boss-method/SKILL.md`, quand on le lit, alors il cite `stop-list.md` et ne porte aucun des sept libellés : la liste n'existe qu'à un endroit.
@@ -75,13 +92,17 @@ func IsValid(motive StopMotive) bool
 func Parse(text string) (StopMotive, error)
 ```
 
+## Décisions
+
+- 2026-11-28 — Le motif 3 est libellé « effet hors du worktree, non délégué ». Pourquoi : la publication en est l'exemple, la fusion de l'épique dans develop ne l'est pas.
+
 ## Documentation updates
 
-- change la liste des packages dans `go/go.archi.md` : ajouter `internal/harness` (`go/internal/harness/stopmotive.go`) — why: nouveau package du module `go`, les sept numéros de motif d'arrêt, `IsValid` et `Parse`
-- change le diagramme de dépendances de `go/go.archi.md` : ajouter `internal/harness`, sans flèche entrante ni sortante — why: aucun package n'en dépend avant B6 et B7
-- create la section `### library API of package internal/harness` dans `go/go.archi.md` — why: `StopMotive`, `IsValid` et `Parse` sont l'API que le hook de B7 et le fichier d'état de B6 appelleront
+- changed la liste des packages de `go/go.archi.md` : ajout de `internal/harness`
+- changed le diagramme de dépendances de `go/go.archi.md` : `internal/harness`, sans flèche
+- created la section `### library API of package internal/harness` dans `go/go.archi.md`
 
 ## Dependencies
 
-- Dep 1: harness-baseline (B1) : la mesure peut corriger un exemple ou un libellé, jamais le nombre de motifs. Lot bloqué selon l'épique.
-- Dep 2: aucune : OQ-HARNESS-6 et OQ-HARNESS-7 sont repliées dans l'épique (Décisions du 2026-11-28), AC-STOPLIST-6 les applique.
+- Dep 1: harness-baseline (B1) : livrée, la mesure ne change pas le nombre de motifs. lifted
+- Dep 2: aucune.

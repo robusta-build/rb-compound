@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: stop-list
 infix: STOPLIST
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: 'efed34e'
 sources: '[story](./stop-list.story.md), [brainstorm](./stop-list.brainstorm.md), [epic](../harness.epic.md), [decision log](../decisions-and-questions.md)'
 ---
 

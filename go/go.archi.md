@@ -21,6 +21,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
+- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -43,6 +44,8 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
         └──→ internal/frontmattercmd ──→ internal/cli
                       │
                       └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
+
+  internal/harness   (no arrow: no package depends on it yet)
 ```
 
 ## Boundaries
@@ -99,6 +102,18 @@ Client code: `cmd/rb-compound`.
 type Env func(key string) (value string, ok bool)
 type Draw func() float64
 Run(stdio cli.Stdio, env Env, executable func() (string, error), draw Draw) int
+```
+
+### library API of package `internal/harness`
+
+Client code: the test of the list; later the stop hook and the ATW state file, in Go.
+
+```go
+type StopMotive int // 1..7
+const IrreversibleOperation, SecuritySensitiveAction, UndelegatedOutsideEffect, BrokenPlan, BrokenEpicBoundary, UnmetEpicDependency, EscalationBudgetExhausted StopMotive // 1..7
+var ErrInvalidMotive error
+IsValid(motive StopMotive) bool
+Parse(text string) (StopMotive, error)
 ```
 
 ### library API of package `internal/frontmattercmd`

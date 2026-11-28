@@ -50,7 +50,7 @@ Contraintes :
 
 Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Seules les boundaries que les stories B1 à B5 traversent sont décrites ici ; celles du package `harness`, du package `hooks` et du skill `boundaries` vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`.
 
-Création du package `harness/` : atw-state-file (B6, `harness-mechanics`) le crée ; OQ-STOPLIST-2 (ouverte) propose un fichier de constantes des motifs comme premier fichier du package, dès stop-list (B2), et atw-state-file l'adopte ; le nom et le langage (Go) sont fixés par designman.
+Création du package Go `internal/harness` (module `go`) : stop-list (B2) le crée avec `stopmotive.go`, les sept motifs d'arrêt en constantes `StopMotive` (1 à 7) et leur validation, premier fichier du package ; atw-state-file (B6, `harness-mechanics`) l'adopte et y ajoute le fichier d'état.
 
 ```
   Arrow = depends on, from client code to the API it uses.
@@ -84,6 +84,7 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 
 ## Fait
 
+- 2026-11-28 — [stop-list](stop-list/stop-list.story.md), SUBMITTED, commit efed34e. Action 1. Liste fermée de sept motifs dans `skills/boss-method/references/stop-list.md` (nouveau), citée par le chemin ATW de `skills/boss-method/SKILL.md` ; les numéros 1 à 7 sont des constantes Go (`go/internal/harness/stopmotive.go`) avec un test qui les compare au fichier. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [harness-baseline](harness-baseline/harness-baseline.story.md), SUBMITTED, commit 9385499. Mesure de départ en Go (`baseline.go`, `extract` et `report`) sur les journaux `action-audit` et les transcripts : 523 questions détectées sur 35 épiques candidates, épique retenue et rejouable `compound-plugins-epic` (65 questions, 64 en entrées de fichier RLOQ, 56 hors liste d'arrêts, 8 touchent un motif 1 à 5). Aucun fichier du plugin modifié. Rapport : [harness-baseline.report.md](harness-baseline/harness-baseline.report.md).
 
 ## À faire
@@ -91,7 +92,6 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), réécrire le texte (B2 à B4), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
 * Batch B2
-    - [stop-list](stop-list/stop-list.story.md) — story écrite, pas commencée. Action 1. Une seule liste fermée de sept motifs, `skills/boss-method/references/stop-list.md` (nouveau), citée par le chemin ATW de `skills/boss-method/SKILL.md`. Les numéros 1 à 7 sont aussi un jeu de constantes que le hook valide plus tard, avec un test qui compare les deux.
     - [decision-register](decision-register/decision-register.story.md) — story écrite, pas commencée. Action 2. Étend `decisions-and-questions.md` (format de `skills/boss-method/SKILL.md` §Sorting Open Questions) : trois champs (décidé, pourquoi, coût si faux), coût parmi trois niveaux imposés, « touche l'extérieur » refusé comme décision et renvoyé à un arrêt. Le format se lit par regex pour que la porte de merge le contrôle. Touche une autre section de `SKILL.md` que stop-list.
 
 * Batch B3 — bloqué par B2
