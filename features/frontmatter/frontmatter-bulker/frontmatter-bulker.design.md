@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** frontmatter-bulker
 **Infix:** FRONTBULKER
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 2dcec6d)
 **Sources:** [story](./frontmatter-bulker.story.md), [brainstorm](./frontmatter-bulker.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)
 
 ## Goal

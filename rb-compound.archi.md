@@ -6,10 +6,11 @@
 ## Children
 
 - [go](go/go.archi.md)
+- [hooks](hooks/hooks.archi.md)
 
 ## Overview
 
-`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rb-compound:start`, the `SessionStart` registration of package `hooks`, the optional `license_number` option, the module `bulker`, the sources of the command bundled in `skills/bulkman-method/scripts/`, and the module `go`, the Go sources and the committed binaries of the executable `rb-compound`, called by the skill `frontmatter` and by the `SessionStart` hook.
+`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rb-compound:start`, the `SessionStart` registration of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rb-compound`, called by the skill `frontmatter`, by the agent bulkman and by the `SessionStart` hook.
 
 ## Apps, modules, packages
 
@@ -18,7 +19,7 @@
 - package `epicman-method` — epicman's method, writes `<epic>.epic.md` from `assets/epic.template.md`; reads the Definition of Done in `storyman-method` §done
 - package `storyman-method` — storyman's method, writes `<feature>.story.md` from `assets/story.template.md`; `submit` and `done` delegate to other agents
 - package `bsman-method` — bsman's method, the autonomous brainstorm into `<feature>.brainstorm.md`
-- package `bulkman-method` — bulkman's method and `scripts/`: `bulker.mjs` and `masala-parser/`, the build output of module `bulker`, committed
+- package `bulkman-method` — bulkman's method; runs the subcommand `bulker` of module `go`
 - package `designman-method` — designman's method, writes `<feature>.design.md` in DRAFT from `assets/design.template.md`; `references/bulk.md`, the bulk contract, read only when the epic has a bulk
 - package `tddman-method` — tddman's method, implements an APPROVED design test-first, from its Boundaries
 - package `codeman-method` — codeman's method, implements code first, tests only where they pay
@@ -41,8 +42,7 @@
 - package `open-question` — format of the `## Open Questions & Gaps` section
 - package `relevant-oq` — sorts a doubt into `ask`, `decide` or nothing before it is written
 - package `schematic` — ASCII schematics in markdown, 80 columns, patterns in `references/patterns.md`
-- module `bulker` (`bulker/`, entry `src/index.ts`, command `src/bin.ts`) — sources and tests of the bulk round trip command; nothing reads `bulker/` at run time
-- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rb-compound`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter` and `hook`
+- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rb-compound`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter`, `hook` and `bulker`
 
 ## Diagram
 
@@ -72,6 +72,7 @@
   package `frontmatter` ──reads──→ `compound-routine` `references/frontmatter.md`
   package `hooks` ──exec `hook`──→ module `go` (`go/bin/rb-compound`)
   module `go` `internal/hook` ──reads SKILL.md──→ package `compound-routine`
+  package `bulkman-method` ──runs `bulker`──→ module `go` (`go/bin/rb-compound`)
 ```
 
 - `compound-routine` loads no other package: it names the agents `rb-compound:<agent>` as routing.
@@ -79,7 +80,7 @@
 - `references/headers.md` is read by `storyman-method`, `epicman-method`, `bsman-method`, `brainstorm`, `designman-method` (`references/bulk.md`), `bulkman-method`, `fixman-method`, `docman-method`, `doneman-method` and `boss-method`.
 - `boss-method` loads `relevant-oq` and `commit`; agent `boss` launches storyman, bsman, designman, tddman, codeman, epicman, docman and archiman with the Agent tool, and no other agent.
 - `tddman-method`, `codeman-method` and `checker` name `/rb-compound:commit` to the user and never load it.
-- `bulkman-method` runs its own `scripts/bulker.mjs` with `node`; `bulker/` builds it.
+- `bulkman-method` runs `go/bin/rb-compound bulker`, with no Node and no install.
 - `wkman-method` loads no shared skill; it runs `git`, and `herdr` when usable.
 - `doneman-method` names `rb-compound:storyman-method` §done and never loads it.
 - `hooks` holds no code; `hook` of module `go` reads `skills/compound-routine/SKILL.md`, the `SessionStart` stdin and the environment variables `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, `CLAUDE_CODE_ENTRYPOINT` and `CI`; nothing in the plugin depends on `hooks`.
@@ -177,23 +178,23 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound hook
 - Reminder: only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the license number is absent or refused, and one draw in 40 succeeds. The check is, in order: prefix `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character; no expiry, no network, the number is in no output.
 - Writes no file, starts no process, sets no variable.
 
-### CLI API of module `bulker`
+### CLI API of subcommand `bulker`
 
-Client code: package `bulkman-method`, through `scripts/bulker.mjs`.
+Client code: package `bulkman-method`, through `go/bin/rb-compound`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
 
 ```
-node scripts/bulker.mjs <target> [--json] [--dry-run]
-node scripts/bulker.mjs resolve <target> [--json] [--dry-run]
-node scripts/bulker.mjs --help | --version
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker <target> [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker resolve <target> [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker --help | --version
 ```
 
 - `<target>`: an epic folder, an `<epic>.epic.md` or an `<epic>.bulk.md`, required, never inferred.
 - Exit codes: 0 success, 1 usage, 2 target outside the Claude project, 3 preflight refusal (`resolve`, nothing written), 4 I/O failure during the write phase.
 - Stdout: prose by default; with `--json`, one report, `version: 2`. Version 0.6.0.
-- Build: `npm run build` in `bulker/` empties `skills/bulkman-method/scripts/` and writes `bulker.mjs`, `masala-parser/masala-parser.mjs` and `masala-parser/LICENSE`, deterministic.
+- The infix of a document is read from its frontmatter key `infix`, then from its `**Infix :**` marker, then from its entry keys.
 
 ## Dependencies
 
-- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PLUGIN_ROOT}`); Node 20.11 or later on the `PATH` for `bulker.mjs`; module `bulker` (build output); `@masala/parser` 2.0.0, bundled under its own license; the executable `go/bin/rb-compound`, for the skill `frontmatter` and the `SessionStart` hook; `git`, for wkman and the commits of boss, and `herdr` when usable, with its config file, for wkman.
-- Module `bulker` depends on: `@masala/parser` 2.0.0 (runtime); TypeScript, `@types/node`, Vite and Vitest (build and tests).
+- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rb-compound`, for the skill `frontmatter`, the agent bulkman and the `SessionStart` hook; no Node; `git`, for wkman and the commits of boss, and `herdr` when usable, with its config file, for wkman.
+- Module `go` depends on: `go.yaml.in/yaml/v3` and `golang.org/x/text`.
 - Used by: Claude Code sessions that install `rb-compound@robusta-build`.

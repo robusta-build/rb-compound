@@ -4,10 +4,11 @@ The plugin executable `rb-compound`, written in Go. Module `github.com/robusta-b
 
 ## Sources
 
-- `cmd/rb-compound/`: the executable. Subcommand `version` prints `rb-compound <os>/<arch> <sources prefix>` and exits 0. Subcommand `frontmatter`: `migrate` and `check`, see `skills/compound-routine/references/frontmatter.md`.
+- `cmd/rb-compound/`: the executable. Subcommand `version` prints `rb-compound <os>/<arch> <sources prefix>` and exits 0. Subcommand `frontmatter`: `migrate` and `check`, see `skills/compound-routine/references/frontmatter.md`. Subcommand `bulker`: gathers and resolves the Open Questions & Gaps of an epic, see `internal/bulker/README.md`.
 - `cmd/launch/`: the Windows entry, `rb-compound.exe`. It starts the executable of the declared architecture next to itself.
 - `cmd/launch/rb-compound.sh`: the macOS and Linux entry, a `/bin/sh` script. It starts the executable of `uname` architecture.
 - `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.
+- `internal/bulker/`: the subcommand `bulker`, the bulk round trip, see its README.
 - `internal/cli/`: subcommand dispatch.
 - `internal/hook/`: the subcommand `hook`, the SessionStart hook of `hooks/hooks.json`: the routine context, the license reminder, the JSON output.
 - `internal/frontmatter/`: the YAML frontmatter of a text, never a file: the read, the schema per kind, the migration of one text and the check of one text. A read is strict YAML first, then a line-by-line `key: value` repair; a structured value is an error naming its line.

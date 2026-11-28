@@ -111,7 +111,7 @@ The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 an
 
 ## bulker
 
-`bulker` is built into `skills/bulkman-method/scripts/` from its sources in `bulker/`, see `bulker/README.md`. `rb-compound:bulkman` runs it with `node`, never a `bulker` from the PATH, with nothing to install. It needs Node 20.11 or later: with an older Node or none, bulkman names the version found and runs nothing.
+`bulker` is the subcommand `bulker` of the Go executable, see `go/internal/bulker/README.md`. `rb-compound:bulkman` runs it through the entry of the platform, never a `bulker` from the PATH, with nothing to install.
 
 ## Install from a local checkout
 
@@ -141,5 +141,3 @@ Set the license number in a session with `/plugin configure rb-compound@robusta-
 - Form: `RBC-XXXXX-XXXXX-XXXXX-C`. Case, spaces and dashes are ignored.
 - A number never expires. The hook reads it locally, with no network and no server.
 - Without a valid number, about one session in 40 shows a one-line reminder at startup, never in `claude -p` or CI. Nothing is blocked.
-
-`skills/bulkman-method/scripts/masala-parser/` bundles `@masala/parser` 2.0.0 under its own license: its `LICENSE` file, copied as is, is the LGPL 2.1 text, while its `package.json` declares LGPL-3.0.
