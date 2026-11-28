@@ -2,7 +2,7 @@
 lastUpdate: '2026-11-28'
 feature: harness-baseline
 infix: BASELINE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
 sources: '[story](./harness-baseline.story.md), [brainstorm](./harness-baseline.brainstorm.md), [epic](../harness.epic.md), [decision log](../decisions-and-questions.md)'
 ---

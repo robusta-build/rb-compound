@@ -84,16 +84,13 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 
 ## Fait
 
-Rien n'est livré.
+- 2026-11-28 — [harness-baseline](harness-baseline/harness-baseline.story.md), SUBMITTED, commit 9385499. Mesure de départ en Go (`baseline.go`, `extract` et `report`) sur les journaux `action-audit` et les transcripts : 523 questions détectées sur 35 épiques candidates, épique retenue et rejouable `compound-plugins-epic` (65 questions, 64 en entrées de fichier RLOQ, 56 hors liste d'arrêts, 8 touchent un motif 1 à 5). Aucun fichier du plugin modifié. Rapport : [harness-baseline.report.md](harness-baseline/harness-baseline.report.md).
 
 ## À faire
 
-Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1), réécrire le texte (B2 à B4), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
+Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), réécrire le texte (B2 à B4), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
-* Batch B1
-    - [harness-baseline](harness-baseline/harness-baseline.story.md) — story écrite, pas commencée. Action 11, première moitié. Lire le journal de `action-audit` (lignes `AskUserQuestion`), retrouver les questions du Boss sur l'épique récente qui en a le plus (environ 25), classer chacune : arrêt légitime d'après la liste de sept, ou décision à trancher. Établit aussi comment le Boss pose ses questions (fin de tour, outil, fichier). Livre la mesure de départ et le classement ; ne modifie aucun fichier du plugin. Gap-BASELINE-1 (ouvert) : le journal d'`action-audit` ne porte aucune ligne `AskUserQuestion` ni texte de question, la source de la mesure n'est pas tranchée.
-
-* Batch B2 — bloqué par harness-baseline
+* Batch B2
     - [stop-list](stop-list/stop-list.story.md) — story écrite, pas commencée. Action 1. Une seule liste fermée de sept motifs, `skills/boss-method/references/stop-list.md` (nouveau), citée par le chemin ATW de `skills/boss-method/SKILL.md`. Les numéros 1 à 7 sont aussi un jeu de constantes que le hook valide plus tard, avec un test qui compare les deux.
     - [decision-register](decision-register/decision-register.story.md) — story écrite, pas commencée. Action 2. Étend `decisions-and-questions.md` (format de `skills/boss-method/SKILL.md` §Sorting Open Questions) : trois champs (décidé, pourquoi, coût si faux), coût parmi trois niveaux imposés, « touche l'extérieur » refusé comme décision et renvoyé à un arrêt. Le format se lit par regex pour que la porte de merge le contrôle. Touche une autre section de `SKILL.md` que stop-list.
 
@@ -105,7 +102,7 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1), réécr
     - [reintegration-steps](reintegration-steps/reintegration-steps.story.md) — story écrite, pas commencée. Action 5, partie texte. Un brainstorm n'est pas fini tant que la story n'a pas réintégré ses réponses, la story de même vers l'épique. Réintégrer, c'est réécrire le raisonnement, pas recopier. Un statut marque l'étape. Touche les phases du Boss, `skills/storyman-method/`, `skills/epicman-method/`, pas les sections que rloq-atw réécrit.
 
 * Batch B5 — bloqué par B4
-    - [goal-trial](goal-trial/goal-trial.story.md) — story écrite, pas commencée. Essai du plan, étape 3. Une session ATW avec `/goal`, sans configuration, sur l'épique rejouable de harness-baseline : le Boss va-t-il au bout ? Vérifie aussi si `allowManagedHooksOnly` bloque les hooks d'un plugin et si le Boss pose ses questions avec un outil que `Stop` ne voit pas. Livre un compte rendu et alimente le choix du hook `command` ; aucun fichier du plugin.
+    - [goal-trial](goal-trial/goal-trial.story.md) — story écrite, pas commencée. Essai du plan, étape 3. Une session ATW avec `/goal`, sans configuration, sur l'épique rejouable de harness-baseline (`compound-plugins-epic`) : le Boss va-t-il au bout ? Vérifie aussi si `allowManagedHooksOnly` bloque les hooks d'un plugin et si le Boss pose ses questions avec un outil que `Stop` ne voit pas. Livre un compte rendu et alimente le choix du hook `command` ; aucun fichier du plugin.
 
 * Hors batch
     - `compound.yaml` et paliers de modèles `cheap`, `medium`, `high` — story à écrire. Fichier de configuration, résolution du modèle par palier, liaison des agents aux paliers (OQ-HARNESS-8). L'épique qui l'accueille reste à choisir.
@@ -131,6 +128,7 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1), réécr
 - 2026-11-28 — La release de develop vers main n'est pas décidée par Compound : le Boss ne la fait pas, et une CI qui fusionne develop dans main relève du projet (OQ-HARNESS-6, Nicolas).
 - 2026-11-28 — Un bug hors périmètre déclaré devient un ticket Fixman et les stories qui n'en dépendent pas avancent ; arrêt motif 5 seulement si la suite en dépend (OQ-HARNESS-7, lgtm de Nicolas).
 - 2026-11-28 — Un fichier `compound.yaml` nomme les modèles des trois paliers `cheap`, `medium`, `high` ; les agents sont liés à un palier, jamais à un modèle, et le harnais résout le modèle du moment. Les types de modèles changent trop souvent pour être écrits en dur. Vaut pour la revue finale de l'épique et le relecteur de la porte de merge (OQ-HARNESS-8, Nicolas ; la Proposition « le modèle le plus capable, en dur » est écartée).
+- 2026-11-28 — Mesure de départ (harness-baseline) : le Boss ne pose aucune question lui-même, il tourne en sous-agent et rend un texte de fin. Ses questions passent par trois canaux : entrée de fichier RLOQ, relais par l'outil de question de la session appelante, relais en fin de tour. Un hook `Stop` ne voit que les relais en fin de tour : environ 95 % des questions détectées (499 sur 523) lui échappent. Conséquence pour B2 à B5 : l'effort porte sur la consigne ATW et la réponse aux RLOQ (action 4), le hook `Stop` seul ne suffit pas.
 - 2026-11-28 — Le relecteur est un agent mince de plus, nommé par la story d'après la convention des agents, avec sa méthode en skill ; ajouter un agent change l'API du plugin (OQ-HARNESS-14, lgtm de Nicolas).
 
 ## Open Questions & Gaps
