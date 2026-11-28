@@ -2,21 +2,15 @@
 lastUpdate: '2026-11-28'
 feature: goal-trial
 infix: GOALTRIAL
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: '95a6755'
 sources: '[story](./goal-trial.story.md), [brainstorm](./goal-trial.brainstorm.md), [epic](../harness.epic.md), [baseline report](../harness-baseline/harness-baseline.report.md), [decision log](../decisions-and-questions.md)'
 ---
 
 # Design: one ATW replay under /goal
 
 Status note: validated by boss atw
-
-## Progress — APPROVED 92%
-
-```
-      Requirements         ████████████████████  19/19  ✅
- WIP  Acceptance Criteria  ██████████████░░░░░░  5/7
-```
 
 ## Goal
 

@@ -90,13 +90,11 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 - 2026-11-28 — [atw-instructions](atw-instructions/atw-instructions.story.md), SUBMITTED, commit 1111c42. Action 3, pièces 2 et 3. Consigne ATW séparée dans `skills/boss-method/references/atw.md` (nouveau) ; `Mode: atw` en ligne 1 de chaque lancement de storyman, bsman, designman et tddman ; en ATW un sous-agent rend l'un des quatre statuts `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED` en ligne 1 de son message final. Texte seul, aucun code. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [rloq-atw](rloq-atw/rloq-atw.story.md), SUBMITTED, commit dc6277d. Action 4. En ATW et en PMF le Boss répond à chaque RLOQ (`lgtm (boss atw)`, ligne `D<n>` du registre avec le pourquoi et le coût) et ne s'arrête que sur un motif de la liste ; la règle est écrite une fois dans `skills/boss-method/references/atw.md`. Les phrases « seul l'humain remplit » sont rendues neutres au mode dans les skills `open-question`, `relevant-oq`, les méthodes des sous-agents, le glossaire et le README. Texte seul, aucun code. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [reintegration-steps](reintegration-steps/reintegration-steps.story.md), SUBMITTED, commit 9e1b409. Action 5. La réintégration est une étape marquée par la clé de frontmatter `reintegration` (pas de nouvelle valeur de `status`), connue du schéma Go `go/internal/frontmatter` ; phases 2, 4 et 5 de `boss-method`, storyman avec brainstorm et epicman mode 2 l'écrivent comme étape, plus comme question. Le contrôle `reintegration-check` reste à B7. Validée par Nicolas (boss atw harness).
+- 2026-11-28 — [goal-trial](goal-trial/goal-trial.story.md), SUBMITTED, commit 95a6755. Essai du plan, étape 3. Second rejeu ATW sous `/goal` sur `compound-plugins-epic` : arrêt motif 7, dû au cadre de l'essai qui retire le `CLAUDE.md` du clone ; un verdict « met » de l'évaluateur, 0 continuation, 11 questions écrites, toutes tranchées par le Boss. `allowManagedHooksOnly` non testé. Aucun fichier du plugin modifié. Rapport : [goal-trial.report.md](goal-trial/goal-trial.report.md) (deux rejeux, un jugé). Validée par Nicolas (boss atw harness).
 
 ## À faire
 
-Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 et B4 livrés), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
-
-* Batch B5
-    - [goal-trial](goal-trial/goal-trial.story.md) — story écrite, pas commencée. Essai du plan, étape 3. Une session ATW avec `/goal`, sans configuration, sur l'épique rejouable de harness-baseline (`compound-plugins-epic`) : le Boss va-t-il au bout ? Vérifie aussi si `allowManagedHooksOnly` bloque les hooks d'un plugin et si le Boss pose ses questions avec un outil que `Stop` ne voit pas. Livre un compte rendu et alimente le choix du hook `command` ; aucun fichier du plugin.
+Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 et B4 livrés), essayer `/goal` (B5, livré). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
 * Hors batch
     - `compound.yaml` et paliers de modèles `cheap`, `medium`, `high` — story à écrire. Fichier de configuration, résolution du modèle par palier, liaison des agents aux paliers (OQ-HARNESS-8). L'épique qui l'accueille reste à choisir.
@@ -131,6 +129,8 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré),
 - 2026-11-28 — Le registre de décisions étend `decisions-and-questions.md` : même fichier par épique, mêmes lignes `D<n>`, avec les trois champs et le coût en plus (OQ-HARNESS-12, lgtm epicman).
 - 2026-11-28 — Les contrôles vivent dans un package `harness` à part, `hooks/` ne garde que les points d'entrée des hooks, car le Boss appelle aussi les contrôles (OQ-HARNESS-13, lgtm epicman).
 - 2026-11-28 — La réintégration est une étape marquée par la clé de frontmatter `reintegration`, sans nouvelle valeur de `status` ; la clé est connue du schéma Go, le contrôle seul reste à `reintegration-check` (reintegration-steps).
+
+- 2026-11-28 — Recommandation de goal-trial : les hooks `atw-state-file` et `atw-stop-hook` sont des hooks de type `command` ; `/goal` n'est pas livré par le plugin. Fondé sur deux rejeux, un jugé (goal-trial, D25). `allowManagedHooksOnly` reste non testé : Gap-HARNESS-3 reste ouvert.
 
 
 ## Hors scope
