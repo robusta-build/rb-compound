@@ -31,7 +31,7 @@ Cette story aligne le texte du plugin sur `skills/compound-routine/references/fr
 - AC-FRONTAGENTS-2 : Given un document au frontmatter, When un agent change le statut, la date ou le commit, Then il modifie ou insère les seules lignes de clés concernées par Edit, sans réécrire le bloc ni le corps ; une story ACTIVE passée SUBMITTED gagne `statusDate` et `commit` à leur rang, une story rouverte les perd avec `branch`
 - AC-FRONTAGENTS-3 : Given un document au frontmatter, When nxt, doneman ou un autre lecteur cherche statut, infix ou epic, Then il lit la clé du frontmatter et ne consulte le marqueur gras que si la clé manque ou est vide, clé par clé
 - AC-FRONTAGENTS-4 : Given un document non migré, aux seuls marqueurs gras, When un lecteur le lit, Then il trouve les mêmes valeurs par le marqueur en repli, y compris le statut composite `SUBMITTED (date, commit sha)` lu par morceaux ; un agent qui le met à jour édite la ligne grasse et n'ajoute pas de bloc ; un projet mêlant documents neufs et anciens se lit sans distinguer les formats
-- AC-FRONTAGENTS-5 : Given la commande `grep -rnE '\*\*(Status|Infix|Epic|Feature|Version|Dernière mise à jour|Last update) ?:' skills agents README.md`, When on la lance, Then toute ligne restante est dans `frontmatter.md`, `headers.md`, une ligne de repli de lecture (marquée du mot « repli ») ou un exemple de migration
+- AC-FRONTAGENTS-5 : Given la commande `grep -rnE '\*\*(Status|Infix|Epic|Feature|Version|Dernière mise à jour|Last update) ?:' skills agents README.md`, When on la lance, Then toute ligne restante est dans `frontmatter.md`, `headers.md`, le format du bulk de `skills/designman-method/references/bulk.md`, une ligne de repli de lecture (marquée du mot « repli ») ou un exemple de migration
 - AC-FRONTAGENTS-6 : Given les cas limites, When ils sont rejoués, Then un document aux deux formats de valeurs différentes lit le frontmatter ; un statut `LANDED` ou `READY` se lit `SUBMITTED` ou `ACTIVE` ; un `.bulk.md` ne reçoit aucun frontmatter ; les clés restent anglaises quelle que soit la langue du projet
 - AC-FRONTAGENTS-7 : Given un projet dont les documents n'ont plus de ligne `**Dernière mise à jour :**`, When un agent détermine la langue, Then il la trouve par la série d'en-têtes de la story, puis de l'épic, puis du README
 
@@ -46,7 +46,8 @@ Aucune API de code touchée. Le contrat est documentaire : les clés, leurs vale
 - change les skills `*-method` (dont `bsman-method`, `fixman-method`), `brainstorm`, `open-question` dans `skills/` — why : renvoi à la règle, bloc frontmatter des brainstorms et fix
 - change `skills/compound-routine/references/headers.md` §Project language — why : la langue se lit sur la série d'en-têtes de la story, de l'épic, du README, plus sur la ligne `**Dernière mise à jour :**`
 - change `skills/compound-routine/references/headers.md` et `ubiquitous-language.md` ailleurs — why : renvoyer aux clés, retirer les consignes sur la ligne grasse
-- change `README.md` §Skills, §Documents — why : le format décrit est le frontmatter, le repli est signalé
+- change `README.md` §First steps, §boss, §Skills — why : le format décrit est le frontmatter, le repli est signalé
+- change `skills/compound-routine/references/progress.md`, `skills/boss-method/references/roadmap.md`, `skills/boss-method/references/prepare.md` — why : ils citent un statut ou une clé de métadonnée au format gras
 - change `agents/*.md` s'ils citent un marqueur gras — why : cohérence avec les skills (un `grep` en mesure l'étendue)
 
 ## Dependencies
