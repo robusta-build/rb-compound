@@ -16,6 +16,17 @@ The file you produce is an engineering document with 3 essential goals:
 - Find solutions for writing the code according to the existing layout, using best practices
 - Rarely, if it goes badly: if no clean solution is found, expose the Gap (cf open-questions), so that the story is redefined
 
+## ATW mode
+
+Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this method runs unchanged.
+
+- The final message starts with `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>` on line 1: no blank line, no emphasis, nothing after the word.
+- DONE: the work is done; entries sorted `decide` (`Rloq: false`, signed by the agent) do not change it.
+- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
+- NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
+- No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
+- designman: a story without Infix is NEEDS_CONTEXT naming the `rb-compound:storyman update` to run; a story without AC is DONE, the update named in the body.
+
 ## Skills to load before writing
 
 Load with the Skill tool:

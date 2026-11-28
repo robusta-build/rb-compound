@@ -40,7 +40,7 @@ REJECT : starting from branch feat/marketing
 **CRITICAL: two modes, rloq by default** : a relevant entry is one the `rb-compound:relevant-oq` skill sorts `RLOQ`: it would influence the direction of the feature.
 
 - rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but it stops its story at design DRAFT, before code, until its Resolution is filled, `lgtm` taking the Proposition.
-- atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit. Its stops are the motives of `references/stop-list.md`.
+- atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit. Its stops are the motives of `references/stop-list.md`. The run reads `references/atw.md` first, which wins over this file where both differ.
 - The mode is read only right after `boss`: the word `atw`, or the three words `all the way`. Anywhere else they are free text. A hyphenated name is a target: `boss all-the-way` runs the story all-the-way in rloq, `boss atw all-the-way` runs it in atw.
 - `rloq` is accepted anywhere and changes nothing, in both modes.
 - Without the mode word right after `boss`, boss never fills an RLOQ Resolution.
@@ -340,6 +340,8 @@ RLOQs, most impactful first
 
 `${CLAUDE_SKILL_DIR}/references/stop-list.md` is read with Read in an ATW run, before the first stop decision.
 
+`${CLAUDE_SKILL_DIR}/references/atw.md` is read with Read in an ATW run, right after the mode word, before Phase 1.
+
 ## pmf
 
 pmf is on from a user message `pmf on` in this session, the launch message included, until a message `pmf off` or the end of the session. Nothing else sets it: no file, variable, argument or earlier session; a `pmf on` typed in another session, the one that handed `boss` over included, never reaches this one. A message `pmf on` or `pmf off` alone gets one line, nothing else:
@@ -376,10 +378,12 @@ Run on the epic: boss launches `rb-compound:epicman` and `rb-compound:tddman` on
 2. When step 1 signed an entry: `rb-compound:epicman update <epic> : fold the resolved entries`.
 3. Each To do bullet of the epic, in order:
    ```
+   Mode: atw
    rb-compound:tddman <epic path> — <bullet> LFG fast
    pmf: no story, no design; this bullet and the epic's Boundaries are the spec. Do not ask questions.
    There is no design file to read or approve: start from the epic's Boundaries, write the tests first, then the code.
    ```
+   The result is read as `references/atw.md` §Sub-agent contract says, nothing else of `atw.md` applies in pmf.
    Checker green: a `feat(<epic>): <the bullet, short>` commit of the code and tests the agent wrote, then
    ```
    rb-compound:epicman update <epic> : <bullet> implemented, commit <sha>
