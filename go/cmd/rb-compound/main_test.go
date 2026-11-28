@@ -47,3 +47,29 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+func TestFrontmatterPrintsItsUsageOnStderrAndExits1(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		err  string
+	}{
+		{nil, "usage: rb-compound frontmatter <command>\nno command in this version\n"},
+		{[]string{"migrate"}, "rb-compound frontmatter: unknown command \"migrate\"\nusage: rb-compound frontmatter <command>\nno command in this version\n"},
+	} {
+		out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
+		code := frontmatterCommand{}.Run(tc.args, cli.Stdio{Out: out, Err: errOut})
+		if code != 1 || out.Len() != 0 || errOut.String() != tc.err {
+			t.Errorf("%v: code %d, out %q, err %q", tc.args, code, out.String(), errOut.String())
+		}
+	}
+}
+
+func TestFrontmatterIsRegisteredAfterVersion(t *testing.T) {
+	names := []string{}
+	for _, c := range commands() {
+		names = append(names, c.Name())
+	}
+	if strings.Join(names, ",") != "version,frontmatter" {
+		t.Errorf("got %v", names)
+	}
+}
