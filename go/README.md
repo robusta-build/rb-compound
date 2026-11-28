@@ -9,6 +9,7 @@ The plugin executable `rb-compound`, written in Go. Module `github.com/robusta-b
 - `cmd/launch/rb-compound.sh`: the macOS and Linux entry, a `/bin/sh` script. It starts the executable of `uname` architecture.
 - `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.
 - `internal/cli/`: subcommand dispatch.
+- `internal/hook/`: the subcommand `hook`, the SessionStart hook of `hooks/hooks.json`: the routine context, the license reminder, the JSON output.
 - `internal/frontmatter/`: the YAML frontmatter of a text, never a file: the read, the schema per kind, the migration of one text and the check of one text. A read is strict YAML first, then a line-by-line `key: value` repair; a structured value is an error naming its line.
 - `internal/frontmattercmd/`: the subcommand `frontmatter`, the walk of a project and the writes to disk.
 - `internal/platform/`: the five platforms, and the choice of one from an OS and an architecture.

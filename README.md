@@ -11,8 +11,6 @@ The plugin is written in English. Stories and epics follow the project language,
 /plugin install rb-compound@robusta-build
 ```
 
-Prerequisite: Node 20.11 or later on the `PATH`, see Compatibility.
-
 The Business Rules plugin of the same marketplace installs on its own:
 
 ```
@@ -103,13 +101,13 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 
 ## Hook
 
-`hooks/hooks.json` runs `hooks/session-start.mjs` on `SessionStart` at startup, `/clear` and compaction: it prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License. The hook writes no file, exports no variable and makes no network call.
+`hooks/hooks.json` runs `go/bin/rb-compound hook` on `SessionStart` at startup, `/clear` and compaction: it prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License. The hook writes no file, exports no variable and makes no network call.
 
 ## Compatibility
 
-The hook runs `node` without a shell and needs Node 20.11 or later on the `PATH`: on Windows, with or without Git Bash, as a real `node.exe`, not a `node.cmd` shim; on macOS and Linux, as `node`. Without Node, or with hooks disabled, the session starts with at most one non-blocking hook notice and `compound-routine` loads by its description on a call to Compound.
+The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `compound-routine` loads by its description on a call to Compound.
 
-The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The skill `frontmatter` calls it; no hook does.
+The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The hook and the skill `frontmatter` call it.
 
 ## bulker
 

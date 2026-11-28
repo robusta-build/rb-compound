@@ -3,7 +3,7 @@
 **Dernière mise à jour :** 2026-11-28
 **Feature :** frontmatter-hook
 **Infix :** FRONTHOOK
-**Status :** ACTIVE
+**Status :** SUBMITTED (2026-11-28, commit d98f339)
 
 ## Story
 
@@ -11,20 +11,30 @@ En tant que Nicolas, je veux que le hook `SessionStart` tourne dans l'exécutabl
 
 ## Contexte & objectif
 
-`hooks/hooks.json` lance `node hooks/session-start.mjs`, qui imprime le corps de `compound-routine` dans le contexte de session, et `hooks/license.mjs`, qui décide du rappel occasionnel de la version gratuite. Node n'est pas disponible sur les machines cibles : sans lui, la session démarre sans la routine. Le hook est le premier handler vivant de la fondation Go (`frontmatter-go`), lancé par la forme exec, sans shell.
+Le hook `SessionStart` est le premier handler vivant de la fondation Go : `hooks/hooks.json` lance `go/bin/rb-compound hook` en forme exec, sans shell ni Node. Le comportement de `session-start.mjs` et `license.mjs` est repris, ces deux scripts et leurs tests Node sont supprimés. Le hook ne lit aucune métadonnée de document Compound : bibliothèque standard seule, sans le package `frontmatter`.
 
-Le comportement ne change pas, seul le langage change. Le hook ne lit aucune métadonnée de document Compound : il retire l'en-tête `---` de `skills/compound-routine/SKILL.md` en gardant son retrait de lignes, sans le package `go/internal/frontmatter`. Bibliothèque standard seule.
+## Delivered
 
-## Hook SessionStart
+### Requirements
 
-Reprise à l'identique de `session-start.mjs` et `license.mjs` :
+- R-FRONTHOOK-01 : `hooks/hooks.json` holds one `SessionStart` handler, matcher `startup|clear|compact`, in exec form: `command` `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound`, `args` `["hook"]`, `timeout` 10; no `node`, no shell.
+- R-FRONTHOOK-02 : `cmd/rb-compound` registers `hook`, a `cli.Command` that calls `hook.Run` with `os.LookupEnv`, `os.Executable` and `rand.Float64`.
+- R-FRONTHOOK-03 : `go/bin/` is rebuilt and committed with the hook; `go run ./cmd/build check` exits 0 at submit.
+- R-FRONTHOOK-21 : The plugin root is `CLAUDE_PLUGIN_ROOT` when set and non-empty, else three levels above the executable, symlinks resolved.
+- R-FRONTHOOK-22 : The context is the header line, then the body of `<root>/skills/compound-routine/SKILL.md` read as LF, header removed by the rules of §Boundaries, leading blank lines removed, every `${CLAUDE_PLUGIN_ROOT}` replaced by the root.
+- R-FRONTHOOK-23 : A context over 10000 runes is refused.
+- R-FRONTHOOK-24 : Stdout carries one JSON line ended by LF, UTF-8 without BOM, `systemMessage` only when a reminder is drawn, HTML characters unescaped.
+- R-FRONTHOOK-41 : Stdin is read after the context is built, never when it is a terminal; an unreadable stdin reads as empty.
+- R-FRONTHOOK-42 : The reminder shows only for source `startup`, an interactive session, an absent or refused license, and a draw below 1/40.
+- R-FRONTHOOK-43 : A session is non-interactive when `CLAUDE_CODE_ENTRYPOINT` starts with `sdk-` or `CI` is set to anything but `0` or `false`, case ignored.
+- R-FRONTHOOK-44 : The license number is normalised with the JavaScript `\s` set and `Pd`, upper-cased, then refused for the first failing reason among prefix, length, character, check; unset or empty is absent.
+- R-FRONTHOOK-45 : The reminder texts are those of `license.mjs`, byte for byte; the license number is never printed.
+- R-FRONTHOOK-46 : An error or a panic on the reminder path gives no `systemMessage` and changes neither the exit code, nor stderr, nor `hookSpecificOutput`.
+- R-FRONTHOOK-61 : An unreadable `SKILL.md`, an unclosed header, a context over the cap or an unknown plugin folder writes one line `rb-compound hook: <reason>` on stderr, nothing on stdout, exit 1; the reasons of §Boundaries name the file or the count.
+- R-FRONTHOOK-81 : `hooks/session-start.mjs`, `hooks/license.mjs` and the three tests that run them are deleted: `license-key/tests/licensekey.test.mjs`, `license-key/tests/licensekey-sweep.test.sh`, `session-hook/tests/sessionhook-sweep.test.sh`, under `features/__done/compound-plugins-epic/`. The `plugin-publish` and `plugin-rollout` sweeps, which only read a path, stay.
+- R-FRONTHOOK-82 : README, `rb-compound.archi.md`, `go/README.md`, `go/go.archi.md` and the designs `session-hook` and `license-key` no longer cite the two scripts; other delivered documents stay as they are.
 
-- Le contexte : la ligne d'en-tête « rb-compound:compound-routine is loaded below… », puis le corps de `SKILL.md` sans son en-tête, `${CLAUDE_PLUGIN_ROOT}` remplacé par la racine du plugin ; plafond de 10000 caractères Unicode (runes), pas des unités UTF-16.
-- La sortie : un JSON `hookSpecificOutput` (`hookEventName`, `additionalContext`) sur stdout, avec `systemMessage` quand un rappel est tiré. UTF-8 sans BOM, fins de ligne LF.
-- Le rappel de licence : seulement quand la source du démarrage (lue sur stdin) est `startup`, la session est interactive, la licence est absente ou refusée, et un tirage à 1 chance sur 40 réussit. Une licence valide ne rappelle jamais. Le numéro vient de l'option du plugin (`CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`) et n'est jamais imprimé, seule la raison du refus l'est. Le texte du rappel est repris à l'octet près.
-- Une erreur écrit un message sur stderr et sort avec le code 1, rien sur stdout ; le rappel de licence ne la provoque jamais.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FRONTHOOK-1 : Given une session qui démarre (`startup`, `clear` ou `compact`) sur un PC sans Node ni shell dans le chemin, When `hooks.json` lance le hook, Then c'est `go/bin/rb-compound hook` en forme exec et le contexte de session est celui de la version Node, comparé sur le JSON parsé et non sur les octets
 - AC-FRONTHOOK-2 : Given `compound-routine` dont l'en-tête YAML est suivi d'un corps, When le hook construit le contexte, Then l'en-tête est retiré, `${CLAUDE_PLUGIN_ROOT}` est remplacé, et un contexte de plus de 10000 caractères est refusé avec un message qui le dit
@@ -55,15 +65,20 @@ Client code: `hooks/hooks.json`.
 
 Le package `internal/hook` porte le contexte et la lecture de la licence ; le hook en est le seul client, la licence n'a pas de package propre. Cette story ne change pas les autres APIs de `go` : `internal/hook` n'est appelé que par la sous-commande.
 
+## Decisions
+
+- 2026-11-28 — Un seul handler pour tous les OS ; si la vérification sur un PC Windows échoue, la story est rouverte par `storyman update`. Why: `hooks.json` ne sélectionne pas par OS, un second handler échouerait sur les autres OS.
+- 2026-11-28 — `CLAUDE_PLUGIN_ROOT` défini et non vide fixe la racine du plugin, sinon elle est déduite de l'exécutable. Why: Node lit à côté du script, les deux coïncident au lancement par Claude Code.
+
 ## Documentation updates
 
-- change §Compatibility (Node 20.11+) et la description du hook dans README.md — why: le hook n'a plus besoin de Node, bulker reste à réécrire
-- change `go/README.md` et `go/go.archi.md` (sous-commande `hook`, package `internal/hook`, client code `hooks/hooks.json`) — why: première sous-commande vivante appelée par un hook
-- change la section hooks de `rb-compound.archi.md` — why: le hook n'est plus `session-start.mjs`
-- change les designs `session-hook` et `license-key` — why: ils citent les scripts Node supprimés
+- changed la description du hook et §Compatibility dans README.md
+- changed `go/README.md` (package `internal/hook`)
+- changed `go/go.archi.md` (sous-commande `hook`, package `internal/hook`)
+- changed `rb-compound.archi.md` et créé `hooks/hooks.archi.md`
+- change les designs `session-hook` et `license-key` — why: ils citent les scripts Node supprimés (AC-FRONTHOOK-5, R-FRONTHOOK-82)
 
 ## Dependencies
 
-- Dep 1 : `frontmatter-go` (landed) : exécutable, entrées par OS et reconstruction des binaires commités (`go run ./cmd/build build`, puis `check`).
-- Dep 2 : aucune dépendance au package `frontmatter` ; le B4 se lance en parallèle de `frontmatter-migrate` et `frontmatter-bulker`.
-- Dep 3 : la vérification Windows du chemin de commande est faite sur un PC avant la livraison ; seul macOS est testé ici. Une vérification en échec rouvre la story par `storyman update`.
+- Dep 1 : `frontmatter-go` (landed) — lifted
+- Dep 3 : la vérification Windows du chemin de commande reste à faire sur un PC ; seul macOS est testé ici.

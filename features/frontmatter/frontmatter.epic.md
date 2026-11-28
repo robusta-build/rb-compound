@@ -48,7 +48,7 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 - `frontmatter-go` : fondation Go, module unique `go/`, exécutable à sous-commandes, binaires dans `go/bin/` par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (landed)
 - `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` livré par `frontmatter-migrate` (landed)
 - `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` (landed)
-- `frontmatter-hook` : le hook `SessionStart` réécrit en Go (à faire)
+- `frontmatter-hook` : le hook `SessionStart` réécrit en Go (landed)
 - `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (à faire)
 - `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (à faire)
 - `frontmatter-dogfood` : migration des `features/` de rb-compound (à faire)
@@ -93,13 +93,13 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
 - 2026-11-28 — `frontmatter-go` : la fondation Go est livrée et validée (module `go/`, cinq binaires par plateforme et entrées de lancement `go/bin/rb-compound` et `go/bin/rb-compound.exe` commités, sous-commande `version`, construction `go run ./cmd/build build`, contrôle `go run ./cmd/build check` lancé à la main au submit quand les commits touchent `go/`), documentée dans `go/README.md` et `go/go.archi.md` (commit 8229f13).
 - 2026-11-28 — `frontmatter-parser` : le package `go/internal/frontmatter` est livré et validé (lecture stricte sur `go.yaml.in/yaml/v3` puis réparation ligne à ligne rapportée, écriture, valeur structurée en erreur nommant la ligne) avec la sous-commande `frontmatter` (usage seul) (commit a2c99ff). Le skill `rb-compound:frontmatter` (R-FRONTPARSER-82, AC-FRONTPARSER-6) est livré par `frontmatter-migrate`.
 - 2026-11-28 — `frontmatter-migrate` : `frontmatter migrate` et `frontmatter check` sont livrés et validés (migration des marqueurs gras vers le frontmatter, contrôle contre le schéma), avec le skill `rb-compound:frontmatter` laissé par `frontmatter-parser` (R-FRONTPARSER-82, AC-FRONTPARSER-6) ; README §Skills et `rb-compound.archi.md` à jour (commit 27767bf).
+- 2026-11-28 — `frontmatter-hook` : le hook `SessionStart` tourne dans l'exécutable Go (`go/bin/rb-compound hook`), livré et validé ; `hooks/session-start.mjs` et `hooks/license.mjs` sont supprimés (commit d98f339). Contrôle du chemin sous Windows à faire sur un PC.
 
 ## À faire
 
 * Batch B3 — livré : `frontmatter-parser` (package et sous-commande, commit a2c99ff) et son skill `rb-compound:frontmatter`, livré par `frontmatter-migrate` (commit 27767bf)
 
-* Batch B4 — débloqué par le package de frontmatter-parser (livré) ; `frontmatter-migrate` livré
-    - `frontmatter-hook` — story à écrire
+* Batch B4 — débloqué par le package de frontmatter-parser (livré) ; `frontmatter-migrate` livré ; `frontmatter-hook` livré (commit d98f339)
     - `frontmatter-bulker` — story à écrire
 
 * Batch B5 — bloqué par B4
@@ -109,6 +109,7 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
     - `frontmatter-dogfood` — story à écrire
 
 * Hors batch
+    - Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
     - Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
 
 ## Décisions structurantes

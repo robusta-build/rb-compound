@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** frontmatter-hook
 **Infix:** FRONTHOOK
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit d98f339)
 **Sources:** [story](./frontmatter-hook.story.md), [brainstorm](./frontmatter-hook.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)
 
 ## Goal
