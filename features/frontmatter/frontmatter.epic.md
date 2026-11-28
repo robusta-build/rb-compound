@@ -45,7 +45,7 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 ## Stories de l'epic
 
 - `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (landed)
-- `frontmatter-go` : fondation Go, module unique `go/`, exécutable à sous-commandes, binaires dans `go/bin/` par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (à faire)
+- `frontmatter-go` : fondation Go, module unique `go/`, exécutable à sous-commandes, binaires dans `go/bin/` par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (landed)
 - `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` (à faire)
 - `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris (à faire)
 - `frontmatter-hook` : le hook `SessionStart` réécrit en Go (à faire)
@@ -90,13 +90,11 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
 ## Fait
 
 - 2026-11-28 — `frontmatter-schema` : le schéma du frontmatter est livré et validé (14 clés, matrice par type de document, table marqueur gras vers clé, statut composite décomposé, `check` et ses codes de sortie), documenté dans `skills/compound-routine/references/frontmatter.md` (commit 1d43c0c).
+- 2026-11-28 — `frontmatter-go` : la fondation Go est livrée et validée (module `go/`, cinq binaires par plateforme et entrées de lancement `go/bin/rb-compound` et `go/bin/rb-compound.exe` commités, sous-commande `version`, construction `go run ./cmd/build build`, contrôle `go run ./cmd/build check` lancé à la main au submit quand les commits touchent `go/`), documentée dans `go/README.md` et `go/go.archi.md` (commit 8229f13).
 
 ## À faire
 
-* Batch B2 — fondation (B1 livré : `frontmatter-schema`)
-    - `frontmatter-go` — story à écrire
-
-* Batch B3 — bloqué par frontmatter-go
+* Batch B3 — débloqué par frontmatter-go (B1 et B2 livrés)
     - `frontmatter-parser` — story à écrire
 
 * Batch B4 — bloqué par frontmatter-parser
@@ -131,6 +129,7 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
 - 2026-11-28 — Le YAML mal formé doit être lu, tolérance comprise. Le choix de la bibliothèque revient à la story `frontmatter-parser` ; fait connu : `gopkg.in/yaml.v3` n'est plus maintenue depuis avril 2025, reprise par l'organisation YAML sous `go.yaml.in/yaml/v3`. Piste pour la story : lecture stricte d'abord, puis repli ligne à ligne `key: value` qui répare aussi `key:value` et rapporte chaque ligne réparée. Pourquoi : les documents écrits à la main portent des erreurs de frappe.
 - 2026-11-28 — La fondation Go (module, binaires par plateforme commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills) précède le parser ; le port du hook et celui de bulker rejoignent l'épique, et `frontmatter-bulker` devient la réécriture Go de bulker lisant le frontmatter. Pourquoi : tout programme du plugin en dépend. À noter côté harnais : README §Compatibility (Node 20.11+), README §bulker et la contrainte « Node 20.11+, un script lit du JSON, pas du YAML » deviennent faux une fois livré.
 - 2026-11-28 — Un seul module Go dans `go/` à la racine du plugin, un seul exécutable à sous-commandes (`hook`, `bulker`, `frontmatter`) ; le package `frontmatter` vit dans `go/internal/frontmatter`, les binaires dans `go/bin/`. Pourquoi : un `bin/` à la racine est refusé par claude.ai et Cowork. Remplace la décision « Sources dans `frontmatter/` à la racine ». Source : `frontmatter-go` (Gap-GOFOUNDATION-7).
+- 2026-11-28 — Sur macOS et Linux l'entrée est un script `/bin/sh`, sous Windows un lanceur `.exe` Go ; les binaires par plateforme sont commités avec `fingerprint.txt`, et `go run ./cmd/build check` (0 synchronisé, 3 écart) se lance à la main au submit d'une story dont les commits touchent `go/`. Pourquoi : `hooks.json` ne sélectionne pas par OS, et un Mach-O et un ELF ne partagent pas un chemin. Source : `frontmatter-go`.
 
 - 2026-11-28 — Le frontmatter porte 14 clés ; chaque valeur est un scalaire lu comme texte, quoi que le YAML résolve (sha, date, branche `no` ou `2026` reviennent à l'identique). `LANDED` et `READY` restent valides sur une story comme legacy ; une réouverture en `ACTIVE` retire `statusDate`, `commit` et `branch`. Pourquoi : un sha `1e10234` ou une branche `null` ne doivent pas changer de type. Précise la décision du 2026-11-28 sur les valeurs typées (chaîne, nombre, booléen) : seul le texte est lu pour l'instant. Source : `frontmatter-schema`.
 

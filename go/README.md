@@ -1,0 +1,44 @@
+# Go sources
+
+The plugin executable `rb-compound`, written in Go. Module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo.
+
+## Sources
+
+- `cmd/rb-compound/`: the executable. Subcommand `version` prints `rb-compound <os>/<arch> <sources prefix>` and exits 0.
+- `cmd/launch/`: the Windows entry, `rb-compound.exe`. It starts the executable of the declared architecture next to itself.
+- `cmd/launch/rb-compound.sh`: the macOS and Linux entry, a `/bin/sh` script. It starts the executable of `uname` architecture.
+- `cmd/build/`: build tooling, `build` and `check`. Maintainer only, nothing calls it at run time.
+- `internal/cli/`: subcommand dispatch.
+- `internal/platform/`: the five platforms, and the choice of one from an OS and an architecture.
+
+## Binaries
+
+`go/bin/`, committed:
+
+- `rb-compound-darwin-amd64`, `rb-compound-darwin-arm64`, `rb-compound-linux-amd64`, `rb-compound-windows-amd64.exe`, `rb-compound-windows-arm64.exe`: the five executables.
+- `rb-compound`: the macOS and Linux entry, a copy of `cmd/launch/rb-compound.sh`. It needs the execute permission.
+- `rb-compound.exe`: the Windows entry.
+- `fingerprint.txt`: the fingerprint of the sources and the hash of each file of `bin/`.
+
+## Build
+
+Needs Go. From `go/`:
+
+```
+go run ./cmd/build build
+go run ./cmd/build check
+```
+
+- `build` compiles the five executables with `CGO_ENABLED=0`, `-trimpath` and stripped symbols, then writes `fingerprint.txt` last.
+- `check` recomputes the fingerprint of the working-tree sources and compares it with the one in `fingerprint.txt` at HEAD. It exits 0 when they match.
+
+Rebuild and commit `bin/` only when the sources change.
+
+## Launch
+
+From the plugin folder, without a shell:
+
+- macOS and Linux: `go/bin/rb-compound <subcommand>`.
+- Windows: `go/bin/rb-compound.exe <subcommand>`.
+
+The executable is not signed. A Windows policy that blocks unsigned `.exe` files blocks these launchers too.

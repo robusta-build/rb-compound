@@ -1,11 +1,15 @@
 # Architecture: rb-compound
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-11-28
 **Kind:** app
+
+## Children
+
+- [go](go/go.archi.md)
 
 ## Overview
 
-`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the command `/rb-compound:start`, the `SessionStart` hook of package `hooks`, the optional `license_number` option, and the module `bulker`, the sources of the command bundled in `skills/bulkman-method/scripts/`.
+`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the command `/rb-compound:start`, the `SessionStart` hook of package `hooks`, the optional `license_number` option, the module `bulker`, the sources of the command bundled in `skills/bulkman-method/scripts/`, and the module `go`, the Go sources and the committed binaries of the executable `rb-compound`, not yet called by the plugin.
 
 ## Apps, modules, packages
 
@@ -37,6 +41,7 @@
 - package `relevant-oq` — sorts a doubt into `ask`, `decide` or nothing before it is written
 - package `schematic` — ASCII schematics in markdown, 80 columns, patterns in `references/patterns.md`
 - module `bulker` (`bulker/`, entry `src/index.ts`, command `src/bin.ts`) — sources and tests of the bulk round trip command; nothing reads `bulker/` at run time
+- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rb-compound`, its build tooling and its binaries in `go/bin/`; subcommand `version` only
 
 ## Diagram
 

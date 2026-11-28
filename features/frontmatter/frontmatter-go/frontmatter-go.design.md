@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** frontmatter-go
 **Infix:** GOFOUNDATION
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 8229f13)
 **Sources:** [story](./frontmatter-go.story.md), [brainstorm](./frontmatter-go.brainstorm.md), [epic](../frontmatter.epic.md)
 
 ## Goal
