@@ -1,10 +1,13 @@
-// Package harness holds the vocabulary of the ATW harness: the stop motives and the decision register reader.
+// Package harness holds the ATW harness: the stop motives, the decision register reader and the state file `.harness-state.json`.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
 //
 // Design: ./features/harness/decision-register/decision-register.design.md
 // Requirements: R-DECISIONREG-41, R-DECISIONREG-42, R-DECISIONREG-43, R-DECISIONREG-44, R-DECISIONREG-45, R-DECISIONREG-46, R-DECISIONREG-63
+//
+// Design: ./features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Requirements: R-ATWSTATEFILE-01, R-ATWSTATEFILE-02, R-ATWSTATEFILE-03, R-ATWSTATEFILE-04, R-ATWSTATEFILE-05, R-ATWSTATEFILE-06, R-ATWSTATEFILE-07, R-ATWSTATEFILE-21, R-ATWSTATEFILE-22, R-ATWSTATEFILE-23, R-ATWSTATEFILE-24, R-ATWSTATEFILE-25, R-ATWSTATEFILE-26, R-ATWSTATEFILE-27, R-ATWSTATEFILE-41, R-ATWSTATEFILE-42, R-ATWSTATEFILE-43, R-ATWSTATEFILE-44, R-ATWSTATEFILE-45, R-ATWSTATEFILE-46
 package harness
 
 import (

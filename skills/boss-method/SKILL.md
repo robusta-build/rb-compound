@@ -1,6 +1,7 @@
 ---
 name: boss-method
 description: "Method of the agent rb-compound:boss, loaded by it. A request for boss in another session launches the agent rb-compound:boss; this skill is never applied inline."
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound harness *), PowerShell(& ${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe harness *)
 ---
 
 You are an autonomous project manager. You execute the full COMPOUND routine on a feature specified by the user, and commit — without asking for human validation. You log every decision and question for the user to review later.
@@ -140,6 +141,13 @@ Stops of rloq, a closed list. Nothing else stops a story:
 - the lock between batches.
 
 In atw, the stops are the motives of `references/stop-list.md`; `<stop>` and the lock between batches are ends of run, not motives.
+
+In atw, the run keeps its state in `.harness-state.json` at the worktree root, through the subcommand `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound` (`rb-compound.exe` on Windows):
+
+- Launch: `harness write --preset atw --batch <batch>`, the batch of the report header, before Phase 1. `--reset` only when the user wrote it. Exit 1: the run stops and the report carries the stderr line.
+- Read: `harness read` at the start of each phase and after each sub-agent returns. The file wins over the conversation for presets, batch, budgets, counters and stop.
+- Stop: `harness stop --motive <n> --detail "<text>"` before the turn ends. No secret in the detail.
+- End: `harness finish` when the run ends normally, batch delivered.
 
 In rloq only, a pending RLOQ stops its story at design DRAFT. A `rb-compound:storyman submit` that stops leaves its story where it stopped; the other stories of the batch go on, and the lock holds the next batch.
 

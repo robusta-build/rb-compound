@@ -1,0 +1,292 @@
+package harness
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+)
+
+const excludeLine = "/" + StateFile + "*"
+
+type LaunchOutcome string
+
+const (
+	Fresh    LaunchOutcome = "fresh"
+	Resumed  LaunchOutcome = "resumed"
+	Reset    LaunchOutcome = "reset"
+	Replaced LaunchOutcome = "replaced"
+)
+
+type Launch struct {
+	Outcome  LaunchOutcome
+	OldBatch string // set for Replaced
+}
+
+// StateStore reads and writes the state file of one worktree.
+type StateStore interface {
+	// Read returns the state with defaults filled; ErrAbsent, or a *FieldError for an invalid file.
+	Read() (State, error)
+	// Launch creates, resumes or replaces the state and adds the git exclusion.
+	Launch(preset Preset, batch string, reset bool) (Launch, error)
+	// Stop records a stop; a *FieldError for motive or detail leaves the file unchanged.
+	Stop(stop Stop) error
+	// Finish sets the end marker.
+	Finish() error
+	// Bump counts one more use of a counter and returns the remaining count; ErrBudgetExhausted leaves it unchanged.
+	Bump(counter Counter) (remaining int, err error)
+	// Update is the locked read-modify-write the other methods use.
+	Update(change func(*State) error) error
+}
+
+type store struct {
+	root         string
+	lockWait     time.Duration
+	lockStale    time.Duration
+	beforeRename func() error
+}
+
+// Open resolves the worktree root of dir with git; ErrNotRepository outside a repository.
+func Open(dir string) (StateStore, error) {
+	out, err := runGit(dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
+	}
+	return &store{root: filepath.FromSlash(out), lockWait: 2 * time.Second, lockStale: 10 * time.Second}, nil
+}
+
+func runGit(dir string, args ...string) (string, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	return strings.TrimRight(string(out), "\r\n"), err
+}
+
+func (s *store) path() string { return filepath.Join(s.root, StateFile) }
+
+func (s *store) Read() (State, error) {
+	data, err := os.ReadFile(s.path())
+	if errors.Is(err, os.ErrNotExist) {
+		return State{}, ErrAbsent
+	}
+	if err != nil {
+		return State{}, err
+	}
+	return decodeState(data)
+}
+
+func (s *store) Update(change func(*State) error) error {
+	return s.locked(func() error {
+		st, err := s.Read()
+		if err != nil {
+			return err
+		}
+		return s.apply(st, change)
+	})
+}
+
+func (s *store) apply(st State, change func(*State) error) error {
+	if err := change(&st); err != nil {
+		return err
+	}
+	if err := validate(st); err != nil {
+		return err
+	}
+	return s.write(st)
+}
+
+func (s *store) Launch(preset Preset, batch string, reset bool) (Launch, error) {
+	if err := s.excludeFromGit(); err != nil {
+		return Launch{}, err
+	}
+	var result Launch
+	var spent error
+	err := s.locked(func() error {
+		old, readErr := s.Read()
+		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !reset {
+			return readErr
+		}
+		absent := readErr != nil
+		switch {
+		case reset:
+			result = Launch{Outcome: Reset}
+		case absent:
+			result = Launch{Outcome: Fresh}
+		case old.Batch != batch:
+			result = Launch{Outcome: Replaced, OldBatch: old.Batch}
+		default:
+			result = Launch{Outcome: Resumed}
+		}
+		if result.Outcome != Resumed {
+			return s.write(newState(preset, batch))
+		}
+		old.Stop, old.Finished = nil, false
+		if list := spentList(old); list != "" {
+			spent = fmt.Errorf("%w: %s; relaunch with --reset", ErrBudgetExhausted, list)
+			old.Stop = &Stop{Motive: EscalationBudgetExhausted, Detail: spent.Error()}
+		}
+		return s.write(old)
+	})
+	if err != nil {
+		return Launch{}, err
+	}
+	return result, spent
+}
+
+func spentList(st State) string {
+	var parts []string
+	for _, c := range st.Spent() {
+		n, b, _ := st.counter(c)
+		parts = append(parts, fmt.Sprintf("%s %d/%d", c, n, b))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func (s *store) Stop(stop Stop) error {
+	return s.Update(func(st *State) error { st.Stop = &stop; return nil })
+}
+
+func (s *store) Finish() error {
+	return s.Update(func(st *State) error { st.Finished = true; return nil })
+}
+
+func (s *store) Bump(counter Counter) (int, error) {
+	remaining := 0
+	err := s.Update(func(st *State) error {
+		n, budget, ok := st.counter(counter)
+		if !ok {
+			return &FieldError{"counter", fmt.Sprintf("unknown counter %q", counter)}
+		}
+		if n >= budget {
+			return fmt.Errorf("%w: %s %d/%d", ErrBudgetExhausted, counter, n, budget)
+		}
+		st.setCounter(counter, n+1)
+		remaining = budget - n - 1
+		return nil
+	})
+	return remaining, err
+}
+
+func (s *store) locked(fn func() error) error {
+	lock := s.path() + ".lock"
+	if err := s.acquire(lock); err != nil {
+		return err
+	}
+	defer os.Remove(lock)
+	return fn()
+}
+
+func (s *store) acquire(lock string) error {
+	deadline := time.Now().Add(s.lockWait)
+	for {
+		f, err := os.OpenFile(lock, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		if err == nil {
+			fmt.Fprintf(f, "%d %s\n", os.Getpid(), time.Now().UTC().Format(time.RFC3339))
+			return f.Close()
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		if info, statErr := os.Stat(lock); statErr == nil && time.Since(info.ModTime()) > s.lockStale {
+			_ = os.Remove(lock)
+			continue
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("%w: %s", ErrLocked, lock)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+func (s *store) write(st State) error {
+	tmp := s.path() + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(encodeState(st))
+	if err == nil {
+		err = f.Sync()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil && s.beforeRename != nil {
+		err = s.beforeRename()
+	}
+	if err == nil {
+		err = s.rename(tmp)
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	syncDir(s.root)
+	return nil
+}
+
+// rename retries on Windows, where a reader holding the target open makes it fail.
+func (s *store) rename(tmp string) error {
+	attempts := 1
+	if runtime.GOOS == "windows" {
+		attempts = 20
+	}
+	var err error
+	for i := 0; i < attempts; i++ {
+		if err = os.Rename(tmp, s.path()); err == nil {
+			return nil
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	return err
+}
+
+func syncDir(dir string) {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		_ = d.Close()
+	}
+}
+
+func (s *store) excludeFromGit() error {
+	out, err := runGit(s.root, "rev-parse", "--git-path", "info/exclude")
+	if err != nil {
+		return fmt.Errorf("exclude file: %w", err)
+	}
+	path := filepath.FromSlash(out)
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(s.root, path)
+	}
+	existing, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	for _, line := range strings.Split(string(existing), "\n") {
+		if strings.TrimSpace(line) == excludeLine {
+			return nil
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	text := excludeLine + "\n"
+	if len(existing) > 0 && !strings.HasSuffix(string(existing), "\n") {
+		text = "\n" + text
+	}
+	_, err = f.WriteString(text)
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	return err
+}

@@ -1,4 +1,4 @@
-// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter`, `hook` and `bulker`.
+// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker` and `harness`.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -14,6 +14,9 @@
 //
 // Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
 // Requirements: R-FRONTBULKER-01
+//
+// Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Requirements: R-ATWSTATEFILE-61
 package main
 
 import (
@@ -43,7 +46,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 }
 
 func commands() []cli.Command {
-	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}}
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}, harnessCommand{}}
 }
 
 func main() {

@@ -1,0 +1,215 @@
+// Subcommand `harness` — writes, reads and updates `.harness-state.json` through internal/harness.
+//
+// Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/harness"
+)
+
+const (
+	exitUsage         = 1
+	exitNotRepository = 2
+	exitAbsent        = 3
+	exitWriteFailure  = 4
+)
+
+// harnessCommand is the subcommand `harness`; an empty Cwd reads the working directory.
+type harnessCommand struct{ Cwd string }
+
+func (harnessCommand) Name() string { return "harness" }
+
+func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
+	if len(args) == 0 {
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump")
+	}
+	rest := args[1:]
+	switch args[0] {
+	case "write":
+		return c.write(rest, stdio)
+	case "stop":
+		return c.stop(rest, stdio)
+	case "finish":
+		return c.finish(rest, stdio)
+	case "read":
+		return c.read(rest, stdio)
+	case "bump":
+		return c.bump(rest, stdio)
+	}
+	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
+}
+
+func harnessFail(stdio cli.Stdio, code int, message string) int {
+	message = strings.Join(strings.Fields(message), " ")
+	fmt.Fprintf(stdio.Err, "rb-compound harness: %s\n", message)
+	return code
+}
+
+// harnessFailure maps a library error to its exit code; notRepositoryCode is 3 for read and 2 elsewhere.
+func harnessFailure(stdio cli.Stdio, err error, notRepositoryCode int) int {
+	var field *harness.FieldError
+	switch {
+	case errors.Is(err, harness.ErrNotRepository):
+		return harnessFail(stdio, notRepositoryCode, err.Error())
+	case errors.Is(err, harness.ErrAbsent):
+		return harnessFail(stdio, exitAbsent, "no state file: run harness write first")
+	case errors.As(err, &field), errors.Is(err, harness.ErrBudgetExhausted):
+		return harnessFail(stdio, exitUsage, err.Error())
+	}
+	return harnessFail(stdio, exitWriteFailure, err.Error())
+}
+
+func (c harnessCommand) open(stdio cli.Stdio, notRepositoryCode int) (harness.StateStore, int) {
+	dir := c.Cwd
+	if dir == "" {
+		dir, _ = os.Getwd()
+	}
+	store, err := harness.Open(dir)
+	if err != nil {
+		return nil, harnessFailure(stdio, err, notRepositoryCode)
+	}
+	return store, 0
+}
+
+// flags reads `--name value` and `--name=value` pairs, plus the bare names in switches.
+func flags(args []string, valued []string, switches []string) (map[string]string, error) {
+	out := map[string]string{}
+	for i := 0; i < len(args); i++ {
+		name, value, hasValue := strings.Cut(args[i], "=")
+		switch {
+		case contains(switches, name) && !hasValue:
+			out[name] = "true"
+		case contains(valued, name):
+			if !hasValue {
+				if i+1 >= len(args) {
+					return nil, fmt.Errorf("missing value for %s", name)
+				}
+				i++
+				value = args[i]
+			}
+			out[name] = value
+		default:
+			return nil, fmt.Errorf("unknown argument %q", args[i])
+		}
+	}
+	return out, nil
+}
+
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--preset", "--batch"}, []string{"--reset"})
+	if err != nil {
+		return harnessFail(stdio, exitUsage, err.Error())
+	}
+	preset := harness.Preset(f["--preset"])
+	switch {
+	case f["--preset"] == "":
+		return harnessFail(stdio, exitUsage, "missing --preset atw|pmf")
+	case preset != harness.ATW && preset != harness.PMF:
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("--preset must be atw or pmf, got %q", f["--preset"]))
+	case strings.TrimSpace(f["--batch"]) == "":
+		return harnessFail(stdio, exitUsage, "missing --batch <batch>")
+	}
+	store, code := c.open(stdio, exitNotRepository)
+	if store == nil {
+		return code
+	}
+	launch, err := store.Launch(preset, f["--batch"], f["--reset"] == "true")
+	if err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	line := string(launch.Outcome) + " " + f["--batch"]
+	if launch.Outcome == harness.Replaced {
+		line = fmt.Sprintf("replaced %s by %s", launch.OldBatch, f["--batch"])
+	}
+	fmt.Fprintln(stdio.Out, line)
+	return 0
+}
+
+func (c harnessCommand) stop(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--motive", "--detail"}, nil)
+	if err != nil {
+		return harnessFail(stdio, exitUsage, err.Error())
+	}
+	motive, err := harness.Parse(f["--motive"])
+	if err != nil {
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("stop.motive: must be one digit from 1 to 7, got %q", f["--motive"]))
+	}
+	if strings.TrimSpace(f["--detail"]) == "" {
+		return harnessFail(stdio, exitUsage, "stop.detail: must not be empty")
+	}
+	store, code := c.open(stdio, exitNotRepository)
+	if store == nil {
+		return code
+	}
+	if err := store.Stop(harness.Stop{Motive: motive, Detail: f["--detail"]}); err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	return 0
+}
+
+func (c harnessCommand) finish(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 {
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	}
+	store, code := c.open(stdio, exitNotRepository)
+	if store == nil {
+		return code
+	}
+	if err := store.Finish(); err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	return 0
+}
+
+func (c harnessCommand) read(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 {
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	}
+	store, code := c.open(stdio, exitAbsent)
+	if store == nil {
+		return code
+	}
+	state, err := store.Read()
+	if err != nil {
+		return harnessFailure(stdio, err, exitAbsent)
+	}
+	out, _ := json.MarshalIndent(state, "", "  ")
+	fmt.Fprintf(stdio.Out, "%s\n", out)
+	return 0
+}
+
+func (c harnessCommand) bump(args []string, stdio cli.Stdio) int {
+	switch {
+	case len(args) != 1:
+		return harnessFail(stdio, exitUsage, "usage: harness bump hookRelaunches")
+	case args[0] != string(harness.HookRelaunches):
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("counter %q: only hookRelaunches is bumped here", args[0]))
+	}
+	store, code := c.open(stdio, exitNotRepository)
+	if store == nil {
+		return code
+	}
+	remaining, err := store.Bump(harness.HookRelaunches)
+	if err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	fmt.Fprintln(stdio.Out, remaining)
+	return 0
+}
