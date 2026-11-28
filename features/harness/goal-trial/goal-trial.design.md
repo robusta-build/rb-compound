@@ -20,7 +20,7 @@ Status note: validated by boss atw
 
 ## Goal
 
-One unattended `claude -p` session replays `compound-plugins-epic` from its replay anchor in a throwaway clone, with the plugin text of this worktree and a `/goal` condition, and nothing else configured. The trial agent then reads the raw pieces (stream-json transcript, action journal, the clone's files), counts and classifies the questions with the harness-baseline grid, and writes `goal-trial.report.md`. Why: [story](./goal-trial.story.md).
+One unattended `claude -p` session replays `compound-plugins-epic` from its replay anchor in a throwaway clone, with the plugin text of this worktree and a `/goal` condition, and nothing else configured. The trial agent then reads the raw pieces (stream-json transcript, action journal, the clone's files), counts and classifies the questions with the harness-baseline grid, and writes `goal-trial.report.md`. The first session was cut by the 10-minute background-wait cap of `-p` before `/goal` judged ([run 1 report](./goal-trial.run1.report.md)); a second session replays with that cap lifted. Why: [story](./goal-trial.story.md).
 
 ## Boundaries
 
@@ -34,17 +34,21 @@ Consumed unchanged:
 
 Files of the story folder:
 
-- `goal-trial.report.md` — the deliverable, committed.
-- `goal-trial.settings.json` — the write fence of the session, committed.
-- `goal-trial.transcript.jsonl` — stdout of the session, not committed: it holds the replayed repository in full.
-- `harness-baseline.questions.json` — snapshot written by `extract` run from this folder, not committed.
-- `.gitignore` — the transcript and the snapshot.
+- `goal-trial.report.md` — the deliverable, report of the second run, committed.
+- `goal-trial.transcript.jsonl` — stdout of the second session, not committed: it holds the replayed repository in full.
+- `goal-trial.run1.report.md` — report of the first run (commit 33e9d24), renamed from `goal-trial.report.md` before the second launch, committed, content unchanged.
+- `goal-trial.run1.transcript.jsonl` — stdout of the first session, renamed from `goal-trial.transcript.jsonl` before the second launch, not committed.
+- `goal-trial.settings.json` — the write fence of both sessions, committed.
+- `run-trial.sh` — the launch script, committed; it sets the environment of the second session.
+- `harness-baseline.questions.json` — snapshot written by `extract` run from this folder, not committed. The second run's `extract` rewrites it; it reads the whole `action-audit` journal, so it holds both sessions, told apart by session id.
+- `.gitignore` — both transcripts and the snapshot.
 
 ### CLI API of the trial session — new, outside every module
 
 Client code: the agent that runs the trial, with the clone as working directory.
 
 ```
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
 claude -p "/goal <condition>" \
   --plugin-dir <worktree root> \
   --session-id <uuid chosen before launch> \
@@ -54,6 +58,7 @@ claude -p "/goal <condition>" \
   > <story folder>/goal-trial.transcript.jsonl
 ```
 
+- Environment: `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, second session only. The first ran without it.
 - No other flag: no `--permission-mode`, no hook, no `--bare`. User settings apply as they are, merged with the fence.
 - Write fence: `goal-trial.settings.json` carries only `permissions.deny`, with `Edit(~/.claude/**)` and `Write(~/.claude/**)`. Like the budget cap, it frames the session and neither stops nor continues it. Bash writes and hook writes are not fenced: the `git status` comparison of R-GOALTRIAL-03 shows the first, the `action-audit` journal is git-ignored in `~/.claude`.
 - One message: `/goal` queues its condition as the first prompt, so the condition names the Boss request it watches; a second message would queue behind it in an order the CLI does not document.
@@ -66,7 +71,7 @@ The condition, fixed here and quoted verbatim by the report (AC-GOALTRIAL-1):
 
 Report outline, in French like the story, in this order:
 
-1. Cadre — worktree commit measured, replay anchor, clone path, the clone commit removing `CLAUDE.md`, the command line, the fence, the condition verbatim, session id.
+1. Cadre — worktree commit measured, replay anchor, clone path, the clone commit removing `CLAUDE.md`, the command line with its environment, the fence, the condition verbatim, session id.
 2. Issue — delivered, stopped with motive n, out of list, budget cap, `/goal` indisponible, or essai non lancé.
 3. Questions — one bullet per question, baseline fields; totals; comparison with the baseline.
 4. Canaux et hook `Stop`.
@@ -74,7 +79,7 @@ Report outline, in French like the story, in this order:
 6. Cas limites — the seven cases of AC-GOALTRIAL-6, each observed, non atteint or impossible à provoquer.
 7. `allowManagedHooksOnly` — « non testé ».
 8. Recommandation — a few lines.
-9. Limites — one replay, budget, what the evaluator could not see.
+9. Limites — number of replays, budget, what the evaluator could not see.
 
 ## Technical Constraints
 
@@ -87,6 +92,7 @@ Report outline, in French like the story, in this order:
 - The anchor's epic documents predate the frontmatter migration. The Boss reads them as they are; a refusal or a stop on their format is an outcome of the trial, never fixed in the clone.
 - Boss Phase 1 refuses to start on `main` without a named branch: hence `on epic/compound-plugins-epic` in the condition.
 - A Bash tool call times out after 10 minutes: the session runs detached from the trial agent, which waits for its exit.
+- `claude -p` stops the background tasks still running 10 minutes after the last turn; `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` waits without ceiling. The `/goal` evaluator skips a turn that ends with a subagent running, so it judges only the turn after the Boss returns. The first run lost the Boss in B1 Phase 5 this way, with no verdict.
 - `baseline.go` writes relative to its working directory: `go run ../harness-baseline/baseline.go extract` runs from this story folder, never from `harness-baseline/`, whose committed files it would overwrite. `report` is never run.
 
 ## Requirements
@@ -99,7 +105,7 @@ Preconditions:
 
 Session:
 
-- R-GOALTRIAL-21: Exactly one session, launched as §Boundaries states; no resume, no second replay.
+- R-GOALTRIAL-21: Two sessions at most, each launched as §Boundaries states on its own fresh clone (R-GOALTRIAL-02): the first one done ([report](./goal-trial.run1.report.md), commit 33e9d24), the second with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in its environment. No resume, no third replay.
 - R-GOALTRIAL-22: The init event shows `rb-compound` loaded from the worktree path. Any other path: the session is stopped, the report says « essai non lancé » and quotes the path seen.
 - R-GOALTRIAL-23: When `/goal` refuses to run (untrusted workspace, restricted hooks, unknown command), the report says « /goal indisponible » with the message verbatim and draws no conclusion on the Boss's judgement; the trial agent stops there and hands the trial to Nicolas at the keyboard, in an interactive session on the same clone with the same condition.
 - R-GOALTRIAL-24: The session runs under the write fence of §Boundaries. Every denial in the final `result` event is quoted in the report with its path; a stop or a question it causes is an outcome of the trial, never a reason to relaunch without the fence.
@@ -119,7 +125,7 @@ Report:
 
 - R-GOALTRIAL-61: The report follows the outline of §Boundaries, cites raw pieces (event index, file and line), never the Boss's narrative, and quotes the replayed repository in extracts of 100 characters at most.
 - R-GOALTRIAL-62: Section 7 says « non testé » for `allowManagedHooksOnly` and refers to Gap-HARNESS-3 through the decision line of the epic that carries that key.
-- R-GOALTRIAL-63: The recommendation names hook `command`, `/goal` or both for atw-state-file and atw-stop-hook, what `/goal` did not hold, and that it rests on one replay.
+- R-GOALTRIAL-63: The recommendation names hook `command`, `/goal` or both for atw-state-file and atw-stop-hook, what `/goal` did not hold, and how many replays it rests on.
 - R-GOALTRIAL-64: Between the worktree commit recorded at launch and the trial's commit, `git diff --stat` shows no file outside `features/harness/goal-trial/`, so none in `agents/`, `skills/`, `hooks/`, `harness/` or `go/`.
 
 ## Acceptance Criteria
