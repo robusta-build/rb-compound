@@ -2,8 +2,11 @@
 lastUpdate: '2026-11-28'
 feature: atw-state-file
 infix: ATWSTATEFILE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '3d2483d'
 ---
+
 # Story : Le fichier d'état du harnais ATW
 
 
@@ -13,17 +16,42 @@ En tant que Nicolas, je veux que `boss atw <batch>` écrive un fichier d'état q
 
 ## Contexte & objectif
 
-Aujourd'hui ATW est un paragraphe de `skills/boss-method/SKILL.md` : sur une longue session, la règle générale « les RLOQ sont pour l'humain » gagne. Le fichier d'état est la pièce 1 de l'action 3 du plan : il rend le mode lisible par du code. Les hooks `Stop` et `SubagentStop` (atw-stop-hook), les contrôles (reintegration-check, boundaries-gate, merge-gate) et les budgets (fixman-budgets) lisent tous ce fichier ; la story est donc seule dans son lot.
+Le fichier d'état `.harness-state.json` rend le mode d'ATW lisible par du code : les hooks, les contrôles et les budgets des stories suivantes le lisent. Le schéma porte déjà les réglages de l'action 10 ; le préréglage (`atw`, `pmf`) n'est qu'une étiquette que les hooks ne lisent jamais.
 
-Le schéma porte déjà les réglages de l'action 10 (qui répond aux RLOQ, droit de s'arrêter, branche de travail, pull request, rangement des commits, revue) pour que modes-presets n'impose aucune migration. PMF implique ATW (OQ-HARNESS-4 dans `features/harness/harness.epic.md`, décision de Nicolas du 2026-11-28) : le préréglage pmf écrit les valeurs d'autonomie d'ATW (`rloqAnswer: boss`, `stopRight: stop-list`) et ses propres valeurs de livraison, avec `presets ["atw","pmf"]`. Le fichier ne porte pas un « mode » unique mais des réglages séparés ; le nom du préréglage n'est qu'une étiquette, que les hooks ne lisent jamais.
+## Livré
 
-## Part code, part prompt
+### Requirements
 
-- Code (cette story) : la sous-commande `rb-compound harness` et le package Go `go/internal/harness` (les programmes du harnais sont en Go, décision de `harness` du 2026-11-28). Le fichier `.harness-state.json` à la racine du worktree, un champ `version`, les valeurs par défaut des champs absents d'un ancien fichier, la validation (motif 1 à 7 par les constantes `StopMotive` déjà présentes, budgets et compteurs entiers positifs, champs obligatoires), l'écriture atomique (fichier temporaire, `fsync`, renommage), un fichier de verrou à création exclusive autour de chaque lecture-modification-écriture, l'ignorance par git via `.git/info/exclude` (le nom y est ajouté une seule fois par `write`, sans toucher au `.gitignore` versionné ni créer de commit), la reconstruction des cinq binaires.
-- Prompt (cette story) : `boss atw <batch>` appelle `harness write` au lancement ; le Boss relit le fichier à chaque étape, inscrit son arrêt par `harness stop` et la fin normale du run par `harness finish` ; la consigne tient en quelques lignes de `skills/boss-method/SKILL.md`, dont la ligne `allowed-tools`.
-- Hors story : les hooks qui lisent le fichier (atw-stop-hook), la commande `attempt` et la règle d'épuisement (fixman-budgets), la liste des sept motifs (stop-list), la livraison (harness-delivery), le catalogue de préréglages (harness-tuning).
+- R-ATWSTATEFILE-01 : The state lives in `.harness-state.json` at the root given by `git rev-parse --show-toplevel`, one file per worktree.
+- R-ATWSTATEFILE-02 : The file carries `version`, `presets`, `batch`, `settings`, `delivery`, `budgets`, `counters`, `stop` and `finished`, in that order, two-space indented.
+- R-ATWSTATEFILE-03 : The `atw` and `pmf` presets write the same fields and differ only by their values; `presets` is a label no reader of the library decides on.
+- R-ATWSTATEFILE-04 : Default budgets are 5 fix rounds, 3 hook relaunches and 15 minutes; counters start at 0, `stop` at null, `finished` at false.
+- R-ATWSTATEFILE-05 : A field missing from a file of version 1 or lower takes its default; `version`, `presets` and `batch` are required.
+- R-ATWSTATEFILE-06 : An unknown field, a version above 1, a value outside its closed set, a negative or non-integer budget or counter, a motive outside 1 to 7 or an empty detail is refused with a `FieldError` naming the field.
+- R-ATWSTATEFILE-07 : `delivery` is written with `branch: ""` and `merge: "none"` by every preset of this story.
+- R-ATWSTATEFILE-21 : `Launch` without a file or with `reset` writes a fresh state; with another batch it writes a fresh state and returns the old batch.
+- R-ATWSTATEFILE-22 : `Launch` on the same batch keeps the counters and clears the stop and the end marker.
+- R-ATWSTATEFILE-23 : `Launch` on the same batch with a spent counter records stop motive 7 with a detail naming the spent counters and `--reset`, and returns `ErrBudgetExhausted`.
+- R-ATWSTATEFILE-24 : `Stop` validates motive and detail before writing; a refusal leaves the file byte-identical. A new stop replaces the previous one.
+- R-ATWSTATEFILE-25 : `Finish` sets `finished`; `Enforced` is false on a finished state and on a state whose `stopRight` is `free`.
+- R-ATWSTATEFILE-26 : `Bump` increments a counter below its budget and returns the remaining count; at the budget it returns `ErrBudgetExhausted` and writes nothing.
+- R-ATWSTATEFILE-27 : `Read` returns `ErrAbsent` when the file does not exist and never for an invalid file; `Read` writes nothing.
+- R-ATWSTATEFILE-41 : Every write is a locked read-modify-write: exclusive lock file, temporary file in the same directory, sync, rename over the target.
+- R-ATWSTATEFILE-42 : An interrupted write leaves the previous file valid.
+- R-ATWSTATEFILE-43 : A writer finding the lock retries for 2 s, removes a lock older than 10 s, then fails with `ErrLocked` naming the lock path; no write is lost between two concurrent writers.
+- R-ATWSTATEFILE-44 : `Launch` appends `/.harness-state.json*` to the exclude file of `git rev-parse --git-path info/exclude` when the line is absent, and touches neither `.gitignore` nor the index.
+- R-ATWSTATEFILE-45 : Outside a git repository, `Open` returns `ErrNotRepository`.
+- R-ATWSTATEFILE-46 : `internal/harness` uses the standard library only and imports no other package of the repository.
+- R-ATWSTATEFILE-61 : `rb-compound harness` offers `write`, `stop`, `finish`, `read` and `bump hookRelaunches` with the arguments, stdout lines and exit codes of §Boundaries.
+- R-ATWSTATEFILE-62 : `read` maps `ErrAbsent` and `ErrNotRepository` to exit 3 and an invalid file to exit 1; the other commands map `ErrNotRepository` to 2, `ErrAbsent` to 3, a write failure or `ErrLocked` to 4.
+- R-ATWSTATEFILE-63 : Each error is one stderr line starting with `rb-compound harness: ` and naming the faulty field or flag.
+- R-ATWSTATEFILE-64 : The five executables are rebuilt and committed with the sources.
+- R-ATWSTATEFILE-81 : `boss atw <target>` runs `harness write --preset atw --batch <batch>` before its first phase, and stops on exit 1 with the stderr line as detail.
+- R-ATWSTATEFILE-82 : The Boss runs `harness read` at the start of each phase and after each sub-agent returns, and takes presets, batch, budgets, counters and stop from it, not from the conversation.
+- R-ATWSTATEFILE-83 : The Boss records each stop with `harness stop` before ending its turn, and the normal end of the run with `harness finish`.
+- R-ATWSTATEFILE-84 : The `allowed-tools` line of `boss-method` carries the `Bash` and `PowerShell` patterns of `rb-compound harness`.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-ATWSTATEFILE-1 : Given un worktree sans fichier d'état, When Nicolas lance `boss atw <batch>`, Then un fichier JSON existe à la racine du worktree avec le préréglage, le batch, la livraison, les réglages, les budgets par défaut (5 tours de correction, 3 relances, 15 minutes sans avancée), des compteurs à zéro et aucun arrêt, et git l'ignore
 - AC-ATWSTATEFILE-2 : Given une session longue dont le contexte est compacté, When le Boss reprend une étape, Then il retrouve préréglage, batch, budgets, compteurs et arrêt en relisant le seul fichier, sans question à Nicolas
@@ -102,16 +130,21 @@ interface StateStore {
 
 Direction : `cmd/rb-compound` et plus tard `internal/hook` dépendent de `internal/harness` ; `internal/harness` ne dépend de rien d'autre du dépôt. La racine du worktree vient de `git rev-parse --show-toplevel` (le `cwd` de l'entrée standard pour un hook) ; hors dépôt git, `write` échoue en nommant l'erreur et `read` répond « absent ». Dans un worktree lié, l'entrée d'exclusion appartient au répertoire commun : le nom est ignoré dans tous les worktrees du dépôt, il est réservé au harnais.
 
+## Décisions
+
+- 2026-11-28 — AC-ATWSTATEFILE-2 est un comportement de prompt : le code (`read` renvoie tout l'état) est testé, le comportement du Boss après compaction se vérifie par un replay. Why: aucun test unitaire ne l'atteint.
+- 2026-11-28 — Les programmes du harnais sont en Go (`rb-compound harness`, `go/internal/harness`), pas en `node harness/state.mjs`. Why: décision de `harness` du même jour.
+
 ## Documentation updates
 
-- create `go/internal/harness/README.md` — why: le schéma du fichier d'état, les commandes `rb-compound harness`, les codes de sortie, la consigne de ne mettre aucun secret dans `detail`, lus par les stories suivantes
-- change `go/README.md` §Sources — why: la sous-commande `harness` et le package `internal/harness` rejoignent la liste des sous-commandes et des packages
-- change `README.md` §Hook — why: le fichier d'état est la condition d'activité de chaque hook du harnais
-- change `skills/boss-method/SKILL.md` — why: `boss atw` écrit l'état, le Boss le relit à chaque étape et le clôt par `finish` ; la ligne `allowed-tools` reçoit les deux motifs de `harness`
+- créé `go/internal/harness/README.md` : schéma du fichier d'état, commandes, codes de sortie
+- changé `go/README.md` §Sources : la sous-commande `harness` et le package `internal/harness`
+- changé `skills/boss-method/SKILL.md` : `boss atw` écrit l'état, le relit, le clôt par `finish` ; `allowed-tools` reçoit les motifs de `harness`
+- change `README.md` §Hook — why: le fichier d'état est la condition d'activité de chaque hook du harnais, à écrire quand atw-stop-hook livre
 
 ## Dependencies
 
-- Dep 1: goal-trial (B5) : son compte rendu retient le hook `command` ; les hooks lisent donc le fichier par le binaire du plugin, sans `/goal` ni Node.
-- Dep 2: stop-list (B2) : les motifs 1 à 7 validés ici sont les constantes `StopMotive` déjà présentes dans `internal/harness`, sans seconde copie.
-- Dep 3: Gap-HARNESS-1 (épique) : le champ `delivery` ne s'active que sur une livraison explicite de `boss atw`, d'après sa Proposition ; le push de la branche de feature reste hors de cette story.
-- Dep 4: les stories sœurs (atw-stop-hook, fixman-budgets et deux autres) nomment encore `node harness/state.mjs` ; elles suivent la sous-commande Go à leur prochaine mise à jour.
+- Dep 1: goal-trial (B5) : lifted, le hook `command` est retenu
+- Dep 2: stop-list (B2) : lifted, les constantes `StopMotive` sont réutilisées
+- Dep 3: Gap-HARNESS-1 (épique) : le champ `delivery` ne s'active que sur une livraison explicite ; le push reste hors de cette story
+- Dep 4: les stories sœurs nomment encore `node harness/state.mjs` ; elles suivent la sous-commande Go à leur prochaine mise à jour

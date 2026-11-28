@@ -18,7 +18,7 @@ Deuxième des quatre épiques issues du découpage de `harness` (décision du 20
 
 Cette épique couvre la mécanique, lots B6 à B8 :
 
-- Action 3, pièces 1 et 4 : fichier d'état (`harness/state.mjs`), hooks `Stop` et `SubagentStop`, refus de l'outil de question en ATW.
+- Action 3, pièces 1 et 4 : fichier d'état (sous-commande Go `rb-compound harness`), hooks `Stop` et `SubagentStop`, refus de l'outil de question en ATW.
 - Action 5, partie contrôle : `check.mjs reintegration`.
 - Action 6 : compteurs et budgets dans le fichier d'état, échelle d'escalade, arrêt motif 7.
 - Action 7 : mode par boundary, correspondance modules-chemins, `check.mjs boundaries`.
@@ -34,7 +34,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 
 ## Stories de l'epic
 
-- [atw-state-file](atw-state-file/atw-state-file.story.md) — crée le package `harness/` et le fichier d'état écrit par `boss atw <batch>` — à faire
+- [atw-state-file](atw-state-file/atw-state-file.story.md) — le fichier d'état écrit par `boss atw <batch>`, package Go `internal/harness` — landed
 - [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` qui renvoient le Boss au travail sans motif de la liste — à faire
 - [reintegration-check](reintegration-check/reintegration-check.story.md) — `check.mjs reintegration`, le Boss ne passe pas au design file sans réintégration — à faire
 - [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — à faire
@@ -45,7 +45,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 
 Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Les autres commandes du package `harness` (`tidy`, `replay`, `check.mjs tree|gate|report|verdict|forge`) viennent des épiques `harness-delivery` et `harness-tuning`.
 
-Création du package `harness/` : atw-state-file (B6) le crée ; OQ-STOPLIST-2 (ouverte, épique `harness`) propose `harness/stop-motives.mjs` comme son premier fichier, dès stop-list (B2), et atw-state-file l'adopte.
+Le package `harness` est livré par atw-state-file (B6) en Go : `go/internal/harness`, exposé par la sous-commande `harness` de l'exécutable `rb-compound`. Les commandes `check.mjs` ci-dessous restent des esquisses de node, à reprendre en Go par leurs stories.
 
 ```
   Arrow = depends on, from client code to the API it uses.
@@ -56,7 +56,7 @@ Création du package `harness/` : atw-state-file (B6) le crée ; OQ-STOPLIST-2 (
       │                                    fixman-budgets, run-report,
       │ library                            boundaries-gate]
       ↓                                       │
-  package `harness` [new: atw-state-file,     │ CLI
+  package `harness` (Go) [new: atw-state-file,     │ CLI
    reintegration-check, fixman-budgets,       │
    boundaries-gate]  ←────────────────────────┘
 
@@ -66,17 +66,20 @@ Création du package `harness/` : atw-state-file (B6) le crée ; OQ-STOPLIST-2 (
 
 ### CLI API of package `harness` — new
 
+Livré : `write`, `stop`, `finish`, `read`, `bump`. Esquisse : `attempt` (fixman-budgets) et `check`.
+
 Client code: `boss-method` (le Boss lance les commandes), `hooks/*.mjs`.
 
 ```
-node harness/state.mjs write --preset atw|pmf --batch <Bn> [--reset]
+rb-compound harness write --preset atw|pmf --batch <Bn> [--reset]
                                                     exit 0, writes the state file
-node harness/state.mjs stop --motive 1..7 --detail "<text>"
+rb-compound harness stop --motive 1..7 --detail "<text>"
                                                     exit 0, records the stop
-node harness/state.mjs read                         exit 0 prints JSON,
+rb-compound harness finish                          exit 0, sets the end marker
+rb-compound harness read                            exit 0 prints JSON,
                                                     3 absent, 1 invalid
-node harness/state.mjs bump hookRelaunches          counts a hook relaunch
-                                                    (Gap-ATWSTOPHOOK-1, open)
+rb-compound harness bump hookRelaunches             exit 0 counts a relaunch,
+                                                    1 budget spent
 node harness/state.mjs attempt --bug <key> --model <id> --changed "<what differs>"
                                                     exit 0 attempt counted,
                                                     1 same-model-no-change |
@@ -107,7 +110,7 @@ type HarnessState = {
 }
 ```
 
-`presets` n'est qu'une étiquette : atw-state-file porte des réglages indépendants (OQ-HARNESS-4, épique `harness`). fixman-budgets ajoute `attempts` et `counters`.
+`presets` n'est qu'une étiquette : atw-state-file porte des réglages indépendants (OQ-HARNESS-4, épique `harness`). Livré : `counters` (`fixRounds`, `hookRelaunches`), `settings` et `finished`. fixman-budgets ajoute `attempts`.
 
 ### CLI API of package `hooks` — modified
 
@@ -132,16 +135,15 @@ Chaque boundary d'épique porte un mode, `read-only` ou `modifiable-by-this-epic
 
 ## Fait
 
-Rien n'est livré.
+- 2026-11-28 — [atw-state-file](atw-state-file/atw-state-file.story.md) (B6), validé par l'utilisateur, commit 3d2483d : package Go `internal/harness`, sous-commande `rb-compound harness` (`write`, `stop`, `finish`, `read`, `bump`), fichier `.harness-state.json` par worktree, écriture atomique et verrou. Documenté dans `go/internal/harness/README.md`, `go/README.md` et `go.archi.md`. Design IMPLEMENTED, story SUBMITTED. Reste dû : `README.md` §Hook, à la livraison de atw-stop-hook.
 
 ## À faire
 
-Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
+Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Le lot B6 est livré (voir Fait). Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
 
-* Batch B6 — bloqué par goal-trial (B5, épique `harness`)
-    - [atw-state-file](atw-state-file/atw-state-file.story.md) — story écrite, pas commencée. Action 3, pièce 1. Nouveau package `harness/` : `state.mjs`, schéma JSON du fichier d'état (préréglage, batch, livraison, budgets, arrêt), écrit par `boss atw <batch>`, relu par le Boss à chaque étape. Le schéma prévoit déjà les réglages de l'action 10. Fondation : seule dans son lot. Le champ `delivery` ne s'active que sur une livraison explicite (Gap-HARNESS-1).
+Les stories de B7 et B8 écrivent encore `harness/state.mjs` et `check.mjs` : à reprendre en Go (`internal/harness`, sous-commande `harness`) à leur prochain passage par storyman ou designman.
 
-* Batch B7 — bloqué par atw-state-file
+* Batch B7 — atw-state-file livré ; reste bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
     - [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — story écrite, pas commencée. Action 3, pièce 4. Hooks `Stop` et `SubagentStop` plus `hooks/atw-stop.mjs` : sans motif et numéro écrits dans l'état, le hook renvoie le Boss au travail ; lit `stop_hook_active` et `background_tasks`, respecte le budget de relances, ne fait rien sans fichier d'état. `PreToolUse` sur l'outil de question, refusé en ATW. Dépend aussi de stop-list (B2), atw-instructions (B3) et goal-trial (B5). Gap-ATWSTOPHOOK-1 (ouvert) : décompte des relances par `state.mjs bump hookRelaunches`. Partage `SubagentStop` avec run-report (B8).
     - [reintegration-check](reintegration-check/reintegration-check.story.md) — story écrite, pas commencée. Action 5, partie contrôle. `node harness/check.mjs reintegration` échoue si la story n'a pas bougé après un brainstorm, avant le design file ; appelé par le Boss. Dépend de reintegration-steps (B4, épique `harness`), dont le format du statut est OQ-REINTEGRATION-1 (ouverte).
 
@@ -157,6 +159,7 @@ Les lots gardent leur numéro global de l'épique `harness`, que les stories cit
 - 2026-11-28 — Chaque hook du harnais ne fait rien sans fichier d'état, car les hooks d'un plugin tournent dans toutes les sessions (copié de `harness`).
 - 2026-11-28 — Le fichier d'état est du JSON à la racine du worktree, ignoré par git ; les scripts de contrôle vivent dans un package `harness/` à la racine du plugin, `hooks/` ne gardant que les points d'entrée des hooks (OQ-HARNESS-11 et OQ-HARNESS-13, résolues `lgtm (epicman)` ; copié de `harness`).
 - 2026-11-28 — La correspondance entre modules et chemins du dépôt vit dans `roadmap.yaml` ; boundaries-gate ajoute un champ de chemins seulement si un module en demande plusieurs (OQ-HARNESS-10, résolue `lgtm (epicman)` ; copié de `harness`).
+- 2026-11-28 — Le package `harness` est du Go, pas du node : `go/internal/harness` et la sous-commande `rb-compound harness`, lancée par le Boss avec les `allowed-tools` de `skills/boss-method`. Seuls les points d'entrée des hooks restent en `hooks/*.mjs`. Le fichier d'état garde son nom `.harness-state.json` et son exclusion par `info/exclude` (atw-state-file, commit 3d2483d).
 - 2026-11-28 — Les valeurs de budget par défaut sont 5 tours de correction, 3 relances du hook et 15 minutes sans avancée réelle, réglées dans le fichier d'état et ajustables après harness-baseline (OQ-HARNESS-9, résolue `lgtm (epicman)` ; copié de `harness`).
 
 ## Hors scope

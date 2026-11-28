@@ -9,11 +9,11 @@
 
 ## Overview
 
-The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version`, `frontmatter` (`migrate`, `check`), `hook` and `bulker`. The skill `frontmatter` calls `frontmatter`; the `SessionStart` registration of package `hooks` calls `hook`; the skill `bulkman-method`, preloaded by the agent `bulkman`, calls `bulker`. It is not a library: nothing imports it.
+The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version`, `frontmatter` (`migrate`, `check`), `hook`, `bulker` and `harness`. The skill `frontmatter` calls `frontmatter`; the `SessionStart` registration of package `hooks` calls `hook`; the skill `bulkman-method`, preloaded by the agent `bulkman`, calls `bulker`; the skill `boss-method` calls `harness`. It is not a library: nothing imports it.
 
 ## Apps, modules, packages
 
-- package `cmd/rb-compound` — the executable; registers `version`, which prints `rb-compound <os>/<arch> <sources prefix>`, `frontmatter`, run by package `internal/frontmattercmd`, `hook`, run by package `internal/hook`, and `bulker`, run by package `internal/bulker`
+- package `cmd/rb-compound` — the executable; registers `version`, which prints `rb-compound <os>/<arch> <sources prefix>`, `frontmatter`, run by package `internal/frontmattercmd`, `hook`, run by package `internal/hook`, `bulker`, run by package `internal/bulker`, and `harness`, run by `harness.go` over package `internal/harness`
 - package `cmd/launch` — the Windows entry `rb-compound.exe`; starts the executable of the declared architecture next to itself
 - package `cmd/build` — maintainer tooling, `build` and `check`; nothing calls it at run time
 - package `internal/cli` — subcommand dispatch
@@ -21,7 +21,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
-- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; and the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key)
+- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), and the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -41,11 +41,11 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
         │          ├──→ internal/frontmatter
         │          └──→ golang.org/x/text
         │
-        └──→ internal/frontmattercmd ──→ internal/cli
-                      │
-                      └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
-
-  internal/harness   (no arrow: no package depends on it yet)
+        ├──→ internal/frontmattercmd ──→ internal/cli
+        │             │
+        │             └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
+        │
+        └──→ internal/harness ──→ git (process)
 ```
 
 ## Boundaries
@@ -64,6 +64,11 @@ rb-compound hook
 rb-compound bulker <target> [--json] [--dry-run]
 rb-compound bulker resolve <target> [--json] [--dry-run]
 rb-compound bulker --help | --version
+rb-compound harness write --preset atw|pmf --batch <batch> [--reset]
+rb-compound harness stop --motive <1-7> --detail <text>
+rb-compound harness finish
+rb-compound harness read
+rb-compound harness bump hookRelaunches
 cd go && go run ./cmd/build build | check
 ```
 
@@ -71,6 +76,7 @@ cd go && go run ./cmd/build build | check
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `hook` is the `SessionStart` hook of `hooks/hooks.json`: stdin is the hook input, exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout. The context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
+- `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`.
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
 
 ### library API of package `internal/cli`
@@ -106,7 +112,7 @@ Run(stdio cli.Stdio, env Env, executable func() (string, error), draw Draw) int
 
 ### library API of package `internal/harness`
 
-Client code: the tests; later the stop hook and the ATW state file, in Go.
+Client code: `cmd/rb-compound`.
 
 ```go
 type StopMotive int // 1..7
@@ -122,6 +128,31 @@ type Ruling struct { Line, Number int; Origin, Key, File, Decided, Why string; C
 type Problem struct { Line int; Reason Reason; Other int }
 type Register struct { Rulings []Ruling; Problems []Problem }
 ReadRegister(text string) Register // reads text, never a file
+
+const StateFile string // ".harness-state.json"
+type Preset string // ATW, PMF
+type Counter string // FixRounds, HookRelaunches
+type Stop struct { Motive StopMotive; Detail string }
+type Settings struct { RloqAnswer, StopRight, WorkBranch string; PullRequest bool; Review string }
+type Delivery struct { Branch, Merge string; Tidy bool }
+type Budgets struct { FixRounds, HookRelaunches, Minutes int }
+type Counters struct { FixRounds, HookRelaunches int }
+type State struct { Version int; Presets []string; Batch string; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Stop *Stop; Finished bool }
+type FieldError struct { Field, Reason string }
+var ErrAbsent, ErrNotRepository, ErrBudgetExhausted, ErrLocked error
+(State) Enforced() bool
+(State) Spent() []Counter
+type LaunchOutcome string // Fresh, Resumed, Reset, Replaced
+type Launch struct { Outcome LaunchOutcome; OldBatch string }
+type StateStore interface {
+    Read() (State, error)
+    Launch(preset Preset, batch string, reset bool) (Launch, error)
+    Stop(stop Stop) error
+    Finish() error
+    Bump(counter Counter) (remaining int, err error)
+    Update(change func(*State) error) error
+}
+Open(dir string) (StateStore, error) // resolves the worktree root with git
 ```
 
 ### library API of package `internal/frontmattercmd`
@@ -180,4 +211,4 @@ Statuses(kind DocKind) (written, legacy []string)
 ## Dependencies
 
 - Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` only, and `golang.org/x/text` v0.21.0, imported by `internal/bulker` only; Go 1.23.2 toolchain to build.
-- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`; the skill `bulkman-method`, which runs `rb-compound bulker`.
+- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`; the skill `bulkman-method`, which runs `rb-compound bulker`; the skill `boss-method`, which runs `rb-compound harness`.

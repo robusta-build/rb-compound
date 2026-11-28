@@ -1,0 +1,54 @@
+# harness
+
+**Last updated:** 2026-11-28
+
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives and the decision register reader.
+
+## In rb-compound
+
+`harness` is the subcommand `harness` of the executable `go/bin/rb-compound`. Below, `harness` stands for that command. The skill `boss-method` runs it through the entry of the platform, with the `allowed-tools` of its frontmatter.
+
+## Commands
+
+- `harness write --preset atw|pmf --batch <batch> [--reset]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`.
+- `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
+- `harness finish` sets the end marker of a run that delivered its batch.
+- `harness read` prints the state as JSON.
+- `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
+
+`write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
+
+## Exit codes
+
+- 0: done.
+- 1: invalid use, or a field refused (named on stderr), or a budget spent by `bump`.
+- 2: not in a git repository, for `write`, `stop`, `finish` and `bump`.
+- 3: no state file, for `read`.
+- 4: write failure, or the file is locked by another writer.
+
+## State file
+
+- `version`: 1. A newer version is refused; a missing field takes its default.
+- `presets`: `["atw"]` or `["atw", "pmf"]`. Labels only, no hook reads them.
+- `batch`: the batch name, non-empty.
+- `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`.
+- `delivery`: `branch`, `merge`, `tidy`.
+- `budgets`: `fixRounds` (5), `hookRelaunches` (3), `minutes` (15). Non-negative integers.
+- `counters`: `fixRounds`, `hookRelaunches`. Spent values, non-negative integers.
+- `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
+- `finished`: end marker.
+
+The presets `atw` and `pmf` write the same fields with different values.
+
+## Rules
+
+- Writes are atomic: a temporary file, `fsync`, then rename. An interrupted write leaves the previous file.
+- Each read-modify-write holds `.harness-state.json.lock`, created exclusively. A lock older than 10 seconds is stale and removed; a lock still held after 2 seconds is an error.
+- `write` adds `/.harness-state.json*` once to `info/exclude` of the common git directory. `.gitignore` and the history are untouched.
+- The state file is per worktree. Its name is ignored in every worktree of the repository.
+- `detail` is stored as written: no secret in it.
+- A missing file is `ErrAbsent`, never a silent default; an unreadable or out-of-schema file is an error naming the field.
+
+## Library
+
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid` and the register reader `ReadRegister`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.

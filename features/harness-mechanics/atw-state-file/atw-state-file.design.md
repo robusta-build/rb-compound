@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: atw-state-file
 infix: ATWSTATEFILE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: '3d2483d'
 sources: '[story](./atw-state-file.story.md), [brainstorm](./atw-state-file.brainstorm.md), [epic](../harness-mechanics.epic.md), [root epic](../../harness/harness.epic.md)'
 ---
 # Design: the ATW harness state file
