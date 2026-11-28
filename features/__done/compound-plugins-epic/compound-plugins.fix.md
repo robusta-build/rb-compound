@@ -1,6 +1,6 @@
 # Fix : compound-plugins-epic
 
-**Dernière mise à jour :** 2026-11-18
+**Dernière mise à jour :** 2026-11-24
 **Owner :** features/compound-plugins-epic/compound-plugins.epic.md
 **Infix :** COMPOUNDPLUGIN
 **Status :** CLOSED
@@ -381,3 +381,32 @@ Aligner les entrées changées de la copie du plugin sur le glossaire de référ
 
 - Arbitrage (Nicolas, 2026-11-18) : les sweeps statiques restent verts (consigne de Nicolas pour ce cycle de fix) ; la copie du plugin reprend les entrées `role skill`, `rb-compound` et `plugin` du glossaire de `<claude-config>` dans les coupes de R-BOOTSTRAP-62, sans mention de `<claude-config>` ; aucun sweep adapté. Plugin seul.
 - Fixed: 2026-11-18 (rb-compound 6323ed2) — `skills/compound-routine/references/ubiquitous-language.md` : `role skill` repris tel quel (`references/`), `rb-compound` repris sans sa phrase sur les copies de `<claude-config>` ; `plugin` et `launcher` étaient déjà des coupes permises. Sweep `bootstrap-sweep.test.sh` pass 7 adapté : il accepte la clause coupée dans sa formulation de 65e4d4a. Les quatre sweeps statiques verts.
+
+## FIX-COMPOUNDPLUGIN-18 — `boss prepare` approuve les design files (P3)
+
+### Problem
+
+`boss prepare` doit plier les réponses, signer, appliquer les fixes arbitrés et commiter. Il fait aussi passer les designs de DRAFT à APPROVED, ce qui n'est pas son sujet.
+
+### Context
+
+Origine : l'ancien contrat boss-prepare (`__done/boss-prepare/`) parcourait le pipeline et s'arrêtait à design APPROVED. prepare-scope a sorti prepare du pipeline mais gardé l'approbation, via OQ-PREPARESCOPE-1 tranchée `lgtm (boss atw)` (D57), pas par Nicolas. Portée par AC-PREPARESCOPE-3 et R-PREPARESCOPE-25.
+
+    agents/boss.md:3                          description "approve the designs that pass the check"
+    skills/boss-method/SKILL.md:90            exemple `boss prepare landing-page`
+    skills/boss-method/references/prepare.md  l.3, 25, 30, 43, 56, 58, 75-77, 108
+    README.md:69
+
+Rien n'est perdu : un `boss <feature>` ultérieur sur un design DRAFT reprend à la Phase 5 étape 2 (pli, puis approbation).
+
+### Intended fix
+
+`boss prepare` n'approuve aucun design et n'écrit aucune ligne Status : il plie, signe, applique les fixes arbitrés et commite. L'approbation reste à `boss <cible>` Phase 5 et à l'utilisateur.
+
+### Resolution proposal
+
+- Contrainte : la phrase de l'étape 4 sur un design IMPLEMENTED sous une story rouverte (rapport `boss <feature>`) survit ailleurs dans prepare.md.
+- Contrainte : AC-PREPARESCOPE-3 et R-PREPARESCOPE-25 sont à réviser avec le texte, la condition `nothing to prepare` ne compte plus un design DRAFT.
+
+- Arbitrage (Nicolas, 2026-11-24) : lfg — prepare n'approuve plus aucun design
+- Fixed: 2026-11-24 (uncommitted) — boss prepare approves no design and writes no Status line (boss.md, SKILL.md, prepare.md)
