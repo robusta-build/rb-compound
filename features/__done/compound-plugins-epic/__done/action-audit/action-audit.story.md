@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-11-01'
+feature: action-audit
+infix: ACTIONAUDIT
+status: DONE
+statusDate: '2026-11-01'
+commit: '115fdf5'
+branch: 'main'
+---
 # Story : journal d'audit des actions du workflow
 
-**Dernière mise à jour :** 2026-11-01
-**Feature :** action-audit
-**Infix :** ACTIONAUDIT
-**Status :** DONE (2026-11-01, commit 115fdf5 sur main)
 
 ## Story
 

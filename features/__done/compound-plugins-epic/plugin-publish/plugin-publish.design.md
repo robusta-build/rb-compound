@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-19'
+feature: plugin-publish
+infix: PLUGINPUBLISH
+status: IMPLEMENTED
+statusDate: '2026-11-19'
+commit: '7261009'
+sources: '[story](plugin-publish.story.md), [brainstorm](plugin-publish.brainstorm.md), [epic](../compound-plugins.epic.md) (B8, OQ-COMPOUNDPLUGIN-12, OQ-COMPOUNDPLUGIN-18)'
+---
 # Design: rb-compound's public storefront, two-entry marketplace and replayed routine
 
-**Last update:** 2026-11-19
-**Feature:** plugin-publish
-**Infix:** PLUGINPUBLISH
-**Status:** IMPLEMENTED (2026-11-19, commit 7261009)
-**Sources:** [story](plugin-publish.story.md), [brainstorm](plugin-publish.brainstorm.md), [epic](../compound-plugins.epic.md) (B8, OQ-COMPOUNDPLUGIN-12, OQ-COMPOUNDPLUGIN-18)
 
 ## Goal
 

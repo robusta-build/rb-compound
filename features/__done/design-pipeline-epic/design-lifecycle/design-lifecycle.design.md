@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-11'
+feature: design-lifecycle
+infix: DESIGNSTATE
+status: APPROVED
+statusDate: '2026-08-11'
+sources: '[design-lifecycle.story.md](design-lifecycle.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [roadmap-skill.design.md](../roadmap-skill.design.md) (catch-up target). No brainstorm, no bulk for this epic.'
+---
 # Design: the design doc gains IMPLEMENTED
 
-**Last update:** 2026-08-11
-**Feature:** design-lifecycle
-**Infix:** DESIGNSTATE
-**Status:** APPROVED (2026-08-11 — validated by the human)
-**Sources:** [design-lifecycle.story.md](design-lifecycle.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [roadmap-skill.design.md](../roadmap-skill.design.md) (catch-up target). No brainstorm, no bulk for this epic.
+Status note: validated by the human
 
 ## Goal
 

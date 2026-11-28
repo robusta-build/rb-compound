@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-17'
+feature: plugin-skeleton
+infix: SKELETON
+status: SUBMITTED
+statusDate: '2026-11-17'
+commit: 'ad20ef1'
+---
 # Story : Le squelette du plugin `rb-compound` et ses skills partagées
 
-**Dernière mise à jour :** 2026-11-17
-**Feature :** plugin-skeleton
-**Infix :** SKELETON
-**Status :** SUBMITTED (2026-11-17, commit ad20ef1)
 
 ## Story
 

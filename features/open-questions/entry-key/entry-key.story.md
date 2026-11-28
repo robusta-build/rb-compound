@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-08-09'
+feature: entry-key
+infix: ENTRYKEY
+status: LANDED
+statusDate: '2026-08-09'
+commit: '64b29ab'
+---
 # Story : entry key — a stable identity for every Gap and Open Question
 
-**Dernière mise à jour :** 2026-08-09
-**Feature :** entry-key
-**Infix :** ENTRYKEY
-**Status :** LANDED (2026-08-09, commit 64b29ab)
 
 ## Story
 

@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-19'
+feature: agents-english
+infix: AGENTSENGLISH
+status: SUBMITTED
+statusDate: '2026-11-19'
+commit: '0a5280a'
+---
 # Story : Le plugin `rb-compound` entièrement en anglais, les documents de Nicolas intacts
 
-**Dernière mise à jour :** 2026-11-19
-**Feature :** agents-english
-**Infix :** AGENTSENGLISH
-**Status :** SUBMITTED (2026-11-19, commit 0a5280a)
 
 ## Story
 

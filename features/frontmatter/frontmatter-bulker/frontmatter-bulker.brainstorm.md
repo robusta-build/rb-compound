@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-28'
+infix: FRONTBULKER
+---
 # Brainstorm : frontmatter-bulker
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Infix :** FRONTBULKER
 **Source :** features/frontmatter/frontmatter-bulker/frontmatter-bulker.story.md
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.

@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-migrate
+infix: FRONTMIGRATE
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: '27767bf'
+sources: '[story](./frontmatter-migrate.story.md), [brainstorm](./frontmatter-migrate.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-schema design](../frontmatter-schema/frontmatter-schema.design.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md), [decisions log](../decisions-and-questions.md)'
+---
 # Design: migrating and checking a whole project to the frontmatter
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-migrate
-**Infix:** FRONTMIGRATE
-**Status:** IMPLEMENTED (2026-11-28, commit 27767bf)
-**Sources:** [story](./frontmatter-migrate.story.md), [brainstorm](./frontmatter-migrate.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-schema design](../frontmatter-schema/frontmatter-schema.design.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md), [decisions log](../decisions-and-questions.md)
 
 ## Goal
 

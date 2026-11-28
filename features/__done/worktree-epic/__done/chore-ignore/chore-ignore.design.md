@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: chore-ignore
+infix: CHOREIGNORE
+status: IMPLEMENTED
+statusDate: '2026-10-31'
+commit: 'e1834cd'
+sources: '[story](chore-ignore.story.md), [brainstorm](chore-ignore.brainstorm.md), [epic](../../worktree.epic.md), [fix FIX-LONGWORKTREE-1](../../worktree.fix.md)'
+---
 # Design: chore-ignore — Compound scans skip `__chore/` and `__future/`
 
-**Last update:** 2026-10-31
-**Feature:** chore-ignore
-**Infix:** CHOREIGNORE
-**Status:** IMPLEMENTED (2026-10-31, commit e1834cd)
-**Sources:** [story](chore-ignore.story.md), [brainstorm](chore-ignore.brainstorm.md), [epic](../../worktree.epic.md), [fix FIX-LONGWORKTREE-1](../../worktree.fix.md)
 
 ## Goal
 

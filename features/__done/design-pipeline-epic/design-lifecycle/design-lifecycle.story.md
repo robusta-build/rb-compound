@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-08-09'
+feature: design-lifecycle
+infix: DESIGNSTATE
+status: ACTIVE
+---
 # Story : Le design doc gagne l'état IMPLEMENTED
 
-**Dernière mise à jour :** 2026-08-09
-**Feature :** design-lifecycle
-**Infix :** DESIGNSTATE
-**Status :** ACTIVE
 
 ## Story
 

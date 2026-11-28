@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-28'
+infix: FRONTHOOK
+---
 # Brainstorm : Le hook SessionStart réécrit en Go
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Infix :** FRONTHOOK
 **Story :** features/frontmatter/frontmatter-hook/frontmatter-hook.story.md
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

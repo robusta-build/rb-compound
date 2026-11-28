@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-17'
+feature: business-rules-out
+infix: RULESOUT
+status: IMPLEMENTED
+statusDate: '2026-11-17'
+commit: 'f8453b9'
+sources: '[story](business-rules-out.story.md), [brainstorm](business-rules-out.brainstorm.md), [epic](../compound-plugins.epic.md)'
+---
 # Design: Compound works without Business Rules
 
-**Last update:** 2026-11-17
-**Feature:** business-rules-out
-**Infix:** RULESOUT
-**Status:** IMPLEMENTED (2026-11-17, commit f8453b9)
-**Sources:** [story](business-rules-out.story.md), [brainstorm](business-rules-out.brainstorm.md), [epic](../compound-plugins.epic.md)
 
 ## Goal
 

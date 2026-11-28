@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-28'
+infix: FRONTSCHEMA
+---
 # Brainstorm : frontmatter-schema
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Infix :** FRONTSCHEMA
 **Source :** [frontmatter-schema.story.md](frontmatter-schema.story.md), epic [frontmatter.epic.md](../frontmatter.epic.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

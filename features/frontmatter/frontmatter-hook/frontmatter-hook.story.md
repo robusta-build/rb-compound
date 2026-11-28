@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-hook
+infix: FRONTHOOK
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'd98f339'
+---
 # Story : Le hook SessionStart réécrit en Go
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-hook
-**Infix :** FRONTHOOK
-**Status :** SUBMITTED (2026-11-28, commit d98f339)
 
 ## Story
 

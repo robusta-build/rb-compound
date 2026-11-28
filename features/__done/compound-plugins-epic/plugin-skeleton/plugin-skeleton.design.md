@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-17'
+feature: plugin-skeleton
+infix: SKELETON
+status: IMPLEMENTED
+statusDate: '2026-11-17'
+commit: 'ad20ef1'
+sources: '[story](plugin-skeleton.story.md), [brainstorm](plugin-skeleton.brainstorm.md), [epic](../compound-plugins.epic.md), [inventory](../compound-inventory/compound-inventory.inventory.md)'
+---
 # Design: the `rb-compound` plugin skeleton and its shared skills
 
-**Last update:** 2026-11-17
-**Feature:** plugin-skeleton
-**Infix:** SKELETON
-**Status:** IMPLEMENTED (2026-11-17, commit ad20ef1)
-**Sources:** [story](plugin-skeleton.story.md), [brainstorm](plugin-skeleton.brainstorm.md), [epic](../compound-plugins.epic.md), [inventory](../compound-inventory/compound-inventory.inventory.md)
 
 ## Goal
 

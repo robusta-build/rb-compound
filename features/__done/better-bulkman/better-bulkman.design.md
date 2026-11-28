@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-08'
+feature: better-bulkman
+infix: BULKER
+status: APPROVED
+statusDate: '2026-08-08'
+sources: '[story](better-bulkman.story.md), [bulk skill](../../skills/bulk/SKILL.md), [open-question skill](../../skills/open-question/SKILL.md), [bulkman agent](../../agents/bulkman.md), [design-pipeline epic](../../design-pipeline-epic/design-pipeline.epic.md) for the Infix and BR conventions. No brainstorm, no epic of its own.'
+---
 # Design: bulker — the bulk round trip as a deterministic CLI
 
-**Last update:** 2026-08-08
-**Feature:** better-bulkman
-**Infix:** BULKER
-**Status:** APPROVED (2026-08-08 — validated by the human, four arbitrations folded)
-**Sources:** [story](better-bulkman.story.md), [bulk skill](../../skills/bulk/SKILL.md), [open-question skill](../../skills/open-question/SKILL.md), [bulkman agent](../../agents/bulkman.md), [design-pipeline epic](../../design-pipeline-epic/design-pipeline.epic.md) for the Infix and BR conventions. No brainstorm, no epic of its own.
+Status note: validated by the human, four arbitrations folded
 
 Three points are settled by the story and taken as given here: phase two is fully deterministic and refuses `Route: registrar` at preflight, keyless entries are logged rather than guessed, and `bulkman` stays an agent.
 

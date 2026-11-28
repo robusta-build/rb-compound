@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-19'
+infix: PLUGINPUBLISH
+---
 # Brainstorm: plugin-publish
 
-**Date:** 2026-11-19
 **Participants:** bsman (autonomous)
 **Source:** `features/compound-plugins-epic/plugin-publish/plugin-publish.story.md`
-**Infix :** PLUGINPUBLISH
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.
 

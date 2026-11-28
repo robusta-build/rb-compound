@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-03'
+feature: boss-prepare
+epic: '[compound-plugins-epic](../../compound-plugins.epic.md)'
+infix: BOSSPREPARE
+status: DONE
+statusDate: '2026-11-03'
+commit: 'c414efe'
+branch: 'main'
+---
 # Story : boss prépare une feature ou un epic jusqu'au code, sans interrompre Nicolas
 
-**Dernière mise à jour :** 2026-11-03
-**Feature :** boss-prepare
-**Epic :** [compound-plugins-epic](../../compound-plugins.epic.md)
-**Infix :** BOSSPREPARE
-**Status :** DONE (2026-11-03, commit c414efe sur main)
 
 ## Story
 

@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: relevant-oq
+infix: RELEVANTOQ
+status: DONE
+statusDate: '2026-10-31'
+commit: '54702f6'
+branch: 'main'
+---
 # Story : ne poser à l'humain que les doutes qui engagent la suite
 
-**Dernière mise à jour :** 2026-10-31
-**Feature :** relevant-oq
-**Infix :** RELEVANTOQ
-**Status :** DONE (2026-10-31, commit 54702f6 sur main)
 
 ## Story
 

@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-03'
+infix: PREPARESCOPE
+---
 # Brainstorm: prepare-scope
 
-**Date:** 2026-11-03
 **Participants:** bsman (autonomous)
-**Infix :** PREPARESCOPE
 **Source:** [prepare-scope.story.md](prepare-scope.story.md), `agents/boss.md` (§Input, §Pipeline Overview, §Phase 2, end of §Phase 5), `agents/fixman.md`, [compound-plugins.fix.md](../compound-plugins.fix.md), archived `../__done/boss-prepare/` and `../__done/all-the-way/`
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

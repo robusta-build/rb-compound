@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-10-31'
+infix: CHOREIGNORE
+---
 # Brainstorm : chore-ignore
 
-**Date :** 2026-10-31
 **Participants :** bsman (autonomous)
-**Infix :** CHOREIGNORE
 **Source :** [chore-ignore.story.md](chore-ignore.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

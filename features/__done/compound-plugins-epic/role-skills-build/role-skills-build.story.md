@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-build
+infix: ROLEBUILD
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '0e5324f'
+---
 # Story : Les skills de rôle de designman, tddman, codeman et fixman
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** role-skills-build
-**Infix :** ROLEBUILD
-**Status :** SUBMITTED (2026-11-18, commit 0e5324f)
 
 ## Story
 

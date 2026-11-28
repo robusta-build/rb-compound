@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-go
+infix: GOFOUNDATION
+---
 # Brainstorm : La fondation Go du plugin
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Feature :** frontmatter-go
-**Infix :** GOFOUNDATION
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.
 

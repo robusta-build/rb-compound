@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-10-13'
+feature: worktree
+infix: WORKTREE
+status: IMPLEMENTED
+statusDate: '2026-10-13'
+commit: 'abb1b12'
+sources: '[story](worktree.story.md), [epic](../../worktree.epic.md) (decisions of 2026-10-13). No brainstorm. herdr 0.9.3: [config reference](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.3/docs/next/website/src/data/config-reference.json), source `src/worktree.rs`, `src/workspace/git/discovery.rs`, `src/app/api/worktrees.rs`, `src/config/io.rs` at tag `v0.9.3`.'
+---
 # Design: wk — open and close the long worktree of a feature or an epic
 
-**Last update:** 2026-10-13
-**Feature:** worktree
-**Infix:** WORKTREE
-**Status:** IMPLEMENTED (2026-10-13, commit abb1b12)
-**Sources:** [story](worktree.story.md), [epic](../../worktree.epic.md) (decisions of 2026-10-13). No brainstorm. herdr 0.9.3: [config reference](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.3/docs/next/website/src/data/config-reference.json), source `src/worktree.rs`, `src/workspace/git/discovery.rs`, `src/app/api/worktrees.rs`, `src/config/io.rs` at tag `v0.9.3`.
 
 ## Goal
 

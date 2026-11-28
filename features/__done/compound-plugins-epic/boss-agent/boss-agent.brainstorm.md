@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-18'
+infix: BOSSAGENT
+sources: '[story](boss-agent.story.md), [epic](../compound-plugins.epic.md), `<claude-config>/agents/boss.md`, `<claude-config>/skills/commit/SKILL.md`, rb-compound at `793f006`'
+---
 # Brainstorm : boss dans `rb-compound`
 
-**Date :** 2026-11-18
 **Participants :** bsman (autonomous)
-**Infix :** BOSSAGENT
-**Sources :** [story](boss-agent.story.md), [epic](../compound-plugins.epic.md), `<claude-config>/agents/boss.md`, `<claude-config>/skills/commit/SKILL.md`, rb-compound at `793f006`
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 

@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-schema
+infix: FRONTSCHEMA
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '1d43c0c'
+---
 # Story : Le schéma du frontmatter Compound
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-schema
-**Infix :** FRONTSCHEMA
-**Status :** SUBMITTED (2026-11-28, commit 1d43c0c)
 
 ## Story
 

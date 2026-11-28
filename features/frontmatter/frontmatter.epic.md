@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+epic: frontmatter
+infix: FRONTMATTER
+version: MVP
+---
 # Epic : Un frontmatter YAML standard sur les documents Compound
 
-**Dernière mise à jour :** 2026-11-28
-**Epic :** frontmatter
-**Infix :** FRONTMATTER
-**Version :** MVP
 
 ## Epic
 

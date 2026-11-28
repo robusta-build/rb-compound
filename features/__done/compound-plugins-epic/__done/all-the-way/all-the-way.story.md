@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-03'
+feature: all-the-way
+epic: '[compound-plugins-epic](../../compound-plugins.epic.md)'
+infix: ALLTHEWAY
+status: DONE
+statusDate: '2026-11-03'
+commit: '82f9646'
+branch: 'main'
+---
 # Story : boss va jusqu'au bout par défaut, et sans aucun arrêt avec atw
 
-**Dernière mise à jour :** 2026-11-03
-**Feature :** all-the-way
-**Epic :** [compound-plugins-epic](../../compound-plugins.epic.md)
-**Infix :** ALLTHEWAY
-**Status :** DONE (2026-11-03, commit 82f9646 sur main)
 
 ## Story
 

@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-18'
+feature: session-hook
+infix: SESSIONHOOK
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: 'fe3e6b3'
+sources: '[story](session-hook.story.md), [brainstorm](session-hook.brainstorm.md), [epic](../compound-plugins.epic.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)'
+---
 # Design: the `SessionStart` hook of `rb-compound` that injects `compound-routine`
 
-**Last update:** 2026-11-18
-**Feature:** session-hook
-**Infix:** SESSIONHOOK
-**Status:** IMPLEMENTED (2026-11-18, commit fe3e6b3 in rb-compound, commit fb91fa8 in <claude-config>)
-**Sources:** [story](session-hook.story.md), [brainstorm](session-hook.brainstorm.md), [epic](../compound-plugins.epic.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)
+Status note: in rb-compound, commit fb91fa8 in <claude-config>
 
 ## Goal
 

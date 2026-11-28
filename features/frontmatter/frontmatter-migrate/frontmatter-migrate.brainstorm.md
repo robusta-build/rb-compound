@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-migrate
+infix: FRONTMIGRATE
+---
 # Brainstorm : frontmatter-migrate
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Feature :** frontmatter-migrate
-**Infix :** FRONTMIGRATE
 **Source :** [frontmatter-migrate.story.md](frontmatter-migrate.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.

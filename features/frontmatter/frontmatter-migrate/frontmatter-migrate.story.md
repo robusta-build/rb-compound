@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-migrate
+infix: FRONTMIGRATE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '27767bf'
+---
 # Story : Migration et contrôle d'un projet entier vers le frontmatter
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-migrate
-**Infix :** FRONTMIGRATE
-**Status :** SUBMITTED (2026-11-28, commit 27767bf)
 
 ## Story
 

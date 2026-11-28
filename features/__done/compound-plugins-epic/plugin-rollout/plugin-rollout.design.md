@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-18'
+feature: plugin-rollout
+infix: PLUGINROLLOUT
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '4ba3c6a'
+sources: '[story](plugin-rollout.story.md), [brainstorm](plugin-rollout.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md) (D162, D164, D170, D190, D191, D194 to D202)'
+---
 # Design: Compound runs from the plugins, `<claude-config>` loses its copies
 
-**Last update:** 2026-11-18
-**Feature:** plugin-rollout
-**Infix:** PLUGINROLLOUT
-**Status:** IMPLEMENTED (2026-11-18, commit 4ba3c6a in rb-compound, commit d3c35da in <claude-config>)
-**Sources:** [story](plugin-rollout.story.md), [brainstorm](plugin-rollout.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md) (D162, D164, D170, D190, D191, D194 to D202)
+Status note: in rb-compound, commit d3c35da in <claude-config>
 
 ## Goal
 

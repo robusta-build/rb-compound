@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-18'
+feature: boss-agent
+infix: BOSSAGENT
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '5b7808e'
+sources: '[story](boss-agent.story.md), [brainstorm](boss-agent.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [role-skills-wrap design](../role-skills-wrap/role-skills-wrap.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)'
+---
 # Design: boss in `rb-compound`
 
-**Last update:** 2026-11-18
-**Feature:** boss-agent
-**Infix:** BOSSAGENT
-**Status:** IMPLEMENTED (2026-11-18, commit 5b7808e in rb-compound, commit 8027c3f in <claude-config>)
-**Sources:** [story](boss-agent.story.md), [brainstorm](boss-agent.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [role-skills-wrap design](../role-skills-wrap/role-skills-wrap.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)
+Status note: in rb-compound, commit 8027c3f in <claude-config>
 
 ## Goal
 

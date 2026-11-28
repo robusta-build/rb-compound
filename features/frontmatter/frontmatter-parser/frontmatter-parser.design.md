@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-parser
+infix: FRONTPARSER
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: 'a2c99ff'
+sources: '[story](./frontmatter-parser.story.md), [brainstorm](./frontmatter-parser.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md)'
+---
 # Design: reading and writing the frontmatter in Go
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-parser
-**Infix:** FRONTPARSER
-**Status:** IMPLEMENTED (2026-11-28, commit a2c99ff)
-**Sources:** [story](./frontmatter-parser.story.md), [brainstorm](./frontmatter-parser.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md)
 
 ## Goal
 

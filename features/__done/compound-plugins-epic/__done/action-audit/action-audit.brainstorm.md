@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-01'
+infix: ACTIONAUDIT
+---
 # Brainstorm : action-audit
 
-**Date :** 2026-11-01
 **Participants :** bsman (autonomous)
-**Infix :** ACTIONAUDIT
 **Source :** [action-audit.story.md](action-audit.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

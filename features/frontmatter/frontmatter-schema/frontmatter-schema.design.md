@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-schema
+infix: FRONTSCHEMA
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: '1d43c0c'
+sources: '[story](frontmatter-schema.story.md), [brainstorm](frontmatter-schema.brainstorm.md), [epic](../frontmatter.epic.md), [decisions log](../decisions-and-questions.md)'
+---
 # Design: The Compound frontmatter schema
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-schema
-**Infix:** FRONTSCHEMA
-**Status:** IMPLEMENTED (2026-11-28, commit 1d43c0c)
-**Sources:** [story](frontmatter-schema.story.md), [brainstorm](frontmatter-schema.brainstorm.md), [epic](../frontmatter.epic.md), [decisions log](../decisions-and-questions.md)
 
 ## Goal
 

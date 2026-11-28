@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-10-31'
+epic: worktree-epic
+infix: LONGWORKTREE
+version: MVP
+---
 # Epic : worktrees longs pour les repos projet, avec ou sans herdr
 
-**Dernière mise à jour :** 2026-10-31
-**Epic :** worktree-epic
-**Infix :** LONGWORKTREE
-**Version :** MVP
 
 ## Epic
 

@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-go
+infix: GOFOUNDATION
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '8229f13'
+---
 # Story : La fondation Go du plugin
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-go
-**Infix :** GOFOUNDATION
-**Status :** SUBMITTED (2026-11-28, commit 8229f13)
 
 ## Story
 

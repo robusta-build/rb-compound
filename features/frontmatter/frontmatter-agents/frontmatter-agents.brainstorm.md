@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-28'
+infix: FRONTAGENTS
+---
 # Brainstorm : Les templates, skills et agents écrivent et lisent le frontmatter
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Infix :** FRONTAGENTS
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.
 

@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-03'
+feature: audit-coverage
+infix: AUDITCOVERAGE
+status: IMPLEMENTED
+statusDate: '2026-11-03'
+commit: '94d1452'
+sources: '[story](audit-coverage.story.md), [brainstorm](audit-coverage.brainstorm.md), [epic](../compound-plugins.epic.md), [origin design](../__done/action-audit/action-audit.design.md)'
+---
 # Design: audit-coverage, the small workflow steps in the action-audit journal
 
-**Last update:** 2026-11-03
-**Feature:** audit-coverage
-**Infix:** AUDITCOVERAGE
-**Status:** IMPLEMENTED (2026-11-03, commit 94d1452)
-**Sources:** [story](audit-coverage.story.md), [brainstorm](audit-coverage.brainstorm.md), [epic](../compound-plugins.epic.md), [origin design](../__done/action-audit/action-audit.design.md)
 
 ## Goal
 

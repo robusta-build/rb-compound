@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-24'
+infix: COMPOUNDPLUGIN
+status: CLOSED
+owner: features/compound-plugins-epic/compound-plugins.epic.md
+grain: BATCH
+---
 # Fix : compound-plugins-epic
 
-**Dernière mise à jour :** 2026-11-24
-**Owner :** features/compound-plugins-epic/compound-plugins.epic.md
-**Infix :** COMPOUNDPLUGIN
-**Status :** CLOSED
-**Grain :** BATCH
 
 ## FIX-COMPOUNDPLUGIN-1 — Le hook d'audit lit le nom d'agent comme cible (P3)
 

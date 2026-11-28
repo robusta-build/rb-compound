@@ -1,10 +1,15 @@
+---
+lastUpdate: '2026-11-18'
+feature: rules-plugin-publish
+infix: RULESPLUGIN
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: 'b6d9c24'
+sources: '[story](rules-plugin-publish.story.md), [brainstorm](rules-plugin-publish.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md), [role-skills-wrap design](../role-skills-wrap/role-skills-wrap.design.md)'
+---
 # Design: the plugin `rb-business-rules`, its skill `business-rule` and `/rb-business-rules:record-rule`
 
-**Last update:** 2026-11-18
-**Feature:** rules-plugin-publish
-**Infix:** RULESPLUGIN
-**Status:** IMPLEMENTED (2026-11-18, commit b6d9c24 in rb-business-rules, commit 8d47a5a in <claude-config>)
-**Sources:** [story](rules-plugin-publish.story.md), [brainstorm](rules-plugin-publish.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md), [role-skills-wrap design](../role-skills-wrap/role-skills-wrap.design.md)
+Status note: in rb-business-rules, commit 8d47a5a in <claude-config>
 
 ## Goal
 

@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-hook
+infix: FRONTHOOK
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: 'd98f339'
+sources: '[story](./frontmatter-hook.story.md), [brainstorm](./frontmatter-hook.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)'
+---
 # Design: the SessionStart hook in Go
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-hook
-**Infix:** FRONTHOOK
-**Status:** IMPLEMENTED (2026-11-28, commit d98f339)
-**Sources:** [story](./frontmatter-hook.story.md), [brainstorm](./frontmatter-hook.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)
 
 ## Goal
 

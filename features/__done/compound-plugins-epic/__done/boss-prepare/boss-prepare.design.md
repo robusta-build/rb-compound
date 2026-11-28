@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-03'
+feature: boss-prepare
+infix: BOSSPREPARE
+status: IMPLEMENTED
+statusDate: '2026-11-03'
+commit: 'c414efe'
+sources: '[boss-prepare.story.md](boss-prepare.story.md), [boss-prepare.brainstorm.md](boss-prepare.brainstorm.md), [compound-plugins.epic.md](../../compound-plugins.epic.md)'
+---
 # Design: boss prepare, rloq by default, batches run one after the other
 
-**Last update:** 2026-11-03
-**Feature:** boss-prepare
-**Infix:** BOSSPREPARE
-**Status:** IMPLEMENTED (2026-11-03, commit c414efe)
-**Sources:** [boss-prepare.story.md](boss-prepare.story.md), [boss-prepare.brainstorm.md](boss-prepare.brainstorm.md), [compound-plugins.epic.md](../../compound-plugins.epic.md)
 
 ## Goal
 

@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-agents
+infix: FRONTAGENTS
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: 'de472b3'
+sources: '[story](./frontmatter-agents.story.md), [brainstorm](./frontmatter-agents.brainstorm.md), [epic](../frontmatter.epic.md), [reference](../../../skills/compound-routine/references/frontmatter.md)'
+---
 # Design: templates, skills and agents write and read the frontmatter
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-agents
-**Infix:** FRONTAGENTS
-**Status:** IMPLEMENTED (2026-11-28, commit de472b3)
-**Sources:** [story](./frontmatter-agents.story.md), [brainstorm](./frontmatter-agents.brainstorm.md), [epic](../frontmatter.epic.md), [reference](../../../skills/compound-routine/references/frontmatter.md)
 
 ## Goal
 

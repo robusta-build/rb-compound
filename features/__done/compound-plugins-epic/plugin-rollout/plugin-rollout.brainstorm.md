@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-18'
+infix: PLUGINROLLOUT
+---
 # Brainstorm: plugin-rollout
 
-**Date:** 2026-11-18
 **Participants:** bsman (autonomous)
-**Infix :** PLUGINROLLOUT
 **Source:** [plugin-rollout.story.md](plugin-rollout.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

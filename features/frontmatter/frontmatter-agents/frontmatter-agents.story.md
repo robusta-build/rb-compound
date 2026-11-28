@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-agents
+infix: FRONTAGENTS
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'de472b3'
+---
 # Story : Les templates, skills et agents écrivent et lisent le frontmatter
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-agents
-**Infix :** FRONTAGENTS
-**Status :** SUBMITTED (2026-11-28, commit de472b3)
 
 ## Story
 

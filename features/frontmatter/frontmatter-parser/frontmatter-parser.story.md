@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-parser
+infix: FRONTPARSER
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'a2c99ff'
+---
 # Story : Lecture et écriture du frontmatter par une bibliothèque YAML Go
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** frontmatter-parser
-**Infix :** FRONTPARSER
-**Status :** SUBMITTED (2026-11-28, commit a2c99ff)
 
 ## Story
 

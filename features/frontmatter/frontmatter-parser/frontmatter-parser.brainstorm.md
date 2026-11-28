@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-28'
+infix: FRONTPARSER
+---
 # Brainstorm : frontmatter-parser
 
-**Date :** 2026-11-28
 **Participants :** bsman (autonomous)
-**Infix :** FRONTPARSER
 **Source :** [frontmatter-parser.story.md](frontmatter-parser.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.

@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-10-31'
+epic: open-question-epic
+infix: OPENQUESTION
+version: MVP
+---
 # Epic : Open Questions — ne poser que ce qui compte, et fermer la boucle des réponses
 
-**Dernière mise à jour :** 2026-10-31
-**Epic :** open-question-epic
-**Infix :** OPENQUESTION
-**Version :** MVP
 
 ## Epic
 

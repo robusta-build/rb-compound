@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-17'
+infix: ROLEBUILD
+sources: '[story](role-skills-build.story.md), [epic](../compound-plugins.epic.md), [inventory](../compound-inventory/compound-inventory.inventory.md), [role-skills-plan](../role-skills-plan/role-skills-plan.story.md), [bootstrap-skill](../bootstrap-skill/bootstrap-skill.story.md)'
+---
 # Brainstorm: role-skills-build
 
-**Date:** 2026-11-17
 **Participants:** bsman (autonomous)
-**Infix :** ROLEBUILD
-**Sources:** [story](role-skills-build.story.md), [epic](../compound-plugins.epic.md), [inventory](../compound-inventory/compound-inventory.inventory.md), [role-skills-plan](../role-skills-plan/role-skills-plan.story.md), [bootstrap-skill](../bootstrap-skill/bootstrap-skill.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 

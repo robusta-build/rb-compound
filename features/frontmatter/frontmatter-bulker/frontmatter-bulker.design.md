@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-28'
+feature: frontmatter-bulker
+infix: FRONTBULKER
+status: IMPLEMENTED
+statusDate: '2026-11-28'
+commit: '2dcec6d'
+sources: '[story](./frontmatter-bulker.story.md), [brainstorm](./frontmatter-bulker.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)'
+---
 # Design: bulker rewritten in Go, reading the frontmatter
 
-**Last update:** 2026-11-28
-**Feature:** frontmatter-bulker
-**Infix:** FRONTBULKER
-**Status:** IMPLEMENTED (2026-11-28, commit 2dcec6d)
-**Sources:** [story](./frontmatter-bulker.story.md), [brainstorm](./frontmatter-bulker.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)
 
 ## Goal
 
