@@ -40,7 +40,7 @@ REJECT : starting from branch feat/marketing
 **CRITICAL: two modes, rloq by default** : a relevant entry is one the `rb-compound:relevant-oq` skill sorts `RLOQ`: it would influence the direction of the feature.
 
 - rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but it stops its story at design DRAFT, before code, until its Resolution is filled, `lgtm` taking the Proposition.
-- atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit.
+- atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit. Its stops are the motives of `references/stop-list.md`.
 - The mode is read only right after `boss`: the word `atw`, or the three words `all the way`. Anywhere else they are free text. A hyphenated name is a target: `boss all-the-way` runs the story all-the-way in rloq, `boss atw all-the-way` runs it in atw.
 - `rloq` is accepted anywhere and changes nothing, in both modes.
 - Without the mode word right after `boss`, boss never fills an RLOQ Resolution.
@@ -131,13 +131,15 @@ REJECT: `boss seo until approve` — `boss refused: unknown step approve, use st
 
 Steps 3-5 run in parallel across stories. One commit at the end of each step. `boss prepare` runs outside this pipeline: Phase 1 and the Target and Batches rules of Phase 2, then §boss prepare. `boss roadmap` runs outside it too, §boss roadmap only.
 
-Stops, a closed list, in both modes. Nothing else stops a story:
+Stops of rloq, a closed list. Nothing else stops a story:
 
 - the stop of the request: `<stop>`;
 - tests still red after two retries: a `wip` commit;
 - an agent BLOCKED;
 - the Phase 5 check (every AC cited verbatim, `## Boundaries` not empty) still failing after one `rb-compound:designman update`;
 - the lock between batches.
+
+In atw, the stops are the motives of `references/stop-list.md`; `<stop>` and the lock between batches are ends of run, not motives.
 
 In rloq only, a pending RLOQ stops its story at design DRAFT. A `rb-compound:storyman submit` that stops leaves its story where it stopped; the other stories of the batch go on, and the lock holds the next batch.
 
@@ -260,7 +262,7 @@ One story after the other on `epic/<epic>`, in the order of the request or of th
    ```
 2. When Phase 7 does not follow in this run (`until code`, a `wip` stop), write the design doc's `## Progress` block from the counts it returns (grammar: `${CLAUDE_SKILL_DIR}/../compound-routine/references/progress.md`, read with Read); otherwise skip it, submit removes the block. Boss is the main agent here; tddman and codeman never touch the design doc.
 3. A decision of the coding agent that changes the direction of the feature goes into the report with the RLOQs; a hand-off it reports goes into the Hand-offs of the report.
-4. Checker green: commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. The batch moves on unless the next story depends on this one (its Dependencies section).
+4. Checker green: commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. In rloq, the batch moves on unless the next story depends on this one (its Dependencies section); in atw, it is motive 7 and the run stops.
 
 Stop here on `until code`.
 
@@ -273,7 +275,7 @@ rb-compound:storyman submit <story path>
 User validation: granted by the boss request "<request>". Implementation commit <sha>, checker green.
 ```
 
-The boss request is the user validation that submit requires. Submit runs docman, archiman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where submit left it; the batch goes on with its other stories, and the lock holds the next batch.
+The boss request is the user validation that submit requires. Submit runs docman, archiman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where submit left it; in rloq, the batch goes on with its other stories, and the lock holds the next batch; in atw, it is motive 7 and the run stops.
 
 Never `rb-compound:storyman done`, never doneman: DONE needs a merge. No report, `Next:` line or hand-off proposes `rb-compound:storyman done`, after a successful submit included: QA comes between submit and done, done is the user's.
 
@@ -292,6 +294,7 @@ The last message, read by the caller, nothing else:
 
 ```
 boss atw compound-plugins-epic — batch B2 — epic/compound-plugins-epic
+Stopped: motive 7 — landing-page — tests red after two retries
     - seo: SUBMITTED, commit 4f2a9c1
     - landing-page: wip 7c1d0e2, tests red after two retries
     - deploy: stopped at design DRAFT, design check: AC-DEPLOY-3
@@ -316,6 +319,7 @@ RLOQs, most impactful first
 ```
 
 - The header names the target, the batch and the branch, and the mode when atw.
+- In atw, a run that stops on a motive carries `Stopped: motive <n> — <story> — <what happened, one line>` right after the header.
 - One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `BLOCKED: <agent>`, `submit stopped: <step lines>`. A story blocked by the lock reads `held by the lock: <unfinished stories>`; in rloq, a story held by its RLOQs reads `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC of its story (§Sorting Open Questions), with its key, its file, its signature and the AC it contradicts. Boss changes nothing in it; the user settles it.
 - Hand-offs, after Against the story: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), read from the reports of the agents called in the run (storyman submit, tddman, codeman). Older stories and the epic are not scanned.
@@ -331,6 +335,8 @@ RLOQs, most impactful first
 
 - `boss prepare`: `${CLAUDE_SKILL_DIR}/references/prepare.md`
 - `boss roadmap`: `${CLAUDE_SKILL_DIR}/references/roadmap.md`
+
+`${CLAUDE_SKILL_DIR}/references/stop-list.md` is read with Read in an ATW run, before the first stop decision.
 
 ## pmf
 
