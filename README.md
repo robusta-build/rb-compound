@@ -84,6 +84,7 @@ pmf:
   - `references/headers.md`: the French and English marker series, and how the language of a project is read.
 - Role skills: `rb-compound:<agent>-method`, the method of each agent; its templates sit under `assets/`, its scripts under `scripts/`, its references under `references/`. A request for an agent launches the agent, never its role skill inline.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
+- frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.
 - commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rb-compound:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
 - Shared skills, which name each other by short name:
   - boundaries: names the boundaries between apps, modules and packages, and shows each API as types, interfaces and client code.
@@ -108,7 +109,7 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 
 The hook runs `node` without a shell and needs Node 20.11 or later on the `PATH`: on Windows, with or without Git Bash, as a real `node.exe`, not a `node.cmd` shim; on macOS and Linux, as `node`. Without Node, or with hooks disabled, the session starts with at most one non-blocking hook notice and `compound-routine` loads by its description on a call to Compound.
 
-The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. No hook or skill calls it yet.
+The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The skill `frontmatter` calls it; no hook does.
 
 ## bulker
 

@@ -5,6 +5,9 @@
 //
 // Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
 // Requirements: R-FRONTPARSER-81
+//
+// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Requirements: R-FRONTMIGRATE-61
 package main
 
 import (
@@ -13,6 +16,7 @@ import (
 	"runtime"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
 )
 
 // sources is set at link time by cmd/build.
@@ -31,21 +35,8 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 	return 0
 }
 
-type frontmatterCommand struct{}
-
-func (frontmatterCommand) Name() string { return "frontmatter" }
-
-// Run prints the usage on stderr and returns 1: no command is delivered yet.
-func (frontmatterCommand) Run(args []string, stdio cli.Stdio) int {
-	if len(args) > 0 {
-		fmt.Fprintf(stdio.Err, "rb-compound frontmatter: unknown command %q\n", args[0])
-	}
-	fmt.Fprint(stdio.Err, "usage: rb-compound frontmatter <command>\nno command in this version\n")
-	return 1
-}
-
 func commands() []cli.Command {
-	return []cli.Command{versionCommand{}, frontmatterCommand{}}
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}}
 }
 
 func main() {
