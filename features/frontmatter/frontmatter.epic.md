@@ -1,0 +1,165 @@
+# Epic : Un frontmatter YAML standard sur les documents Compound
+
+**Dernière mise à jour :** 2026-11-28
+**Epic :** frontmatter
+**Infix :** FRONTMATTER
+**Version :** MVP
+
+## Epic
+
+En tant que Nicolas, je veux que les epics, stories, design files et brainstorms portent leurs métadonnées dans un frontmatter YAML standard, et qu'un petit programme déterministe migre et vérifie un projet entier, afin de remplacer les marqueurs gras du corps (`**Status :**`, `**Epic :**`, `**Infix :**`…) et d'ouvrir la voie à des plugins plus riches construits sur ces documents.
+
+## Contexte & architecture cible
+
+Aujourd'hui les métadonnées sont des lignes grasses dans le corps, en deux séries de marqueurs, française et anglaise (`skills/compound-routine/references/headers.md`). Chaque lecteur (nxt, storyman, epicman, designman, bsman, doneman, boss, bulker) connaît les deux séries et les cherche par `grep`.
+
+Cible : un bloc `---` en tête de fichier, des valeurs typées (chaîne, nombre, booléen), aucune valeur structurée pour l'instant : en avoir besoin signalerait probablement un problème de modèle. Une seule série de clés anglaises en camelCase (`lastUpdate`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `version`, `module`, `dependsOn`). `status` ne porte que le mot (`ACTIVE`, `SUBMITTED`, `LANDED`, `DONE`). Les documents visés sont `*.epic.md`, `*.story.md`, `*.design.md`, `*.brainstorm.md`, `*.fix.md`, partout y compris sous `__done/` et `__future/`. `.bulk.md` (généré) et `.prd.md` (legacy) restent tels quels.
+
+Le programme est déterministe, sans agent : migrer à la main ou par agent coûte trop cher et sera répété. La migration est transitoire, mais elle doit tourner sur le PC de travail de Nicolas (Windows). Le programme vit donc dans ce dépôt, sous `frontmatter/` (sources), embarqué par un skill `rb-compound:frontmatter` ; après un push ici et un pull ou une mise à jour du plugin ailleurs, Nicolas le lance sur les projets des autres machines. Précédent : `bulker` (sources TypeScript dans `bulker/`, construit dans `skills/bulkman-method/scripts/`, lancé avec `node`).
+
+Go : Node et Python ne sont pas disponibles sur les machines des développeurs, Windows compris. Go devient la seule technologie des programmes du plugin : un exécutable autonome par plateforme (macOS ARM et Intel, Windows x64 et ARM, Linux x64), construit d'une seule source, lancé sur place depuis le dossier du plugin, sans Node, sans Python, sans élévation de droits. Le hook `SessionStart` (`hooks/session-start.mjs`) et `bulker` sont réécrits en Go ; `@masala/parser` est abandonné. Seul macOS est testé ici.
+
+Les lecteurs lisent le frontmatter d'abord et gardent les marqueurs gras en repli, le temps que chaque machine soit migrée ; une épique dédiée retire le repli quand tous les projets sont migrés.
+
+Ordre : cette épique passe avant la famille `harness` (`harness`, `harness-mechanics`, `harness-delivery`, `harness-tuning`), décision de Nicolas : elle en est un prérequis. Les `**Depends on :**` de ces épiques se posent de leur côté.
+
+Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'exécutable. La contrainte de `harness.epic.md` §Contraintes (« Node 20.11+, un script lit du JSON, pas du YAML ») devient fausse une fois cette épique livrée : un programme Go lit du YAML, sans Node. À revoir côté `harness`, pas ici. Idem pour README §Compatibility (Node 20.11+) et §bulker, à réécrire quand le Go est livré.
+
+```
+  Arrow = depends on, from client code to the API it uses.
+  Zoom: the packages of the plugin. Nothing points into an app, no loop.
+
+  package `bulker` (Go)       skills `*-method` and agents
+  [rewritten: frontmatter-    [modified: frontmatter-agents]
+   bulker]                         │
+      │                            │ CLI (check, by hand)
+      │ library                    │
+      ↓                            ↓
+  package `frontmatter` (Go)
+  [new: frontmatter-schema, frontmatter-parser, frontmatter-migrate]
+      ↑
+  hook `SessionStart` (Go)    all on the Go foundation: frontmatter-go
+  [rewritten: frontmatter-hook]
+```
+
+## Stories de l'epic
+
+- `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (à faire)
+- `frontmatter-go` : fondation Go, module, binaires par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (à faire)
+- `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` (à faire)
+- `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris (à faire)
+- `frontmatter-hook` : le hook `SessionStart` réécrit en Go (à faire)
+- `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (à faire)
+- `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (à faire)
+- `frontmatter-dogfood` : migration des `features/` de rb-compound (à faire)
+
+## Boundaries
+
+Zoom : les packages du plugin. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms sont des esquisses, fixés par designman.
+
+### library API of package `frontmatter` — new
+
+Client code: package `bulker`, hook `SessionStart` ; plus tard, les hooks de `harness-mechanics`.
+
+```go
+// Scalar is a string, a number or a boolean.
+type Meta map[string]any
+
+type Repair struct{ Line int; Text string }
+
+type Codec interface {
+	// Parse reads YAML through a Go library, tolerantly: a malformed line is repaired
+	// and reported. A structured value is an error naming the line.
+	Parse(text string) (meta Meta, body string, repairs []Repair, err error)
+	// Stringify: a file without frontmatter yields an empty Meta.
+	Stringify(meta Meta, body string) string
+}
+```
+
+### CLI API of package `frontmatter` — new
+
+- Lancement : skill `rb-compound:frontmatter`, sources Go dans `frontmatter/`, sans agent ; exécutable autonome par plateforme, lancé sur place, choisi par OS sans shell (story `frontmatter-go`).
+- `frontmatter migrate <target> [--dry-run] [--json]` : migre les documents du projet ou de l'epic cible (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`, `__done/` et `__future/` compris), rapporte ce qu'il écrit ; `--dry-run` liste les fichiers archivés touchés
+- `frontmatter check <target> [--json]` : signale un frontmatter absent, invalide ou à valeur structurée
+- Exit codes : 0 succès (un run sans effet compris), 1 usage, 2 cible hors du projet Claude, 3 document en conflit ou illisible, 4 échec d'écriture. À fixer par designman sur le modèle de `bulker`.
+
+### library API of package `bulker` — rewritten in Go
+
+Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit la clé `infix` du frontmatter via `Codec`, avec le marqueur gras en repli. Le comportement et les commandes de `bulker` ne changent pas.
+
+## Fait
+
+Rien de livré.
+
+## À faire
+
+* Batch B1
+    - `frontmatter-schema` — story à écrire
+
+* Batch B2 — fondation
+    - `frontmatter-go` — story à écrire
+
+* Batch B3 — bloqué par frontmatter-schema, frontmatter-go
+    - `frontmatter-parser` — story à écrire
+
+* Batch B4 — bloqué par frontmatter-parser
+    - `frontmatter-migrate` — story à écrire
+    - `frontmatter-hook` — story à écrire
+    - `frontmatter-bulker` — story à écrire
+
+* Batch B5 — bloqué par B4
+    - `frontmatter-agents` — story à écrire
+
+* Batch B6 — bloqué par B5
+    - `frontmatter-dogfood` — story à écrire
+
+* Hors batch
+    - Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
+
+## Décisions structurantes
+
+- 2026-11-28 — Les epics, stories, design files et brainstorms portent un frontmatter YAML standard à la place des marqueurs gras du corps. Pourquoi : les marqueurs gras en deux séries sont jugés barbares ; un standard ouvre la voie à des plugins plus riches.
+- 2026-11-28 — Les valeurs sont typées : chaîne, nombre, booléen. Une valeur structurée est possible plus tard, pas voulue maintenant. Pourquoi : en avoir besoin signalerait probablement un problème.
+- 2026-11-28 — La migration et la mise à jour d'un projet entier sont faites par un programme déterministe, pas par des agents. Pourquoi : le coût agentique est trop élevé pour un travail répété.
+- 2026-11-28 — Le programme vit dans rb-compound et tourne sous Windows, macOS et Linux. Pourquoi : la migration est transitoire mais doit s'exécuter sur les projets du PC de travail, après un pull ou une mise à jour du plugin.
+- 2026-11-28 — Cette épique passe avant la famille `harness`. Pourquoi : les hooks et fichiers d'état du harnais liront ces documents.
+- 2026-11-28 — `status` ne porte que le mot (`ACTIVE`, `SUBMITTED`, `LANDED`, `DONE`) ; la date, le commit et la branche vont dans `statusDate`, `commit` et `branch`, lus par doneman et nxt. Pourquoi : une chaîne composite est une structure déguisée.
+- 2026-11-28 — `.fix.md` porte un frontmatter aux mêmes clés et à la même migration ; `.bulk.md` n'en porte pas (généré, réécrit à chaque run de `bulker`) ; le `.prd.md` legacy reste tel quel. Pourquoi : un fix est écrit par un agent et lu comme une story.
+- 2026-11-28 — Une seule série de clés anglaises en camelCase, quelle que soit la langue du projet ; la langue ne touche plus que le corps. Pourquoi : deux séries obligeraient chaque lecteur, hooks du harnais compris, à connaître les deux.
+- 2026-11-28 — Les lecteurs lisent le frontmatter d'abord et les marqueurs gras en repli, retiré par une épique dédiée quand tous les projets sont migrés. Pourquoi : les projets des autres machines sont migrés après un pull.
+- 2026-11-28 — La migration couvre aussi `__done/` et `__future/`, `--dry-run` listant les fichiers archivés touchés. Pourquoi : les lecteurs cherchent dans `__done/` ; c'est la seule écriture de Compound dans `__done/`.
+- 2026-11-28 — Sources dans `frontmatter/` à la racine, construites dans un nouveau skill `rb-compound:frontmatter`, sans agent. Pourquoi : un skill donne à Nicolas une commande documentée sous Windows. Le mode de lancement est décidé : Go, voir la décision du 2026-11-28 sur Go.
+- 2026-11-28 — Le frontmatter est lu par une bibliothèque YAML Go compilée dans l'exécutable, pas par un lecteur maison. Il doit marcher sous macOS, Windows et Linux ; seul macOS est testé ici. Un programme peut lire du YAML : la contrainte de `harness` « Node 20.11+, un script lit du JSON, pas du YAML » est à revoir côté `harness`. Pourquoi : un programme lisant du YAML n'est pas un souci pour Nicolas. Remplace le lecteur « bundlé » côté Node.
+- 2026-11-28 — Go est la seule technologie des programmes du plugin : un exécutable autonome par plateforme (macOS ARM et Intel, Windows x64 et ARM, Linux x64), construit d'une seule source, lancé sur place depuis le dossier du plugin, sans Node, sans Python, sans élévation de droits. Le hook `SessionStart` (`hooks/session-start.mjs`) et `bulker` (`bulker/`, TypeScript) sont réécrits en Go ; `@masala/parser` est abandonné. Pourquoi : Node et Python ne peuvent pas être supposés sur les machines des développeurs, Windows compris. Remplace le lancement par `node` (skill, bulker) et le mode de lancement ouvert.
+- 2026-11-28 — Le YAML mal formé doit être lu, tolérance comprise. Le choix de la bibliothèque revient à la story `frontmatter-parser` ; fait connu : `gopkg.in/yaml.v3` n'est plus maintenue depuis avril 2025, reprise par l'organisation YAML sous `go.yaml.in/yaml/v3`. Piste pour la story : lecture stricte d'abord, puis repli ligne à ligne `key: value` qui répare aussi `key:value` et rapporte chaque ligne réparée. Pourquoi : les documents écrits à la main portent des erreurs de frappe.
+- 2026-11-28 — La fondation Go (module, binaires par plateforme commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills) précède le parser ; le port du hook et celui de bulker rejoignent l'épique, et `frontmatter-bulker` devient la réécriture Go de bulker lisant le frontmatter. Pourquoi : tout programme du plugin en dépend. À noter côté harnais : README §Compatibility (Node 20.11+), README §bulker et la contrainte « Node 20.11+, un script lit du JSON, pas du YAML » deviennent faux une fois livré.
+
+## Open Questions & Gaps
+
+### Open Questions
+
+- OQ-FRONTMATTER-8 : Un fichier qui porte à la fois un frontmatter et des marqueurs gras (migré à la main, ou run interrompu) : lequel gagne ?
+- Proposition : le frontmatter gagne ; les lignes grasses de même valeur sont retirées ; une valeur différente laisse le fichier intact et figure au rapport.
+- Rationale : un second run sur un projet migré n'écrit aucun fichier.
+- Rloq : false
+- Resolution : lgtm (epicman)
+
+- OQ-FRONTMATTER-9 : Que deviennent les fins de ligne et le BOM sous Windows ?
+- Proposition : chaque fichier garde ses fins de ligne (CRLF ou LF) et son absence de BOM ; le frontmatter écrit les reprend.
+- Rationale : le diff git d'une migration se limite à l'en-tête.
+- Rloq : false
+- Resolution : lgtm (epicman)
+
+- OQ-FRONTMATTER-10 : Les agents modifient-ils le frontmatter avec Edit ou par une commande du programme ?
+- Proposition : Edit sur la ligne concernée, comme avec les marqueurs gras ; le programme ne fait que `migrate` et `check`.
+- Rationale : l'option la plus légère ; une commande ajoute un aller-retour par le programme pour changer une ligne.
+- Rloq : false
+- Resolution : lgtm (epicman)
+
+## Hors scope
+
+- Les plugins plus riches construits sur le frontmatter.
+- Les valeurs structurées (listes, objets) dans le frontmatter.
+- Le corps des documents : sa langue, ses sections et ses titres ne changent pas.
+- Les autres fichiers (`ubiquitous-language.md`, `root.archi.md`, README) et les `.prd.md` legacy.
+- Les stories de la famille `harness`, et leurs `**Depends on :**` vers cette épique.
