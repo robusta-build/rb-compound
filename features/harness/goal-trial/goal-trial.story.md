@@ -22,6 +22,7 @@ L'essai vérifie aussi un point que le plan marque « à vérifier » : le Boss 
 - Session `claude -p` sans surveillance, plugin chargé depuis le worktree (`--plugin-dir`), transcript `stream-json` gardé. Si `/goal` ne s'y exécute pas, l'essai passe à Nicolas au clavier en session interactive, et le compte rendu le dit.
 - Rejeu dans un clone jetable de l'ancre de rejeu, `origin` supprimé : le Boss écrit et commit, aucun push possible.
 - Plafond de 25 USD (`--max-budget-usd`), un seul rejeu ; un arrêt au plafond est une issue lisible du compte rendu.
+- Barrière d'écriture : un fichier `--settings` de l'essai refuse Edit et Write sur l'arbre réel `~/.claude`, au même titre que le plafond et `--plugin-dir`. Un `git status` avant et après l'essai compare l'état du dépôt. Réf : D19.
 - Un seul rejeu est un échantillon, sans conclusion statistique.
 
 Livrable : un compte rendu, `goal-trial.report.md`, à côté de cette story. Aucun fichier du plugin n'est modifié.
