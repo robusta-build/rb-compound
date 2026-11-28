@@ -25,12 +25,12 @@ L'épique étend `decisions-and-questions.md` (même fichier, mêmes lignes `D<n
 
 ## Acceptance Criteria
 
-- AC-DECISIONREG-1 : Given une RLOQ décidée en ATW, When le Boss la consigne, Then une seule ligne `D<n>` de `decisions-and-questions.md` porte la clé de l'entrée, le fichier, ce qui est décidé, pourquoi (options écartées comprises) et le coût si faux.
-- AC-DECISIONREG-2 : Given le champ coût d'une ligne, When il est écrit, Then sa valeur est l'une de `reversible-in-story`, `reversible-in-epic`, `touches-outside` ; toute autre valeur ou un champ libre rend la ligne invalide.
-- AC-DECISIONREG-3 : Given une décision dont le coût serait `touches-outside`, When le Boss veut la consigner, Then aucune ligne de décision n'est écrite : le Boss s'arrête sur un motif de la liste d'arrêts, avec son numéro et le détail.
-- AC-DECISIONREG-4 : Given le fichier d'une épique, When un script le lit avec une seule regex, Then chaque ligne au nouveau format rend ses champs, et une ligne mal formée est signalée avec son numéro de ligne.
+- AC-DECISIONREG-1 : Given une RLOQ décidée en ATW, When le Boss la consigne, Then une seule ligne `D<n>` de `decisions-and-questions.md` porte l'origine (`atw` suivi de la clé de l'entrée ; sans clé pour une décision qui ne répond à aucune question, comme un choix de branche), le fichier, ce qui est décidé, pourquoi (options écartées comprises), le coût si faux et la confiance.
+- AC-DECISIONREG-2 : Given le champ coût d'une ligne, When il est écrit, Then sa valeur est l'une de `reversible-in-story`, `reversible-in-epic`, `touches-outside` ; toute autre valeur ou un champ libre rend la ligne invalide. Les niveaux se distinguent par ce qu'il faut refaire pour défaire la décision : les seuls fichiers de la story, d'autres stories ou fichiers partagés de l'épique, ou tout ce qui dépasse l'épique ou le worktree. La confiance manquante ou inconnue rend aussi la ligne invalide.
+- AC-DECISIONREG-3 : Given une décision dont le coût serait `touches-outside`, When le Boss veut la consigner, Then aucune ligne de décision n'est écrite : le Boss s'arrête sur un motif de la liste d'arrêts, avec son numéro et le détail. Si aucun motif de la liste ne s'applique, le coût était surévalué : le Boss le réévalue, il ne s'arrête pas sur un huitième motif.
+- AC-DECISIONREG-4 : Given le fichier d'une épique, When un script le lit avec une seule regex, Then chaque ligne au nouveau format rend ses champs, et une ligne mal formée est signalée avec son numéro de ligne. Une ligne qui porte `decided:` ou `Cost-if-wrong:` est du nouveau format et doit correspondre en entier ; toute autre ligne est de l'ancien format.
 - AC-DECISIONREG-5 : Given un fichier qui contient des lignes `D<n>` de l'ancien format, When le script le lit, Then ces lignes restent intactes et ne sont pas signalées comme invalides.
-- AC-DECISIONREG-6 : Given les cas limites, When ils sont rejoués, Then un « pourquoi » vide rend la ligne invalide ; un texte qui contient le séparateur de champs se lit sans glissement ; un numéro `D<n>` n'est jamais réutilisé ; une ligne `touches-outside` écrite à la main est lisible par le script, pour que la porte de merge la refuse.
+- AC-DECISIONREG-6 : Given les cas limites, When ils sont rejoués, Then un « pourquoi » vide rend la ligne invalide ; un texte qui contient le séparateur de champs se lit sans glissement ; un numéro `D<n>` n'est jamais réutilisé ; une ligne `touches-outside` écrite à la main est lisible par le script, pour que la porte de merge la refuse ; un Boss repris après interruption n'écrit pas de seconde ligne pour une clé qui en a déjà une ; deux lignes de même numéro (deux worktrees fusionnés) sont signalées avec leurs deux numéros de ligne, un trou dans la numérotation n'est pas une erreur ; une décision de l'utilisateur qui contredit celle du Boss s'écrit en nouvelle ligne avec son numéro, la ligne d'origine reste telle quelle.
 
 ## Boundaries
 
@@ -54,13 +54,15 @@ Client code: le Boss (écrit), `merge-gate` et le relecteur (lisent).
 ```ts
 type Cost = "reversible-in-story" | "reversible-in-epic" | "touches-outside"
 
-type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string }
+type Confidence = "high" | "medium" | "low"
+
+type Ruling = { decided: string; why: string; costIfWrong: Cost; confidence: Confidence; origin: string }
 ```
 
 Ligne du registre, une par décision, lue par une seule regex :
 
 ```
-- D<n> — atw <key> — <file> — decided: <…>. Why: <…>. Cost-if-wrong: <Cost>. Confidence: high | medium | low.
+- D<n> — atw [<key>] — <file> — decided: <…>. Why: <…>. Cost-if-wrong: <Cost>. Confidence: high | medium | low.
 ```
 
 `touches-outside` reste une valeur lisible, pour que la porte de merge refuse une ligne écrite à la main ; le Boss, lui, ne l'écrit jamais comme décision.
