@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: branch-tidy
+infix: BRANCHTIDY
+status: ACTIVE
+---
 # Story : Ranger la branche de feature avant la fusion
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** branch-tidy
-**Infix :** BRANCHTIDY
-**Status :** ACTIVE
 
 ## Story
 

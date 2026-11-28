@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: decision-register
+infix: DECISIONREG
+status: ACTIVE
+---
 # Story : Registre de décisions à trois champs et coût imposé
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** decision-register
-**Infix :** DECISIONREG
-**Status :** ACTIVE
 
 ## Story
 

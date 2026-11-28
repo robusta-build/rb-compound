@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: permission-guard
+infix: PERMISSIONGUARD
+status: ACTIVE
+---
 # Story : Garde de permissions contre le push direct sur develop et main
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** permission-guard
-**Infix :** PERMISSIONGUARD
-**Status :** ACTIVE
 
 ## Story
 

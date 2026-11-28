@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: rloq-atw
+infix: RLOQATW
+status: ACTIVE
+---
 # Story : En ATW, le Boss répond à toute RLOQ
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** rloq-atw
-**Infix :** RLOQATW
-**Status :** ACTIVE
 
 ## Story
 

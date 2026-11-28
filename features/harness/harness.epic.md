@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+epic: harness
+infix: HARNESS
+version: MVP
+dependsOn: frontmatter
+---
 # Epic : Un harnais complet pour que le Boss finisse une épique seul
 
-**Dernière mise à jour :** 2026-11-28
-**Epic :** harness
-**Infix :** HARNESS
-**Version :** MVP
-**Depends on :** frontmatter
 
 ## Epic
 

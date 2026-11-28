@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+epic: harness-delivery
+infix: HARNESSDELIVERY
+version: MVP
+dependsOn: harness-mechanics, harness
+---
 # Epic : Relire, ranger et livrer une épique ATW dans develop sans Nicolas
 
-**Dernière mise à jour :** 2026-11-28
-**Epic :** harness-delivery
-**Infix :** HARNESSDELIVERY
-**Version :** MVP
-**Depends on :** harness-mechanics, harness
 
 ## Epic
 

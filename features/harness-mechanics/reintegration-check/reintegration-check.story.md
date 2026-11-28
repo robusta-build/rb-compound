@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: reintegration-check
+infix: REINTCHECK
+status: ACTIVE
+---
 # Story : Contrôle mécanique de la réintégration d'un brainstorm
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** reintegration-check
-**Infix :** REINTCHECK
-**Status :** ACTIVE
 
 ## Story
 

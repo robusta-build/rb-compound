@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: reintegration-steps
+infix: REINTEGRATION
+status: ACTIVE
+---
 # Story : Réintégrer un brainstorm est une étape, pas une question
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** reintegration-steps
-**Infix :** REINTEGRATION
-**Status :** ACTIVE
 
 ## Story
 

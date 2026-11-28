@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: atw-state-file
+infix: ATWSTATEFILE
+status: ACTIVE
+---
 # Story : Le fichier d'état du harnais ATW
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** atw-state-file
-**Infix :** ATWSTATEFILE
-**Status :** ACTIVE
 
 ## Story
 

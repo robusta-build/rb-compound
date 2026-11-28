@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+feature: atw-stop-hook
+epic: '[harness-mechanics](../harness-mechanics.epic.md)'
+infix: ATWSTOPHOOK
+status: ACTIVE
+---
 # Story : Un hook d'arrêt renvoie le Boss au travail tant qu'il n'a pas de motif de la liste
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** atw-stop-hook
-**Epic :** [harness-mechanics](../harness-mechanics.epic.md)
-**Infix :** ATWSTOPHOOK
-**Status :** ACTIVE
 
 ## Story
 

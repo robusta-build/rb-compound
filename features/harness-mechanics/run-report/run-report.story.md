@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: run-report
+infix: RUNREPORT
+status: ACTIVE
+---
 # Story : Rapport factuel de chaque sous-agent, durées mesurées par le harnais
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** run-report
-**Infix :** RUNREPORT
-**Status :** ACTIVE
 
 ## Story
 

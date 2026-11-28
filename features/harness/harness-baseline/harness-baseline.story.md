@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: harness-baseline
+infix: BASELINE
+status: ACTIVE
+---
 # Story : mesure de départ des questions du Boss
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** harness-baseline
-**Infix :** BASELINE
-**Status :** ACTIVE
 
 ## Story
 

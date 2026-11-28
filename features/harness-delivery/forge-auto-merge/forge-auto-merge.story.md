@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: forge-auto-merge
+infix: FORGEAUTOMERGE
+status: ACTIVE
+---
 # Story : Le Boss demande l'auto-merge et la forge fusionne
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** forge-auto-merge
-**Infix :** FORGEAUTOMERGE
-**Status :** ACTIVE
 
 ## Story
 

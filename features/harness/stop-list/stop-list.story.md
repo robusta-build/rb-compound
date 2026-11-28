@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+feature: stop-list
+epic: '[harness](../harness.epic.md)'
+infix: STOPLIST
+status: ACTIVE
+---
 # Story : Une liste fermée de sept motifs d'arrêt, écrite une seule fois
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** stop-list
-**Epic :** [harness](../harness.epic.md)
-**Infix :** STOPLIST
-**Status :** ACTIVE
 
 ## Story
 

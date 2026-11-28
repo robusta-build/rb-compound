@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+epic: harness-tuning
+infix: HARNESSTUNING
+version: MVP
+dependsOn: harness-delivery, harness-mechanics, harness
+---
 # Epic : Régler le harnais par préréglages et mesurer ses arrêts par rejeu
 
-**Dernière mise à jour :** 2026-11-28
-**Epic :** harness-tuning
-**Infix :** HARNESSTUNING
-**Version :** MVP
-**Depends on :** harness-delivery, harness-mechanics, harness
 
 ## Epic
 

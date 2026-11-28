@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: fixman-budgets
+infix: FIXMANBUDGETS
+status: ACTIVE
+---
 # Story : Un bug dans le périmètre se corrige en boucle, dans un budget
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** fixman-budgets
-**Infix :** FIXMANBUDGETS
-**Status :** ACTIVE
 
 ## Story
 

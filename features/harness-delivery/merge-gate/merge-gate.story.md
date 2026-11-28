@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: merge-gate
+infix: MERGEGATE
+status: ACTIVE
+---
 # Story : Porte de merge exécutable avant la demande d'auto-merge
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** merge-gate
-**Infix :** MERGEGATE
-**Status :** ACTIVE
 
 ## Story
 

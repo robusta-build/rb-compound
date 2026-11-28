@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-28'
+epic: harness-mechanics
+infix: HARNESSMECH
+version: MVP
+dependsOn: harness
+---
 # Epic : La mécanique du harnais ATW : fichier d'état, hooks, contrôles, budgets, rapport, porte des boundaries
 
-**Dernière mise à jour :** 2026-11-28
-**Epic :** harness-mechanics
-**Infix :** HARNESSMECH
-**Version :** MVP
-**Depends on :** harness
 
 ## Epic
 

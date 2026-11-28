@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: merge-rollback
+infix: MERGEROLLBACK
+status: ACTIVE
+---
 # Story : Retour arrière d'une épique fusionnée dans develop
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** merge-rollback
-**Infix :** MERGEROLLBACK
-**Status :** ACTIVE
 
 ## Story
 

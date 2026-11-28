@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: merge-review
+infix: MERGEREVIEW
+status: ACTIVE
+---
 # Story : Relecteur indépendant avant la porte de merge
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** merge-review
-**Infix :** MERGEREVIEW
-**Status :** ACTIVE
 
 ## Story
 

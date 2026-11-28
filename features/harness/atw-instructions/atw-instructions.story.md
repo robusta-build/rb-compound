@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: atw-instructions
+infix: ATWINSTRUCTIONS
+status: ACTIVE
+---
 # Story : Consigne ATW séparée et transmission du mode aux sous-agents
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** atw-instructions
-**Infix :** ATWINSTRUCTIONS
-**Status :** ACTIVE
 
 ## Story
 

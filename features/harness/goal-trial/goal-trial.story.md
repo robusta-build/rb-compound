@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: goal-trial
+infix: GOALTRIAL
+status: ACTIVE
+---
 # Story : Essai de /goal sur une épique rejouée en ATW
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** goal-trial
-**Infix :** GOALTRIAL
-**Status :** ACTIVE
 
 ## Story
 

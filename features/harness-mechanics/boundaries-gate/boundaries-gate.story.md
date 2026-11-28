@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: boundaries-gate
+infix: BOUNDARIESGATE
+status: ACTIVE
+---
 # Story : Porte des boundaries d'épique
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** boundaries-gate
-**Infix :** BOUNDARIESGATE
-**Status :** ACTIVE
 
 ## Story
 

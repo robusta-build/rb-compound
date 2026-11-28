@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: harness-replay
+infix: HARNESSREPLAY
+status: ACTIVE
+---
 # Story : Rejouer une épique pour compter les arrêts du Boss
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** harness-replay
-**Infix :** HARNESSREPLAY
-**Status :** ACTIVE
 
 ## Story
 

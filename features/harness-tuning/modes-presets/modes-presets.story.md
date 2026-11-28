@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-28'
+feature: modes-presets
+infix: MODESPRESETS
+status: ACTIVE
+---
 # Story : ATW et PMF deviennent deux préréglages du fichier d'état
 
-**Dernière mise à jour :** 2026-11-28
-**Feature :** modes-presets
-**Infix :** MODESPRESETS
-**Status :** ACTIVE
 
 ## Story
 
