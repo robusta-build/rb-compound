@@ -39,15 +39,19 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Writing
 
+- The writer knows the 14 keys whatever the kind of the document.
 - Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `version`, `module`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
-- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch` and `sources`. On another value when its plain form starts with a YAML indicator or contains `: ` or ` #`.
+- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
-- Unknown keys are kept byte for byte.
+- An unknown key read without repair is kept byte for byte.
 
 ## Reading
 
 - A known key reads as the text of its scalar, quoted or plain. `1e10234`, `2026`, `no` and `null` stay text.
 - The grammar is line-based and reads the same under CRLF and LF.
+- The strict YAML read runs first. When the library rejects the block, each line is read as `key: value`.
+- A line the read repairs or drops is reported with its number and text: a missing space after `:`, an unquoted value holding `: `, a comment line, a trailing ` #` comment (dropped from the value), a blank line, an empty value, a repeated key (the first value wins).
+- A line that is not `key: value`, a structured value (list, object, multi-line, `|` or `>`), an alias or a tag fails the read, naming the line.
 
 ## Composite status
 

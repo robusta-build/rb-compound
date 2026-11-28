@@ -133,6 +133,8 @@ rb-compound is source-available under PolyForm Noncommercial 1.0.0: free for non
 
 The full text is in `LICENSE`.
 
+The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT and Apache 2.0; the module ships its `LICENSE` and `NOTICE`.
+
 Set the license number in a session with `/plugin configure rb-compound@robusta-build` (masked input), or from a shell with `claude plugin configure rb-compound@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
 
 - Claude Code keeps the number masked in its secure storage: the macOS Keychain, otherwise its credentials file. Never in `settings.json`, the project or `CLAUDE.md`.
