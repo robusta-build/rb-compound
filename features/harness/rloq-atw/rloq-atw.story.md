@@ -51,6 +51,7 @@ Aucune API de code touchée : la story modifie des consignes (skills). Les bound
 - change l'acronyme RLOQ dans `skills/compound-routine/SKILL.md` — why: « the human arbitrates » devient une formule qui vaut en rloq et en ATW
 - change la section Open Questions de `skills/brainstorm/SKILL.md` — why: « an empty `Resolution:` the human fills » devient la phrase mode-neutre
 - change la puce pmf de `README.md` — why: dire qu'en pmf le Boss répond à toute RLOQ pendante de l'épique, le filtre du batch ne valant que pour atw ; Réf : Gap-RLOQATW-8
+- change la puce atw de `README.md` (« a decision that would touch outside the epic stops the run ») — why: un coût « touche l'extérieur » est réévalué sans motif d'arrêt (AC-RLOQATW-2) ; la puce doit citer la liste d'arrêts, non cette phrase
 
 ## Dependencies
 
