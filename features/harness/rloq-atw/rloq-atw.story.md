@@ -2,32 +2,45 @@
 lastUpdate: '2026-11-28'
 feature: rloq-atw
 infix: RLOQATW
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: 'dc6277d'
 ---
 # Story : En ATW, le Boss répond à toute RLOQ
-
 
 ## Story
 
 En tant que Nicolas, je veux que le Boss en mode ATW réponde lui-même à chaque RLOQ, afin de n'être sollicité que sur les sept motifs d'arrêt de la liste fermée.
 
-## Context & goal
+## Contexte & objectif
 
-Action 4 du plan, batch B4 de l'épique `harness`. Aujourd'hui `boss atw` décide déjà les RLOQ (`lgtm (boss atw)`), mais la règle « seul l'humain remplit la Resolution d'une RLOQ » est répétée dans `skills/open-question/SKILL.md`, `skills/storyman-method/`, `skills/designman-method/` et `skills/relevant-oq/SKILL.md`, et elle pèse plus lourd que l'exception ATW dite une fois. Sur une longue session, le Boss s'arrête sur des RLOQ.
+Batch B4 de l'épique `harness`, action 4, texte seul. En ATW et en PMF le Boss répond à chaque RLOQ (`lgtm (boss atw)`, ligne `D<n>` au registre avec le pourquoi et le coût) et ne s'arrête que sur un motif de la liste ; la règle vit une fois dans `skills/boss-method/references/atw.md`, et les phrases « seul l'humain remplit » des skills sont devenues mode-neutres.
 
-Cette story est du texte seul (part prompt) : le jugement est celui du Boss, aucun contrôle code. La part code de l'action 4 est vide ; le registre à trois champs (decision-register) et la liste d'arrêts (stop-list) existent déjà quand cette story démarre.
+## Livré
 
-Part prompt, ce que la story couvre :
+### Requirements
 
-- le Boss répond à chaque RLOQ de la story, du brainstorm et du design, avec le pourquoi et le coût consignés au registre de décisions ; Réf : OQ-RLOQATW-1 ;
-- il répond à une RLOQ de l'épique seulement si une story du batch lancé la cite par sa clé, ou si sa Proposition porte sur un fichier ou une boundary de ces stories (`lgtm (boss atw)`, repliée ensuite par epicman) ; les autres entrées d'épique restent vides, vont au rapport et ne comptent pas comme un arrêt : les décisions structurantes de l'épique entière restent à Nicolas ; Réf : Gap-RLOQATW-5 ;
-- en PMF, qui implique ATW, le Boss traite les RLOQ de la même façon ; la run n'a pas de story, donc il répond à toute RLOQ pendante de l'épique : le filtre du batch ne vaut que pour ATW ; Réf : Gap-RLOQATW-8 ;
-- le pourquoi et le coût s'écrivent dans la ligne `D<n>` du registre ; la Resolution garde la forme courte `lgtm (boss atw)[ : <option>]` ; Réf : OQ-RLOQATW-2 ;
-- une entrée ne remonte à Nicolas que si un motif de la liste s'applique, et l'arrêt cite le numéro du motif ; si aucun motif ne s'applique, le Boss réévalue le coût et écrit la ligne ; Réf : Gap-RLOQATW-4 ;
-- la règle de réponse du Boss en ATW est écrite une seule fois, dans `skills/boss-method/references/atw.md` ; §Sorting Open Questions de `SKILL.md` garde le chemin rloq et les règles communes et y renvoie pour la ligne `RLOQ, atw` ; Réf : OQ-RLOQATW-7 ;
-- les sous-agents écrivent une phrase valable dans les deux modes : « la Resolution naît vide ; la réponse vient de l'humain ou, en ATW, du Boss ». Ils ne reçoivent pas le mode pour cette phrase, epicman non plus ; Réf : OQ-RLOQATW-6.
+- R-RLOQATW-01: §Decision protocol holds the protocol of §Boundaries, in its order: scope, when, filled Resolution and resume, option, cost, write, stop, epic entries, fold, pmf.
+- R-RLOQATW-02: an RLOQ is answered with a `D<n>` line written before `lgtm (boss atw)[ : <option>]`, cost among the three levels.
+- R-RLOQATW-03: an RLOQ under a motive stays empty, writes no line, stops the run; the stop names the motive number and the entry's key; the signatures and lines already written are committed in the docs commit of the stage reached.
+- R-RLOQATW-04: a `touches-outside` cost without a motive is re-rated and written, never a stop.
+- R-RLOQATW-05: in atw, an epic RLOQ is answered only under the scope rule; otherwise it stays empty, goes to the report, is not a stop. In pmf, every pending epic RLOQ is answered.
+- R-RLOQATW-06: §Scope and precedence makes §Decision protocol apply in pmf.
+- R-RLOQATW-21: §Sorting Open Questions keeps the common rules and the rloq path, and points to `atw.md` §Decision protocol for `RLOQ, atw or pmf`; no atw answer rule remains in it.
+- R-RLOQATW-22: the `atw` bullet of the mode list points to `atw.md` §Decision protocol.
+- R-RLOQATW-23: the epic exception of §Sorting Open Questions allows the atw epic signatures, nothing else.
+- R-RLOQATW-24: Phase 8 carries, in atw, the `RLOQs` block of the epic entries outside the scope and the `Not reached` block; rloq blocks unchanged.
+- R-RLOQATW-25: §pmf step 1 applies `atw.md` §Decision protocol; the pmf report carries the `Stopped:` line on a step 1 stop.
+- R-RLOQATW-26: `stop-list.md` covers the RLOQ stops of pmf in its first sentence, and §Not a stop points to `atw.md` §Decision protocol.
+- R-RLOQATW-27: the README's pmf bullet says boss answers every pending RLOQ of the epic, the batch filter being atw only.
+- R-RLOQATW-41: `open-question` §Rules names the human, boss in atw or pmf, and the entry's writer as the three writers of a Resolution, at the same level.
+- R-RLOQATW-42: `open-question` and `relevant-oq` carry none of the phrases of §Boundaries in their old form; the signature grammar is unchanged.
+- R-RLOQATW-43: the glossary entries Open Question, RLOQ and Resolution, and the RLOQ acronym of `compound-routine/SKILL.md`, name the same writers as `open-question` §Rules; "for the human to arbitrate" no longer appears.
+- R-RLOQATW-61: storyman, bsman, designman and epicman methods, the epic template and the `brainstorm` skill carry the mode-neutral sentence in place of the phrases of §Boundaries.
+- R-RLOQATW-62: no sub-agent receives the mode for this sentence; the `## ATW mode` sections are unchanged.
+- R-RLOQATW-81: in the files of the plan, `designman-method/references/bulk.md` excluded, none of these remain: "only the human fills", "filled by the human alone", "the human has not arbitrated", "the human fills", "a human arbitration", "the human must arbitrate", "the human arbitrates", "the human's act", "the question the human decides", "decision for the human".
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-RLOQATW-1 : Given une RLOQ pendante en ATW ou en PMF (story, brainstorm, design, ou épique selon AC-RLOQATW-8, Gap ou OQ) qu'aucun motif de la liste ne concerne, When le Boss la traite, Then sa Resolution porte `lgtm (boss atw)` (ou `lgtm (boss atw) : <option>`) et le registre de décisions contient une ligne avec la décision, le pourquoi et le coût parmi les trois niveaux imposés.
 - AC-RLOQATW-2 : Given une RLOQ en ATW, When un motif de la liste s'applique (par exemple une opération irréversible), Then la Resolution reste vide, l'arrêt est consigné avec le numéro du motif et Nicolas reçoit cette seule question ; When aucun motif ne s'applique, y compris pour un coût évalué « touche l'extérieur », Then le Boss réévalue le coût et écrit la ligne au lieu de s'arrêter.
@@ -43,17 +56,17 @@ Aucune API de code touchée : la story modifie des consignes (skills). Les bound
 
 ## Documentation updates
 
-- change la règle « seul l'humain remplit une RLOQ » dans `skills/open-question/SKILL.md` et `skills/relevant-oq/SKILL.md` — why: l'exception ATW y devient une règle au même niveau, pas une phrase à part
-- change `skills/boss-method/references/atw.md` — why: la règle de réponse du Boss en ATW y vit une seule fois (pourquoi, coût, motif d'arrêt, entrées d'épique)
-- change §Sorting Open Questions dans `skills/boss-method/SKILL.md` — why: garde le chemin rloq et les règles communes, renvoie à `atw.md` pour la ligne `RLOQ, atw`
-- change les phrases équivalentes dans `skills/storyman-method/`, `skills/bsman-method/`, `skills/designman-method/`, `skills/epicman-method/` — why: phrase mode-neutre, le chemin ATW ne renvoie plus à l'humain
-- change les entrées Open Question, RLOQ et Resolution de `skills/compound-routine/references/ubiquitous-language.md` — why: elles écrivent encore « the human must arbitrate », « for the human to arbitrate » et « only the human fills it »
-- change l'acronyme RLOQ dans `skills/compound-routine/SKILL.md` — why: « the human arbitrates » devient une formule qui vaut en rloq et en ATW
-- change la section Open Questions de `skills/brainstorm/SKILL.md` — why: « an empty `Resolution:` the human fills » devient la phrase mode-neutre
-- change la puce pmf de `README.md` — why: dire qu'en pmf le Boss répond à toute RLOQ pendante de l'épique, le filtre du batch ne valant que pour atw ; Réf : Gap-RLOQATW-8
-- change la puce atw de `README.md` (« a decision that would touch outside the epic stops the run ») — why: un coût « touche l'extérieur » est réévalué sans motif d'arrêt (AC-RLOQATW-2) ; la puce doit citer la liste d'arrêts, non cette phrase
+- changé la règle « seul l'humain remplit une RLOQ » dans `skills/open-question/SKILL.md` et `skills/relevant-oq/SKILL.md` — why: l'exception ATW y devient une règle au même niveau, pas une phrase à part
+- changé `skills/boss-method/references/atw.md` — why: la règle de réponse du Boss en ATW y vit une seule fois (pourquoi, coût, motif d'arrêt, entrées d'épique)
+- changé §Sorting Open Questions dans `skills/boss-method/SKILL.md` — why: garde le chemin rloq et les règles communes, renvoie à `atw.md` pour la ligne `RLOQ, atw`
+- changé les phrases équivalentes dans `skills/storyman-method/`, `skills/bsman-method/`, `skills/designman-method/`, `skills/epicman-method/` — why: phrase mode-neutre, le chemin ATW ne renvoie plus à l'humain
+- changé les entrées Open Question, RLOQ et Resolution de `skills/compound-routine/references/ubiquitous-language.md` — why: elles écrivent encore « the human must arbitrate », « for the human to arbitrate » et « only the human fills it »
+- changé l'acronyme RLOQ dans `skills/compound-routine/SKILL.md` — why: « the human arbitrates » devient une formule qui vaut en rloq et en ATW
+- changé la section Open Questions de `skills/brainstorm/SKILL.md` — why: « an empty `Resolution:` the human fills » devient la phrase mode-neutre
+- changé la puce pmf de `README.md` — why: dire qu'en pmf le Boss répond à toute RLOQ pendante de l'épique, le filtre du batch ne valant que pour atw ; Réf : Gap-RLOQATW-8
+- changé la puce atw de `README.md` (« a decision that would touch outside the epic stops the run ») — why: un coût « touche l'extérieur » est réévalué sans motif d'arrêt (AC-RLOQATW-2) ; la puce doit citer la liste d'arrêts, non cette phrase
 
 ## Dependencies
 
-- Dep 1: atw-instructions (B3), qui crée `references/atw.md` et la transmission du mode aux sous-agents ; cette story y réécrit le chemin RLOQ.
-- Dep 2: stop-list et decision-register (B2), pour le numéro de motif et les trois niveaux de coût.
+- Dep 1: atw-instructions (B3) — lifted
+- Dep 2: stop-list et decision-register (B2) — lifted

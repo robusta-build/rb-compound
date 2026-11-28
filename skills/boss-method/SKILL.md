@@ -204,9 +204,9 @@ The stop is `<stop>`, `submit` by default, and the stops of §Pipeline Overview 
 
 After each agent that writes a document (storyman, bsman, designman), boss loads the `rb-compound:relevant-oq` skill and sorts the new entries of its `## Open Questions & Gaps`. On a story created or resumed, every pending entry of the story is sorted before Phase 4, not only the new ones.
 
-- `decide` or `nothing`, Resolution empty: boss writes `Resolution: lgtm (boss)`, in both modes, and the owner folds it on its next pass. It is the agent signature that `rb-compound:open-question` §Rules allows.
+- `decide` or `nothing`, Resolution empty: boss writes `Resolution: lgtm (boss)`, in both modes, and the owner folds it on its next pass.
 - A filled Resolution, signed `lgtm (<agent>)`, `lgtm (boss atw)` or written by the user: never rewritten, whoever filled it.
-- An agent's `lgtm (<agent>)` that contradicts an AC of the story, an entry `rb-compound:relevant-oq` would sort `RLOQ`: boss neither rewrites it nor holds it from its fold, logs it and puts it at the head of its report (Phase 8, `Against the story`). It stops nothing, in both modes; The user settles it after the run.
+- An agent's `lgtm (<agent>)` that contradicts an AC of the story, an entry `rb-compound:relevant-oq` would sort `RLOQ`: boss neither rewrites it nor holds it from its fold, logs it and puts it at the head of its report (Phase 8, `Against the story`). It stops nothing, in both modes; the user settles it after the run.
 - `RLOQ`, rloq: the Resolution stays empty. Boss goes on and tells the next agents to assume the Proposition; the entry goes into the report, and answering it later starts a new iteration.
 - `RLOQ`, atw or pmf: `references/atw.md` §Decision protocol.
 

@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: rloq-atw
 infix: RLOQATW
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: 'dc6277d'
 sources: '[story](./rloq-atw.story.md), [brainstorm](./rloq-atw.brainstorm.md), [epic](../harness.epic.md)'
 ---
 # Design: in ATW, boss answers every RLOQ
