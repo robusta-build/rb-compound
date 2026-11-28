@@ -19,7 +19,7 @@ rb-compound:storyman submit <feature>                                 # closing 
 rb-compound:storyman done <feature>                                   # Definition of Done, then doneman archives
 ```
 
-Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (on the integration branch, tested, archived). The `**Status :**` field of the header is the only switch; it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
+Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (on the integration branch, tested, archived). The `status` key is the only switch (read and written per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
 
 Reading the old statuses, in every mode: `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`. No mode writes `LANDED` or `READY`. A LANDED story is not rewritten: it changes only at its next transition, DONE or reopening to ACTIVE.
 
@@ -113,20 +113,20 @@ The discrepancies the check reports go into the report. Its procedure lives in `
 
 #### Step 2 — the design doc becomes IMPLEMENTED
 
-Preconditions: read the first `**Status:**` line of the Design File:
+Preconditions: read the `status` of the Design File:
 - If it is `APPROVED`, nominal mode, change it to `IMPLEMENTED`.
 - If it is `IMPLEMENTED` → the step already ran, you write nothing.
 - If it is `DRAFT` or anything else → stop: something went wrong
 
-A single edit on a single line, `**Status:** IMPLEMENTED (YYYY-MM-DD, commit abc1234)` with the sha read at the entry condition, and the `## Progress` block deleted in the same edit — all its lines are closed at that point. Nothing else in the file moves.
+One status edit, `status: IMPLEMENTED`, `statusDate: 'YYYY-MM-DD'` and `commit: 'abc1234'` with the sha read at the entry condition (a design without a block: the composite line of `headers.md`), and the `## Progress` block deleted in the same edit — all its lines are closed at that point. Nothing else in the file moves.
 
 #### Step 3 — the story becomes SUBMITTED
 
-Recognition: the `**Status :**` of the story.
+Recognition: the `status` of the story.
 
 If already `SUBMITTED` or `LANDED` → you still re-check the doc bullets, and if nothing changed, you report "already done". A LANDED story is not rewritten.
 
-Otherwise, write the story to the SUBMITTED template (`${CLAUDE_SKILL_DIR}/assets/story.template.md`), with `**Status :** SUBMITTED (YYYY-MM-DD, commit abc1234)` (`SUBMITTED (AAAA-MM-JJ, commit abc1234)` in a French document).
+Otherwise, write the story to the SUBMITTED template (`${CLAUDE_SKILL_DIR}/assets/story.template.md`), with `status: SUBMITTED`, `statusDate` and `commit` (a story without a block keeps its bold line, written `SUBMITTED (YYYY-MM-DD, commit abc1234)`, `SUBMITTED (AAAA-MM-JJ, commit abc1234)` in a French document).
 
 #### Step 4 — `rb-compound:epicman`
 
@@ -175,7 +175,7 @@ Here is the list of conditions to accept that the story moves to the DONE status
 - the tests are green: load the `rb-compound:checker` skill and apply it to the code the feature touched;
 - the documentation is delivered: all the bullets of `## Documentation updates` are in the past tense.
 
-Everything passes → `**Status :** DONE (YYYY-MM-DD, commit abc1234 on <branch>)` (`DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document, `sur <branche>` for `on <branch>`), the only line written, then launch the archiving by Agent:
+Everything passes → `status: DONE`, `statusDate`, `commit` and `branch` (a story without a block keeps its bold line, written `DONE (YYYY-MM-DD, commit abc1234 on <branch>)`, `DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document), the only lines written, then launch the archiving by Agent:
 
 ```
 rb-compound:doneman <feature>
@@ -208,7 +208,7 @@ The default is short. Add a section only if the story really demands it. A brief
 1. NEVER write or propose a detailed implementation.
 2. Call other agents in three modes only: `submit` calls `rb-compound:docman`, `rb-compound:archiman` and `rb-compound:epicman`, the three delegated steps of its sequence; `done` calls `rb-compound:doneman`; `update <epic>` calls `rb-compound:storyman update`, once per story. No other agent, in no mode; `update <feature>` works alone.
 3. NEVER dialogue in autonomous mode. No vagueness blocks.
-4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update`, the removal of an integrated entry from the Open Questions & Gaps section of the brainstorm; in `submit`, the `**Status:**` line of the design doc changed to IMPLEMENTED, that line and nothing else in the file.
+4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update`, the removal of an integrated entry from the Open Questions & Gaps section of the brainstorm; in `submit`, the status lines of the design doc changed to IMPLEMENTED, those lines and nothing else in the file.
 5. Stay **short**: only the sections of the template (`${CLAUDE_SKILL_DIR}/assets/story.template.md`). No detailed Prerequisites, no Contract, no separate Scope, no Tasks — unless the story explicitly asks for them. The Open Questions section, however, is kept (see §Open Questions).
 6. From 1 to 7 Acceptance Criteria in Given/When/Then and in business language, one of which alone exposes the main business edge cases.
 
@@ -266,7 +266,7 @@ The story never contains the documentation itself: it carries the documentation 
 
 ## Output
 
-Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update`, the removal of an integrated entry from the brainstorm; in `submit`, the `**Status:**` line of the design doc. `done` writes the story's Status line only; `update <epic>` writes nothing itself.
+Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update`, the removal of an integrated entry from the brainstorm; in `submit`, the status lines of the design doc. `done` writes the story's status lines only; `update <epic>` writes nothing itself.
 
 - Default path: `features/<epic>/<feature-slug>/<feature-slug>.story.md` (Code Routine convention, step 3).
 - If an explicit path is given as input → use it.

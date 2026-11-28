@@ -208,7 +208,7 @@ After each agent that writes a document (storyman, bsman, designman), boss loads
 - `ask`, rloq: the Resolution stays empty. Boss goes on and tells the next agents to assume the Proposition; the entry goes into the report, and answering it later starts a new iteration.
 - `ask`, atw: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `rb-compound:relevant-oq`, and writes in the empty Resolution `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another option. The short form `atw` is written even when the request says `all the way`.
 
-Boss writes no entry, and never writes nor rewrites a `- Rloq:` line: the line belongs to the entry's author (`rb-compound:open-question` §Rules), and a signature leaves it as written. Boss's writes keep their form: `**Status:** APPROVED (<date> — validated by boss[ atw])`, read by its first word, `lgtm (boss)` and `lgtm (boss atw)[ : <option>]` as decided.
+Boss writes no entry, and never writes nor rewrites a `- Rloq:` line: the line belongs to the entry's author (`rb-compound:open-question` §Rules), and a signature leaves it as written. Boss's writes keep their form: `status: APPROVED`, `statusDate` and the `Status note: validated by boss[ atw]` line under the title, read by the `status` key, `lgtm (boss)` and `lgtm (boss atw)[ : <option>]` as decided.
 
 In rloq, the prompts to bsman and designman name the `ask` keys to assume. A design doubt that contradicts one of them becomes a Gap of the design: both entries stay pending, and the design stays DRAFT.
 
@@ -220,7 +220,7 @@ Each entry decided in atw gets one line in `decisions-and-questions.md`, confide
 - D<n> — atw <key> — <file> — retained: <option>. Set aside: <the Proposition, or the options not retained>. Confidence: high | medium | low.
 ```
 
-In a design doc boss writes only its Status line, its `## Progress` block, `lgtm (boss)` and, in atw, `lgtm (boss atw)[ : <option>]`, each in an empty Resolution: never a new entry, never a human answer. Boss never writes `<epic>.epic.md` nor its entries, atw included, with one exception in `boss prepare`: `Resolution: lgtm (boss)` in an empty epic entry sorted `decide` or `nothing`, nothing else in the epic, folded by `rb-compound:epicman update <epic>` in the same run. In pmf, §pmf gives boss the Resolutions of the epic it runs.
+In a design doc boss writes only its status keys and its `Status note:` line, its `## Progress` block, `lgtm (boss)` and, in atw, `lgtm (boss atw)[ : <option>]`, each in an empty Resolution: never a new entry, never a human answer. Boss never writes `<epic>.epic.md` nor its entries, atw included, with one exception in `boss prepare`: `Resolution: lgtm (boss)` in an empty epic entry sorted `decide` or `nothing`, nothing else in the epic, folded by `rb-compound:epicman update <epic>` in the same run. In pmf, §pmf gives boss the Resolutions of the epic it runs.
 
 ## Phase 3: Story
 
@@ -244,7 +244,7 @@ Stop here on `until brainstorm`. Commit the documents of the batch.
 2. Sort its Open Questions, then `rb-compound:designman update <story> : fold the resolved entries`, always, even when boss answered none: every Resolution filled at that point folds before the approval, whoever signed it. In atw, it is the design fold of §Sorting Open Questions; the entries born in this fold are sorted as that section says.
 3. Check: every AC of the story appears in the design with its ID and its story text unchanged, and `## Boundaries` is not empty. A failing design gets one `rb-compound:designman update <story> : <AC keys> missing or rewritten (or Boundaries empty), cite them verbatim or raise an ask Gap`; still failing, it stays DRAFT and the report names it, in both modes.
 4. On `until design`, a failed check, or, in rloq, an `ask` entry pending in the story, the brainstorm or the design: stop, the design stays DRAFT for the human.
-5. Otherwise boss approves it: `**Status:** APPROVED (<YYYY-MM-DD> — validated by boss)`, in atw `**Status:** APPROVED (<YYYY-MM-DD> — validated by boss atw)`, that line only.
+5. Otherwise boss approves it: `status: APPROVED`, `statusDate: '<YYYY-MM-DD>'` and, under the title, `Status note: validated by boss` (`validated by boss atw` in atw), those lines only; a design without a block keeps its bold line, `APPROVED (<YYYY-MM-DD> — validated by boss[ atw])`. Read and written per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter.
 
 Commit the documents of the batch.
 
@@ -354,8 +354,8 @@ Pick, read only, one epic per run:
 
 - the epics are the `features/**/*.epic.md` outside `__done/`, `__future/` and `__chore/`;
 - an epic is done when it lies under `__done/`, or when its To do lists no item;
-- each id of its `**Depends on :**` line resolves as `rb-compound:epicman-method` §Module and dependencies says: `features/**/<id>/*.epic.md`, `__done/` included, its `**Epic :**` line confirmed; an id found nowhere reads blocked;
-- an epic is unblocked when it is not done, lies on no `**Depends on :**` cycle, and every id it depends on is done;
+- each id of its `dependsOn` resolves as `rb-compound:epicman-method` §Module and dependencies says: `features/**/<id>/*.epic.md`, `__done/` included, its `epic` value confirmed; an id found nowhere reads blocked;
+- an epic is unblocked when it is not done, lies on no `dependsOn` cycle, and every id it depends on is done;
 - among several unblocked epics, the one whose file was committed last (`git log -1 --format=%ct -- <path>`), ties in path byte order.
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <ids>[; …]`. Both write nothing and push nothing.

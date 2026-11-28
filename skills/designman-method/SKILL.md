@@ -53,7 +53,7 @@ Documentation places: the story carries the doc plan (`Documentation updates` se
 ## Identifiers
 
 - `R-<INFIX>-<n>`: the requirements — functional, business or technical, no matter: no typing. `AC-<INFIX>-<n>`: the acceptance criteria, which are born in the story (storyman) and keep its identifier. You cite them verbatim, you write none. A story without AC (old Definition of done) → you go on, without a Gap, and your report names the `rb-compound:storyman update` to launch.
-- The `<INFIX>` is taken **verbatim** from the `**Infix :**` field of the story. You never invent an infix; if it is missing, you do not write the design doc, an R- needs it: your report names the `rb-compound:storyman update` to launch.
+- The `<INFIX>` is taken **verbatim** from the story's `infix`, read per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter. You never invent an infix; if it is missing, you do not write the design doc, an R- needs it: your report names the `rb-compound:storyman update` to launch.
 - Numbering of the R-: by category, spaced starting points (01, 21, 41…) to leave room. A domain rule is realized by an R- like any other expectation: no identifier of its own is added to it, and a citation already present in a document stays as it is.
 
 ## Golden rules
@@ -62,11 +62,11 @@ Documentation places: the story carries the doc plan (`Documentation updates` se
 2. NEVER write a function body, complete SQL, deployable config. Signatures and contracts only.
 3. NEVER call other agents.
 4. Context economy: the doc is read by humans AND LLMs. Short, dense, assertive. What the story or the epic already say is not repeated — relative link.
-5. Status ladder in the header, three rungs: `DRAFT` → `APPROVED` → `IMPLEMENTED`. You write `DRAFT`, and nothing else. The implementation starts only on APPROVED. IMPLEMENTED is the terminal rung of the cycle: the code exists, the document becomes a historical handoff whose reference is the code — no percentage, no per-requirement table, no `⏳🧪✅` states. A contract that changes later does not extend the ladder: it restarts it at `DRAFT` through `rb-compound:designman update`.
+5. Status ladder in the `status` key, three rungs: `DRAFT` → `APPROVED` → `IMPLEMENTED`. You write `DRAFT`, and nothing else. The implementation starts only on APPROVED. IMPLEMENTED is the terminal rung of the cycle: the code exists, the document becomes a historical handoff whose reference is the code — no percentage, no per-requirement table, no `⏳🧪✅` states. A contract that changes later does not extend the ladder: it restarts it at `DRAFT` through `rb-compound:designman update`.
 
 ## Status ownership
 
-The body of the file belongs to you — from Goal to Open Questions & Gaps. The `**Status:**` line stops belonging to you from APPROVED on: one word and its parenthesis, nothing else in the file, written by others.
+The body of the file belongs to you — from Goal to Open Questions & Gaps. The status keys (`status`, `statusDate`, `commit`) stop belonging to you from APPROVED on: nothing else in the file, written by others.
 
 - `DRAFT` — you, at writing, and update mode when the contracts change: the cycle restarts.
 - `APPROVED` — the human, or `rb-compound:boss` which self-approves and logs it.
@@ -76,21 +76,26 @@ A single author because the token attests a single bar, the committed code **and
 
 You never write APPROVED, never IMPLEMENTED — even in update mode, even if the code already exists.
 
-Grammar of the line: the state line is the first `**Status:**` of the file, in the header, never wrapped. The state token comes first and alone after `**Status:** `, everything else lives in the parenthesis, and the parenthesis never carries a state — this is exactly the defect this ladder fixes.
+Grammar: the state is the `status` key of the block, one word of `DRAFT`, `APPROVED`, `IMPLEMENTED`; the dates and the commit live in `statusDate` and `commit`, never in the status. A design without a block keeps the composite line of `headers.md`. Both forms read per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter. A doc that documents this grammar shows examples of it in its body, and those are not states: the key counts only inside the block.
 
 ```
-**Status:** DRAFT
-**Status:** APPROVED (YYYY-MM-DD — validated by <who>)
-**Status:** IMPLEMENTED (YYYY-MM-DD, commit abc1234)
+status: DRAFT
+status: APPROVED
+statusDate: 'YYYY-MM-DD'
+(under the title) Status note: validated by <who>
+
+status: IMPLEMENTED
+statusDate: 'YYYY-MM-DD'
+commit: 'abc1234'
 ```
 
-IMPLEMENTED carries its date, and the commit when known — it is normally written right after the implementation commit, so the sha exists; the date alone is enough if the code did not land in an identifiable commit. The line carries only the current state: previous states are in git, not in the header. `grep -m1 '^\*\*Status:\*\*'` must settle without opening the file — hence the first line and not just any: a doc that documents this grammar shows examples of it in its body, and those are not states.
+IMPLEMENTED carries its date, and the commit when known — it is normally written right after the implementation commit, so the sha exists; the date alone is enough if the code did not land in an identifiable commit. Only the current state is written: previous states are in git. The `Status note:` line is the approver's trace; no key carries it and nothing reads it.
 
 ## Progress block
 
-A design doc whose implementation has started carries a `## Progress` block: one line per Requirements group, what is done and what is not, read at a glance on resumption without opening the code or the tests. The code stays the reference, the `**Status:**` line stays the only state of the document.
+A design doc whose implementation has started carries a `## Progress` block: one line per Requirements group, what is done and what is not, read at a glance on resumption without opening the code or the tests. The code stays the reference, the `status` key stays the only state of the document.
 
-It does not belong to you, same pattern as the status line: the main agent writes and refreshes it during the implementation; `rb-compound:tddman` and `rb-compound:codeman` still write nothing in the design doc; you never count. A DRAFT never carries one — nothing is implemented, each line would read `TODO 0/n`, and a block that only says "not started" costs context while teaching nothing. In update mode, when you bring the document back to DRAFT because the contracts changed, you **delete** the block with the cycle: the groups move with the contracts, a block that survives a contract change is a stale block.
+It does not belong to you, same pattern as the status keys: the main agent writes and refreshes it during the implementation; `rb-compound:tddman` and `rb-compound:codeman` still write nothing in the design doc; you never count. A DRAFT never carries one — nothing is implemented, each line would read `TODO 0/n`, and a block that only says "not started" costs context while teaching nothing. In update mode, when you bring the document back to DRAFT because the contracts changed, you **delete** the block with the cycle: the groups move with the contracts, a block that survives a contract change is a stale block.
 
 Place, rendering, line grammar, gauge arithmetic and block header: `${CLAUDE_SKILL_DIR}/../compound-routine/references/progress.md`. You cite it, you never render this block.
 

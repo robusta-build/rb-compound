@@ -64,7 +64,7 @@ A preflight failure is not an error to work around. The command refused because 
 
 Route the follow-ups the report hands you, never perform them:
 
-- A design file received an answer — the report names a `rb-compound:designman update <feature>`. The command does not flip `**Status:**`: designman folds the answer and judges whether it touches a contract.
+- A design file received an answer — the report names a `rb-compound:designman update <feature>`. The command does not flip the `status` key: designman folds the answer and judges whether it touches a contract.
 - Keyless entries — they need a key before `resolve` will apply them. The gathering still carries them to the bulk on the legacy identity, so the bulk is usable meanwhile.
 - Skipped entries (`empty-resolution`, `not-in-source`) — nothing to do: the rebuild of the same run resyncs the bulk. A half-arbitrated bulk is a normal state, not a problem to fix.
 - `answered-in-source` — the source carried another answer and wins; the bulk's answer is dropped. Name the key so the human knows which answer was kept.

@@ -29,7 +29,7 @@ One step each:
 
 - Epic: `epicman <epic>` writes `<epic>.epic.md`.
 - Story: `storyman <feature>` writes `<feature>.story.md`.
-- Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `**Status:**` line to `APPROVED`.
+- Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `status` key to `APPROVED` and add `statusDate`.
 - Test-first: `rb-compound:tddman` implements the design; `LFG` starts it.
 
 The features live in `features/` of the checkout: `features/<epic>/<feature>/`, and `features/<epic>/__done/<feature>/` once delivered.
@@ -70,7 +70,7 @@ claude --agent rb-compound:boss "boss <target>"
 pmf:
 
 - `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rb-compound:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
-- `boss` alone takes the next unblocked epic: not done, on no `**Depends on :**` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
+- `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
 - boss launches only epicman and tddman, writes no story, brainstorm or design, and decides the epic's `ask` entries as atw does.
 - boss commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 
@@ -79,7 +79,7 @@ pmf:
 - compound-routine: the Compound routine, `nxt`, pmf mode, the boss launch and its exception for commits, and the words `nxt`, `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
-  - `references/headers.md`: the French and English marker series, and how the language of a project is read.
+  - `references/headers.md`: the French and English marker series, which the bold markers read in fallback on a document without a block, and how the language of a project is read.
 - Role skills: `rb-compound:<agent>-method`, the method of each agent; its templates sit under `assets/`, its scripts under `scripts/`, its references under `references/`. A request for an agent launches the agent, never its role skill inline.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
 - frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.

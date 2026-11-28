@@ -65,7 +65,7 @@ Call the Skill tool with `rb-compound:code-comments` before writing the first li
 5. **Write the tests that pay** - each test skipped gets a one-line reason in the report
 6. **Refactor** while keeping existing tests green
 7. **Headers** - the header of the entry file of every touched package (`index.ts`, `package-info.java`, `__init__.py`…) carries a `Design:` line naming the design file being implemented and the `R-` IDs this change implements, and the one-liner of every public function added or changed is up to date (`rb-compound:code-comments`)
-8. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and the checker is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `**Status :**` to CLOSED when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines are the only ones you write in that file.
+8. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and the checker is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
 
 ### Completion Workflow (When the Code Runs)
 
@@ -103,7 +103,7 @@ Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is mi
 1. `rb-compound:checker` was called with the Skill tool, and its checks ran green.
 2. `rb-compound:code-comments` was called with the Skill tool before the first line of code.
 3. The header of the entry file of every touched package has a `Design:` line naming the design file being implemented, and the `R-` IDs this change implements.
-4. Fix document, when the task holds `FIX-<INFIX>-n` entries: each implemented entry ends with `- Fixed: AAAA-MM-JJ`, and the document's `**Status :**` reads CLOSED when no `- Fixed:` line is left empty.
+4. Fix document, when the task holds `FIX-<INFIX>-n` entries: each implemented entry ends with `- Fixed: AAAA-MM-JJ`, and the document's `status` key reads CLOSED when no `- Fixed:` line is left empty.
 5. The report holds the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
 
 ## Final Report (to the main agent)

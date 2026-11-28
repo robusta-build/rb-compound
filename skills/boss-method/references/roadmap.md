@@ -40,7 +40,7 @@ Upkeep:
   - `unknown kind <kind>`: a kind other than `app`, `module`, `infra` and `spike`;
   - `no path`: a module without `path`;
   - `unknown key <key>`: a module key other than `id`, `name`, `kind`, `path` and `description`.
-- Folder of a module path absent on disk: declared by an epic (`**Module :** <id>` in any `features/**/*.epic.md`, `__done/` included) → kept and flagged with those epics; declared by none → removed. Folder present → kept, manifest or not.
+- Folder of a module path absent on disk: declared by an epic (the `module` key in any `features/**/*.epic.md`, `__done/` included) → kept and flagged with those epics; declared by none → removed. Folder present → kept, manifest or not.
 - A second run on an unchanged tree changes nothing, byte for byte.
 
 Report, the last message: these lines as written, in a fenced block, before any prose:

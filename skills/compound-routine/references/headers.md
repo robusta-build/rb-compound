@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-28
 
-Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata markers of the header zone are read as frontmatter keys, see `frontmatter.md`.
+Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
 
 Line grammar: one marker per line, `- <key>: `<fr>` | `<en>``. Keys are unique across the file. A marker with two French forms gets two lines with distinct keys. The French column is copied byte for byte from the documents written before the English series existed.
 
@@ -10,7 +10,7 @@ Line grammar: one marker per line, `- <key>: `<fr>` | `<en>``. Keys are unique a
 
 The language of a project is read in this order, the first source that settles it winning:
 
-1. The documents of the feature: its story, then its epic. A story or epic is French when its date label is `**Dernière mise à jour :**`, English when it is `**Last update :**`. Without a date label, the series of its first non-shared header decides.
+1. The documents of the feature: its story, then its epic. The series of its first non-shared header settles it; the date label no longer counts. No key carries the language.
 2. The epic of the feature, when the feature has no story yet.
 3. The README of the project: the language of its prose.
 4. The request: its language. A project with no README and no document takes the language of the request.
@@ -99,7 +99,7 @@ Refusals another agent matches are fixed strings, written in English whatever th
 
 ## Shared
 
-Strings identical in both series.
+Strings identical in both series. The bold markers are read in fallback only, as above.
 
 - `# Story :`
 - `# Epic :`

@@ -6,7 +6,7 @@ The markers of epics and stories are read in either series, French or English, a
 
 Scope:
 
-- `<feature>`: its story, brainstorm and design, and the open entries of the `*.fix.md` whose `**Owner :**` is that story. An epic's fix document is read by an epic target only.
+- `<feature>`: its story, brainstorm and design, and the open entries of the `*.fix.md` whose `owner` is that story. An epic's fix document is read by an epic target only.
 - `<epic> [batch <Bn>]`: the epic itself, the stories of the current batch or of `Bn` (Phase 2, Batches, `Outside batch` excluded; `Hors batch` in a French epic), their brainstorms and designs, and the open entries of the `*.fix.md` whose Owner is the epic or one of those stories. Other batches are not read.
 - A fix entry is open when its `- Fixed:` line is empty, arbitrated when it carries a `- Arbitrage (<user>, <date>) :` bullet anywhere in the entry. The fix format of fixman does not change.
 
