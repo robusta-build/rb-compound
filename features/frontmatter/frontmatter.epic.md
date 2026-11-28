@@ -50,7 +50,7 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 - `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` (landed)
 - `frontmatter-hook` : le hook `SessionStart` réécrit en Go (landed)
 - `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (landed)
-- `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (à faire)
+- `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (landed)
 - `frontmatter-dogfood` : migration des `features/` de rb-compound (à faire)
 
 ## Boundaries
@@ -95,6 +95,7 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - 2026-11-28 — `frontmatter-migrate` : `frontmatter migrate` et `frontmatter check` sont livrés et validés (migration des marqueurs gras vers le frontmatter, contrôle contre le schéma), avec le skill `rb-compound:frontmatter` laissé par `frontmatter-parser` (R-FRONTPARSER-82, AC-FRONTPARSER-6) ; README §Skills et `rb-compound.archi.md` à jour (commit 27767bf).
 - 2026-11-28 — `frontmatter-hook` : le hook `SessionStart` tourne dans l'exécutable Go (`go/bin/rb-compound hook`), livré et validé ; `hooks/session-start.mjs` et `hooks/license.mjs` sont supprimés (commit d98f339). Contrôle du chemin sous Windows à faire sur un PC.
 - 2026-11-28 — `frontmatter-bulker` : bulker est la sous-commande `bulker` de l'exécutable Go (`go/internal/bulker`), livrée et validée ; elle lit la clé `infix` du frontmatter, le marqueur gras en repli. `bulker/` (TypeScript), `skills/bulkman-method/scripts/` et `@masala/parser` sont supprimés : Node n'est plus nécessaire au plugin (README §Compatibility et §bulker, `rb-compound.archi.md` et docs Go à jour) (commit 2dcec6d).
+- 2026-11-28 — `frontmatter-agents` : les templates, skills `*-method`, `compound-routine` et le README écrivent et lisent le frontmatter, marqueurs gras en repli ; règle unique dans `skills/compound-routine/SKILL.md` §Frontmatter, alignée sur `references/frontmatter.md`. Aucun programme ne change (commit de472b3).
 
 ## À faire
 
@@ -102,10 +103,9 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 
 * Batch B4 — livré : `frontmatter-hook` (commit d98f339) et `frontmatter-bulker` (commit 2dcec6d)
 
-* Batch B5 — débloqué par B4
-    - `frontmatter-agents` — story à écrire
+* Batch B5 — livré : `frontmatter-agents` (commit de472b3)
 
-* Batch B6 — bloqué par B5
+* Batch B6 — débloqué par B5
     - `frontmatter-dogfood` — story à écrire
 
 * Hors batch
@@ -133,28 +133,9 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - 2026-11-28 — Sur macOS et Linux l'entrée est un script `/bin/sh`, sous Windows un lanceur `.exe` Go ; les binaires par plateforme sont commités avec `fingerprint.txt`, et `go run ./cmd/build check` (0 synchronisé, 3 écart) se lance à la main au submit d'une story dont les commits touchent `go/`. Pourquoi : `hooks.json` ne sélectionne pas par OS, et un Mach-O et un ELF ne partagent pas un chemin. Source : `frontmatter-go`.
 
 - 2026-11-28 — Le frontmatter porte 14 clés ; chaque valeur est un scalaire lu comme texte, quoi que le YAML résolve (sha, date, branche `no` ou `2026` reviennent à l'identique). `LANDED` et `READY` restent valides sur une story comme legacy ; une réouverture en `ACTIVE` retire `statusDate`, `commit` et `branch`. Pourquoi : un sha `1e10234` ou une branche `null` ne doivent pas changer de type. Précise la décision du 2026-11-28 sur les valeurs typées (chaîne, nombre, booléen) : seul le texte est lu pour l'instant. Source : `frontmatter-schema`.
-
-## Open Questions & Gaps
-
-### Open Questions
-
-- OQ-FRONTMATTER-8 : Un fichier qui porte à la fois un frontmatter et des marqueurs gras (migré à la main, ou run interrompu) : lequel gagne ?
-- Proposition : le frontmatter gagne ; les lignes grasses de même valeur sont retirées ; une valeur différente laisse le fichier intact et figure au rapport.
-- Rationale : un second run sur un projet migré n'écrit aucun fichier.
-- Rloq : false
-- Resolution : lgtm (epicman)
-
-- OQ-FRONTMATTER-9 : Que deviennent les fins de ligne et le BOM sous Windows ?
-- Proposition : chaque fichier garde ses fins de ligne (CRLF ou LF) et son absence de BOM ; le frontmatter écrit les reprend.
-- Rationale : le diff git d'une migration se limite à l'en-tête.
-- Rloq : false
-- Resolution : lgtm (epicman)
-
-- OQ-FRONTMATTER-10 : Les agents modifient-ils le frontmatter avec Edit ou par une commande du programme ?
-- Proposition : Edit sur la ligne concernée, comme avec les marqueurs gras ; le programme ne fait que `migrate` et `check`.
-- Rationale : l'option la plus légère ; une commande ajoute un aller-retour par le programme pour changer une ligne.
-- Rloq : false
-- Resolution : lgtm (epicman)
+- 2026-11-28 — Un fichier qui porte à la fois un frontmatter et des marqueurs gras : le frontmatter gagne, les lignes grasses de même valeur sont retirées, une valeur différente laisse le fichier intact et figure au rapport. Pourquoi : un second run sur un projet migré n'écrit aucun fichier.
+- 2026-11-28 — Chaque fichier garde ses fins de ligne (CRLF ou LF) et son absence de BOM ; le frontmatter écrit les reprend. Pourquoi : le diff git d'une migration se limite à l'en-tête.
+- 2026-11-28 — Les agents modifient le frontmatter avec Edit sur la ligne concernée, comme avec les marqueurs gras ; le programme ne fait que `migrate` et `check`. Pourquoi : un aller-retour par le programme pour changer une ligne est plus lourd.
 
 ## Hors scope
 

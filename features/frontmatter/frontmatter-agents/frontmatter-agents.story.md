@@ -3,7 +3,7 @@
 **Dernière mise à jour :** 2026-11-28
 **Feature :** frontmatter-agents
 **Infix :** FRONTAGENTS
-**Status :** ACTIVE
+**Status :** SUBMITTED (2026-11-28, commit de472b3)
 
 ## Story
 
@@ -11,21 +11,44 @@ En tant que Nicolas, je veux que les agents Compound écrivent les métadonnées
 
 ## Contexte & objectif
 
-Le schéma, le parser, `frontmatter migrate` et `check`, le hook et bulker sont livrés. Les templates, les skills `*-method`, `compound-routine` et le README décrivent encore les lignes grasses (`**Status :**`, `**Infix :**`, `**Epic :**`, `**Dernière mise à jour :**`…) : un agent qui crée ou met à jour un document écrit donc l'ancien format.
+Les templates, les skills `*-method`, `compound-routine` et le README décrivaient encore les lignes grasses. Ils renvoient désormais à la règle unique de `skills/compound-routine/SKILL.md` §Frontmatter, alignée sur `skills/compound-routine/references/frontmatter.md`. Aucun programme ne change ; la migration des `features/` est `frontmatter-dogfood`.
 
-Cette story aligne le texte du plugin sur `skills/compound-routine/references/frontmatter.md` (la référence) ; `headers.md` garde les en-têtes du corps. Les skills sont du texte, pas du code : aucun programme ne change. La migration des `features/` de ce dépôt est `frontmatter-dogfood`, hors story.
+## Livré
 
-## Ce qui change
+### Exigences
 
-- Règle unique : l'écriture (Edit sur la clé) et la lecture (clé puis repli) sont décrites une fois dans `skills/compound-routine/SKILL.md` ; chaque `*-method` y renvoie en une phrase et garde ses clés propres. `frontmatter.md` n'est pas modifié.
-- Écrivains (storyman, epicman, designman, bsman, fixman, boss) : un document créé porte le bloc `---` ; une métadonnée se change par Edit sur la ligne de la clé (Réf : OQ-FRONTMATTER-10). Une clé absente est insérée par Edit à son rang dans l'ordre de la référence, ancrée sur la ligne voisine. Un changement de statut applique la règle de la référence (`statusDate`, `commit`, `branch` retirés puis réécrits).
-- Un document non migré reste édité sur sa ligne grasse : seul un document créé reçoit le frontmatter, la migration d'un projet restant à `frontmatter migrate`.
-- Lecteurs (nxt, storyman, epicman, designman, bsman, doneman, boss, bulkman) : la clé du frontmatter d'abord ; le marqueur gras en repli quand la clé manque ou est vide, clé par clé ; le frontmatter l'emporte en cas de valeur différente (Réf : OQ-FRONTMATTER-8).
-- Templates (story, design, epic) : le bloc frontmatter remplace les lignes grasses du haut du document. Les brainstorms et les fix, sans template, reçoivent le bloc de leur type par `bsman-method` et `fixman-method`.
-- Langue du projet : sans ligne `**Dernière mise à jour :**` dans les documents neufs, elle se lit sur la série du premier en-tête non partagé de la story, puis de l'épic, puis le README ; aucune clé de langue n'est ajoutée au schéma.
-- Hors périmètre : le corps des documents, `.bulk.md`, `.prd.md`, tout programme Go, le retrait du repli.
+- R-FRONTAGENTS-01 : `skills/compound-routine/SKILL.md` gains `## Frontmatter`, holding the read and write rule of §Boundaries; it links `references/frontmatter.md` and copies none of its keys, order, quoting or status sets.
+- R-FRONTAGENTS-02 : A document has a block when its line 1 is `---`; a key is read only inside the block, a marker only in the header zone.
+- R-FRONTAGENTS-03 : Read: the key first, the mapped marker when the key is absent or empty, key by key; the block wins over a different marker; a composite status reads by pieces; `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`.
+- R-FRONTAGENTS-04 : Create: a new `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` opens with the block of its kind, keys English whatever the project language; `.bulk.md` gets none.
+- R-FRONTAGENTS-05 : Change: one Edit per key line; an absent key inserted at its rank, anchored on the neighbour line; an ambiguous line anchored on the neighbour key; `lastUpdate` set on every update; the block never rewritten whole.
+- R-FRONTAGENTS-06 : Status change: `statusDate`, `commit`, `branch` removed, then those of the new status written, in one Edit.
+- R-FRONTAGENTS-07 : A document without a block is edited on its marker line, a dated status in the composite form of `headers.md`; no block is added.
+- R-FRONTAGENTS-08 : §Frontmatter stays under 1,500 characters; the hook context stays under its cap.
+- R-FRONTAGENTS-09 : Each `*-method` that reads or writes metadata cites §Frontmatter in one sentence and keeps only its own keys and transitions.
+- R-FRONTAGENTS-21 : `skills/storyman-method/assets/story.template.md`: the ACTIVE and SUBMITTED blocks of §Boundaries; the infix hard rules move to the preamble; the preamble line on `storyman done` names the status keys.
+- R-FRONTAGENTS-22 : `skills/designman-method/assets/design.template.md`: the design block, `sources` included.
+- R-FRONTAGENTS-23 : `skills/epicman-method/assets/epic.template.md`: the epic block; the omission rules of `module` and `dependsOn` move to the preamble.
+- R-FRONTAGENTS-24 : `skills/bsman-method/SKILL.md` and `skills/brainstorm/SKILL.md` §Format: the brainstorm block replaces the date and `Infix` header lines; `Participants` stays in the body.
+- R-FRONTAGENTS-25 : `skills/fixman-method/SKILL.md` §The fix document: the fix block replaces the five header lines; the date label chosen by language and the spaced-colon rule go; the missing-Infix stop reads the owner's `infix` per the rule.
+- R-FRONTAGENTS-41 : `skills/storyman-method/SKILL.md`: the `status` key is the story's switch (lifecycle paragraph); submit step 2 sets the design's `status`, `statusDate`, `commit`; step 3 the story's SUBMITTED keys; done the DONE keys with `branch`; §Output names "the status lines of the design doc" as the extra write.
+- R-FRONTAGENTS-42 : `skills/designman-method/SKILL.md`: the infix is read from the story's `infix` per the rule; §Status ownership and its grammar block show the key lines of DRAFT, APPROVED (with its `Status note:` line) and IMPLEMENTED; the status read by `grep -m1` becomes the `status` key of the block.
+- R-FRONTAGENTS-43 : `skills/boss-method/SKILL.md`: approval writes `status: APPROVED`, `statusDate` and `Status note: validated by boss[ atw]` (lines 211, 223, 247 today); epic pick reads `dependsOn` and `epic` per the rule.
+- R-FRONTAGENTS-44 : `skills/epicman-method/SKILL.md`: `done` changes a story's status keys only; the header date is `lastUpdate`; `module` and `dependsOn` are keys, omitted when empty; a dependency is confirmed by the `epic` value read per the rule; mode 1 on an existing epic without a block keeps its markers.
+- R-FRONTAGENTS-45 : `skills/codeman-method/SKILL.md` and `skills/tddman-method/SKILL.md`: the fix document flips to CLOSED through its `status` key.
+- R-FRONTAGENTS-61 : `skills/compound-routine/SKILL.md` §nxt reads the status of each story and design per the rule, both formats in the same project.
+- R-FRONTAGENTS-62 : `skills/doneman-method/SKILL.md` §1: the story's and the designs' statuses read per the rule.
+- R-FRONTAGENTS-63 : `skills/wkman-method/SKILL.md`: epic lookup (step 2), story of an epic and status for close read `epic` and `status` per the rule; its `sh` and PowerShell commands match the key inside the block and the marker in the header zone.
+- R-FRONTAGENTS-64 : `skills/boss-method/references/roadmap.md` (`module`), `skills/boss-method/references/prepare.md` (`owner`), `skills/bulkman-method/SKILL.md` (`status`), `skills/open-question/SKILL.md` (brainstorm `infix`) name the key.
+- R-FRONTAGENTS-81 : `skills/compound-routine/references/headers.md` §Project language follows §Boundaries.
+- R-FRONTAGENTS-82 : `headers.md`: the date labels, `doneStatus`, `submittedStatus`, `onBranch` and the shared bold markers are marked as read in fallback and edited only on a document without a block, mapped to keys by `frontmatter.md`.
+- R-FRONTAGENTS-83 : `skills/compound-routine/references/ubiquitous-language.md`: Infix, Status, epic (module, dependencies) and approve name the keys; Status is the `status` key, the marker in fallback.
+- R-FRONTAGENTS-84 : `skills/compound-routine/references/progress.md`: `<STATUS>` copies the `status` key; the block header is never a status.
+- R-FRONTAGENTS-85 : `README.md` §First steps (approve a design) and §boss (`dependsOn`) name the keys; §Skills says `headers.md` holds the fallback markers.
+- R-FRONTAGENTS-86 : Unchanged: `references/frontmatter.md`, `agents/*.md` (no marker today), `skills/frontmatter/`, every Go source.
+- R-FRONTAGENTS-87 : The story's grep lists only `frontmatter.md`, `headers.md` and the bulk format of `skills/designman-method/references/bulk.md`, whose two bold lines document what `go/internal/bulker/render.go` writes; bulker and the bulk stay unchanged.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FRONTAGENTS-1 : Given les templates story, design et epic, et les consignes de bsman et fixman, When un agent crée un document, Then le haut du fichier est le bloc frontmatter de son type, aux clés de la référence, sans ligne grasse de métadonnée
 - AC-FRONTAGENTS-2 : Given un document au frontmatter, When un agent change le statut, la date ou le commit, Then il modifie ou insère les seules lignes de clés concernées par Edit, sans réécrire le bloc ni le corps ; une story ACTIVE passée SUBMITTED gagne `statusDate` et `commit` à leur rang, une story rouverte les perd avec `branch`
@@ -39,18 +62,21 @@ Cette story aligne le texte du plugin sur `skills/compound-routine/references/fr
 
 Aucune API de code touchée. Le contrat est documentaire : les clés, leurs valeurs et leur ordre sont ceux de `skills/compound-routine/references/frontmatter.md` ; les skills et templates y renvoient sans le recopier. La règle d'agent vit dans `skills/compound-routine/SKILL.md`, non dans la référence.
 
+## Décisions
+
+- 2026-11-28 — Un document non migré reste édité sur sa ligne grasse ; seul un document créé reçoit le bloc. Why : la migration d'un projet appartient à `frontmatter migrate`.
+- 2026-11-28 — La langue du projet se lit sur la série d'en-têtes de la story, de l'épic, puis du README. Why : les documents neufs n'ont plus de ligne `**Dernière mise à jour :**`.
+
 ## Documentation updates
 
-- change les templates `story.template.md`, `design.template.md`, `epic.template.md` dans `skills/*/assets/` — why : le haut du document devient le frontmatter
-- change `skills/compound-routine/SKILL.md` — why : porte la règle unique d'écriture et de lecture
-- change les skills `*-method` (dont `bsman-method`, `fixman-method`), `brainstorm`, `open-question` dans `skills/` — why : renvoi à la règle, bloc frontmatter des brainstorms et fix
-- change `skills/compound-routine/references/headers.md` §Project language — why : la langue se lit sur la série d'en-têtes de la story, de l'épic, du README, plus sur la ligne `**Dernière mise à jour :**`
-- change `skills/compound-routine/references/headers.md` et `ubiquitous-language.md` ailleurs — why : renvoyer aux clés, retirer les consignes sur la ligne grasse
-- change `README.md` §First steps, §boss, §Skills — why : le format décrit est le frontmatter, le repli est signalé
-- change `skills/compound-routine/references/progress.md`, `skills/boss-method/references/roadmap.md`, `skills/boss-method/references/prepare.md` — why : ils citent un statut ou une clé de métadonnée au format gras
-- change `agents/*.md` s'ils citent un marqueur gras — why : cohérence avec les skills (un `grep` en mesure l'étendue)
+- changed les templates `story.template.md`, `design.template.md`, `epic.template.md` — why : le haut du document est le frontmatter
+- changed `skills/compound-routine/SKILL.md` §Frontmatter — why : porte la règle unique d'écriture et de lecture
+- changed les skills `*-method`, `brainstorm`, `open-question` — why : renvoi à la règle, bloc des brainstorms et fix
+- changed `headers.md` (§Project language et repli) et `ubiquitous-language.md` — why : clés, langue par la série d'en-têtes
+- changed `README.md` §First steps, §boss, §Skills — why : le format décrit est le frontmatter, le repli est signalé
+- changed `progress.md`, `roadmap.md`, `prepare.md` — why : statut et clés au format du frontmatter
 
-## Dependencies
+## Dépendances
 
-- Dep 1 : `frontmatter-schema`, `frontmatter-parser`, `frontmatter-migrate` — livrées ; la référence `frontmatter.md` est la source
-- Dep 2 : `frontmatter-dogfood` (B6) est bloquée par cette story : les `features/` ne sont migrés qu'une fois les agents au frontmatter
+- Dep 1 : `frontmatter-schema`, `frontmatter-parser`, `frontmatter-migrate` — lifted
+- Dep 2 : `frontmatter-dogfood` (B6) est bloquée par cette story

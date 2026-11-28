@@ -79,7 +79,7 @@ pmf:
 - compound-routine: the Compound routine, `nxt`, pmf mode, the boss launch and its exception for commits, and the words `nxt`, `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
-  - `references/headers.md`: the French and English marker series, which the bold markers read in fallback on a document without a block, and how the language of a project is read.
+  - `references/headers.md`: the French and English marker series, and how the language of a project is read. The bold markers of the series are read in fallback, on a document without a block.
 - Role skills: `rb-compound:<agent>-method`, the method of each agent; its templates sit under `assets/`, its scripts under `scripts/`, its references under `references/`. A request for an agent launches the agent, never its role skill inline.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
 - frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.
