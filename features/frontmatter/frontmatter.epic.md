@@ -46,8 +46,8 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 
 - `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (landed)
 - `frontmatter-go` : fondation Go, module unique `go/`, exécutable à sous-commandes, binaires dans `go/bin/` par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (landed)
-- `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` (package et sous-commande landed, skill à faire)
-- `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris (à faire)
+- `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` livré par `frontmatter-migrate` (landed)
+- `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` (landed)
 - `frontmatter-hook` : le hook `SessionStart` réécrit en Go (à faire)
 - `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (à faire)
 - `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (à faire)
@@ -78,7 +78,7 @@ func Stringify(doc Document) (string, error)
 
 ### CLI API of package `frontmatter` — new
 
-- Lancement : skill `rb-compound:frontmatter` (à livrer), sous-commande `frontmatter` de l'exécutable unique (sources dans `go/internal/frontmatter`, binaires dans `go/bin/`), sans agent ; exécutable autonome par plateforme, lancé sur place, choisi par OS sans shell (story `frontmatter-go`). La sous-commande `frontmatter` est livrée (usage seul) ; `migrate` et `check` viennent avec `frontmatter-migrate`.
+- Lancement : skill `rb-compound:frontmatter` (livré par `frontmatter-migrate`), sous-commande `frontmatter` de l'exécutable unique (sources dans `go/internal/frontmatter`, binaires dans `go/bin/`), sans agent ; exécutable autonome par plateforme, lancé sur place, choisi par OS sans shell (story `frontmatter-go`). La sous-commande `frontmatter` est livrée avec `migrate` et `check` (`frontmatter-migrate`).
 - `frontmatter migrate <target> [--dry-run] [--json]` : migre les documents du projet ou de l'epic cible (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`, `__done/` et `__future/` compris), rapporte ce qu'il écrit ; `--dry-run` liste les fichiers archivés touchés
 - `frontmatter check <target> [--json]` : signale un frontmatter absent, invalide ou à valeur structurée
 - Exit codes : 0 succès (un run sans effet compris), 1 usage, 2 cible hors du projet Claude, 3 document en conflit ou illisible, 4 échec d'écriture. À fixer par designman sur le modèle de `bulker`.
@@ -91,15 +91,14 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
 
 - 2026-11-28 — `frontmatter-schema` : le schéma du frontmatter est livré et validé (14 clés, matrice par type de document, table marqueur gras vers clé, statut composite décomposé, `check` et ses codes de sortie), documenté dans `skills/compound-routine/references/frontmatter.md` (commit 1d43c0c).
 - 2026-11-28 — `frontmatter-go` : la fondation Go est livrée et validée (module `go/`, cinq binaires par plateforme et entrées de lancement `go/bin/rb-compound` et `go/bin/rb-compound.exe` commités, sous-commande `version`, construction `go run ./cmd/build build`, contrôle `go run ./cmd/build check` lancé à la main au submit quand les commits touchent `go/`), documentée dans `go/README.md` et `go/go.archi.md` (commit 8229f13).
-- 2026-11-28 — `frontmatter-parser` : le package `go/internal/frontmatter` est livré et validé (lecture stricte sur `go.yaml.in/yaml/v3` puis réparation ligne à ligne rapportée, écriture, valeur structurée en erreur nommant la ligne) avec la sous-commande `frontmatter` (usage seul) (commit a2c99ff). Non livré : le skill `rb-compound:frontmatter` (R-FRONTPARSER-82, AC-FRONTPARSER-6), voir À faire.
+- 2026-11-28 — `frontmatter-parser` : le package `go/internal/frontmatter` est livré et validé (lecture stricte sur `go.yaml.in/yaml/v3` puis réparation ligne à ligne rapportée, écriture, valeur structurée en erreur nommant la ligne) avec la sous-commande `frontmatter` (usage seul) (commit a2c99ff). Le skill `rb-compound:frontmatter` (R-FRONTPARSER-82, AC-FRONTPARSER-6) est livré par `frontmatter-migrate`.
+- 2026-11-28 — `frontmatter-migrate` : `frontmatter migrate` et `frontmatter check` sont livrés et validés (migration des marqueurs gras vers le frontmatter, contrôle contre le schéma), avec le skill `rb-compound:frontmatter` laissé par `frontmatter-parser` (R-FRONTPARSER-82, AC-FRONTPARSER-6) ; README §Skills et `rb-compound.archi.md` à jour (commit 27767bf).
 
 ## À faire
 
-* Batch B3 — débloqué par frontmatter-go (B1 et B2 livrés)
-    - `frontmatter-parser` — reste le skill `rb-compound:frontmatter` (R-FRONTPARSER-82, AC-FRONTPARSER-6), puis README §Skills, README §Compatibility et `rb-compound.archi.md` à mettre à jour avec lui
+* Batch B3 — livré : `frontmatter-parser` (package et sous-commande, commit a2c99ff) et son skill `rb-compound:frontmatter`, livré par `frontmatter-migrate` (commit 27767bf)
 
-* Batch B4 — débloqué par le package de frontmatter-parser (livré)
-    - `frontmatter-migrate` — story à écrire
+* Batch B4 — débloqué par le package de frontmatter-parser (livré) ; `frontmatter-migrate` livré
     - `frontmatter-hook` — story à écrire
     - `frontmatter-bulker` — story à écrire
 

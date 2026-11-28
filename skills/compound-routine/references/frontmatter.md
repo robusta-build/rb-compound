@@ -44,6 +44,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 - Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
 - An unknown key read without repair is kept byte for byte.
+- The block takes the line ending of the file's first line (CRLF or LF). A BOM is kept.
 
 ## Reading
 
@@ -76,10 +77,26 @@ Only the header zone counts: the lines before the first `## ` heading. A marker 
 - `**Status :** SUBMITTED (…)`, or `DONE (…)`: `status`, `statusDate`, `commit`, and `branch` for DONE.
 - `**Participants :**`, `**Source :**`, `# Story :`, `# Epic :`, `# Fix :` and section titles: no key, body text.
 
+## Migrate
+
+`frontmatter migrate <target> [--dry-run] [--json]` writes the frontmatter of each document under `<target>` from its header markers.
+
+- A frontmatter already present wins. A marker of the same value is removed from the header; a marker of another value is a conflict: that file stays intact, the other files are migrated.
+- A required key with no source stays absent; `check` reports it.
+- A legacy status (`LANDED`, `READY`) is written as is.
+- Only the header markers move. The body does not change.
+- Every file is checked before any write. Each write goes to a temporary file next to the target, then renames it over the target.
+- Documents: `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`. `.bulk.md` and `.prd.md` are never read.
+- The walk includes `__done/` and `__future/`; it skips `_done/`, `__chore/`, `node_modules/`, `dist/`, entries starting with a dot, and symlinks.
+- The program does not read git.
+- `--dry-run` writes nothing and lists the files a real run would write, archives included.
+- `--json` prints one object on stdout.
+- Exit codes: 0 done (a run without effect included), 1 usage, 2 target outside the Claude project, 3 an unreadable document or a structured value (nothing written) or at least one conflict (the other files are written), 4 a write failure: the report names the failed file and those already replaced; a second `migrate` finishes the job.
+
 ## Check
 
 `frontmatter check <target> [--json]` writes nothing. Each finding prints as `<file>:<line>: <severity>: <reason> <key>`.
 
-- Error: `status-out-of-set`, `structured-value`, `no-frontmatter`, `missing-key`, `bad-value`.
-- Warning: `unknown-key`, `comma-in-link`.
+- Error: `no-frontmatter`, `missing-key`, `bad-value`, `status-out-of-set`, `structured-value`, and the parser reasons `unclosed-block`, `not-key-value`, `unsupported-yaml`.
+- Warning: `unknown-key`, `comma-in-link`, `repaired-line`, `bold-marker` (a bold marker left beside a frontmatter).
 - Exit codes: 0 no error finding (warnings included), 1 usage, 2 target outside the Claude project, 3 at least one error finding or an unreadable file.

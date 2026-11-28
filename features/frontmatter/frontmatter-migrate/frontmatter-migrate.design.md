@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** frontmatter-migrate
 **Infix:** FRONTMIGRATE
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 27767bf)
 **Sources:** [story](./frontmatter-migrate.story.md), [brainstorm](./frontmatter-migrate.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-schema design](../frontmatter-schema/frontmatter-schema.design.md), [frontmatter-parser design](../frontmatter-parser/frontmatter-parser.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md), [decisions log](../decisions-and-questions.md)
 
 ## Goal

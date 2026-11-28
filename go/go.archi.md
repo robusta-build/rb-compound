@@ -9,15 +9,16 @@
 
 ## Overview
 
-The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version` and `frontmatter`; `frontmatter` has no command yet. No hook, skill or agent calls it yet. It is not a library: nothing imports it.
+The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version` and `frontmatter` (`migrate`, `check`). The skill `frontmatter` calls it; no hook or agent does. It is not a library: nothing imports it.
 
 ## Apps, modules, packages
 
-- package `cmd/rb-compound` — the executable; registers `version`, which prints `rb-compound <os>/<arch> <sources prefix>`, and `frontmatter`, which prints its usage
+- package `cmd/rb-compound` — the executable; registers `version`, which prints `rb-compound <os>/<arch> <sources prefix>`, and `frontmatter`, run by package `internal/frontmattercmd`
 - package `cmd/launch` — the Windows entry `rb-compound.exe`; starts the executable of the declared architecture next to itself
 - package `cmd/build` — maintainer tooling, `build` and `check`; nothing calls it at run time
 - package `internal/cli` — subcommand dispatch
-- package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file
+- package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
+- package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -29,24 +30,28 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
   (writes bin/)                 ↑
                                 │
   cmd/rb-compound ──→ internal/cli
-  (imports no codec yet)   internal/frontmatter ──→ go.yaml.in/yaml/v3
+        │
+        └──→ internal/frontmattercmd ──→ internal/cli
+                      │
+                      └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
 ```
 
 ## Boundaries
 
 ### CLI API of module `go`
 
-Client code: a Claude Code user, later hooks and skills of the plugin.
+Client code: a Claude Code user, the skill `frontmatter`.
 
 ```
 go/bin/rb-compound <subcommand>         macOS, Linux
 go/bin/rb-compound.exe <subcommand>     Windows
 rb-compound version
-rb-compound frontmatter
+rb-compound frontmatter migrate <target> [--dry-run] [--json]
+rb-compound frontmatter check <target> [--json]
 cd go && go run ./cmd/build build | check
 ```
 
-- `version` prints one line and exits 0. `frontmatter`, with or without arguments, prints its usage on stderr and exits 1. A missing or unknown subcommand prints the usage on stderr, exit 1.
+- `version` prints one line and exits 0. `frontmatter` exits 0 done (for `check`, no error finding); 1 usage error; 2 no Claude project (nearest ancestor holding `CLAUDE.md` or `.claude`) or target outside it; 3 `migrate` conflict or unreadable document (nothing written), `check` error finding; 4 write failure. `migrate` moves the bold markers of the header zone into the frontmatter and writes; `--dry-run` writes nothing; `--json` prints one object on stdout. A missing or unknown subcommand prints the usage on stderr, exit 1.
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
 
@@ -71,9 +76,19 @@ Select(os, arch string) (Platform, error)
 (Platform) FileName() string
 ```
 
+### library API of package `internal/frontmattercmd`
+
+Client code: `cmd/rb-compound`.
+
+```go
+type Command struct { Dir string }
+(Command) Name() string
+(Command) Run(args []string, stdio cli.Stdio) int
+```
+
 ### library API of package `internal/frontmatter`
 
-Client code: none yet; `cmd/rb-compound` will call it.
+Client code: `internal/frontmattercmd`.
 
 ```go
 type Entry struct { Key, Value, Raw string }
@@ -87,9 +102,20 @@ Keys() []string
 (Meta) Get(key string) (string, bool)
 (Meta) Set(key, value string) Meta
 (Meta) Delete(drop ...string) Meta
+type DocKind string
+type Finding struct { File string; Line int; Severity Severity; Reason Reason; Key string }
+type Conflict struct { Line int; Key, Frontmatter, Marker string }
+type Migration struct { Text string; Changed bool; Conflicts []Conflict; Repeated []MarkerLine; Repairs []Repair }
+KindOf(name string) (DocKind, bool)
+ReadMarker(kind DocKind, line string) (Meta, string, bool)
+Migrate(kind DocKind, text string) (Migration, error)
+Check(kind DocKind, file, text string) []Finding
+Validate(kind DocKind, key, value string) (Reason, bool)
+KeyPresence(kind DocKind, key, status string) Presence
+Statuses(kind DocKind) (written, legacy []string)
 ```
 
 ## Dependencies
 
 - Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` only; Go 1.23.2 toolchain to build.
-- Used by: package `hooks` and the skills of app `rb-compound`, not yet.
+- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, not yet.

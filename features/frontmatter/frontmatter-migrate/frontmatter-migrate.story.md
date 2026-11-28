@@ -3,7 +3,7 @@
 **Dernière mise à jour :** 2026-11-28
 **Feature :** frontmatter-migrate
 **Infix :** FRONTMIGRATE
-**Status :** ACTIVE
+**Status :** SUBMITTED (2026-11-28, commit 27767bf)
 
 ## Story
 
@@ -11,31 +11,39 @@ En tant que Nicolas, je veux deux commandes déterministes, `frontmatter migrate
 
 ## Contexte & objectif
 
-Le package `go/internal/frontmatter` lit et écrit un frontmatter (`Parse`, `Stringify`), mais ne connaît aucun type de document et la sous-commande `frontmatter` n'imprime que son usage. Cette story ajoute `migrate` et `check`, et les règles par type de document que le schéma (`frontmatter-schema`) a confiées ici : `Schema` et `DocKind` (D26, D28), avec la lecture des marqueurs gras et le contrôleur.
+La sous-commande `frontmatter` n'imprimait que son usage ; elle porte maintenant `migrate` et `check`, avec les règles par type de document confiées ici par `frontmatter-schema` (`Schema`, `DocKind`, lecture des marqueurs gras, contrôleur). Le skill `rb-compound:frontmatter`, que `frontmatter-parser` n'avait pas livré, est livré avec elle.
 
-Elle porte aussi le skill `rb-compound:frontmatter`, que `frontmatter-parser` n'a pas livré (R-FRONTPARSER-82, AC-FRONTPARSER-6, D30) : c'est la première story où la sous-commande fait quelque chose.
+## Livré
 
-## Livrables hors documentation
+### Exigences
 
-Écrits par l'implémentation, pas par docman :
+- R-FRONTMIGRATE-01 : `KindOf` gives `epic`, `story`, `design`, `brainstorm`, `fix` for the five suffixes and nothing for `.bulk.md`, `.prd.md` or any other file.
+- R-FRONTMIGRATE-02 : `KeyPresence` returns the presence of frontmatter.md §Presence per kind, status-carried keys by the current status, `LANDED` read as `SUBMITTED` and `READY` as `ACTIVE`.
+- R-FRONTMIGRATE-03 : `Validate` accepts only the grammar of each key of frontmatter.md §Keys, legacy statuses included on a story, and flags a comma inside a link of `sources`.
+- R-FRONTMIGRATE-04 : `ReadMarker` gives the keys of frontmatter.md §Markers to keys for both series, with zero or one space before the colon, `**Date :**` in a brainstorm only, and false for any other line.
+- R-FRONTMIGRATE-05 : A status line gives the word as `status`, the canonical date, commit and branch its status carries, and the rest as a note; a status that carries none of them keeps the whole parenthesis as the note.
+- R-FRONTMIGRATE-21 : Only markers of the header zone migrate; a later marker of a key already read stays in the body and is reported.
+- R-FRONTMIGRATE-22 : Migrated lines are removed, a status line with a note becomes `Status note: <note>` in its place, and every other body byte is unchanged.
+- R-FRONTMIGRATE-23 : An existing block wins: a marker of the same value is removed, an absent key is added, a different value leaves the whole text unchanged and names each conflict.
+- R-FRONTMIGRATE-24 : A text with no marker in its header zone comes back unchanged and is not written, whatever its block.
+- R-FRONTMIGRATE-25 : The BOM and line endings are kept; an added block takes the ending of the file's first line, LF when it has none.
+- R-FRONTMIGRATE-26 : A missing required key is not invented and a legacy status is written as read.
+- R-FRONTMIGRATE-27 : An unreadable block or a structured value fails the migration of that text with the line of the parser.
+- R-FRONTMIGRATE-41 : `Check` reports as errors a missing frontmatter, a missing key, a value out of grammar, a status out of set, a structured value and an unreadable block, and as warnings an unknown key, a comma in a link, a repaired line and a bold marker left beside a block.
+- R-FRONTMIGRATE-42 : Each finding names the file, the key's line (line 1 for a missing key or frontmatter), its severity, reason and key, in line order.
+- R-FRONTMIGRATE-61 : A usage error exits 1 and a target outside the Claude project exits 2, both before reading any document.
+- R-FRONTMIGRATE-62 : The walk takes a directory, includes `__done/` and `__future/`, and skips `_done/`, `__chore/`, `node_modules/`, `dist/`, dot entries and symlinks.
+- R-FRONTMIGRATE-63 : `migrate` reads and migrates every document before its first write; an unreadable document exits 3 with nothing written.
+- R-FRONTMIGRATE-64 : `migrate` writes each changed, conflict-free file atomically; conflicting files stay intact, the others are written, and the run exits 3 naming every conflict.
+- R-FRONTMIGRATE-65 : A write failure stops the run with exit 4, naming the failed file and those already replaced; a second run finishes the job.
+- R-FRONTMIGRATE-66 : `--dry-run` writes nothing and reports and exits as the real run.
+- R-FRONTMIGRATE-67 : `check` writes nothing and exits 3 on at least one error finding or an unreadable file, 0 otherwise.
+- R-FRONTMIGRATE-68 : `--json` prints the report as one object on stdout; paths are relative to the project root with `/` separators.
+- R-FRONTMIGRATE-81 : The skill `rb-compound:frontmatter` gives the launch line of each OS without shell, the usage of `migrate` and `check`, and the order clean tree, `check`, `migrate --dry-run`, `migrate`, `check`.
+- R-FRONTMIGRATE-82 : README §Skills lists the skill, README §Compatibility no longer says no skill calls the executable.
+- R-FRONTMIGRATE-83 : `go/bin/` is rebuilt with the new sources and `go run ./cmd/build check` exits 0.
 
-- créer `skills/frontmatter/SKILL.md` : la commande de lancement par OS, entrée nommée directement, sans shell (macOS, Linux : `go/bin/rb-compound`, Windows : `go/bin/rb-compound.exe`), `migrate`, `check`, leurs options et codes de sortie, l'ordre d'usage `check`, `migrate --dry-run`, `migrate`, `check`
-- changer `README.md` §Skills (le skill y est listé) et §Compatibility (« No hook or skill calls it yet » devient faux)
-
-## Règles de migration
-
-- Le parcours prend un dossier (racine du projet ou epic), jamais un fichier seul ; une cible hors du projet Claude est refusée. Il ignore `_done/`, `__chore/`, `node_modules/`, `dist/` et les entrées commençant par un point, mais ni `__done/` ni `__future/`.
-- Seules les lignes de marqueurs de la zone d'en-tête (avant le premier titre `## `) sont migrées ; une ligne grasse plus bas est du corps et reste. Un marqueur répété dans la zone : le premier gagne, les suivants restent dans le corps.
-- Une clé requise absente n'est pas inventée : `migrate` écrit ce qui existe, sort à 0, et `check` signale la clé manquante.
-- Un statut hérité (`LANDED`, `READY`) est écrit tel quel, sans réécriture.
-- Le frontmatter gagne sur les marqueurs gras. Les lignes grasses de même valeur sont retirées ; une valeur différente laisse seul ce fichier intact, les autres sont migrés, le run sort à 3 et le rapport nomme chaque conflit. Réf : OQ-FRONTMATTER-8
-- Le programme ne vérifie pas l'état de l'arbre git ; le skill demande de lancer `migrate` sur un arbre propre.
-- Chaque fichier garde ses fins de ligne (CRLF ou LF) et son absence ou sa présence de BOM ; le frontmatter écrit les reprend, le diff git se limite à l'en-tête. Réf : OQ-FRONTMATTER-9
-- Les agents modifient le frontmatter avec Edit ; le programme ne fait que `migrate` et `check`. Réf : OQ-FRONTMATTER-10
-- Documents visés : `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`. `.bulk.md` et `.prd.md` ne sont jamais touchés.
-- Un statut composite donne `status`, `statusDate`, `commit`, `branch` ; un reste hors grammaire (commit trop court, raison de réouverture) devient une ligne `Status note:` à la place de la ligne de statut. Le corps ne change pas, hors les lignes de marqueurs migrées.
-
-## Acceptance Criteria
+### Critères d'acceptation
 
 - AC-FRONTMIGRATE-1 : Given un projet dont les epics, stories, designs, brainstorms et fixes portent des marqueurs gras, séries française et anglaise mêlées, `__done/` et `__future/` compris, When `migrate` le traite, Then chaque document porte le frontmatter de son type avec ce qui existe (une clé requise absente n'est pas inventée), les lignes de marqueurs migrées ont quitté l'en-tête, le corps est inchangé, et le rapport liste chaque fichier écrit
 - AC-FRONTMIGRATE-2 : Given un second `migrate` sur un projet déjà migré, ou des fichiers qui portent à la fois un frontmatter et des marqueurs gras, When `migrate` les traite, Then un projet déjà migré n'écrit aucun fichier et sort à 0 ; les lignes grasses de même valeur sont retirées ; un fichier à valeur différente reste intact, les autres sont migrés, le run sort à 3 et le rapport nomme chaque conflit
@@ -72,13 +80,18 @@ func Check(kind DocKind, file, text string) []Finding
 
 `skills/frontmatter/SKILL.md`, sans agent : lance l'exécutable `rb-compound` par OS.
 
+## Décisions
+
+- 2026-11-28 — Le skill `skills/frontmatter/SKILL.md`, README §Skills et §Compatibility sont livrés avec l'implémentation, et clôturent R-FRONTPARSER-82 et AC-FRONTPARSER-6. Pourquoi : la sous-commande agit enfin, le skill n'avait plus de raison d'attendre.
+
 ## Documentation updates
 
-- change `skills/compound-routine/references/frontmatter.md` — why : `migrate`, ses codes de sortie dont le 4 (échec d'écriture), les règles de conflit et de fins de ligne ; les raisons de `check` : `repaired-line` et `bold-marker` en avertissement, celles du parseur (`unclosed-block`, `not-key-value`, `unsupported-yaml`, `structured-value`) en erreur
-- change `go/README.md` et `go/go.archi.md` — why : les sous-commandes `migrate` et `check` ; la sous-commande `frontmatter` n'est plus « sans commande » (archiman)
-- change `rb-compound.archi.md` — why : le skill `frontmatter` et le module `go` qui ne se limite plus à `version` (archiman root)
+- changé `skills/compound-routine/references/frontmatter.md` : `migrate`, ses codes de sortie dont le 4, les règles de conflit et de fins de ligne, les raisons de `check`
+- changé `go/README.md` : les sous-commandes `migrate` et `check`
+- changé `go/go.archi.md` (archiman) : package `internal/frontmattercmd`, sous-commande `frontmatter`
+- changé `rb-compound.archi.md` (archiman) : le skill `frontmatter` et le module `go`
 
-## Dependencies
+## Dépendances
 
 - Dep 1 : `frontmatter-schema`, `frontmatter-go` et le package de `frontmatter-parser`, livrés
 - Dep 2 : les binaires de `go/bin/` sont à reconstruire quand les sources changent (`go run ./cmd/build build`, puis `check`)
