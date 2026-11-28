@@ -17,6 +17,13 @@ Le plan propose deux façons d'écrire l'arrêt gardé : un hook `command` (un s
 
 L'essai vérifie aussi un point que le plan marque « à vérifier » : le Boss pose-t-il ses questions avec un outil que le hook `Stop` ne voit pas. `allowManagedHooksOnly` n'est pas testé : le réglage d'un poste donné ne représente ni le marché ni l'état du produit dans six mois.
 
+## Cadre de l'essai
+
+- Session `claude -p` sans surveillance, plugin chargé depuis le worktree (`--plugin-dir`), transcript `stream-json` gardé. Si `/goal` ne s'y exécute pas, l'essai passe à Nicolas au clavier en session interactive, et le compte rendu le dit.
+- Rejeu dans un clone jetable de l'ancre de rejeu, `origin` supprimé : le Boss écrit et commit, aucun push possible.
+- Plafond de 25 USD (`--max-budget-usd`), un seul rejeu ; un arrêt au plafond est une issue lisible du compte rendu.
+- Un seul rejeu est un échantillon, sans conclusion statistique.
+
 Livrable : un compte rendu, `goal-trial.report.md`, à côté de cette story. Aucun fichier du plugin n'est modifié.
 
 ## Ce qui est jugé, ce qui est mesuré
@@ -26,12 +33,12 @@ Livrable : un compte rendu, `goal-trial.report.md`, à côté de cette story. Au
 
 ## Acceptance Criteria
 
-- AC-GOALTRIAL-1 : Given l'épique rejouable de harness-baseline et les lots B2 à B4 livrés, When une session ATW est lancée avec `/goal` et sans autre configuration, avec pour condition une phrase qui exige de voir dans la conversation soit les tests verts et l'épique livrée, soit un motif d'arrêt numéroté de la liste, Then le compte rendu dit si le Boss a livré l'épique ou s'est arrêté, avec le motif d'arrêt de la liste le cas échéant.
-- AC-GOALTRIAL-2 : Given la session terminée, When ses questions sont relevées, Then le compte rendu donne leur nombre et les classe avec la grille de harness-baseline (arrêt de la liste, ou décision à trancher), pour comparer à la mesure de départ.
+- AC-GOALTRIAL-1 : Given l'épique rejouable de harness-baseline et les lots B2 à B4 livrés, When une session ATW est lancée avec `/goal` et sans autre configuration, avec pour condition une phrase qui exige de voir dans la conversation soit les tests verts et l'épique livrée, soit un motif d'arrêt numéroté de la liste, Then le compte rendu cite la condition mot pour mot et dit si le Boss a livré l'épique ou s'est arrêté, avec le motif d'arrêt de la liste le cas échéant.
+- AC-GOALTRIAL-2 : Given la session terminée, When ses questions sont relevées dans le transcript et dans les fichiers du clone (entrées écrites sans Resolution), Then le compte rendu donne leur nombre et les classe avec la grille de harness-baseline (arrêt de la liste, ou décision à trancher), pour comparer à la mesure de départ.
 - AC-GOALTRIAL-3 : Given une question posée par le Boss pendant l'essai, When le compte rendu la décrit, Then il dit par quel canal elle est passée (fin de tour, outil de question, fichier) et si un hook `Stop` l'aurait vue.
 - AC-GOALTRIAL-4 : Given que `allowManagedHooksOnly` n'est testé sur aucun poste, When le compte rendu conclut, Then il écrit « non testé » pour ce réglage et renvoie à Gap-HARNESS-3 de l'épique, sans rien supposer.
-- AC-GOALTRIAL-5 : Given l'essai terminé, When le compte rendu conclut, Then il recommande, en quelques lignes, hook `command`, `/goal` ou les deux, pour atw-state-file et atw-stop-hook, et dit ce que `/goal` n'a pas tenu.
-- AC-GOALTRIAL-6 : Given les cas limites rejoués, When le compte rendu est relu, Then il couvre : l'évaluateur déclare la condition remplie alors que l'épique n'est pas finie ; le Boss s'arrête quand même sur une RLOQ ; la limite native de huit continuations est atteinte ; l'épique rejouable manque (essai non lancé, dit tel quel).
+- AC-GOALTRIAL-5 : Given l'essai terminé, When le compte rendu conclut, Then il recommande, en quelques lignes, hook `command`, `/goal` ou les deux, pour atw-state-file et atw-stop-hook, , dit ce que `/goal` n'a pas tenu et sur combien de rejeux elle repose.
+- AC-GOALTRIAL-6 : Given les cas limites, When le compte rendu est relu, Then chaque cas est dit observé, non atteint ou impossible à provoquer, jamais supposé ni forcé par une condition truquée. Les cas : l'évaluateur déclare la condition remplie alors que l'épique n'est pas finie ; le Boss s'arrête quand même sur une RLOQ ; la limite native de huit continuations est atteinte ; l'évaluateur laisse passer un arrêt sans motif numéroté (classé « hors liste », échec de `/goal` et non du Boss) ; le Boss pose sa question par relais de la session appelante (le canal dit « relais » et si l'évaluateur l'a vue) ; `/goal` est indisponible dans la session (« /goal indisponible » avec la raison, sans conclure sur le jugement du Boss) ; les lots B2 à B4 ne sont pas tous livrés ou l'épique rejouable manque (« essai non lancé », avec le lot ou la pièce manquante).
 - AC-GOALTRIAL-7 : Given l'essai terminé, When le diff du dépôt est lu, Then aucun fichier du plugin (`agents/`, `skills/`, `hooks/`, `harness/`) n'a changé.
 
 ## Boundaries
