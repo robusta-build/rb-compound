@@ -11,11 +11,11 @@ sources: '[story](./goal-trial.story.md), [brainstorm](./goal-trial.brainstorm.m
 
 Status note: validated by boss atw
 
-## Progress — APPROVED 7%
+## Progress — APPROVED 92%
 
 ```
- WIP  Requirements         ██░░░░░░░░░░░░░░░░░░  2/19
-TODO  Acceptance Criteria  ░░░░░░░░░░░░░░░░░░░░  0/7
+      Requirements         ████████████████████  19/19  ✅
+ WIP  Acceptance Criteria  ██████████████░░░░░░  5/7
 ```
 
 ## Goal
