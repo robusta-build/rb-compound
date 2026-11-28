@@ -53,7 +53,7 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 - `frontmatter-hook` : le hook `SessionStart` réécrit en Go (landed)
 - `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (landed)
 - `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (landed)
-- `frontmatter-dogfood` : migration des `features/` de rb-compound (à faire)
+- `frontmatter-dogfood` : migration des `features/` de rb-compound (landed)
 
 ## Boundaries
 
@@ -98,6 +98,7 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - 2026-11-28 — `frontmatter-hook` : le hook `SessionStart` tourne dans l'exécutable Go (`go/bin/rb-compound hook`), livré et validé ; `hooks/session-start.mjs` et `hooks/license.mjs` sont supprimés (commit d98f339). Contrôle du chemin sous Windows à faire sur un PC.
 - 2026-11-28 — `frontmatter-bulker` : bulker est la sous-commande `bulker` de l'exécutable Go (`go/internal/bulker`), livrée et validée ; elle lit la clé `infix` du frontmatter, le marqueur gras en repli. `bulker/` (TypeScript), `skills/bulkman-method/scripts/` et `@masala/parser` sont supprimés : Node n'est plus nécessaire au plugin (README §Compatibility et §bulker, `rb-compound.archi.md` et docs Go à jour) (commit 2dcec6d).
 - 2026-11-28 — `frontmatter-agents` : les templates, skills `*-method`, `compound-routine` et le README écrivent et lisent le frontmatter, marqueurs gras en repli ; règle unique dans `skills/compound-routine/SKILL.md` §Frontmatter, alignée sur `references/frontmatter.md`. Aucun programme ne change (commit de472b3).
+- 2026-11-28 — `frontmatter-dogfood` : les 121 documents de `features/` sont migrés vers le frontmatter, livré et validé ; `check` donne les 6 erreurs et 7 warnings attendus, le second run n'écrit rien (commit 0993667). Une lecture `nxt` reste à faire par Nicolas.
 
 ## À faire
 
@@ -107,11 +108,11 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 
 * Batch B5 — livré : `frontmatter-agents` (commit de472b3)
 
-* Batch B6 — débloqué par B5
-    - `frontmatter-dogfood` — story à écrire
+* Batch B6 — livré : `frontmatter-dogfood` (commit 0993667)
 
 * Hors batch
     - Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
+    - Lecture `nxt` sur `features/` migré — à faire par Nicolas, suite de `frontmatter-dogfood`
     - Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
 
 ## Décisions structurantes

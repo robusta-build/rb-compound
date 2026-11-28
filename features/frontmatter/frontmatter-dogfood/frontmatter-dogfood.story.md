@@ -2,7 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: frontmatter-dogfood
 infix: FRONTDOGFOOD
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '0993667'
 ---
 
 # Story : Les `features/` de rb-compound passent au frontmatter
@@ -13,21 +15,26 @@ En tant que Nicolas, je veux migrer les documents de `features/` de rb-compound 
 
 ## Contexte & objectif
 
-`frontmatter migrate` et `frontmatter check` sont livrés (`frontmatter-migrate`), les agents écrivent le frontmatter (`frontmatter-agents`). Restent les documents existants de `features/`, `__done/` compris (décision de l'epic).
+Les documents commités de `features/` de rb-compound sont migrés au frontmatter par `frontmatter migrate`, cinq runs dossier par dossier, `__done/` compris. Les fichiers non commités de `features/bulker/` et `features/harness*/` sont intacts. Aucun code livré : la story est une opération sur les documents.
 
-Ce dépôt n'a ni `CLAUDE.md` ni `.claude` : la racine du projet Claude remonte au `~/.claude` du répertoire personnel, et les chemins du rapport sont relatifs à `~`. Un `migrate features --dry-run` en lecture seule compte 144 fichiers à écrire, 0 conflit : il inclut les 31 fichiers non commités de `features/bulker/` et `features/harness*/`, travail d'une autre épique qui ne doit pas bouger.
+## Livré
 
-La story est une opération sur les documents, sans code livré : une anomalie du programme part en fix ou en story du programme, jamais en retouche ici. Les cinq runs se font dossier par dossier, jamais sur `features`, chacun précédé de son `--dry-run` (`migrate` n'a pas d'option d'exclusion).
+### Exigences
 
-## Documents visés
+- R-FRONTDOGFOOD-01: Every command runs from the worktree root with `go/bin/rb-compound`.
+- R-FRONTDOGFOOD-02: Before the first run, the snapshot "before" is taken: SHA-256 of every file under `features/bulker/`, `features/harness*/` and `features/frontmatter/frontmatter-dogfood/`, `git status --short` on these paths, the `bulker --dry-run --json` report of each folder listed in §Boundaries, the `additionalContext` of the hook, and the metadata table of R-FRONTDOGFOOD-45.
+- R-FRONTDOGFOOD-03: Each real run is preceded by its `--dry-run`; the run proceeds only when the dry-run exits 0, `conflicts` and `unreadable` are empty, `written` has the expected count (storyman 1, open-questions 1, fixman 2, frontmatter 22, `__done` 95), and every file of `written` is clean in git. A dirty file of the target folder that is not on `written` does not stop the run: the `## Progress` block of this design, written during the implementation, sits in `features/frontmatter` and `migrate` leaves it unchanged. Otherwise the run stops and the report names the cause.
+- R-FRONTDOGFOOD-21: The five runs go in the order `storyman`, `open-questions`, `fixman`, `frontmatter`, `__done`: the smallest first, so the diff of one file is read before 95 are written.
+- R-FRONTDOGFOOD-22: Each real run exits 0 and its `written` list equals the one of its dry-run; the five `written` add up to 121.
+- R-FRONTDOGFOOD-23: An exit 3, a non-empty `conflicts`, `repeated` or `unreadable`, or a `written` that differs from the dry-run stops the sequence; an exit 4 allows one second `migrate` of the same folder, then stops. Each stop is reported as an anomaly of the program, never fixed by hand.
+- R-FRONTDOGFOOD-41: For each written file, `git diff -U0` touches only the lines before the first `## ` heading: the added block at line 1, the removed bold marker lines, and a `Status note:` line where a status line carried a rest.
+- R-FRONTDOGFOOD-42: A second `migrate --dry-run --json` then a real `migrate --json` on each of the five folders gives an empty `written` and exit 0.
+- R-FRONTDOGFOOD-43: The snapshot "after" of the files of R-FRONTDOGFOOD-02 equals the snapshot "before", SHA-256 and `git status --short` alike.
+- R-FRONTDOGFOOD-44: `check --json` on the five folders returns exactly 6 errors `missing-key` (`infix` and `status` of `features/storyman/storyman.story.md`, `lastUpdate` of the brainstorms `bootstrap-skill`, `session-hook`, `relevant-oq`, `version` of `features/__done/design-pipeline-epic/design-pipeline.epic.md`) and 7 warnings `unknown-key` (`epic` of the five documents carrying `**Epic :**`, `sources` of the brainstorms `boss-agent` and `role-skills-build`, which carry `**Sources :**`), and exits 3 because of the errors. None is fixed by hand.
+- R-FRONTDOGFOOD-45: The readers see the same values before and after: the `bulker --dry-run --json` reports and the hook `additionalContext` are identical byte for byte (`systemMessage` excluded), and a table of the status word, infix and epic of each of the 121 documents, read by the rule of `skills/compound-routine/SKILL.md` §Frontmatter (key first, bold marker as fallback), is identical. The table is built by a one-off read in the session scratchpad, never committed. `nxt` is not compared: it reads the modified files and last commits, which the migration changes. It runs once after the five runs and its output goes to Nicolas.
+- R-FRONTDOGFOOD-61: The report to Nicolas gives the per-folder written and unchanged counts and their sum, the `check` findings, the files that received a `Status note:` line, the result of each comparison, the output of the `nxt` run after the migration, and each anomaly with the `rb-compound:fixman` or `rb-compound:storyman` call that would take it.
 
-- Migrés : les 121 `.epic`, `.story`, `.design`, `.brainstorm`, `.fix` commités de `features/__done/` (95), `features/frontmatter/` (22, la story de cette feature porte déjà son frontmatter), `features/fixman/` (2), `features/open-questions/` (1), `features/storyman/` (1).
-- Intacts : `features/bulker/`, `features/harness/`, `features/harness-mechanics/`, `features/harness-delivery/`, `features/harness-tuning/` ; les `.bulk.md` et `.prd.md`.
-- Statut composite avec reste (16 documents) : le reste devient une ligne `Status note:`, rien de ce que Nicolas avait écrit n'est perdu.
-- `**Epic :**` dans 4 stories et 1 brainstorm : clé inconnue du schéma pour ces types. Elle migre telle quelle, `check` la signale, Nicolas en reçoit la liste, en avertissement ; ni le schéma ni le programme ne changent.
-- Commit : les fichiers listés par les runs sont indexés par chemin, jamais `features/` ; le commit reste à la demande de Nicolas.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FRONTDOGFOOD-1 : Given les 121 documents commités des cinq dossiers, When la migration tourne, Then chacun porte le frontmatter de son type, ses lignes grasses de métadonnée sont retirées, et son diff git se limite à l'en-tête (lignes `Status note:` comprises)
 - AC-FRONTDOGFOOD-2 : Given les fichiers non commités de l'autre épique (31 à ce jour, l'instantané prend tous ceux présents au moment du run) et les fichiers non commités de `features/frontmatter/frontmatter-dogfood/`, When la migration est finie, Then leurs sommes de contrôle sont celles d'avant et `git status --short` les liste comme avant
@@ -42,7 +49,7 @@ Aucune API créée ni modifiée : la story lance la CLI API de package `frontmat
 
 Les conflits et les fins de ligne CRLF (0 fichier concerné ici) relèvent des tests du programme, pas de ce run.
 
-## Dependencies
+## Dépendances
 
 - Dep 1: `frontmatter-agents` livré (B5), `frontmatter-migrate` livré (commit 27767bf).
 - Dep 2: l'état git des dossiers cibles est propre avant le run, `migrate` ne lisant pas git.

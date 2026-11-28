@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: frontmatter-dogfood
 infix: FRONTDOGFOOD
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: '0993667'
 sources: '[story](./frontmatter-dogfood.story.md), [brainstorm](./frontmatter-dogfood.brainstorm.md), [epic](../frontmatter.epic.md)'
 ---
 
