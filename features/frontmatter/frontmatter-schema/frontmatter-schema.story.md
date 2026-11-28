@@ -36,7 +36,7 @@ Clés par type de document :
 
 - `.epic` : requises `lastUpdate`, `epic`, `infix`, `version` ; optionnelles `module`, `dependsOn` ; pas de `status`.
 - `.story` : requises `lastUpdate`, `feature`, `infix`, `status` ; `statusDate` pour SUBMITTED et DONE, `commit` pour SUBMITTED et DONE quand il est connu, `branch` pour DONE quand elle est connue.
-- `.design` : requises `lastUpdate`, `feature`, `infix`, `status` ; optionnelles `statusDate`, `sources`.
+- `.design` : requises `lastUpdate`, `feature`, `infix`, `status` ; optionnelles `statusDate`, `sources`, et `commit` pour IMPLEMENTED quand il est connu.
 - `.brainstorm` : requises `lastUpdate`, `infix` ; `feature` seulement si elle est déjà écrite.
 - `.fix` : requises `lastUpdate`, `owner`, `infix`, `status`, `grain`.
 
@@ -44,7 +44,7 @@ Règles :
 
 - Le `status` des designs et des fix suit la règle du mot seul, comme celui des stories ; la date et le commit vont dans `statusDate` et `commit`.
 - Ordre d'écriture : `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, puis les autres, les clés inconnues à la fin.
-- L'écrivain met entre guillemets `lastUpdate`, `statusDate`, `commit` et `branch` ; le lecteur rend ces clés en texte, quoi que YAML devine.
+- L'écrivain met entre guillemets simples (guillemet interne doublé) `lastUpdate`, `statusDate`, `commit`, `branch`, `sources`, et toute autre valeur que YAML lirait de travers ; le lecteur rend les clés connues en texte, quoi que YAML devine.
 - Statut composite partiel : la date seule donne `statusDate`, les clés absentes restent absentes, le document reste valide.
 - Texte libre après la date d'un statut (`APPROVED (2026-08-08 — validé par l'humain)`) : `statusDate` prend la date ; le reste est gardé sur une ligne de note du corps, sous le frontmatter, et la migration le rapporte.
 - Un statut `LANDED` ou `READY` est gardé tel quel, valide en lecture comme legacy ; aucun écrivain ne produit ces mots.
