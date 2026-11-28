@@ -11,6 +11,13 @@ sources: '[story](./goal-trial.story.md), [brainstorm](./goal-trial.brainstorm.m
 
 Status note: validated by boss atw
 
+## Progress — APPROVED 7%
+
+```
+ WIP  Requirements         ██░░░░░░░░░░░░░░░░░░  2/19
+TODO  Acceptance Criteria  ░░░░░░░░░░░░░░░░░░░░  0/7
+```
+
 ## Goal
 
 One unattended `claude -p` session replays `compound-plugins-epic` from its replay anchor in a throwaway clone, with the plugin text of this worktree and a `/goal` condition, and nothing else configured. The trial agent then reads the raw pieces (stream-json transcript, action journal, the clone's files), counts and classifies the questions with the harness-baseline grid, and writes `goal-trial.report.md`. Why: [story](./goal-trial.story.md).
