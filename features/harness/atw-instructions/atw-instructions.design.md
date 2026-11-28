@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: atw-instructions
 infix: ATWINSTRUCTIONS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: '1111c42'
 sources: '[story](./atw-instructions.story.md), [brainstorm](./atw-instructions.brainstorm.md), [epic](../harness.epic.md)'
 ---
 # Design: separate ATW instruction and the mode passed to the sub-agents

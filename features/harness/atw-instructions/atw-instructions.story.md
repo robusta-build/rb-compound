@@ -2,10 +2,11 @@
 lastUpdate: '2026-11-28'
 feature: atw-instructions
 infix: ATWINSTRUCTIONS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-28'
+commit: '1111c42'
 ---
 # Story : Consigne ATW séparée et transmission du mode aux sous-agents
-
 
 ## Story
 
@@ -13,17 +14,29 @@ En tant que Nicolas, je veux qu'en ATW le Boss travaille depuis une consigne qui
 
 ## Contexte & objectif
 
-Batch B3 de l'épique `harness`, action 3 pièces 2 et 3. Aujourd'hui ATW tient en quelques phrases de `skills/boss-method/SKILL.md`, face à la règle générale « demande à l'humain ». Les sous-agents ne reçoivent pas le mode : storyman rend une question en attente, le Boss la relaie.
+Batch B3 de l'épique `harness`, action 3 pièces 2 et 3. En ATW, le Boss lit `skills/boss-method/references/atw.md` et chaque lancement de storyman, bsman, designman, tddman porte `Mode: atw` en ligne 1 ; ces quatre rendent `Status: <statut>` en ligne 1 du message final, jamais une question. Texte seulement, aucun hook.
 
-La story livre du texte, pas de code. Ce qui demande du jugement (trancher, consigner, répondre à un sous-agent) est écrit dans les prompts. Ce qui doit être exact (les quatre statuts, les numéros 1 à 7) est écrit pour être lu plus tard par les hooks de B7 et B8, sans qu'aucun hook n'existe ici.
+## Livré
 
-## Répartition prompt et harnais
+### Requirements
 
-- Prompt, livré ici : `skills/boss-method/references/atw.md` (nouveau), la ligne de mode des lancements, les statuts, les `skills/*-method/` de storyman, bsman, designman, tddman. `SKILL.md` renvoie à `atw.md` dès `boss atw` et déclare qu'elle l'emporte ; le nettoyage des phrases du mode normal est rloq-atw (B4).
-- Inchangé : `agents/boss.md` (sa description du mode reste exacte ; l'épique est alignée au prochain `epicman update`), `stop-list.md` (son motif 7 couvre déjà un agent BLOCKED).
-- Harnais, hors story : hooks `Stop` et `SubagentStop` (atw-stop-hook), fichier d'état (atw-state-file), rapport (run-report). Cette story fixe seulement les mots exacts qu'ils liront.
+- R-ATWINSTRUCTIONS-01 : `skills/boss-method/references/atw.md` exists with the seven `##` sections of §Boundaries, in that order.
+- R-ATWINSTRUCTIONS-02 : §Stop list cites `references/stop-list.md` by path, copies none of the seven labels, and states that a stop outside 1 to 7 is not a stop.
+- R-ATWINSTRUCTIONS-03 : §Decision protocol applies `references/decision-register.md` and `SKILL.md` §Sorting Open Questions by citation, without restating the line format.
+- R-ATWINSTRUCTIONS-04 : §Mandatory updates names the owner updates the Boss runs without asking, and names the reintegration step without defining it.
+- R-ATWINSTRUCTIONS-05 : §Forbidden questions names the three questions of AC-ATWINSTRUCTIONS-7, each with its replacing action, and the general rule.
+- R-ATWINSTRUCTIONS-21 : the `atw` bullet of the mode list sends to `references/atw.md` and declares it wins.
+- R-ATWINSTRUCTIONS-22 : §References reads `atw.md` in an ATW run before Phase 1; the stop-list sentence stays.
+- R-ATWINSTRUCTIONS-23 : §pmf step 3 puts `Mode: atw` on line 1 of the tddman launch and reads its result per `atw.md` §Sub-agent contract.
+- R-ATWINSTRUCTIONS-24 : no other line of `SKILL.md` changes.
+- R-ATWINSTRUCTIONS-41 : in ATW, every launch and relaunch of storyman, bsman, designman, tddman carries `Mode: atw` on line 1; in pmf, every launch of tddman; never another agent, never an rloq run.
+- R-ATWINSTRUCTIONS-61 : each of the four methods carries `## ATW mode` before its first `##` section, with the core text and its own line of §Boundaries.
+- R-ATWINSTRUCTIONS-62 : under `Mode: atw`, the final message has line 1 `Status: <status>` and, in DONE_WITH_CONCERNS with keys, line 2 `Concerns: <keys>`.
+- R-ATWINSTRUCTIONS-63 : without `Mode: atw` on line 1, the section does not apply.
+- R-ATWINSTRUCTIONS-81 : §Sub-agent contract holds the reading per status, the keyless reservation, the launch defect and the codeman, epicman, docman case as §Boundaries lists them.
+- R-ATWINSTRUCTIONS-82 : §Sub-agent contract holds the bound of two relaunches per agent, Phase and story, then motive 7, in pmf the `wip` stop.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-ATWINSTRUCTIONS-1 : Given `boss atw <cible>` est lancé, When le Boss démarre, Then il lit `atw.md` et la suit, et celle-ci contient la liste d'arrêts (citée par son chemin, sans la recopier), le protocole de décision, les mises à jour obligatoires et les questions interdites nommées.
 - AC-ATWINSTRUCTIONS-2 : Given une run ATW, When le Boss lance storyman, bsman, designman ou tddman, Then le prompt porte le mode ATW, à chaque lancement et à chaque relance, par une ligne `Mode: atw` en tête du prompt (B6 la remplacera par la lecture du fichier d'état). `boss pmf` implique ATW : même ligne.
@@ -49,14 +62,19 @@ Les `skills/*-method/` des quatre sous-agents sont du texte : ils citent ce cont
 
 Statuts et ligne de mode valent pour ces quatre agents seulement ; codeman, epicman, docman les suivront avec run-report. Archiman disparaît : ses boundaries seront traitées plus tard, hors de cette story.
 
+## Décisions
+
+- 2026-11-28 — Les termes `DONE`, `NEEDS_CONTEXT`, `BLOCKED` ne sont pas entrés dans le glossaire à la livraison : la limite de trois nouveaux termes par feature a été atteinte (`Mode: atw`, `Concerns:`, `DONE_WITH_CONCERNS` écrits). Pourquoi : règle de docman ; le sens de chaque statut reste dans `atw.md` §Sub-agent contract.
+
 ## Documentation updates
 
-- change la description du mode atw dans README.md si elle en existe une — why: renvoyer à `atw.md` et aux quatre statuts
-- ajoute dans `skills/compound-routine/references/ubiquitous-language.md`, section « Doubt and arbitration », une entrée par statut (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED) — why: mots exacts lus par le Boss et, plus tard, par les hooks ; sens du statut et cas des entrées `Rloq: true` sans Resolution
-- ajoute dans le même fichier l'entrée `Mode: atw` (ligne de mode en tête du prompt d'un sous-agent) et l'entrée `Concerns:` (ligne qui suit `Status:` en DONE_WITH_CONCERNS) — why: ce sont des termes du contrat, lus par les sous-agents et par le Boss
+- changed `README.md` (puce `boss`, mode atw) : renvoie à `atw.md` et aux quatre statuts
+- created les entrées `Mode: atw`, `Concerns:` et `DONE_WITH_CONCERNS` dans `skills/compound-routine/references/ubiquitous-language.md`, section « Doubt and arbitration »
+- add les entrées `DONE`, `NEEDS_CONTEXT`, `BLOCKED` dans le même fichier — why: mots exacts lus par le Boss et les hooks (reste dû, limite de trois termes)
+- changed `rb-compound.archi.md` (références de `boss-method`, section `## ATW mode` des quatre méthodes)
 
 ## Dependencies
 
-- Dep 1: stop-list (B2) : `atw.md` cite `skills/boss-method/references/stop-list.md` par son chemin.
-- Dep 2: decision-register (B2) : le protocole de décision de `atw.md` applique son format de ruling et ses trois coûts.
-- Dep 3: rloq-atw et reintegration-steps (B4) réécrivent d'autres sections de `SKILL.md` ; `atw.md` les nomme sans les définir.
+- Dep 1 : stop-list (B2), livrée, levée
+- Dep 2 : decision-register (B2), livrée, levée
+- Dep 3 : rloq-atw et reintegration-steps (B4) réécrivent d'autres sections de `SKILL.md` ; `atw.md` les nomme sans les définir

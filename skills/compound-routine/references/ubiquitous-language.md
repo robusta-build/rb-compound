@@ -39,6 +39,9 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - fold — to turn an arbitrated entry into a plain assertion in the document body and delete the entry. The question disappears, the decision remains, git keeps the history.
 - integrator — an agent that folds the filled Resolutions of the document it owns into its body: `storyman`, `designman`, `epicman`. The bulk is never its input; an integrator never writes the bulk.
 - preflight — the pass a command runs over everything it would touch before writing anything, aborting the whole run rather than writing partially.
+- Mode: atw — line 1 of the prompt sent to storyman, bsman, designman or tddman in an ATW run, pmf included.
+- Concerns — line 2 of a sub-agent's final message, `Concerns: <key>, <key>`, after `Status: DONE_WITH_CONCERNS`. It lists the RLOQ keys the Boss decides.
+- DONE_WITH_CONCERNS — sub-agent status: the work is done and the run wrote at least one `Rloq: true` entry.
 
 ## States and locations
 
