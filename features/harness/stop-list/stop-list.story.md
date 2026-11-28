@@ -16,12 +16,14 @@ status: ACTIVE
 
 Action 1 du plan, batch B2. Aujourd'hui les arrêts du Boss sont dispersés dans `skills/boss-method/SKILL.md` (§Pipeline Overview) et la règle « demande à l'humain » pèse plus lourd que le mode ATW. La liste de sept motifs est déjà arrêtée par Nicolas (épique, Décisions structurantes) : cette story l'écrit à un seul endroit et la rend vérifiable.
 
+En ATW, les sept motifs remplacent la liste d'arrêts de `SKILL.md` §Pipeline Overview côté arrêt demandé à l'humain. Tests rouges et agent BLOCKED passent par la boucle Fixman puis le motif 7. La fin de la demande (`until`) et le verrou entre batches restent des fins de course, pas des motifs. Le mode rloq garde sa liste.
+
 Cette story livre la liste et ses numéros. Le registre de décisions (decision-register), la consigne ATW complète (atw-instructions) et le hook (atw-stop-hook) viennent dans leurs stories.
 
 ## Prompt et code
 
 - Prompt : `skills/boss-method/references/stop-list.md` (nouveau), les sept motifs avec numéro, libellé et exemple ; le chemin ATW de `skills/boss-method/SKILL.md` la cite sans la recopier. Le jugement « ce cas tombe-t-il dans la liste » reste au Boss.
-- Code : les numéros 1 à 7 comme jeu de constantes, plus un test qui lit les numéros du fichier et les compare aux constantes. Le hook de B7 valide un motif d'après ces constantes.
+- Code : les numéros 1 à 7 comme jeu de constantes dans un fichier Go, premier fichier du package `harness/` (nom exact fixé par designman ; les programmes du harnais sont en Go, décision structurante de l'épique du 2026-11-28), plus un test qui lit les numéros du fichier et les compare aux constantes. Le hook de B7 valide un motif d'après ces constantes.
 
 ## Acceptance Criteria
 
@@ -40,7 +42,7 @@ Zoom : les packages touchés. Les noms sont des esquisses, fixés par designman.
   Arrow = depends on, from client code to the API it uses.
   Zoom: the packages touched by this story. No loop.
 
-  package `harness` [new: stop-motives, stop-list test]
+  package `harness` [new: Go constants file, stop-list test]
       │
       │ library (reads the list file)
       ↓
@@ -61,37 +63,18 @@ Une ligne par motif, du numéro 1 au numéro 7 sans trou, que le test lit par ex
 
 ### library API of package `harness` — new
 
-Client code: le test de la liste ; plus tard `hooks/atw-stop.mjs` et `state.mjs` (B6, B7).
+Client code: le test de la liste ; plus tard le hook d'arrêt et le fichier d'état ATW, en Go (B6, B7). atw-state-file adopte le package.
 
-```ts
-type StopMotive = number   // 1..7
+```go
+type StopMotive int // 1..7
 
-interface StopMotives {
-  /** false for 0, 8, a non-integer, a text */
-  isValid(motive: number): boolean
-}
+// IsValid is false for 0, 8 and any number outside 1..7.
+func IsValid(motive StopMotive) bool
 ```
 
-## Open Questions & Gaps
-
-### Gaps
-
-- Gap-STOPLIST-1: `SKILL.md` §Pipeline Overview porte déjà une liste d'arrêts (fin de demande, tests rouges, agent BLOCKED, contrôle de la phase 5, verrou entre batches) qui diffère des sept motifs : que devient-elle en ATW ?
-- Proposition: en ATW, les sept motifs remplacent cette liste côté arrêt demandé à l'humain ; tests rouges et BLOCKED passent par la boucle Fixman puis le motif 7. La fin de la demande (`until`) et le verrou entre batches restent des fins de course, pas des motifs. Le mode rloq garde sa liste.
-- Rationale: une seule liste d'arrêts par mode ; la fin de course n'est pas une question posée à Nicolas.
-- Rloq: true
-- Resolution: lgtm ; c'est des vieux trucs, fais à l'intuition
-
-### Open Questions
-
-- OQ-STOPLIST-2: Où vivent les constantes avant que `harness/` n'existe (créé par atw-state-file, B6) : dans `harness/` dès cette story, ou ailleurs ?
-- Proposition: `harness/stop-motives.mjs`, premier fichier du package `harness` ; atw-state-file l'adopte.
-- Rationale: le hook et `state.mjs` le liront, et `hooks/` ne garde que les points d'entrée (OQ-HARNESS-13).
-- Rloq: true
-- Resolution: lgtm
+Un texte ou une valeur vide est refusé à la lecture, avant d'atteindre ce type.
 
 ## Dependencies
 
 - Dep 1: harness-baseline (B1) : la mesure peut corriger un exemple ou un libellé, jamais le nombre de motifs. Lot bloqué selon l'épique.
 - Dep 2: OQ-HARNESS-6 et OQ-HARNESS-7 de l'épique, encore ouvertes : AC-STOPLIST-6 suit leurs Propositions.
-- Dep 3: Gap-STOPLIST-1 ci-dessus, pour le texte exact du chemin ATW de `SKILL.md`.

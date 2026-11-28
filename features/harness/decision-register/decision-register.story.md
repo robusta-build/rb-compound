@@ -65,25 +65,7 @@ Ligne du registre, une par décision, lue par une seule regex :
 
 `touches-outside` reste une valeur lisible, pour que la porte de merge refuse une ligne écrite à la main ; le Boss, lui, ne l'écrit jamais comme décision.
 
-## Open Questions & Gaps
-
-- OQ-DECISIONREG-1: Les étiquettes de la ligne et les trois niveaux de coût s'écrivent-ils en anglais, comme la ligne actuelle ?
-- Proposition : oui, `decided`, `Why`, `Cost-if-wrong` et les trois niveaux `reversible-in-story`, `reversible-in-epic`, `touches-outside`, qui sont les types de l'épique.
-- Rationale : un script lit ces chaînes ; la ligne `D<n>` actuelle est en anglais, le registre s'étend sans migration de langue.
-- Rloq : true
-- Resolution : lgtm
-
-- OQ-DECISIONREG-2: La confiance `high | medium | low` reste-t-elle sur la ligne à côté du coût ?
-- Proposition : oui, en dernier champ ; la confiance mesure le doute du Boss, le coût mesure l'enjeu, les deux se lisent.
-- Rationale : la retirer perdrait une information déjà produite sans rien gagner.
-- Rloq : false
-- Resolution : lgtm (storyman)
-
-- OQ-DECISIONREG-3: Les options écartées ont-elles un champ propre ?
-- Proposition : non, elles entrent dans « pourquoi » ; trois champs seulement, comme le plan.
-- Rationale : le plan fixe trois champs, et « pourquoi » dit déjà ce qui a été écarté.
-- Rloq : false
-- Resolution : lgtm (storyman)
+Étiquettes et niveaux de coût sont en anglais, comme la ligne `D<n>` actuelle : un script lit ces chaînes, le registre s'étend sans migration de langue. La confiance `high | medium | low` reste en dernier champ, à côté du coût : elle mesure le doute du Boss, le coût mesure l'enjeu. Les options écartées n'ont pas de champ propre : elles entrent dans `Why`, trois champs seulement (decided, why, coût si faux).
 
 ## Documentation updates
 
