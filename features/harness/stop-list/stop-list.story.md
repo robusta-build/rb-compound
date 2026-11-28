@@ -75,6 +75,12 @@ func IsValid(motive StopMotive) bool
 func Parse(text string) (StopMotive, error)
 ```
 
+## Documentation updates
+
+- change la liste des packages dans `go/go.archi.md` : ajouter `internal/harness` (`go/internal/harness/stopmotive.go`) — why: nouveau package du module `go`, les sept numéros de motif d'arrêt, `IsValid` et `Parse`
+- change le diagramme de dépendances de `go/go.archi.md` : ajouter `internal/harness`, sans flèche entrante ni sortante — why: aucun package n'en dépend avant B6 et B7
+- create la section `### library API of package internal/harness` dans `go/go.archi.md` — why: `StopMotive`, `IsValid` et `Parse` sont l'API que le hook de B7 et le fichier d'état de B6 appelleront
+
 ## Dependencies
 
 - Dep 1: harness-baseline (B1) : la mesure peut corriger un exemple ou un libellé, jamais le nombre de motifs. Lot bloqué selon l'épique.
