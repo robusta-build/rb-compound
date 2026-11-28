@@ -81,13 +81,13 @@ boss [atw | all the way] <target> [on <branch>] [<stop>]
 
 Where to stop: story, brainstorm, design, code, submit; `submit` by default. `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text: `boss seo, give me the relevant OQs of the brainstorm` runs to submit. The brainstorm argument of storyman is launched as `with brainstorm` (`with brainstorms` for an epic); `avec brainstorm` and `avec brainstorms` are read with the same meaning. Epic and story markers are read in either series, French or English, as named inline below; the pairs live in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
 
-`boss prepare` is a separate command, run before boss: the housekeeping between the user's arbitration and the run (§boss prepare).
+`boss prepare` is a separate command, run before boss: the housekeeping between the user's arbitration and the run, approving no design (§boss prepare).
 
 ```
 boss prepare <feature> | <epic> [batch <Bn>]
 ```
 
-- `boss prepare landing-page` — folds the answers, signs the entries that need no human, approves the design when it passes the check, applies the arbitrated fixes, commits
+- `boss prepare landing-page` — folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits
 - `boss prepare robusta-v2 [batch B2]` — the same for the epic and the stories of the current batch, or of B2
 - prepare needs an existing target and writes no story, brainstorm or design: a missing one is named in the report with the boss run that writes it. It takes no `<stop>`, it is not a `<step>`, and atw does not apply to it.
 

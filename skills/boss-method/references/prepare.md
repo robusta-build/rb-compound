@@ -1,6 +1,6 @@
 ## boss prepare
 
-`boss prepare <feature> | <epic> [batch <Bn>]` does the housekeeping between the user's arbitration and the boss run: fold the answers, sign the entries that need no human, approve the designs that pass the check, apply the arbitrated fixes, commit, the documents of its scope already modified included. It never creates a story, a brainstorm or a design: that work stays with `boss <target>`, in rloq or atw. Started from `main`, `master` or `develop`, it ends back there. Phase 1 and the Target and Batches rules of Phase 2 apply; Phases 3 to 8 do not.
+`boss prepare <feature> | <epic> [batch <Bn>]` does the housekeeping between the user's arbitration and the boss run: fold the answers, sign the entries that need no human, apply the arbitrated fixes, commit, the documents of its scope already modified included. It never creates a story, a brainstorm or a design and approves no design, writing no Status line: that work stays with `boss <target>` (Phase 5) and the user, in rloq or atw. Started from `main`, `master` or `develop`, it ends back there. Phase 1 and the Target and Batches rules of Phase 2 apply; Phases 3 to 8 do not.
 
 The markers of epics and stories are read in either series, French or English, as named inline below (`avec brainstorm` and `avec brainstorms` are read as `with brainstorm` and `with brainstorms`); the pairs live in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
 
@@ -22,12 +22,12 @@ Read-only pass, before the branch switch of Phase 1, nothing written:
 Stopped before any write, in this order, no branch switched, nothing committed:
 
 - a Resolution filled in `<epic>.bulk.md` and empty in its source entry, the source being a document of the scope: `boss stopped: run bulkman resolve <epic> first.` The whole target stops, not only that document. prepare never runs bulkman;
-- no filled Resolution, no empty entry to sign, no story with a brainstorm and no design, no design DRAFT, no open arbitrated fix and no document already modified: `nothing to prepare`. When the expected branch is checked out in a linked worktree, the reply adds `; <expected branch> is checked out in <path>, its uncommitted documents are not read from here.`;
+- no filled Resolution, no empty entry to sign, no story with a brainstorm and no design, no open arbitrated fix and no document already modified: `nothing to prepare`. When the expected branch is checked out in a linked worktree, the reply adds `; <expected branch> is checked out in <path>, its uncommitted documents are not read from here.`;
 - the `git switch` of Phase 1 refused, with git's reason:
   - `boss stopped: <files> differ on <expected branch>: <git's reason>`, for a modified or untracked file;
   - `boss stopped: <expected branch> is checked out in <path>, run boss prepare <x> from there: <git's reason>`.
 
-Steps, in this order: fold, then approve, then fix.
+Steps, in this order: fold, then fix.
 
 1. Sort: boss loads `rb-compound:relevant-oq` and sorts every empty entry of the scope's stories, brainstorms, designs and epic, as §Sorting Open Questions does in rloq. `decide` or `nothing` gets `Resolution: lgtm (boss)` before the owner's update, which folds it in the same run. An `ask` entry stays empty and goes into the report: prepare never fills an `ask` Resolution.
 2. Fold: every filled Resolution goes to its owner, APIs unchanged, in this order:
@@ -38,10 +38,9 @@ Steps, in this order: fold, then approve, then fix.
    rb-compound:designman update <story> : fold the resolved entries   # design carrying a filled Resolution, or named by storyman's output
    rb-compound:epicman update <epic>                           # epic target, last fold, once storyman has passed the epic entries
    ```
-   A story with a brainstorm and no design gets `rb-compound:storyman update <story> with brainstorm` on every prepare, as Phase 2 does for a full run: no file records a brainstorm fold. An entry born in a fold is sorted and signed the same way, folds on the owner's next pass and does not hold the approval. An owner reporting BLOCKED leaves its document as is, is named in the report, and the other documents go on.
+   A story with a brainstorm and no design gets `rb-compound:storyman update <story> with brainstorm` on every prepare, as Phase 2 does for a full run: no file records a brainstorm fold. An entry born in a fold is sorted and signed the same way and folds on the owner's next pass. A design a fold sends back to DRAFT stays DRAFT, never approved here. A design IMPLEMENTED under a reopened story is not touched: its story and brainstorm answers fold, and the report names `boss <feature>`. An owner reporting BLOCKED leaves its document as is, is named in the report, and the other documents go on.
 3. Missing documents: a "story to write" line (`story à écrire` / `story to write`), a story with no brainstorm or no design is named in the report with the boss run that writes it, never written. Never called: storyman to create a story, bsman, designman to create a design, bulkman, `bulker`, `rb-compound:storyman submit`, `rb-compound:storyman done`.
-4. Approve: after the folds, a design DRAFT, one a fold sent back to DRAFT included, is approved when no `ask` entry is pending in its story, brainstorm or design and the check of Phase 5 step 3 passes: `**Status:** APPROVED (<YYYY-MM-DD> — validated by boss)`, that line only. Otherwise it stays DRAFT, with no `rb-compound:designman update` retry, and the report gives the reason: the AC keys, `Boundaries`, or `<n> ask`. A design IMPLEMENTED under a reopened story is not touched: its story and brainstorm answers fold, and the report names `boss <feature>`.
-5. Fix: each open arbitrated fix of the scope runs the fix cycle of `rb-compound:fixman-method`, one after the other, never in parallel. tddman, or codeman when no test runner covers the fixed files, implements it and stamps `Fixed:`; docman and archiman take the doc lines it reports stale; one commit holds code, fix document and docs.
+4. Fix: each open arbitrated fix of the scope runs the fix cycle of `rb-compound:fixman-method`, one after the other, never in parallel. tddman, or codeman when no test runner covers the fixed files, implements it and stamps `Fixed:`; docman and archiman take the doc lines it reports stale; one commit holds code, fix document and docs.
    ```
    rb-compound:tddman <fix document path> <FIX-key> LFG fast
    Arbitrated fix: implement the Arbitrage, stamp Fixed: once the checker is green, report the doc lines it made false.
@@ -53,9 +52,8 @@ Steps, in this order: fold, then approve, then fix.
 Writes, and only these:
 
 - `Resolution: lgtm (boss)` in an empty entry sorted `decide` or `nothing`, in the story, the brainstorm, the design and the epic; in the epic, that signature only (§Sorting Open Questions);
-- the Status line of a design;
 - one outcome line in `decisions-and-questions.md` (Golden Rule 3);
-- the commits, on the target's branch per §Commits, never a push: one `docs(<scope>)` commit for the folds, signatures, approvals, documents already modified and the `decisions-and-questions.md` line, before the fix commits, even when the run wrote nothing else; then one `fix(<scope>)` per fix, or `wip(<scope>)` for a fix still red. `<scope>` is the feature or the epic.
+- the commits, on the target's branch per §Commits, never a push: one `docs(<scope>)` commit for the folds, signatures, documents already modified and the `decisions-and-questions.md` line, before the fix commits, even when the run wrote nothing else; then one `fix(<scope>)` per fix, or `wip(<scope>)` for a fix still red. `<scope>` is the feature or the epic.
 
 A prepare commit is `git add -- <paths>`, then `git commit -m <message> -- <paths>`. Its paths are the tree at that moment less the `Not committed` set; a path of that set is never committed, even when already staged, and stays staged. A `decisions-and-questions.md` that git ignores stays out of the commit.
 
@@ -72,8 +70,8 @@ Report, the last message of the run, here started from `main`:
 
 ```
 boss prepare compound-plugins-epic — batch B2 — epic/compound-plugins-epic
-    - seo: folded OQ-SEO-2, Gap-SEO-4; design APPROVED
-    - landing-page: design DRAFT, design check: AC-LANDING-3
+    - seo: folded OQ-SEO-2, Gap-SEO-4; design DRAFT
+    - landing-page: folded OQ-LANDING-1; design APPROVED
     - deploy: committed as found: deploy.story.md; design DRAFT, 1 ask
     - pricing: no design, written by boss compound-plugins-epic batch B2
     - billing: story to write, written by boss compound-plugins-epic batch B2
@@ -105,7 +103,7 @@ Back on main, epic/compound-plugins-epic free for a worktree.
 Next: wk epic/compound-plugins-epic, then boss compound-plugins-epic batch B2
 ```
 
-- One line per story and per fix: folded keys, documents committed as found, design state with its reason, the missing document and the run that writes it. A story reopened over an IMPLEMENTED design reads `design IMPLEMENTED, story reopened: boss <feature>`. An owner BLOCKED reads `BLOCKED: <agent>`.
+- One line per story and per fix: folded keys, documents committed as found, design state (DRAFT, APPROVED, missing), information only and never an approval, the missing document and the run that writes it. A story reopened over an IMPLEMENTED design reads `design IMPLEMENTED, story reopened: boss <feature>`. An owner BLOCKED reads `BLOCKED: <agent>`.
 - `Next:` is `boss <feature>` for a story target, `boss <epic> batch <Bn>` for an epic target, preceded by `wk <expected branch>, then` after a return. A fix still red takes its place: `Blocking: FIX-<INFIX>-n, tests red after two retries, wip <sha>`.
 - `Back on <start branch>, <expected branch> free for a worktree.` appears after a return only; a failed switch back replaces it with `Still on <expected branch>: <git's reason>`.
 - A run that switched and wrote nothing replies `nothing to prepare`, then its `Not committed` block, `Back on` and `Next:`. A stop or a refusal carries none of them.
