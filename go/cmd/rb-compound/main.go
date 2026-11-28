@@ -1,4 +1,4 @@
-// Command rb-compound — the executable of the plugin; it registers `version` and `frontmatter`.
+// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter` and `hook`.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -8,6 +8,9 @@
 //
 // Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-61
+//
+// Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
+// Requirements: R-FRONTHOOK-02
 package main
 
 import (
@@ -36,7 +39,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 }
 
 func commands() []cli.Command {
-	return []cli.Command{versionCommand{}, frontmattercmd.Command{}}
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}}
 }
 
 func main() {

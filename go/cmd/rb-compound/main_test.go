@@ -57,12 +57,24 @@ func TestFrontmatterWithoutCommandPrintsItsUsageOnStderrAndExits1(t *testing.T) 
 	}
 }
 
-func TestFrontmatterIsRegisteredAfterVersion(t *testing.T) {
-	names := []string{}
+func registered(name string) bool {
 	for _, c := range commands() {
-		names = append(names, c.Name())
+		if c.Name() == name {
+			return true
+		}
 	}
-	if strings.Join(names, ",") != "version,frontmatter" {
-		t.Errorf("got %v", names)
+	return false
+}
+
+func TestFrontmatterIsRegisteredAfterVersion(t *testing.T) {
+	cmds := commands()
+	if len(cmds) < 2 || cmds[0].Name() != "version" || cmds[1].Name() != "frontmatter" {
+		t.Errorf("got %v", cmds)
+	}
+}
+
+func TestHookIsRegistered(t *testing.T) {
+	if !registered("hook") {
+		t.Error("hook is not registered")
 	}
 }

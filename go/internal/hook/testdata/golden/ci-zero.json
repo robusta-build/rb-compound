@@ -1,0 +1,5 @@
+{
+  "exit": 0,
+  "stdout": "{\"systemMessage\":\"rb-compound is the free version, for noncommercial use. Commercial license: https://robusta.build\",\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"rb-compound:compound-routine is loaded below; do not load it again with the Skill tool.\\n# Routine\\nRoot is @ROOT@ and again @ROOT@/x.\\nHTML <b> & > and accents é à ü.\\n\"}}\n",
+  "stderr": ""
+}
