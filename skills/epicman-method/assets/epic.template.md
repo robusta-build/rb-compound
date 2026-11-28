@@ -5,6 +5,7 @@ Owner: `rb-compound:epicman`. The agent reads this file at every write and never
 - Mandatory: Epic, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
+- `version`: the current version of the epic. `module`: the id read in roadmap.yaml. `dependsOn`: the epic ids separated by `, `. `module` and `dependsOn` are omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
@@ -12,14 +13,16 @@ The headers below are the English series. In a French project each header and la
 ---- Start of the template
 
 ```markdown
-# Epic : <Short, telling title>
+---
+lastUpdate: 'YYYY-MM-DD'
+epic: <epic-slug>
+infix: <INFIX>
+version: <POC | MVP | V1 | V2>
+module: <id>
+dependsOn: <epic ids>
+---
 
-**Last update :** YYYY-MM-DD
-**Epic :** <epic-slug>
-**Infix :** <INFIX>
-**Version :** <POC | MVP | V1 | V2 — current version of the epic>
-**Module :** <id read in roadmap.yaml — line omitted without a module>
-**Depends on :** <epic ids separated by commas — line omitted without a dependency>
+# Epic : <Short, telling title>
 
 ## Epic
 
@@ -31,7 +34,7 @@ The headers below are the English series. In a French project each header and la
 
 ## Stories of the epic
 
-<List of the stories of the folder, one bullet each: relative link, goal in one line, status in one word: in progress / ready / landed / done / to do / archived (the Status field of the story is authoritative). Never the requirements — they live in the landed story and the design file. This is the table of contents of the epic. An archived story lives in `__done/` of the epic folder: its link points to `__done/<story>/…`.> ; Likewise, an ignored story lives in `__future/`: it is really ignored 
+<List of the stories of the folder, one bullet each: relative link, goal in one line, status in one word: in progress / ready / landed / done / to do / archived (the `status` of the story is authoritative). Never the requirements — they live in the landed story and the design file. This is the table of contents of the epic. An archived story lives in `__done/` of the epic folder: its link points to `__done/<story>/…`.> ; Likewise, an ignored story lives in `__future/`: it is really ignored 
 
 
 ## Boundaries

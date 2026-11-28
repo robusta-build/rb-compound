@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-09-27'
+feature: story-lifecycle
+infix: STORYLIFECYCLE
+status: LANDED
+statusDate: '2026-09-27'
+commit: '85fda95'
+---
 # Story : Le cycle de vie d'une story, de READY à DONE
 
-**Dernière mise à jour :** 2026-09-27
-**Feature :** story-lifecycle
-**Infix :** STORYLIFECYCLE
-**Status :** LANDED (2026-09-27, commit 85fda95)
 
 ## Story
 

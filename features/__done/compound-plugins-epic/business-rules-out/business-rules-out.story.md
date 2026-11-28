@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-17'
+feature: business-rules-out
+infix: RULESOUT
+status: SUBMITTED
+statusDate: '2026-11-17'
+commit: 'f8453b9'
+---
 # Story : Compound fonctionne sans Business Rules
 
-**Dernière mise à jour :** 2026-11-17
-**Feature :** business-rules-out
-**Infix :** RULESOUT
-**Status :** SUBMITTED (2026-11-17, commit f8453b9)
 
 ## Story
 

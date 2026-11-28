@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-17'
+infix: SKELETON
+---
 # Brainstorm : plugin-skeleton
 
-**Date :** 2026-11-17
 **Participants :** bsman (autonomous)
-**Infix :** SKELETON
 **Source :** [plugin-skeleton.story.md](plugin-skeleton.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

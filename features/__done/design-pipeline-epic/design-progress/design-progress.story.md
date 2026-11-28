@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-08-11'
+feature: design-progress
+infix: DESIGNPROGRESS
+status: ACTIVE
+---
 # Story : L'avancement par groupe de Requirements sur un design doc en cours
 
-**Dernière mise à jour :** 2026-08-11
-**Feature :** design-progress
-**Infix :** DESIGNPROGRESS
-**Status :** ACTIVE
 
 ## Story
 

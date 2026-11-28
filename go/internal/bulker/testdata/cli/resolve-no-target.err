@@ -1,0 +1,17 @@
+resolve needs a target
+
+bulker — the Compound bulk round trip, as a deterministic command
+
+  bulker <target> [--json] [--dry-run]           gather the Open Questions & Gaps into <epic>.bulk.md
+  bulker resolve <target> [--json] [--dry-run]   copy filled Resolutions into their sources, then rebuild the bulk
+  bulker --help | --version
+
+<target> is required and never inferred: an epic folder, an <epic>.epic.md or an
+<epic>.bulk.md, relative or absolute, with either path separator.
+
+Exit codes are the machine contract:
+  0  success, a no-op run included
+  1  usage error: unknown option, no target, two targets, or a target that cannot be read
+  2  safety refusal: the target resolves outside the current Claude project
+  3  preflight failure (resolve only) — nothing was written
+  4  I/O failure during the write phase; the report lists the files already replaced

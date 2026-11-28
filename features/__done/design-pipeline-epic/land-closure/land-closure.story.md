@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-08-11'
+feature: land-closure
+infix: LANDCLOSURE
+status: ACTIVE
+---
 # Story : `storyman land` devient la séquence de clôture d'une feature
 
-**Dernière mise à jour :** 2026-08-11
-**Feature :** land-closure
-**Infix :** LANDCLOSURE
-**Status :** ACTIVE
 
 ## Story
 

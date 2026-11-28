@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: chore-ignore
+infix: CHOREIGNORE
+status: DONE
+statusDate: '2026-10-31'
+commit: 'e1834cd'
+branch: 'main'
+---
 # Story : les outils Compound ignorent `features/__chore/` comme `__done/`
 
-**Dernière mise à jour :** 2026-10-31
-**Feature :** chore-ignore
-**Infix :** CHOREIGNORE
-**Status :** DONE (2026-10-31, commit e1834cd sur main)
 
 ## Story
 

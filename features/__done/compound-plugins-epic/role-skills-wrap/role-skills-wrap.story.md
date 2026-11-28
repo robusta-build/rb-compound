@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-wrap
+infix: ROLEWRAP
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '93864d5'
+---
 # Story : Les agents de clôture et de worktree dans `rb-compound`
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** role-skills-wrap
-**Infix :** ROLEWRAP
-**Status :** SUBMITTED (2026-11-18, commit 93864d5)
 
 ## Story
 

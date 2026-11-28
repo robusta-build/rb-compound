@@ -1,0 +1,265 @@
+[
+  {
+    "name": "basic-hit-absent",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "basic-miss",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0.999
+  },
+  {
+    "name": "clear",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{\"source\":\"clear\"}",
+    "draw": 0
+  },
+  {
+    "name": "compact",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{\"source\":\"compact\"}",
+    "draw": 0
+  },
+  {
+    "name": "crlf",
+    "skill": "crlf",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "bom-header-kept",
+    "skill": "bom",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "trailing-space-header-kept",
+    "skill": "trailing-space",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "no-header",
+    "skill": "no-header",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "unclosed",
+    "skill": "unclosed",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "missing",
+    "skill": "missing",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "cap-10000",
+    "skill": "cap-10000",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "cap-10001",
+    "skill": "cap-10001",
+    "env": {},
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "stdin-empty",
+    "skill": "basic",
+    "env": {},
+    "stdin": "",
+    "draw": 0
+  },
+  {
+    "name": "stdin-not-json",
+    "skill": "basic",
+    "env": {},
+    "stdin": "not json",
+    "draw": 0
+  },
+  {
+    "name": "stdin-array",
+    "skill": "basic",
+    "env": {},
+    "stdin": "[{\"source\":\"startup\"}]",
+    "draw": 0
+  },
+  {
+    "name": "stdin-no-source",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{}",
+    "draw": 0
+  },
+  {
+    "name": "stdin-source-number",
+    "skill": "basic",
+    "env": {},
+    "stdin": "{\"source\":1}",
+    "draw": 0
+  },
+  {
+    "name": "sdk",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_CODE_ENTRYPOINT": "sdk-cli"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "ci-true",
+    "skill": "basic",
+    "env": {
+      "CI": "true"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "ci-empty",
+    "skill": "basic",
+    "env": {
+      "CI": ""
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "ci-zero",
+    "skill": "basic",
+    "env": {
+      "CI": "0"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "ci-false-upper",
+    "skill": "basic",
+    "env": {
+      "CI": "FALSE"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-valid",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-lower",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "rbc-12345-abcde-6789z-t"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-spaces",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "rbc 12345 abcde 6789z t"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-en-dash",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC–12345—ABCDE‐6789Z‑T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-nbsp",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC 12345 ABCDE 6789Z T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-bom",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "﻿RBC-12345-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-refused-prefix",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBX-12345-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-refused-length",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-1234-ABCDE-6789Z-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-refused-character",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789*-T"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-refused-check",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": "RBC-12345-ABCDE-6789Z-U"
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  },
+  {
+    "name": "lic-blank",
+    "skill": "basic",
+    "env": {
+      "CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER": " - - "
+    },
+    "stdin": "{\"source\":\"startup\"}",
+    "draw": 0
+  }
+]

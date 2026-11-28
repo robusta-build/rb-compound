@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-08-09'
+feature: fixman
+infix: FIXMAN
+status: LANDED
+statusDate: '2026-08-09'
+---
 # Story : fixman — the bugfix counterpart of storyman
 
-**Dernière mise à jour :** 2026-08-09
-**Feature :** fixman
-**Infix :** FIXMAN
-**Status :** LANDED (2026-08-09, commit en attente — la story, le design doc et `agents/fixman.md` attendent dans l'arbre de travail, rien de commité depuis cb228d5)
+Status note: commit en attente — la story, le design doc et `agents/fixman.md` attendent dans l'arbre de travail, rien de commité depuis cb228d5
 
 ## Story
 

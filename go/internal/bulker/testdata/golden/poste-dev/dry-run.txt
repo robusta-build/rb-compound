@@ -1,0 +1,6 @@
+bulker --dry-run — <ROOT>/features/poste-dev
+bulk: none (<ROOT>/features/poste-dev/poste-dev.bulk.md)
+Warnings:
+  - <ROOT>/features/poste-dev/poste-dev.brainstorm.md: legacy heading `## Gaps / Open Questions` is not a section — no entry read from this file
+  - <ROOT>/features/poste-dev/poste-dev.story.md: legacy heading `## Open Questions` is not a section — no entry read from this file
+exit 0

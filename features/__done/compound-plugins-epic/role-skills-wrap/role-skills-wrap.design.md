@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-wrap
+infix: ROLEWRAP
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '93864d5'
+sources: '[story](role-skills-wrap.story.md), [brainstorm](role-skills-wrap.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)'
+---
 # Design: docman, archiman, doneman and wkman in `rb-compound`
 
-**Last update:** 2026-11-18
-**Feature:** role-skills-wrap
-**Infix:** ROLEWRAP
-**Status:** IMPLEMENTED (2026-11-18, commit 93864d5)
-**Sources:** [story](role-skills-wrap.story.md), [brainstorm](role-skills-wrap.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)
 
 ## Goal
 

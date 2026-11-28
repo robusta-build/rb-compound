@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-plan
+infix: ROLEPLAN
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '76ca478'
+sources: '[story](role-skills-plan.story.md), [brainstorm](role-skills-plan.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [plugin-skeleton design](../plugin-skeleton/plugin-skeleton.design.md)'
+---
 # Design: epicman, storyman, bsman and bulkman in `rb-compound`, and the role skill conventions
 
-**Last update:** 2026-11-18
-**Feature:** role-skills-plan
-**Infix:** ROLEPLAN
-**Status:** IMPLEMENTED (2026-11-18, commit 76ca478)
-**Sources:** [story](role-skills-plan.story.md), [brainstorm](role-skills-plan.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [plugin-skeleton design](../plugin-skeleton/plugin-skeleton.design.md)
 
 ## Goal
 

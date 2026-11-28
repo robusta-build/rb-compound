@@ -41,7 +41,7 @@ If the section grows, `### Gaps` / `### Open Questions` subheadings may mark the
 The key is what lets an entry be found again by lookup instead of by matching its prose word for word. Without it the only identity is the source path plus the exact question text, which is why reformulating a question silently cuts it off from its source.
 
 - `n` runs in a single sequence shared by both types inside one document: `Gap-FOO-1` followed by `OQ-FOO-2` is correct. A number is never reused inside its document, and an existing entry is never renumbered — the number belongs to the entry, not to its position.
-- The Infix is the document's own: the epic's for an epic, the story's for a story, and the story's Infix quoted verbatim for a design doc or a brainstorm. A `.brainstorm.md` carries an explicit `**Infix :**` line in its header so its keys can be read without opening the story.
+- The Infix is the document's own: the epic's for an epic, the story's for a story, and the story's Infix quoted verbatim for a design doc or a brainstorm. A `.brainstorm.md` carries an explicit `infix` key in its frontmatter so its keys can be read without opening the story.
 - The same Infix appearing in two documents is accepted. A key identifies an entry inside its own document; the source path tells the documents apart.
 - Entries written before this format have no key, and no sweep migrates them. The owning agent adds the key on its next pass over the document, and no tool ever writes a key into a source document.
 

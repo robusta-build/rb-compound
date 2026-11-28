@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-17'
+feature: compound-inventory
+infix: INVENTORY
+status: IMPLEMENTED
+statusDate: '2026-11-17'
+commit: 'ba23d12'
+sources: '[story](compound-inventory.story.md), [brainstorm](compound-inventory.brainstorm.md), [epic](../compound-plugins.epic.md)'
+---
 # Design: the inventory of `<claude-config>` before the plugin
 
-**Last update:** 2026-11-17
-**Feature:** compound-inventory
-**Infix:** INVENTORY
-**Status:** IMPLEMENTED (2026-11-17, commit ba23d12)
-**Sources:** [story](compound-inventory.story.md), [brainstorm](compound-inventory.brainstorm.md), [epic](../compound-plugins.epic.md)
 
 ## Goal
 

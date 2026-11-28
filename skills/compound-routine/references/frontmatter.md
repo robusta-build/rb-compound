@@ -1,0 +1,102 @@
+# Frontmatter of the Compound documents
+
+**Last updated:** 2026-11-28
+
+Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
+
+## Block
+
+- Line 1 is `---`, then one `key: value` line per key, then a closing `---`, then the body unchanged.
+- No nesting, no list, no multi-line value.
+- An empty value reads as an absent key.
+
+## Keys and value grammar
+
+- `lastUpdate`, `statusDate`: `YYYY-MM-DD`.
+- `commit`: 7 to 40 lowercase hex characters.
+- `status`: one word of the kind's set (see Status sets).
+- `version`: `POC`, `MVP`, `V1`, `V2`.
+- `grain`: `BATCH`, `SINGLE`.
+- `feature`, `epic`, `infix`, `branch`, `module`, `owner`: one-line text.
+- `dependsOn`: epic ids joined by `, `.
+- `sources`: relative markdown links joined by `, `; free text may follow them.
+
+## Status sets
+
+- `.story`: `ACTIVE`, `SUBMITTED`, `DONE`. Legacy, read only: `LANDED` reads as `SUBMITTED`, `READY` as `ACTIVE`.
+- `.design`: `DRAFT`, `APPROVED`, `IMPLEMENTED`.
+- `.fix`: `OPEN`, `CLOSED`.
+- `.epic`, `.brainstorm`: no status; a `status` key there is an unknown key.
+
+## Presence per kind
+
+- `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `module`, `dependsOn`.
+- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`. A status without its date is valid.
+- `.design`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
+- `.brainstorm`: required `lastUpdate`, `infix`; optional `feature`.
+- `.fix`: required `lastUpdate`, `owner`, `infix`, `status`, `grain`.
+- A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `status` in an epic.
+
+## Writing
+
+- The writer knows the 14 keys whatever the kind of the document.
+- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `version`, `module`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
+- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
+- A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
+- An unknown key read without repair is kept byte for byte.
+- The block takes the line ending of the file's first line (CRLF or LF). A BOM is kept.
+
+## Reading
+
+- A known key reads as the text of its scalar, quoted or plain. `1e10234`, `2026`, `no` and `null` stay text.
+- The grammar is line-based and reads the same under CRLF and LF.
+- The strict YAML read runs first. When the library rejects the block, each line is read as `key: value`.
+- A line the read repairs or drops is reported with its number and text: a missing space after `:`, an unquoted value holding `: `, a comment line, a trailing ` #` comment (dropped from the value), a blank line, an empty value, a repeated key (the first value wins).
+- A line that is not `key: value`, a structured value (list, object, multi-line, `|` or `>`), an alias or a tag fails the read, naming the line.
+
+## Composite status
+
+Form in the body: `**Status :** <WORD> (<date>, commit <sha>[ on|sur <branch>])`.
+
+- `status` takes the word, `statusDate` the date, `commit` the sha, `branch` the name after `on` or `sur`.
+- A rest beyond this grammar is kept whole as a note line where the status line stood:
+
+```
+Status note: validated by the human, four arbitrations folded
+```
+
+## Markers to keys
+
+Only the header zone counts: the lines before the first `## ` heading. A marker outside it is body text. A marker matches with zero or one space before the colon, a no-break space included. The first occurrence of a key wins; a later one stays in the body. A bold marker absent from this list is body text.
+
+- `**Dernière mise à jour :**`, `**Last update :**`, `**Date :**` (brainstorm): `lastUpdate`.
+- `**Feature :**`, `**Epic :**`, `**Infix :**`, `**Version :**`, `**Module :**`, `**Owner :**`, `**Grain :**`: the key of the same name.
+- `**Depends on :**`: `dependsOn`.
+- `**Sources:**`: `sources`.
+- `**Status :** <WORD>`: `status`.
+- `**Status :** SUBMITTED (…)`, or `DONE (…)`: `status`, `statusDate`, `commit`, and `branch` for DONE.
+- `**Participants :**`, `**Source :**`, `# Story :`, `# Epic :`, `# Fix :` and section titles: no key, body text.
+
+## Migrate
+
+`frontmatter migrate <target> [--dry-run] [--json]` writes the frontmatter of each document under `<target>` from its header markers.
+
+- A frontmatter already present wins. A marker of the same value is removed from the header; a marker of another value is a conflict: that file stays intact, the other files are migrated.
+- A required key with no source stays absent; `check` reports it.
+- A legacy status (`LANDED`, `READY`) is written as is.
+- Only the header markers move. The body does not change.
+- Every file is checked before any write. Each write goes to a temporary file next to the target, then renames it over the target.
+- Documents: `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`. `.bulk.md` and `.prd.md` are never read.
+- The walk includes `__done/` and `__future/`; it skips `_done/`, `__chore/`, `node_modules/`, `dist/`, entries starting with a dot, and symlinks.
+- The program does not read git.
+- `--dry-run` writes nothing and lists the files a real run would write, archives included.
+- `--json` prints one object on stdout.
+- Exit codes: 0 done (a run without effect included), 1 usage, 2 target outside the Claude project, 3 an unreadable document or a structured value (nothing written) or at least one conflict (the other files are written), 4 a write failure: the report names the failed file and those already replaced; a second `migrate` finishes the job.
+
+## Check
+
+`frontmatter check <target> [--json]` writes nothing. Each finding prints as `<file>:<line>: <severity>: <reason> <key>`.
+
+- Error: `no-frontmatter`, `missing-key`, `bad-value`, `status-out-of-set`, `structured-value`, and the parser reasons `unclosed-block`, `not-key-value`, `unsupported-yaml`.
+- Warning: `unknown-key`, `comma-in-link`, `repaired-line`, `bold-marker` (a bold marker left beside a frontmatter).
+- Exit codes: 0 no error finding (warnings included), 1 usage, 2 target outside the Claude project, 3 at least one error finding or an unreadable file.

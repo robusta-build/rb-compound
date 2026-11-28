@@ -44,25 +44,39 @@ Not a git repo → say so in one line and stop, no report.
 
 - `<name>` starting with `feat/` or `epic/` → that branch, verbatim. No lookup.
 - Otherwise search `<main>/features/`, `__done/` excluded:
-  - epic: an `*.epic.md` whose header declares `**Epic :** <name>` (also accept `**Epic:**`);
+  - epic: an `*.epic.md` whose `epic` equals `<name>`, read per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter: the key inside the block, the marker of the header zone when the key is absent or empty;
   - story: a `<name>/<name>.story.md`.
 - Epic and story both found → `refused: ambiguous name: epic and story`. The report suggests `wk feat/<name>` or `wk epic/<name>`.
 - Epic only → `epic/<name>`.
 - Otherwise → `feat/<name>`. No story found → note `no story found for <name>`.
 
+`fmread <key> <Marker> <file>` reads `epic` (`Epic`) or `status` (`Status`):
+
 ```sh
-grep -rlE --include='*.epic.md' --exclude-dir=__done '^\*\*Epic ?:\*\* *<name> *$' "<main>/features"
+fmread() { awk -v k="$1" -v m="$2" 'NR==1&&$0=="---"{b=1;next} b&&$0=="---"{b=0;next} b&&index($0,k": ")==1&&length($0)>length(k)+2{v=substr($0,length(k)+3);sub(/ +$/,"",v);print v;exit} b{next} /^## /{exit} $0~("^\\*\\*"m" ?:\\*\\* ."){v=$0;sub("^\\*\\*"m" ?:\\*\\* *","",v);sub(/ +$/,"",v);print v;exit}' "$3"; }
+find "<main>/features" -name __done -prune -o -name '*.epic.md' -print | while read -r f; do [ "$(fmread epic Epic "$f")" = "<name>" ] && echo "$f"; done
 find "<main>/features" -name __done -prune -o -path '*/<name>/<name>.story.md' -print
 ```
 
 ```powershell
-Get-ChildItem "<main>\features" -Recurse -Filter *.epic.md | Where-Object FullName -notmatch '\\__done\\' | Select-String -Pattern '^\*\*Epic ?:\*\* *<name> *$' -List
+function Get-FmValue($file, $key, $marker) {
+  $inBlock = $false; $n = 0
+  foreach ($l in Get-Content $file) {
+    $n++
+    if ($n -eq 1 -and $l -eq '---') { $inBlock = $true; continue }
+    if ($inBlock -and $l -eq '---') { $inBlock = $false; continue }
+    if ($inBlock) { if ($l -match "^${key}: *(.+?) *$") { return $Matches[1] }; continue }
+    if ($l -match '^## ') { return $null }
+    if ($l -match "^\*\*${marker} ?:\*\* *(.+?) *$") { return $Matches[1] }
+  }
+}
+Get-ChildItem "<main>\features" -Recurse -Filter *.epic.md | Where-Object FullName -notmatch '\\__done\\' | Where-Object { (Get-FmValue $_.FullName 'epic' 'Epic') -eq '<name>' }
 Get-ChildItem "<main>\features" -Recurse -Filter '<name>.story.md' | Where-Object { $_.FullName -notmatch '\\__done\\' -and $_.Directory.Name -eq '<name>' }
 ```
 
-Story of an epic: the directory holding the story's directory contains an `*.epic.md`. Read its `**Epic :**` value `<epic>` (`grep -h -m1 -E '^\*\*Epic ?:\*\*' <dir>/*.epic.md`): the epic branch is `epic/<epic>`. It never redirects: `wk <story>` opens `feat/<story>`. Step 4 reports the epic's worktree when one exists.
+Story of an epic: the directory holding the story's directory contains an `*.epic.md`. Read its `epic` value `<epic>` with `fmread epic Epic` on the `<dir>/*.epic.md`: the epic branch is `epic/<epic>`. It never redirects: `wk <story>` opens `feat/<story>`. Step 4 reports the epic's worktree when one exists.
 
-Status, for close (step 8): the first `**Status` line of the story or epic file (`grep -m1 '^\*\*Status'`).
+Status, for close (step 8): the `status` of the story or epic file, read with `fmread status Status <file>`; its first word.
 
 ## Step 3 — herdr usable?
 

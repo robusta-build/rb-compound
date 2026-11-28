@@ -11,8 +11,6 @@ The plugin is written in English. Stories and epics follow the project language,
 /plugin install rb-compound@robusta-build
 ```
 
-Prerequisite: Node 20.11 or later on the `PATH`, see Compatibility.
-
 The Business Rules plugin of the same marketplace installs on its own:
 
 ```
@@ -31,7 +29,7 @@ One step each:
 
 - Epic: `epicman <epic>` writes `<epic>.epic.md`.
 - Story: `storyman <feature>` writes `<feature>.story.md`.
-- Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `**Status:**` line to `APPROVED`.
+- Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `status` key to `APPROVED` and add `statusDate`.
 - Test-first: `rb-compound:tddman` implements the design; `LFG` starts it.
 
 The features live in `features/` of the checkout: `features/<epic>/<feature>/`, and `features/<epic>/__done/<feature>/` once delivered.
@@ -72,7 +70,7 @@ claude --agent rb-compound:boss "boss <target>"
 pmf:
 
 - `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rb-compound:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
-- `boss` alone takes the next unblocked epic: not done, on no `**Depends on :**` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
+- `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
 - boss launches only epicman and tddman, writes no story, brainstorm or design, and decides the epic's `ask` entries as atw does.
 - boss commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 
@@ -81,9 +79,10 @@ pmf:
 - compound-routine: the Compound routine, `nxt`, pmf mode, the boss launch and its exception for commits, and the words `nxt`, `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
-  - `references/headers.md`: the French and English marker series, and how the language of a project is read.
+  - `references/headers.md`: the French and English marker series, and how the language of a project is read. The bold markers of the series are read in fallback, on a document without a block.
 - Role skills: `rb-compound:<agent>-method`, the method of each agent; its templates sit under `assets/`, its scripts under `scripts/`, its references under `references/`. A request for an agent launches the agent, never its role skill inline.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
+- frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.
 - commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rb-compound:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
 - Shared skills, which name each other by short name:
   - boundaries: names the boundaries between apps, modules and packages, and shows each API as types, interfaces and client code.
@@ -102,15 +101,17 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 
 ## Hook
 
-`hooks/hooks.json` runs `hooks/session-start.mjs` on `SessionStart` at startup, `/clear` and compaction: it prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License. The hook writes no file, exports no variable and makes no network call.
+`hooks/hooks.json` runs `go/bin/rb-compound hook` on `SessionStart` at startup, `/clear` and compaction: it prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License. The hook writes no file, exports no variable and makes no network call.
 
 ## Compatibility
 
-The hook runs `node` without a shell and needs Node 20.11 or later on the `PATH`: on Windows, with or without Git Bash, as a real `node.exe`, not a `node.cmd` shim; on macOS and Linux, as `node`. Without Node, or with hooks disabled, the session starts with at most one non-blocking hook notice and `compound-routine` loads by its description on a call to Compound.
+The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `compound-routine` loads by its description on a call to Compound.
+
+The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The hook and the skill `frontmatter` call it.
 
 ## bulker
 
-`bulker` is built into `skills/bulkman-method/scripts/` from its sources in `bulker/`, see `bulker/README.md`. `rb-compound:bulkman` runs it with `node`, never a `bulker` from the PATH, with nothing to install. It needs Node 20.11 or later: with an older Node or none, bulkman names the version found and runs nothing.
+`bulker` is the subcommand `bulker` of the Go executable, see `go/internal/bulker/README.md`. `rb-compound:bulkman` runs it through the entry of the platform, never a `bulker` from the PATH, with nothing to install.
 
 ## Install from a local checkout
 
@@ -131,6 +132,8 @@ rb-compound is source-available under PolyForm Noncommercial 1.0.0: free for non
 
 The full text is in `LICENSE`.
 
+The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT and Apache 2.0; the module ships its `LICENSE` and `NOTICE`.
+
 Set the license number in a session with `/plugin configure rb-compound@robusta-build` (masked input), or from a shell with `claude plugin configure rb-compound@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
 
 - Claude Code keeps the number masked in its secure storage: the macOS Keychain, otherwise its credentials file. Never in `settings.json`, the project or `CLAUDE.md`.
@@ -138,5 +141,3 @@ Set the license number in a session with `/plugin configure rb-compound@robusta-
 - Form: `RBC-XXXXX-XXXXX-XXXXX-C`. Case, spaces and dashes are ignored.
 - A number never expires. The hook reads it locally, with no network and no server.
 - Without a valid number, about one session in 40 shows a one-line reminder at startup, never in `claude -p` or CI. Nothing is blocked.
-
-`skills/bulkman-method/scripts/masala-parser/` bundles `@masala/parser` 2.0.0 under its own license: its `LICENSE` file, copied as is, is the LGPL 2.1 text, while its `package.json` declares LGPL-3.0.

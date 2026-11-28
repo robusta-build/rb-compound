@@ -1,0 +1,52 @@
+// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter`, `hook` and `bulker`.
+//
+// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
+//
+// Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
+// Requirements: R-FRONTPARSER-81
+//
+// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Requirements: R-FRONTMIGRATE-61
+//
+// Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
+// Requirements: R-FRONTHOOK-02
+//
+// Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
+// Requirements: R-FRONTBULKER-01
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+
+	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
+)
+
+// sources is set at link time by cmd/build.
+var sources = "dev"
+
+type versionCommand struct{}
+
+func (versionCommand) Name() string { return "version" }
+
+func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
+	prefix := sources
+	if len(prefix) > 12 {
+		prefix = prefix[:12]
+	}
+	fmt.Fprintf(stdio.Out, "rb-compound %s/%s %s\n", runtime.GOOS, runtime.GOARCH, prefix)
+	return 0
+}
+
+func commands() []cli.Command {
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}}
+}
+
+func main() {
+	stdio := cli.Stdio{In: os.Stdin, Out: os.Stdout, Err: os.Stderr}
+	os.Exit(cli.Dispatch(commands(), os.Args[1:], stdio))
+}

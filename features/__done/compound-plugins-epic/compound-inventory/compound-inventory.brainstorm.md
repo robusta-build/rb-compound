@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-17'
+infix: INVENTORY
+---
 # Brainstorm: the inventory of `<claude-config>` before the plugin
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 
-**Date :** 2026-11-17
 **Participants :** bsman (autonomous)
-**Infix :** INVENTORY
 **Source :** [compound-inventory.story.md](compound-inventory.story.md), epic [compound-plugins.epic.md](../compound-plugins.epic.md), branch `epic/compound-plugins-epic` at `988e380`
 
 Entry keys start at 4: Gap-INVENTORY-1, OQ-INVENTORY-2 and OQ-INVENTORY-3 belonged to the story, are folded, and stay cited by `decisions-and-questions.md` (D85 to D87).

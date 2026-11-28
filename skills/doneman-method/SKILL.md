@@ -26,8 +26,8 @@ Create `__done/` if missing. A legacy `_done/` counts as archived when scanning;
 
 All of these hold, or the feature is refused with the first one that fails:
 
-- The story reads `**Status :** SUBMITTED`, `LANDED` or `DONE`; LANDED reads as SUBMITTED. The remaining checks repeat the `rb-compound:storyman done` list (`rb-compound:storyman-method` §done): a deliberate duplication, since a feature reached by the scan may never have run it.
-- Every design doc of the feature reads `**Status:** IMPLEMENTED`.
+- The story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED. The remaining checks repeat the `rb-compound:storyman done` list (`rb-compound:storyman-method` §done): a deliberate duplication, since a feature reached by the scan may never have run it.
+- Every design doc of the feature has `status` `IMPLEMENTED`.
 - Every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed.
 - No open entry in the `## Open Questions & Gaps` of the story or the design doc: a pending entry has an empty `Resolution:`.
 - When the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`).

@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-23'
+epic: compound-plugins-epic
+infix: COMPOUNDPLUGIN
+version: MVP
+dependsOn: open-question-epic
+---
 # Epic : RB Compound en un plugin Claude Code source-available, et les Business Rules à part
 
-**Dernière mise à jour :** 2026-11-23
-**Epic :** compound-plugins-epic
-**Infix :** COMPOUNDPLUGIN
-**Version :** MVP
-**Depends on :** open-question-epic
 
 ## Epic
 

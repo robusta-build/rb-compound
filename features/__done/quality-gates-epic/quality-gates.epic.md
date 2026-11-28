@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-04'
+epic: quality-gates-epic
+infix: QUALITYGATES
+version: MVP
+---
 # Epic : Quality gates, un regard adverse et un checker qui contrôle la façon d'arriver au vert
 
-**Dernière mise à jour :** 2026-11-04
-**Epic :** quality-gates-epic
-**Infix :** QUALITYGATES
-**Version :** MVP
 
 ## Epic
 

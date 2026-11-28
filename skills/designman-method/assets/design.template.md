@@ -7,15 +7,17 @@ Owner: `rb-compound:designman`. The agent reads this file at every write and nev
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 
 ```markdown
+---
+lastUpdate: 'YYYY-MM-DD'
+feature: <feature-slug>
+infix: <INFIX>
+status: DRAFT
+sources: '<relative links: story, brainstorm, epic>'
+---
+
 # Design: <short title>
 
-**Last update:** YYYY-MM-DD
-**Feature:** <feature-slug>
-**Infix:** <INFIX>
-**Status:** DRAFT
-**Sources:** <relative links: story, brainstorm, epic>
-
-<no `## Progress` at writing: the block is born when the implementation starts and belongs to the main agent — its place is here, between the header and `## Goal`, its grammar in `rb-compound:compound-routine`, `references/progress.md`>
+<no `## Progress` at writing: the block is born when the implementation starts and belongs to the main agent — its place is here, between the title and `## Goal`, its grammar in `rb-compound:compound-routine`, `references/progress.md`>
 
 ## Goal
 

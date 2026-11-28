@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-10-13'
+feature: worktree
+infix: WORKTREE
+status: DONE
+statusDate: '2026-11-01'
+commit: 'abb1b12'
+branch: 'main'
+---
 # Story : wk ouvre le worktree long d'une feature ou d'un epic
 
-**Dernière mise à jour :** 2026-10-13
-**Feature :** worktree
-**Infix :** WORKTREE
-**Status :** DONE (2026-11-01, commit abb1b12 sur main)
 
 ## Story
 

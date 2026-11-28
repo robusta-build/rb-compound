@@ -1,9 +1,11 @@
+---
+infix: BOOTSTRAP
+---
 # Brainstorm : bootstrap-skill
 
 Date: 2026-11-17
 Participants: bsman (autonomous)
 Source: features/compound-plugins-epic/bootstrap-skill/bootstrap-skill.story.md
-**Infix :** BOOTSTRAP
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 

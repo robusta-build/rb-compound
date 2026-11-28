@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-plan
+infix: ROLEPLAN
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '1ec4906'
+---
 # Story : Les agents de planification dans `rb-compound` : epicman, storyman, bsman, bulkman
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** role-skills-plan
-**Infix :** ROLEPLAN
-**Status :** SUBMITTED (2026-11-18, commit 1ec4906)
 
 ## Story
 

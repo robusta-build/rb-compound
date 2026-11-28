@@ -1,0 +1,160 @@
+# Architecture: go
+
+**Last updated:** 2026-11-28
+**Kind:** module
+
+## Parent
+
+- [rb-compound](../rb-compound.archi.md)
+
+## Overview
+
+The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version`, `frontmatter` (`migrate`, `check`), `hook` and `bulker`. The skill `frontmatter` calls `frontmatter`; the `SessionStart` registration of package `hooks` calls `hook`; the skill `bulkman-method`, preloaded by the agent `bulkman`, calls `bulker`. It is not a library: nothing imports it.
+
+## Apps, modules, packages
+
+- package `cmd/rb-compound` — the executable; registers `version`, which prints `rb-compound <os>/<arch> <sources prefix>`, `frontmatter`, run by package `internal/frontmattercmd`, `hook`, run by package `internal/hook`, and `bulker`, run by package `internal/bulker`
+- package `cmd/launch` — the Windows entry `rb-compound.exe`; starts the executable of the declared architecture next to itself
+- package `cmd/build` — maintainer tooling, `build` and `check`; nothing calls it at run time
+- package `internal/cli` — subcommand dispatch
+- package `internal/hook` — the `SessionStart` hook: the body of `compound-routine` as session context, the free-version reminder, one JSON line on stdout
+- package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
+- package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
+- package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
+- package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
+- `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
+- `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
+
+## Diagram
+
+```
+  cmd/build ───────────→ internal/platform ←──────────── cmd/launch
+  (writes bin/)                 ↑
+                                │
+  cmd/rb-compound ──→ internal/cli
+        │
+        ├──→ internal/hook ──→ internal/cli
+        │
+        ├──→ internal/bulker ──→ internal/cli
+        │          │
+        │          ├──→ internal/frontmatter
+        │          └──→ golang.org/x/text
+        │
+        └──→ internal/frontmattercmd ──→ internal/cli
+                      │
+                      └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
+```
+
+## Boundaries
+
+### CLI API of module `go`
+
+Client code: a Claude Code user, the skill `frontmatter`.
+
+```
+go/bin/rb-compound <subcommand>         macOS, Linux
+go/bin/rb-compound.exe <subcommand>     Windows
+rb-compound version
+rb-compound frontmatter migrate <target> [--dry-run] [--json]
+rb-compound frontmatter check <target> [--json]
+rb-compound hook
+rb-compound bulker <target> [--json] [--dry-run]
+rb-compound bulker resolve <target> [--json] [--dry-run]
+rb-compound bulker --help | --version
+cd go && go run ./cmd/build build | check
+```
+
+- `version` prints one line and exits 0. `frontmatter` exits 0 done (for `check`, no error finding); 1 usage error; 2 no Claude project (nearest ancestor holding `CLAUDE.md` or `.claude`) or target outside it; 3 `migrate` conflict or unreadable document (nothing written), `check` error finding; 4 write failure. `migrate` moves the bold markers of the header zone into the frontmatter and writes; `--dry-run` writes nothing; `--json` prints one object on stdout. A missing or unknown subcommand prints the usage on stderr, exit 1.
+- An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
+- `hook` is the `SessionStart` hook of `hooks/hooks.json`: stdin is the hook input, exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout. The context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`.
+- `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
+- `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
+
+### library API of package `internal/cli`
+
+Client code: `cmd/rb-compound`.
+
+```go
+type Stdio struct { In io.Reader; Out, Err io.Writer }
+type Command interface { Name() string; Run(args []string, stdio Stdio) int }
+Dispatch(commands []Command, args []string, stdio Stdio) int
+```
+
+### library API of package `internal/platform`
+
+Client code: `cmd/launch`, `cmd/build`.
+
+```go
+type Platform struct { OS, Arch string }
+Targets() []Platform
+Select(os, arch string) (Platform, error)
+(Platform) FileName() string
+```
+
+### library API of package `internal/hook`
+
+Client code: `cmd/rb-compound`.
+
+```go
+type Env func(key string) (value string, ok bool)
+type Draw func() float64
+Run(stdio cli.Stdio, env Env, executable func() (string, error), draw Draw) int
+```
+
+### library API of package `internal/frontmattercmd`
+
+Client code: `cmd/rb-compound`.
+
+```go
+type Command struct { Dir string }
+(Command) Name() string
+(Command) Run(args []string, stdio cli.Stdio) int
+```
+
+### library API of package `internal/bulker`
+
+Client code: `cmd/rb-compound`.
+
+```go
+type Command struct { Cwd, Today string }
+(Command) Name() string
+(Command) Run(args []string, stdio cli.Stdio) int
+type Options struct { Cwd, Today string; DryRun bool }
+type Report struct { ... }
+Gather(target string, opts Options) Report
+Resolve(target string, opts Options) Report
+```
+
+### library API of package `internal/frontmatter`
+
+Client code: `internal/frontmattercmd`, `internal/bulker`.
+
+```go
+type Entry struct { Key, Value, Raw string }
+type Meta []Entry
+type Document struct { Meta Meta; Body string }
+type Repair struct { Line int; Text string; Kind RepairKind }
+type LineError struct { Line int; Text string; Reason Reason }
+Parse(text string) (Document, []Repair, error)
+Stringify(doc Document) (string, error)
+Keys() []string
+(Meta) Get(key string) (string, bool)
+(Meta) Set(key, value string) Meta
+(Meta) Delete(drop ...string) Meta
+type DocKind string
+type Finding struct { File string; Line int; Severity Severity; Reason Reason; Key string }
+type Conflict struct { Line int; Key, Frontmatter, Marker string }
+type Migration struct { Text string; Changed bool; Conflicts []Conflict; Repeated []MarkerLine; Repairs []Repair }
+KindOf(name string) (DocKind, bool)
+ReadMarker(kind DocKind, line string) (Meta, string, bool)
+Migrate(kind DocKind, text string) (Migration, error)
+Check(kind DocKind, file, text string) []Finding
+Validate(kind DocKind, key, value string) (Reason, bool)
+KeyPresence(kind DocKind, key, status string) Presence
+Statuses(kind DocKind) (written, legacy []string)
+```
+
+## Dependencies
+
+- Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` only, and `golang.org/x/text` v0.21.0, imported by `internal/bulker` only; Go 1.23.2 toolchain to build.
+- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`; the skill `bulkman-method`, which runs `rb-compound bulker`.

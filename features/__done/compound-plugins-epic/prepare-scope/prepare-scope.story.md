@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-04'
+feature: prepare-scope
+epic: '[compound-plugins-epic](../compound-plugins.epic.md)'
+infix: PREPARESCOPE
+status: SUBMITTED
+statusDate: '2026-11-04'
+commit: '833d119'
+---
 # Story : boss prepare fait le ménage avant le run, sans écrire de document
 
-**Dernière mise à jour :** 2026-11-04
-**Feature :** prepare-scope
-**Epic :** [compound-plugins-epic](../compound-plugins.epic.md)
-**Infix :** PREPARESCOPE
-**Status :** SUBMITTED (2026-11-04, commit 833d119)
 
 ## Story
 

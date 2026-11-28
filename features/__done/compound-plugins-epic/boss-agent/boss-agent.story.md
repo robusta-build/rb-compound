@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: boss-agent
+infix: BOSSAGENT
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '5b7808e'
+---
 # Story : boss dans `rb-compound`
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** boss-agent
-**Infix :** BOSSAGENT
-**Status :** SUBMITTED (2026-11-18, commit 5b7808e in rb-compound, commit 8027c3f in <claude-config>)
+Status note: in rb-compound, commit 8027c3f in <claude-config>
 
 ## Story
 

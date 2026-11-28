@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-19'
+feature: plugin-publish
+infix: PLUGINPUBLISH
+status: SUBMITTED
+statusDate: '2026-11-19'
+commit: '7261009'
+---
 # Story : rb-compound se présente au public, prêt à s'installer en deux commandes
 
-**Dernière mise à jour :** 2026-11-19
-**Feature :** plugin-publish
-**Infix :** PLUGINPUBLISH
-**Status :** SUBMITTED (2026-11-19, commit 7261009)
 
 ## Story
 

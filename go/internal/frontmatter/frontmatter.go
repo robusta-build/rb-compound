@@ -1,0 +1,170 @@
+// Package frontmatter — reads and writes the YAML frontmatter of a document text, never a file.
+//
+// Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
+// Requirements: R-FRONTPARSER-01, R-FRONTPARSER-02, R-FRONTPARSER-03, R-FRONTPARSER-04, R-FRONTPARSER-05, R-FRONTPARSER-06, R-FRONTPARSER-07, R-FRONTPARSER-08, R-FRONTPARSER-21, R-FRONTPARSER-22, R-FRONTPARSER-23, R-FRONTPARSER-24, R-FRONTPARSER-25, R-FRONTPARSER-26, R-FRONTPARSER-41, R-FRONTPARSER-42, R-FRONTPARSER-43, R-FRONTPARSER-44, R-FRONTPARSER-45, R-FRONTPARSER-61, R-FRONTPARSER-62, R-FRONTPARSER-63, R-FRONTPARSER-83
+//
+// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Requirements: R-FRONTMIGRATE-01, R-FRONTMIGRATE-02, R-FRONTMIGRATE-03, R-FRONTMIGRATE-04, R-FRONTMIGRATE-05, R-FRONTMIGRATE-21, R-FRONTMIGRATE-22, R-FRONTMIGRATE-23, R-FRONTMIGRATE-24, R-FRONTMIGRATE-25, R-FRONTMIGRATE-26, R-FRONTMIGRATE-27, R-FRONTMIGRATE-41, R-FRONTMIGRATE-42
+package frontmatter
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// Entry is one key of the block. Value is the text of the scalar as written, unquoted.
+type Entry struct {
+	Key   string
+	Value string
+	Raw   string // source line of an unknown key read without repair, written back as is; "" otherwise
+}
+
+// Meta is an ordered list of entries, one per key, in read order.
+type Meta []Entry
+
+// Document is a text split around its frontmatter.
+type Document struct {
+	Meta Meta
+	Body string // every byte after the closing `---` line, unchanged
+
+	bom        bool
+	eol        string
+	closeNoEOL bool
+}
+
+type RepairKind string
+
+const (
+	Repaired    RepairKind = "repaired"
+	Comment     RepairKind = "comment"
+	RepeatedKey RepairKind = "repeated-key"
+	Blank       RepairKind = "blank"
+	EmptyValue  RepairKind = "empty-value"
+)
+
+// Repair is a block line the read repaired or dropped.
+type Repair struct {
+	Line int // 1-based in the file, the opening `---` is line 1, the BOM counts for nothing
+	Text string
+	Kind RepairKind
+}
+
+type Reason string
+
+const (
+	UnclosedBlock   Reason = "unclosed-block"
+	NotKeyValue     Reason = "not-key-value"
+	StructuredValue Reason = "structured-value"
+	UnsupportedYAML Reason = "unsupported-yaml"
+)
+
+// LineError is the only error of Parse.
+type LineError struct {
+	Line   int
+	Text   string
+	Reason Reason
+}
+
+func (e *LineError) Error() string {
+	return fmt.Sprintf("line %d: %s: %s", e.Line, e.Reason, e.Text)
+}
+
+const bomMark = "\uFEFF"
+
+var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "version", "module", "dependsOn", "owner", "grain", "sources"}
+
+// Keys returns the 14 known keys in writing order.
+func Keys() []string { return append([]string(nil), keys...) }
+
+func isKnown(key string) bool {
+	for _, k := range keys {
+		if k == key {
+			return true
+		}
+	}
+	return false
+}
+
+// Get returns the value of key; false when absent.
+func (m Meta) Get(key string) (string, bool) {
+	for _, e := range m {
+		if e.Key == key {
+			return e.Value, true
+		}
+	}
+	return "", false
+}
+
+// Set replaces the value in place and clears Raw, or appends; an empty value deletes. Used like append.
+func (m Meta) Set(key, value string) Meta {
+	if value == "" {
+		return m.Delete(key)
+	}
+	for i := range m {
+		if m[i].Key == key {
+			m[i].Value, m[i].Raw = value, ""
+			return m
+		}
+	}
+	return append(m, Entry{Key: key, Value: value})
+}
+
+// Delete removes the given keys. Used like append.
+func (m Meta) Delete(drop ...string) Meta {
+	kept := m[:0]
+	for _, e := range m {
+		if !slices.Contains(drop, e.Key) {
+			kept = append(kept, e)
+		}
+	}
+	return kept
+}
+
+// Parse never writes, never opens a file; err is a *LineError.
+func Parse(text string) (doc Document, repairs []Repair, err error) {
+	if strings.HasPrefix(text, bomMark) {
+		doc.bom = true
+		text = text[len(bomMark):]
+	}
+	opening, rest, eol := cutLine(text)
+	if opening != "---" {
+		doc.Body = text
+		return doc, nil, nil
+	}
+	if eol == "" {
+		return Document{}, nil, &LineError{Line: 1, Text: opening, Reason: UnclosedBlock}
+	}
+	var block []string
+	for {
+		if rest == "" {
+			return Document{}, nil, &LineError{Line: 1, Text: opening, Reason: UnclosedBlock}
+		}
+		line, after, ending := cutLine(rest)
+		rest = after
+		if line == "---" {
+			doc.closeNoEOL = ending == ""
+			break
+		}
+		block = append(block, line)
+	}
+	doc.eol, doc.Body = eol, rest
+	r := newReader(block)
+	if lerr := r.read(); lerr != nil {
+		return Document{}, nil, lerr
+	}
+	doc.Meta = r.meta
+	return doc, r.repairs, nil
+}
+
+// cutLine splits the first line of s from the rest; ending is "\n", "\r\n" or "" at the end of s.
+func cutLine(s string) (line, rest, ending string) {
+	i := strings.IndexByte(s, '\n')
+	if i < 0 {
+		return s, "", ""
+	}
+	if i > 0 && s[i-1] == '\r' {
+		return s[:i-1], s[i+1:], "\r\n"
+	}
+	return s[:i], s[i+1:], "\n"
+}

@@ -6,7 +6,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## Acting on files and code
 
-- edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Resolution:` line receiving the answer. The code already carries the word: `edit-document.ts`, `apply-edits.ts`.
+- edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Resolution:` line receiving the answer. The code already carries the word: `go/internal/bulker/edit.go`.
 - write — putting bytes on disk, and the half of the read/write contrast that matters for safety. "`bulkman <epic>` never opens a source for writing" is a claim about write, not about edit.
 - step — a named stage of the pipeline with a single owner: submit writes IMPLEMENTED on the design doc, docman executes the documentation plan. A step has an owner; an edit has a target. When two documents claim the same step, that is a defect to arbitrate, not a redundancy to tolerate.
 - gesture is banned, a calque of the French *geste*. Every occurrence resolves to edit, write or step, or to nothing: "submit carries the IMPLEMENTED gesture" becomes "submit owns writing IMPLEMENTED".
@@ -14,7 +14,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 ## Documents
 
 - story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`.
-- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its header declares zero or one module, `**Module :**` with an id of `roadmap.yaml`, and the epics it waits for, `**Depends on :**`. Owner `epicman`.
+- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares zero or one module, the `module` key with an id of `roadmap.yaml`, and the epics it waits for, the `dependsOn` key. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.
@@ -25,7 +25,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## Identifiers
 
-- Infix — the human-readable uppercase tag inside every identifier, 5 to 15 letters, never initials. Epics and stories carry an explicit `**Infix :**` field; a brainstorm quotes its story's.
+- Infix — the human-readable uppercase tag inside every identifier, 5 to 15 letters, never initials. Epics and stories carry an explicit `infix` key; a brainstorm quotes its story's.
 - `R-<INFIX>-n` — a Requirement at the story's Infix. Deliberately untyped: functional, business or technical makes no difference to the identifier.
 - `AC-<INFIX>-n` — an Acceptance Criterion, born in the story at the story's Infix, written Given/When/Then in business language. The product owner's call: bsman challenges it, designman cites it verbatim and never writes one. A removed number is never reused.
 - entry key — `Gap-<INFIX>-n` or `OQ-<INFIX>-n`, the identity an Open Questions & Gaps entry carries in its own head line. One sequence shared by both types within a document.
@@ -41,7 +41,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## States and locations
 
-- Status — the first `**Status:**` line of the header, read by grep without opening the file. Three ladders:
+- Status — the `status` key of the frontmatter, the marker in fallback (`frontmatter.md`, §Frontmatter of `compound-routine`). Three ladders:
   - story ACTIVE → SUBMITTED → DONE. Ready to code reads ACTIVE with an APPROVED design doc. DONE informs and never gates. A legacy LANDED reads SUBMITTED, a legacy READY reads ACTIVE.
   - design doc DRAFT → APPROVED → IMPLEMENTED: implementation starts on APPROVED only, and `storyman submit` alone writes IMPLEMENTED.
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
@@ -55,7 +55,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 - create — `<agent> <target>`, run by the human or `boss`: `storyman <feature>`, `designman <feature>`, `epicman <epic>`. A story is born ACTIVE, a design doc DRAFT. On an existing document, same as update.
 - update — `<agent> update <target> [: event]`, run by the human or a calling agent. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. `storyman update <epic> [Bn]` runs one update per story carrying a filled Resolution. Hidden alias: `refine`.
-- approve — no command: the human, or `boss`, writes APPROVED on the design doc's Status line.
+- approve — no command: the human, or `boss`, writes `status: APPROVED` and `statusDate` on the design doc.
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
 - done — `storyman done <feature>`, run by the human once merged; `epicman done <epic>` across an epic. Story SUBMITTED → DONE, then `doneman` archives it into `__done/`.
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman or codeman stamps `Fixed:`, and the last stamp flips it CLOSED.

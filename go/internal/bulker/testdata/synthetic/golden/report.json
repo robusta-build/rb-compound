@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/multi",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/multi/multi.bulk.md",
+    "action": "written"
+  },
+  "applied": [],
+  "pending": [
+    {
+      "key": "Gap-MULTIEPIC-1",
+      "head": "Gap-MULTIEPIC-1: epic gap one?",
+      "source": "multi.epic.md"
+    },
+    {
+      "key": "OQ-MULTIEPIC-2",
+      "head": "OQ-MULTIEPIC-2 : epic question, French spacing ?",
+      "source": "multi.epic.md"
+    },
+    {
+      "key": "OQ-ALPHAUNDER-1",
+      "head": "OQ-ALPHAUNDER-1: underscore doc?",
+      "source": "a_b.story.md"
+    },
+    {
+      "key": "OQ-ALPHABETA-2",
+      "head": "OQ-ALPHABETA-2: open one?",
+      "source": "a-b.story.md"
+    },
+    {
+      "key": "OQ-ALPHACAPS-1",
+      "head": "OQ-ALPHACAPS-1: capital doc?",
+      "source": "B-c.story.md"
+    },
+    {
+      "key": "OQ-PLAINLOWER-1",
+      "head": "OQ-PLAINLOWER-1: plain doc?",
+      "source": "e-note.story.md"
+    },
+    {
+      "key": "OQ-ACCENTUPPER-1",
+      "head": "OQ-ACCENTUPPER-1: accented doc?",
+      "source": "é-note.story.md"
+    },
+    {
+      "key": "Gap-MULTIEPIC-3",
+      "head": "Gap-MULTIEPIC-3: brainstorm gap?",
+      "source": "multi.brainstorm.md"
+    },
+    {
+      "key": "OQ-LEGACYPRD-1",
+      "head": "OQ-LEGACYPRD-1: prd read as a design?",
+      "source": "old.prd.md"
+    },
+    {
+      "key": null,
+      "head": "Open Question 1 : keyless question",
+      "source": "sub/deep.design.md"
+    },
+    {
+      "key": null,
+      "head": "Gap 2: keyless gap",
+      "source": "sub/deep.design.md"
+    },
+    {
+      "key": "OQ-KEYFROMKEYS-1",
+      "head": "OQ-KEYFROMKEYS-1: infix taken from the first key?",
+      "source": "z-last.story.md"
+    }
+  ],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [
+    {
+      "path": "<ROOT>/features/multi/broken.story.md",
+      "line": 12,
+      "reason": "unrecognised field line `- Surprise:` inside an entry block"
+    }
+  ],
+  "warnings": [
+    "<ROOT>/features/multi/legacy.brainstorm.md: legacy heading `## Gaps` is not a section — no entry read from this file",
+    "keyless entry carried on its legacy identity: `Open Question 1 : keyless question` in sub/deep.design.md — key it before `bulker resolve`",
+    "keyless entry carried on its legacy identity: `Gap 2: keyless gap` in sub/deep.design.md — key it before `bulker resolve`"
+  ],
+  "followUps": []
+}

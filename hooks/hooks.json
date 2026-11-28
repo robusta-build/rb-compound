@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs"],
+            "command": "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound",
+            "args": ["hook"],
             "timeout": 10
           }
         ]

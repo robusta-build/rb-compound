@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-23'
+feature: compound-dogfood
+infix: COMPOUNDDOGFOOD
+status: SUBMITTED
+statusDate: '2026-11-23'
+commit: 'f2bf092'
+---
 # Story : Compound développé dans son propre dépôt
 
-**Dernière mise à jour :** 2026-11-23
-**Feature :** compound-dogfood
-**Infix :** COMPOUNDDOGFOOD
-**Status :** SUBMITTED (2026-11-23, commit f2bf092)
 
 ## Story
 

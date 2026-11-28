@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-17'
+infix: ROLEPLAN
+---
 # Brainstorm : role-skills-plan
 
-**Date :** 2026-11-17
 **Participants :** bsman (autonomous)
-**Infix :** ROLEPLAN
 **Source :** [role-skills-plan.story.md](role-skills-plan.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

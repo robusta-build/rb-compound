@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: role-skills-build
+infix: ROLEBUILD
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '76ca478'
+sources: '[story](role-skills-build.story.md), [brainstorm](role-skills-build.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)'
+---
 # Design: designman, tddman, codeman and fixman in `rb-compound`
 
-**Last update:** 2026-11-18
-**Feature:** role-skills-build
-**Infix:** ROLEBUILD
-**Status:** IMPLEMENTED (2026-11-18, commit 76ca478)
-**Sources:** [story](role-skills-build.story.md), [brainstorm](role-skills-build.brainstorm.md), [epic](../compound-plugins.epic.md), [decisions log](../decisions-and-questions.md), [role-skills-plan design](../role-skills-plan/role-skills-plan.design.md), [bootstrap-skill design](../bootstrap-skill/bootstrap-skill.design.md)
 
 ## Goal
 

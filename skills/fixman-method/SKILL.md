@@ -15,7 +15,7 @@ You write exactly one file per run, a `*.fix.md`, created or updated. Nothing el
 
 `rb-compound:fixman [capture] <bug description | path | feature | epic>` — the default. Resolve the owner, create the fix document if it is absent, otherwise open a new entry or enrich an existing one. The material comes from the conversation you were called in, not from a repo-wide investigation: read the owner header, read the fix document if it exists, write once. No `git log` archaeology.
 
-`rb-compound:fixman reopen <target> : <FIX-INFIX-n> : <why>` — a fix that did not hold. Empty the entry's `Fixed` field, append the dated reason to `Context`, and return the document Status to OPEN.
+`rb-compound:fixman reopen <target> : <FIX-INFIX-n> : <why>` — a fix that did not hold. Empty the entry's `Fixed` field, append the dated reason to `Context`, and return the document's `status` key to OPEN.
 
 Enrichment over replacement: a capture naming an existing key appends to that entry and leaves every other line byte-identical. What it appends to follows the nature of the material, `Context` being the default:
 
@@ -36,23 +36,25 @@ One step, before anything is written:
 2. Location — the document sits next to its owner document and reuses **that file's stem**, never the directory name. `features/design-pipeline-epic/` owns `design-pipeline.epic.md`, so its fix document is `features/design-pipeline-epic/design-pipeline.fix.md`. A feature owns `features/<feature>/<feature>.fix.md`, next to its story.
 3. No owner resolves — stop. Write nothing, create no directory, invent no catch-all document. Report the missing owner and the exact path you would have used.
 
-Same discipline when the owner document carries no `**Infix :**`: stop and name the repair, a `rb-compound:storyman update` that adds it. You never mint an Infix — no agent in the family does, and a key built on an invented one is worse than a one-line detour.
+Same discipline when the owner document has no `infix`, read per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter: stop and name the repair, a `rb-compound:storyman update` that adds it. You never mint an Infix — no agent in the family does, and a key built on an invented one is worse than a one-line detour.
 
 ## The fix document
 
-Header, five lines, in this order. The labels keep the family's spaced colon so `nxt` greps the same shape. The date label follows the language of the project, read through `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md` §Project language: `**Dernière mise à jour :**` in a French project, `**Last update :**` in an English one; `**Owner :**`, the entry blocks and the `- Arbitrage (<user>, <date>) :` bullet stay as they are:
+A frontmatter block of a fix opens the file, then the title line (`# Fix :`), per §Frontmatter, keys in this order:
 
 ```markdown
-# Fix : <short title — the owner, or the bug when Grain is SINGLE>
+---
+lastUpdate: 'YYYY-MM-DD'
+owner: <relative path to <owner>.epic.md or <owner>.story.md>
+infix: <the owner's infix, verbatim>
+status: OPEN
+grain: BATCH
+---
 
-**Last update :** YYYY-MM-DD
-**Owner :** <relative path to <owner>.epic.md or <owner>.story.md>
-**Infix :** <the owner's Infix, verbatim>
-**Status :** OPEN
-**Grain :** BATCH
+# Fix : <short title — the owner, or the bug when grain is SINGLE>
 ```
 
-`Owner` carries either rung of the ladder in one greppable field, which makes your resolution auditable in the file itself. The Infix is inherited verbatim, never minted. Grain is written explicitly on every document, BATCH included — an absent field standing for the common case keeps the value out of a grep — and you never flip the Grain of an existing document.
+`owner` carries either rung of the ladder in one greppable key, which makes your resolution auditable in the file itself. The infix is inherited verbatim, never minted. `grain` is written explicitly on every document, BATCH included, and you never flip the grain of an existing document. The entry blocks and the `- Arbitrage (<user>, <date>) :` bullet follow the project language, read through `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md` §Project language.
 
 An entry, one per bug:
 
@@ -96,7 +98,7 @@ An ASCII diagram is required inside `Context`, before the prose, when the defect
 - The key is the entry's identity: the implementing agent stamps it, `reopen` addresses it, a later capture finds it again. Numbers are monotone within the document, never reused, never renumbered.
 - Priority is a suffix on the head line, P0 to P5. Two anchors are fixed, the rest is the caller's judgement: P0 blocks work right now, P5 is cosmetic. Record the priority you are given and never re-prioritise on your own.
 - `Fixed` empty is the open state and the only one, so `- Fixed:$` greps what is still open. tddman or codeman fills it with `YYYY-MM-DD` once the checker is green; `git log` on the document finds the commit.
-- Status is OPEN while at least one entry has an empty `Fixed`, CLOSED otherwise. The implementing agent flips it to CLOSED with the last stamp; a capture or a `reopen` returns it to OPEN.
+- The `status` key is OPEN while at least one entry has an empty `Fixed`, CLOSED otherwise. The implementing agent flips it to CLOSED with the last stamp; a capture or a `reopen` returns it to OPEN.
 - No `## Open Questions & Gaps` section, ever. Fix entries are not doubt entries, so nothing here reaches a bulk. An arbitration a complex bug needs belongs to its brainstorm or its design file, downstream.
 
 ## Grain

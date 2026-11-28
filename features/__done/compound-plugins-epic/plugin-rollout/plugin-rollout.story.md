@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: plugin-rollout
+infix: PLUGINROLLOUT
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '4ba3c6a'
+---
 # Story : Compound passe par le plugin, `<claude-config>` perd ses copies
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** plugin-rollout
-**Infix :** PLUGINROLLOUT
-**Status :** SUBMITTED (2026-11-18, commit 4ba3c6a in rb-compound, commit d3c35da in <claude-config>)
+Status note: in rb-compound, commit d3c35da in <claude-config>
 
 ## Story
 

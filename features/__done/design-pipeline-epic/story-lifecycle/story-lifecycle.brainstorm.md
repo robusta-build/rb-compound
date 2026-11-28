@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-09-27'
+feature: story-lifecycle
+infix: STORYLIFECYCLE
+---
 # Brainstorm : Story lifecycle, from READY to DONE
 
-**Date :** 2026-09-27
-**Feature :** story-lifecycle
-**Infix :** STORYLIFECYCLE
 **Participants :** bsman (autonomous)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

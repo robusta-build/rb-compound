@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-10-31'
+infix: LONGWORKTREE
+status: CLOSED
+owner: features/worktree-epic/worktree.epic.md
+grain: BATCH
+---
 # Fix : worktree-epic
 
-**Dernière mise à jour :** 2026-10-31
-**Owner :** features/worktree-epic/worktree.epic.md
-**Infix :** LONGWORKTREE
-**Status :** CLOSED
-**Grain :** BATCH
 
 ## FIX-LONGWORKTREE-1 — bulker et nxt ne sautent pas `features/__future/` (P4)
 

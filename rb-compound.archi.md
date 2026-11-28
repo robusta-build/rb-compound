@@ -1,11 +1,16 @@
 # Architecture: rb-compound
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-11-28
 **Kind:** app
+
+## Children
+
+- [go](go/go.archi.md)
+- [hooks](hooks/hooks.archi.md)
 
 ## Overview
 
-`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the command `/rb-compound:start`, the `SessionStart` hook of package `hooks`, the optional `license_number` option, and the module `bulker`, the sources of the command bundled in `skills/bulkman-method/scripts/`.
+`rb-compound` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rb-compound` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rb-compound` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships thirteen agents, each a header loading its role skill: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, and boss, which runs the routine without human validation as the session agent. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rb-compound:start`, the `SessionStart` registration of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rb-compound`, called by the skill `frontmatter`, by the agent bulkman and by the `SessionStart` hook.
 
 ## Apps, modules, packages
 
@@ -14,7 +19,7 @@
 - package `epicman-method` — epicman's method, writes `<epic>.epic.md` from `assets/epic.template.md`; reads the Definition of Done in `storyman-method` §done
 - package `storyman-method` — storyman's method, writes `<feature>.story.md` from `assets/story.template.md`; `submit` and `done` delegate to other agents
 - package `bsman-method` — bsman's method, the autonomous brainstorm into `<feature>.brainstorm.md`
-- package `bulkman-method` — bulkman's method and `scripts/`: `bulker.mjs` and `masala-parser/`, the build output of module `bulker`, committed
+- package `bulkman-method` — bulkman's method; runs the subcommand `bulker` of module `go`
 - package `designman-method` — designman's method, writes `<feature>.design.md` in DRAFT from `assets/design.template.md`; `references/bulk.md`, the bulk contract, read only when the epic has a bulk
 - package `tddman-method` — tddman's method, implements an APPROVED design test-first, from its Boundaries
 - package `codeman-method` — codeman's method, implements code first, tests only where they pay
@@ -26,8 +31,9 @@
 - package `boss-method` — boss's method, runs the routine on a named feature or epic up to submit, one commit per step, and pmf, which commits on the current branch and pushes it; `references/prepare.md`, read for `boss prepare` only, and `references/roadmap.md`, read for `boss roadmap` only, which keeps `roadmap.yaml`
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`
 - package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, and `references/headers.md`, the French and English series of document headers
+- package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rb-compound frontmatter migrate` and `check` on a directory of the Claude project; the schema is `compound-routine`, `references/frontmatter.md`
 - package `start` — `commands/start.md`, the command `/rb-compound:start`
-- package `hooks` — `hooks/hooks.json`, the `SessionStart` registration at startup, `/clear` and compaction, `hooks/session-start.mjs`, which prints the body of `compound-routine` into the session context, and `hooks/license.mjs`, which reads the license number and draws the free-version reminder
+- package `hooks` — `hooks/hooks.json`, `hooks/hooks.json` alone, the `SessionStart` registration at startup, `/clear` and compaction, which runs `go/bin/rb-compound hook`; the logic, the body of `compound-routine` as session context and the free-version reminder, is in package `internal/hook` of module `go`
 - package `boundaries` — notation of the APIs a document crosses, and its overview figure
 - package `checker` — build, lint and tests before and after coding
 - package `commit` — the commit convention `type(scope): description` and the precommit checklist, also typed as `/rb-compound:commit`
@@ -36,7 +42,7 @@
 - package `open-question` — format of the `## Open Questions & Gaps` section
 - package `relevant-oq` — sorts a doubt into `ask`, `decide` or nothing before it is written
 - package `schematic` — ASCII schematics in markdown, 80 columns, patterns in `references/patterns.md`
-- module `bulker` (`bulker/`, entry `src/index.ts`, command `src/bin.ts`) — sources and tests of the bulk round trip command; nothing reads `bulker/` at run time
+- module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rb-compound`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter`, `hook` and `bulker`
 
 ## Diagram
 
@@ -62,8 +68,11 @@
   `checker`, `code-comments`, `deslop`, `commit`
 
   package `start` ──skill──→ package `compound-routine`
-  package `hooks` ──reads SKILL.md──→ package `compound-routine`
-  `hooks/session-start.mjs` ──import()──→ `hooks/license.mjs`
+  package `frontmatter` ──runs──→ module `go` (`go/bin/rb-compound`)
+  package `frontmatter` ──reads──→ `compound-routine` `references/frontmatter.md`
+  package `hooks` ──exec `hook`──→ module `go` (`go/bin/rb-compound`)
+  module `go` `internal/hook` ──reads SKILL.md──→ package `compound-routine`
+  package `bulkman-method` ──runs `bulker`──→ module `go` (`go/bin/rb-compound`)
 ```
 
 - `compound-routine` loads no other package: it names the agents `rb-compound:<agent>` as routing.
@@ -71,11 +80,11 @@
 - `references/headers.md` is read by `storyman-method`, `epicman-method`, `bsman-method`, `brainstorm`, `designman-method` (`references/bulk.md`), `bulkman-method`, `fixman-method`, `docman-method`, `doneman-method` and `boss-method`.
 - `boss-method` loads `relevant-oq` and `commit`; agent `boss` launches storyman, bsman, designman, tddman, codeman, epicman, docman and archiman with the Agent tool, and no other agent.
 - `tddman-method`, `codeman-method` and `checker` name `/rb-compound:commit` to the user and never load it.
-- `bulkman-method` runs its own `scripts/bulker.mjs` with `node`; `bulker/` builds it.
+- `bulkman-method` runs `go/bin/rb-compound bulker`, with no Node and no install.
 - `wkman-method` loads no shared skill; it runs `git`, and `herdr` when usable.
 - `doneman-method` names `rb-compound:storyman-method` §done and never loads it.
-- `hooks` reads `skills/compound-routine/SKILL.md`, the `SessionStart` stdin and the environment variables `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, `CLAUDE_CODE_ENTRYPOINT` and `CI`; nothing in the plugin depends on `hooks`.
-- `session-start.mjs` loads `./license.mjs` by a guarded dynamic `import()`; a failure of the license path changes neither the exit code, nor stderr, nor `hookSpecificOutput`.
+- `hooks` holds no code; `hook` of module `go` reads `skills/compound-routine/SKILL.md`, the `SessionStart` stdin and the environment variables `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, `CLAUDE_CODE_ENTRYPOINT` and `CI`; nothing in the plugin depends on `hooks`.
+- A failure of the reminder path changes neither the exit code, nor stderr, nor `hookSpecificOutput`.
 
 ## Boundaries
 
@@ -111,6 +120,7 @@ rb-compound:wkman wk <name> | wk open <name> | wk close <name>
 Client code: the user, the session, and the agents and command of the plugin.
 
 - `/rb-compound:brainstorm` — interactive, from a story's Acceptance Criteria to `<feature>.brainstorm.md`.
+- `/rb-compound:frontmatter` — `migrate <target> [--dry-run] [--json]` and `check <target> [--json]` on a directory of the Claude project, through the executable of module `go`.
 - `rb-compound:<agent>-method` — loaded only by its agent; its description routes a request to the agent, never applied inline. Its files are read as `${CLAUDE_SKILL_DIR}/<path>`, fallback `${CLAUDE_PLUGIN_ROOT}/skills/<agent>-method/<path>`.
 - `rb-compound:compound-routine` — injected into the session context by the hook of package `hooks`; without the hook, loaded by its description. Its rules apply on an explicit Compound signal only (`nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document). `/rb-compound:start` loads it when the hook did not inject it.
   - `nxt` writes nothing and prints 1 to 3 options `<n>. <item> — <stage> — <single next action>`.
@@ -158,49 +168,33 @@ Client code: Claude Code, on `SessionStart`; a session started with `claude --ag
 
 ```
 SessionStart, matcher startup|clear|compact, timeout 10 s
-node ${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound hook
 ```
 
-- Reads `skills/compound-routine/SKILL.md` under the plugin root, and the `SessionStart` input on stdin when it is not a TTY; only `source` is used, a read or parse failure reads as `{}`.
-- Stdout, exit 0: one JSON line `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<header>\n<body>"}}`, or `{"systemMessage":"<text>","hookSpecificOutput":{…}}` when a reminder is drawn; `hookSpecificOutput` is the same in both. Header: `rb-compound:compound-routine is loaded below; do not load it again with the Skill tool.` Body: `SKILL.md` without its front matter, read as LF, every `${CLAUDE_PLUGIN_ROOT}` replaced by that variable, or the plugin root when it is unset.
-- Exit 1, stdout empty, one stderr line `rb-compound session-start: <reason>`: `SKILL.md` unreadable, front matter never closed, context above 10,000 characters. Never exit 2. The license path never changes the exit code and writes nothing to stderr.
-- Writes no file, starts no process, sets no variable; `session-start.mjs` imports `node:` built-ins and `./license.mjs`.
+- One handler, exec form (`args: ["hook"]`): no `node`, no shell. The behavior is that of the subcommand `hook` of module `go`, [go.archi.md](go/go.archi.md).
+- Reads `skills/compound-routine/SKILL.md` under the plugin root (`CLAUDE_PLUGIN_ROOT`, else derived from the executable path), and the `SessionStart` input on stdin when it is not a TTY; only `source` is used, a read or parse failure reads as no source.
+- Stdout, exit 0: one JSON line `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<header>\n<body>"}}`, or `{"systemMessage":"<text>","hookSpecificOutput":{…}}` when a reminder is drawn; `hookSpecificOutput` is the same in both. Header: `rb-compound:compound-routine is loaded below; do not load it again with the Skill tool.` Body: `SKILL.md` without its front matter, read as LF, every `${CLAUDE_PLUGIN_ROOT}` replaced by the plugin root.
+- Exit 1, stdout empty, one stderr line `rb-compound hook: <reason>`: `SKILL.md` unreadable, front matter never closed, context above 10,000 characters. Never exit 2. The reminder path never changes the exit code and writes nothing to stderr.
+- Reminder: only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the license number is absent or refused, and one draw in 40 succeeds. The check is, in order: prefix `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character; no expiry, no network, the number is in no output.
+- Writes no file, starts no process, sets no variable.
 
-### library API of `hooks/license.mjs` in package `hooks`
+### CLI API of subcommand `bulker`
 
-Client code: `hooks/session-start.mjs`. Imports nothing.
-
-```ts
-type LicenseState =
-  | { kind: "valid" } | { kind: "absent" }
-  | { kind: "refused"; reason: "prefix" | "length" | "character" | "check" };
-REMINDER_ONE_IN = 40
-readLicense(raw: unknown): LicenseState
-isInteractive(env: Env): boolean
-reminderText(state: LicenseState): string
-reminder(stdin: string, env: Env, draw?: () => number): string | undefined
-```
-
-- `reminder` returns a text only when `source` is `startup`, the session is interactive (`CLAUDE_CODE_ENTRYPOINT` not starting with `sdk-`, `CI` unset, `0` or `false`), the number is absent or refused, and `draw() < 1 / REMINDER_ONE_IN`. It never throws.
-- `readLicense` checks, in order: prefix `RBC`, 19 characters, `0-9A-Z`, Luhn mod 36 check character. No expiry, no network; the number is in no output.
-
-### CLI API of module `bulker`
-
-Client code: package `bulkman-method`, through `scripts/bulker.mjs`.
+Client code: package `bulkman-method`, through `go/bin/rb-compound`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
 
 ```
-node scripts/bulker.mjs <target> [--json] [--dry-run]
-node scripts/bulker.mjs resolve <target> [--json] [--dry-run]
-node scripts/bulker.mjs --help | --version
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker <target> [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker resolve <target> [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker --help | --version
 ```
 
 - `<target>`: an epic folder, an `<epic>.epic.md` or an `<epic>.bulk.md`, required, never inferred.
 - Exit codes: 0 success, 1 usage, 2 target outside the Claude project, 3 preflight refusal (`resolve`, nothing written), 4 I/O failure during the write phase.
 - Stdout: prose by default; with `--json`, one report, `version: 2`. Version 0.6.0.
-- Build: `npm run build` in `bulker/` empties `skills/bulkman-method/scripts/` and writes `bulker.mjs`, `masala-parser/masala-parser.mjs` and `masala-parser/LICENSE`, deterministic.
+- The infix of a document is read from its frontmatter key `infix`, then from its `**Infix :**` marker, then from its entry keys.
 
 ## Dependencies
 
-- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PLUGIN_ROOT}`); Node 20.11 or later on the `PATH` for `bulker.mjs` and `hooks/session-start.mjs`; module `bulker` (build output); `@masala/parser` 2.0.0, bundled under its own license; `git`, for wkman and the commits of boss, and `herdr` when usable, with its config file, for wkman.
-- Module `bulker` depends on: `@masala/parser` 2.0.0 (runtime); TypeScript, `@types/node`, Vite and Vitest (build and tests).
+- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rb-compound`, for the skill `frontmatter`, the agent bulkman and the `SessionStart` hook; no Node; `git`, for wkman and the commits of boss, and `herdr` when usable, with its config file, for wkman.
+- Module `go` depends on: `go.yaml.in/yaml/v3` and `golang.org/x/text`.
 - Used by: Claude Code sessions that install `rb-compound@robusta-build`.

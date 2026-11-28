@@ -1,0 +1,11 @@
+bulker --dry-run — <ROOT>/features/design-pipeline-epic
+bulk: written (<ROOT>/features/design-pipeline-epic/design-pipeline.bulk.md)
+Pending:
+  - (keyless) Open Question 3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ? — design-pipeline.epic.md
+  - (keyless) Open Question 4 : Qui attribue le numéro `BR-<INFIX>-n` ? — design-pipeline.epic.md
+  - (keyless) Open Question 5 : `.claude` doit-il avoir son propre `ROADMAP.md` ? — design-pipeline.epic.md
+Warnings:
+  - keyless entry carried on its legacy identity: `Open Question 3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ?` in design-pipeline.epic.md — key it before `bulker resolve`
+  - keyless entry carried on its legacy identity: `Open Question 4 : Qui attribue le numéro `BR-<INFIX>-n` ?` in design-pipeline.epic.md — key it before `bulker resolve`
+  - keyless entry carried on its legacy identity: `Open Question 5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?` in design-pipeline.epic.md — key it before `bulker resolve`
+exit 0

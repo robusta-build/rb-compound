@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: bulk-resolve-copy
+infix: BULKRESOLVE
+status: DONE
+statusDate: '2026-10-31'
+commit: '49f8158'
+branch: 'main'
+---
 # Story : bulker resolve copie la Resolution, le propriétaire intègre
 
-**Dernière mise à jour :** 2026-10-31
-**Feature :** bulk-resolve-copy
-**Infix :** BULKRESOLVE
-**Status :** DONE (2026-10-31, commit 49f8158 sur main)
 
 ## Story
 

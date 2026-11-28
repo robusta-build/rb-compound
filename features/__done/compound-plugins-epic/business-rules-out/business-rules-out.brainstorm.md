@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-17'
+infix: RULESOUT
+---
 # Brainstorm: Compound works without Business Rules
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 
-**Date :** 2026-11-17
 **Participants :** bsman (autonomous)
-**Infix :** RULESOUT
 **Source :** [business-rules-out.story.md](business-rules-out.story.md), epic [compound-plugins.epic.md](../compound-plugins.epic.md), branch `epic/compound-plugins-epic` at `3d4a52c`
 
 Entry keys start at 4: OQ-RULESOUT-1 to 3 belonged to the story, and 2 and 3 are still cited by the epic.

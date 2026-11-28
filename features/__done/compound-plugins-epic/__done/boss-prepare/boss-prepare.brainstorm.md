@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-03'
+infix: BOSSPREPARE
+---
 # Brainstorm: boss-prepare
 
-**Date:** 2026-11-03
 **Participants:** bsman (autonomous)
-**Infix :** BOSSPREPARE
 **Source:** [boss-prepare.story.md](boss-prepare.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/statusline",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/statusline/statusline.bulk.md",
+    "action": "none"
+  },
+  "applied": [],
+  "pending": [],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [
+    "<ROOT>/features/statusline/statusline.brainstorm.md: legacy heading `## Gaps / Open Questions` is not a section — no entry read from this file",
+    "<ROOT>/features/statusline/statusline.prd.md: legacy heading `## Open Questions` is not a section — no entry read from this file",
+    "<ROOT>/features/statusline/statusline.story.md: legacy heading `## Open Questions` is not a section — no entry read from this file"
+  ],
+  "followUps": []
+}

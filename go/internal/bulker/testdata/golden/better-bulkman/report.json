@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/better-bulkman",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/better-bulkman/better-bulkman.bulk.md",
+    "action": "none"
+  },
+  "applied": [],
+  "pending": [],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [],
+  "followUps": []
+}

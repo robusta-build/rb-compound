@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-19'
+feature: license-key
+infix: LICENSEKEY
+status: SUBMITTED
+statusDate: '2026-11-19'
+commit: '48ba302'
+---
 # Story : Un numéro de licence se configure dans le plugin ; sans lui, un rappel occasionnel de la version gratuite
 
-**Dernière mise à jour :** 2026-11-19
-**Feature :** license-key
-**Infix :** LICENSEKEY
-**Status :** SUBMITTED (2026-11-19, commit 48ba302)
 
 ## Story
 

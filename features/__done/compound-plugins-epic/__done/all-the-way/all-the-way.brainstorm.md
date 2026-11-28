@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-03'
+infix: ALLTHEWAY
+---
 # Brainstorm: all-the-way
 
-**Date:** 2026-11-03
 **Participants:** bsman (autonomous)
-**Infix :** ALLTHEWAY
 **Source:** [all-the-way.story.md](all-the-way.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

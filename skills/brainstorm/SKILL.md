@@ -133,7 +133,7 @@ Example:
 
 **Format:** Produce a structured markdown document with:
 
-- Header with date, participants, and an `**Infix :**` line carrying the story's Infix verbatim — the entry keys of Open Questions & Gaps are built on it
+- Frontmatter block of a brainstorm (`${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter): `lastUpdate`, `feature` (when a story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line with the participants
 - One section per axis (H2 headers with `---` separators)
 - For each axis: context, options considered (if any), **Decision**, **Rationale**
 - An "Acceptance Criteria challenge" section: the verdict per story AC, then the business edge cases proposed to storyman

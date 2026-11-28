@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-23'
+feature: compound-dogfood
+infix: COMPOUNDDOGFOOD
+status: IMPLEMENTED
+statusDate: '2026-11-23'
+commit: 'f2bf092'
+sources: '[story](compound-dogfood.story.md), [brainstorm](compound-dogfood.brainstorm.md), [epic](../compound-plugins.epic.md)'
+---
 # Design: Compound developed in its own repository
 
-**Last update:** 2026-11-23
-**Feature:** compound-dogfood
-**Infix:** COMPOUNDDOGFOOD
-**Status:** IMPLEMENTED (2026-11-23, commit f2bf092)
-**Sources:** [story](compound-dogfood.story.md), [brainstorm](compound-dogfood.brainstorm.md), [epic](../compound-plugins.epic.md)
 
 ## Goal
 

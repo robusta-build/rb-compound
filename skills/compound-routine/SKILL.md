@@ -23,7 +23,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 3. Design: `rb-compound:designman` writes `<feature>.design.md` DRAFT. Code starts on APPROVED only, written by the user or `rb-compound:boss`.
 4. Code: `rb-compound:tddman` or `rb-compound:codeman`. The main agent keeps the design's `## Progress` block (§Files).
 5. Commit: asked to the user.
-6. Submit: `rb-compound:storyman submit <feature>` runs `rb-compound:docman` on the story's plan, then `rb-compound:archiman`, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rb-compound:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
+6. Submit: when the commits of the story touch `go/`, `go run ./cmd/build check` runs from `go/` and stops the submit on a non-zero exit. `rb-compound:storyman submit <feature>` runs `rb-compound:docman` on the story's plan, then `rb-compound:archiman`, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rb-compound:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
 7. Push and merge: the user's.
 8. Done, once merged: `rb-compound:storyman done <feature>` or `rb-compound:epicman done <epic>`, then `rb-compound:doneman` archives into `__done/` and `wk close <feature>` removes the worktree.
 
@@ -51,7 +51,7 @@ On from `pmf on` to `pmf off`, never inferred: off until `pmf on` is typed. In p
 
 ## nxt
 
-`nxt` writes nothing. It reads only `features/`, skipping `__done/`, `__future/` and `__chore/`: the first `**Status:**` line of each story and design, the `À faire`/`To do` section of each epic, the Resolutions of the Open Questions sections, the fix documents; and git: the session's modified files, last commits, the branches merged into the integration branch.
+`nxt` writes nothing. It reads only `features/`, skipping `__done/`, `__future/` and `__chore/`: the `status` of each story and design (§Frontmatter, both formats in the same project), the `À faire`/`To do` section of each epic, the Resolutions of the Open Questions sections, the fix documents; and git: the session's modified files, last commits, the branches merged into the integration branch.
 
 Current story: from the session's modified files, else the last commits. A finished task gets the commit; otherwise the routine's next step, or what stopped the work: an answered entry, a blocker, the context in one sentence.
 
@@ -67,6 +67,17 @@ Options, usually in this order: a run of `rb-compound:boss` to finish the story 
 1. <item> — <stage: story | brainstorm | design | code | submit | done | fix> — <single next action>
 2. …
 ```
+
+## Frontmatter
+
+The metadata of a `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` document is its frontmatter block. Keys, order, quoting, status sets and presence per kind: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/frontmatter.md`. A subagent reads this section with Read.
+
+- Block: line 1 is exactly `---`. A key counts only inside the block, a marker only in the header zone; a key line below the closing `---` is body text.
+- Read: the key; absent or empty, the marker that `frontmatter.md` §Markers to keys maps to it, key by key. The block wins over a different marker. A composite status reads by pieces; `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`.
+- Create: the block of the kind first, English keys in any project language, then the title line. `.bulk.md` gets none.
+- Change: one Edit on the key line. An absent key is inserted at its rank, anchored on the neighbour key line; an `old_string` not unique in the file is anchored the same way, never on the first match. `lastUpdate` is set on every update. The block is never rewritten whole: a body rewrite keeps its bytes.
+- Status change: one Edit removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
+- No block: edit the marker line, a dated status in the composite form of `headers.md`. No agent adds a block, `frontmatter migrate` alone does.
 
 ## Words
 

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/design-pipeline-epic",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/design-pipeline-epic/design-pipeline.bulk.md",
+    "action": "written"
+  },
+  "applied": [],
+  "pending": [
+    {
+      "key": null,
+      "head": "Open Question 3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ?",
+      "source": "design-pipeline.epic.md"
+    },
+    {
+      "key": null,
+      "head": "Open Question 4 : Qui attribue le numéro `BR-<INFIX>-n` ?",
+      "source": "design-pipeline.epic.md"
+    },
+    {
+      "key": null,
+      "head": "Open Question 5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
+      "source": "design-pipeline.epic.md"
+    }
+  ],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [
+    "keyless entry carried on its legacy identity: `Open Question 3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ?` in design-pipeline.epic.md — key it before `bulker resolve`",
+    "keyless entry carried on its legacy identity: `Open Question 4 : Qui attribue le numéro `BR-<INFIX>-n` ?` in design-pipeline.epic.md — key it before `bulker resolve`",
+    "keyless entry carried on its legacy identity: `Open Question 5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?` in design-pipeline.epic.md — key it before `bulker resolve`"
+  ],
+  "followUps": []
+}

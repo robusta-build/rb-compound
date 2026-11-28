@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-07-29'
+feature: roadmap-skill
+infix: ROADMAP
+status: IMPLEMENTED
+statusDate: '2026-07-31'
+commit: 'd6f81ff'
+sources: '[design-pipeline.epic.md](design-pipeline.epic.md) (item 5 of À faire), [agents/roadmap.md](../../agents/roadmap.md), [CLAUDE.md](../../CLAUDE.md) (§nxt behavior, §Code Routine), [skills/bulk/SKILL.md](../../skills/bulk/SKILL.md) and [skills/open-question/SKILL.md](../../skills/open-question/SKILL.md) (target shape of a Compound skill). No story, no brainstorm for this feature.'
+---
 # Design: roadmap agent → roadmap skill
 
-**Last update:** 2026-07-29
-**Feature:** roadmap-skill
-**Infix:** ROADMAP
-**Status:** IMPLEMENTED (2026-07-31, commit d6f81ff)
-**Sources:** [design-pipeline.epic.md](design-pipeline.epic.md) (item 5 of À faire), [agents/roadmap.md](../../agents/roadmap.md), [CLAUDE.md](../../CLAUDE.md) (§nxt behavior, §Code Routine), [skills/bulk/SKILL.md](../../skills/bulk/SKILL.md) and [skills/open-question/SKILL.md](../../skills/open-question/SKILL.md) (target shape of a Compound skill). No story, no brainstorm for this feature.
 
 ## Goal
 

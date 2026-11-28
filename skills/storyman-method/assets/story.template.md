@@ -5,19 +5,22 @@ Owner: `rb-compound:storyman`. The agent reads this file at every write and neve
 - Mandatory: Story, Context & goal, Boundaries, Acceptance Criteria (ACTIVE) or Delivered (SUBMITTED). Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
-- The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rb-compound:storyman done` changes only the Status line (`DONE (YYYY-MM-DD, commit abc1234 on <branch>)`).
+- The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rb-compound:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
+- Infix hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct). Derive it readably from the feature name; it prefixes the R-/AC- of the design file.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
 
 ## ACTIVE
 
 ```markdown
-# Story : <Short, telling title>
+---
+lastUpdate: 'YYYY-MM-DD'
+feature: <feature-slug>
+infix: <INFIX>
+status: ACTIVE
+---
 
-**Last update :** YYYY-MM-DD
-**Feature :** <feature-slug>
-**Infix :** <the story's infix — derive it readably from the feature name; it will prefix the R-/AC- of the design file. Hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct).>
-**Status :** ACTIVE
+# Story : <Short, telling title>
 
 ## Story
 
@@ -69,12 +72,16 @@ The headers below are the English series. In a French project each header and la
 ## SUBMITTED
 
 ```markdown
-# Story : <Short, telling title>
+---
+lastUpdate: 'YYYY-MM-DD'
+feature: <feature-slug>
+infix: <INFIX>
+status: SUBMITTED
+statusDate: 'YYYY-MM-DD'
+commit: 'abc1234'
+---
 
-**Last update :** YYYY-MM-DD
-**Feature :** <feature-slug>
-**Infix :** <INFIX>
-**Status :** SUBMITTED (YYYY-MM-DD, commit abc1234)
+# Story : <Short, telling title>
 
 ## Story
 

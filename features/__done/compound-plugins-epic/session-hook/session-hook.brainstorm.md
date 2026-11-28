@@ -1,8 +1,10 @@
+---
+infix: SESSIONHOOK
+---
 # Brainstorm: session-hook
 
 Date: 2026-11-18
 Participants: bsman (autonomous)
-**Infix :** SESSIONHOOK
 Source: [session-hook.story.md](session-hook.story.md), epic [compound-plugins.epic.md](../compound-plugins.epic.md), plugin `~/code/robusta/rb-compound` at `e1fb55a`
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
