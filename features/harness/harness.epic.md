@@ -89,15 +89,13 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 - 2026-11-28 — [decision-register](decision-register/decision-register.story.md), SUBMITTED, commit d1b41c8. Action 2. Ligne de registre à trois champs (décidé, pourquoi, coût si faux parmi `reversible-in-story`, `reversible-in-epic`, `touches-outside`) plus une confiance, décrite dans `skills/boss-method/references/decision-register.md` (nouveau) et citée par `skills/boss-method/SKILL.md` ; lecteur Go `harness.ReadRegister` (`go/internal/harness/register.go`), une regex, les lignes sans `decided:` ni `Cost-if-wrong:` restent des lignes héritées. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [atw-instructions](atw-instructions/atw-instructions.story.md), SUBMITTED, commit 1111c42. Action 3, pièces 2 et 3. Consigne ATW séparée dans `skills/boss-method/references/atw.md` (nouveau) ; `Mode: atw` en ligne 1 de chaque lancement de storyman, bsman, designman et tddman ; en ATW un sous-agent rend l'un des quatre statuts `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED` en ligne 1 de son message final. Texte seul, aucun code. Validée par Nicolas (boss atw harness).
 - 2026-11-28 — [rloq-atw](rloq-atw/rloq-atw.story.md), SUBMITTED, commit dc6277d. Action 4. En ATW et en PMF le Boss répond à chaque RLOQ (`lgtm (boss atw)`, ligne `D<n>` du registre avec le pourquoi et le coût) et ne s'arrête que sur un motif de la liste ; la règle est écrite une fois dans `skills/boss-method/references/atw.md`. Les phrases « seul l'humain remplit » sont rendues neutres au mode dans les skills `open-question`, `relevant-oq`, les méthodes des sous-agents, le glossaire et le README. Texte seul, aucun code. Validée par Nicolas (boss atw harness).
+- 2026-11-28 — [reintegration-steps](reintegration-steps/reintegration-steps.story.md), SUBMITTED, commit 9e1b409. Action 5. La réintégration est une étape marquée par la clé de frontmatter `reintegration` (pas de nouvelle valeur de `status`), connue du schéma Go `go/internal/frontmatter` ; phases 2, 4 et 5 de `boss-method`, storyman avec brainstorm et epicman mode 2 l'écrivent comme étape, plus comme question. Le contrôle `reintegration-check` reste à B7. Validée par Nicolas (boss atw harness).
 
 ## À faire
 
-Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 livré, B4 en cours : rloq-atw livré), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
+Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 et B4 livrés), essayer `/goal` (B5). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
-* Batch B4
-    - [reintegration-steps](reintegration-steps/reintegration-steps.story.md) — story écrite, pas commencée. Action 5, partie texte. Un brainstorm n'est pas fini tant que la story n'a pas réintégré ses réponses, la story de même vers l'épique. Réintégrer, c'est réécrire le raisonnement, pas recopier. Un statut marque l'étape. Touche les phases du Boss, `skills/storyman-method/`, `skills/epicman-method/`, pas les sections que rloq-atw réécrit.
-
-* Batch B5 — bloqué par B4
+* Batch B5
     - [goal-trial](goal-trial/goal-trial.story.md) — story écrite, pas commencée. Essai du plan, étape 3. Une session ATW avec `/goal`, sans configuration, sur l'épique rejouable de harness-baseline (`compound-plugins-epic`) : le Boss va-t-il au bout ? Vérifie aussi si `allowManagedHooksOnly` bloque les hooks d'un plugin et si le Boss pose ses questions avec un outil que `Stop` ne voit pas. Livre un compte rendu et alimente le choix du hook `command` ; aucun fichier du plugin.
 
 * Hors batch
@@ -127,38 +125,13 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré),
 - 2026-11-28 — Mesure de départ (harness-baseline) : le Boss ne pose aucune question lui-même, il tourne en sous-agent et rend un texte de fin. Ses questions passent par trois canaux : entrée de fichier RLOQ, relais par l'outil de question de la session appelante, relais en fin de tour. Un hook `Stop` ne voit que les relais en fin de tour : environ 95 % des questions détectées (499 sur 523) lui échappent. Conséquence pour B2 à B5 : l'effort porte sur la consigne ATW et la réponse aux RLOQ (action 4), le hook `Stop` seul ne suffit pas.
 - 2026-11-28 — Le registre de décisions ajoute une confiance (`high`, `medium`, `low`) au coût : le coût dit l'enjeu, la confiance dit le doute du Boss. Une ligne se lit par une seule regex (`harness.ReadRegister`) ; les lignes héritées de `decisions-and-questions.md` restent telles quelles, un numéro `D<n>` n'est jamais réutilisé, une ligne écrite n'est jamais éditée (decision-register).
 - 2026-11-28 — Le relecteur est un agent mince de plus, nommé par la story d'après la convention des agents, avec sa méthode en skill ; ajouter un agent change l'API du plugin (OQ-HARNESS-14, lgtm de Nicolas).
+- 2026-11-28 — Budgets par défaut : 5 tours de correction, 3 relances du hook, 15 minutes sans avancée réelle, réglés dans le fichier d'état ; valeurs de Superpowers, d'Osmani et de la limite native de huit continuations, à ajuster d'après harness-baseline (OQ-HARNESS-9, lgtm epicman).
+- 2026-11-28 — La correspondance modules-chemins vit dans `roadmap.yaml`, où chaque module porte déjà le dossier de son manifeste ; boundaries-gate ajoute un champ de chemins seulement si un module en demande plusieurs (OQ-HARNESS-10, lgtm epicman).
+- 2026-11-28 — Le fichier d'état est en JSON, à la racine du worktree, ignoré par git : un fichier par worktree suit l'isolation par épique (OQ-HARNESS-11, lgtm epicman).
+- 2026-11-28 — Le registre de décisions étend `decisions-and-questions.md` : même fichier par épique, mêmes lignes `D<n>`, avec les trois champs et le coût en plus (OQ-HARNESS-12, lgtm epicman).
+- 2026-11-28 — Les contrôles vivent dans un package `harness` à part, `hooks/` ne garde que les points d'entrée des hooks, car le Boss appelle aussi les contrôles (OQ-HARNESS-13, lgtm epicman).
+- 2026-11-28 — La réintégration est une étape marquée par la clé de frontmatter `reintegration`, sans nouvelle valeur de `status` ; la clé est connue du schéma Go, le contrôle seul reste à `reintegration-check` (reintegration-steps).
 
-## Open Questions & Gaps
-
-- OQ-HARNESS-9: Quelles valeurs de budget : tours de correction, relances du hook, durée sans avancée ?
-- Proposition: 5 tours de correction, 3 relances du hook, 15 minutes sans avancée réelle, réglés dans le fichier d'état.
-- Rationale: valeurs de Superpowers, d'Osmani et de la limite native de huit continuations ; elles se règlent après harness-baseline.
-- Rloq: false
-- Resolution: lgtm (epicman)
-
-- OQ-HARNESS-10: Où vit la correspondance entre modules et chemins du dépôt ?
-- Proposition: `roadmap.yaml`, où chaque module porte déjà le dossier de son manifeste ; boundaries-gate ajoute un champ de chemins seulement si un module en demande plusieurs.
-- Rationale: le fichier existe, `boss roadmap` le tient, et epicman lit ses modules.
-- Rloq: false
-- Resolution: lgtm (epicman)
-
-- OQ-HARNESS-11: Quel format et quel emplacement pour le fichier d'état : YAML du plan, ou JSON ?
-- Proposition: JSON, à la racine du worktree, ignoré par git.
-- Rationale: Node lit du JSON sans dépendance ; un fichier par worktree suit l'isolation par épique.
-- Rloq: false
-- Resolution: lgtm (epicman)
-
-- OQ-HARNESS-12: Le registre de décisions remplace-t-il `decisions-and-questions.md` ou l'étend-il ?
-- Proposition: il l'étend : même fichier par épique, mêmes lignes `D<n>`, avec les trois champs et le coût en plus.
-- Rationale: le Boss y écrit déjà ses décisions ATW, un seul fichier à relire avant chaque merge.
-- Rloq: false
-- Resolution: lgtm (epicman)
-
-- OQ-HARNESS-13: Où vivent les scripts de contrôle : dans `hooks/` avec les hooks, ou dans un package à part ?
-- Proposition: un package `harness/` à la racine du plugin ; `hooks/` ne garde que les points d'entrée des hooks.
-- Rationale: les contrôles sont appelés aussi par le Boss, pas seulement par des hooks.
-- Rloq: false
-- Resolution: lgtm (epicman)
 
 ## Hors scope
 

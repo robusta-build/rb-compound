@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-28'
 feature: reintegration-steps
 infix: REINTEGRATION
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-28'
+commit: '9e1b409'
 sources: '[story](./reintegration-steps.story.md), [brainstorm](./reintegration-steps.brainstorm.md), [epic](../harness.epic.md), [decision log](../decisions-and-questions.md)'
 ---
 # Design: reintegrating a brainstorm is a marked pipeline step
