@@ -1,4 +1,4 @@
-// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter` and `hook`.
+// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter`, `hook` and `bulker`.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -11,6 +11,9 @@
 //
 // Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02
+//
+// Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
+// Requirements: R-FRONTBULKER-01
 package main
 
 import (
@@ -18,6 +21,7 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/robusta-build/rb-compound/go/internal/bulker"
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
 )
@@ -39,7 +43,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 }
 
 func commands() []cli.Command {
-	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}}
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}}
 }
 
 func main() {

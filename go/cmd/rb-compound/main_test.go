@@ -78,3 +78,19 @@ func TestHookIsRegistered(t *testing.T) {
 		t.Error("hook is not registered")
 	}
 }
+
+func TestBulkerIsRegisteredAfterFrontmatterAndRunsItsHelp(t *testing.T) {
+	index := map[string]int{}
+	for i, c := range commands() {
+		index[c.Name()] = i
+	}
+	b, ok := index["bulker"]
+	if !ok || b < index["frontmatter"] {
+		t.Fatalf("bulker must be registered after frontmatter: %v", index)
+	}
+	out := &bytes.Buffer{}
+	code := cli.Dispatch(commands(), []string{"bulker", "--version"}, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
+	if code != 0 || out.String() != "0.6.0\n" {
+		t.Errorf("code %d, out %q", code, out.String())
+	}
+}

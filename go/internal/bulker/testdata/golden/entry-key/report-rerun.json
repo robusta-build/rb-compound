@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/entry-key",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/entry-key/entry-key.bulk.md",
+    "action": "none"
+  },
+  "applied": [],
+  "pending": [],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [],
+  "followUps": []
+}

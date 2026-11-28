@@ -1,0 +1,7 @@
+bulker --dry-run — <ROOT>/features/statusline
+bulk: none (<ROOT>/features/statusline/statusline.bulk.md)
+Warnings:
+  - <ROOT>/features/statusline/statusline.brainstorm.md: legacy heading `## Gaps / Open Questions` is not a section — no entry read from this file
+  - <ROOT>/features/statusline/statusline.prd.md: legacy heading `## Open Questions` is not a section — no entry read from this file
+  - <ROOT>/features/statusline/statusline.story.md: legacy heading `## Open Questions` is not a section — no entry read from this file
+exit 0

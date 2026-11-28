@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "phase": "resolve",
+  "target": "<ROOT>/features/design-pipeline-epic",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/design-pipeline-epic/design-pipeline.bulk.md",
+    "action": "written"
+  },
+  "applied": [
+    {
+      "key": "OQ-DESIGNDOC-3",
+      "head": "OQ-DESIGNDOC-3 : Où définir le glossaire UL quand le projet cible n'a pas de README adapté ?",
+      "source": "design-pipeline.epic.md"
+    },
+    {
+      "key": "OQ-DESIGNDOC-4",
+      "head": "OQ-DESIGNDOC-4 : Qui attribue le numéro `BR-<INFIX>-n` ?",
+      "source": "design-pipeline.epic.md"
+    }
+  ],
+  "pending": [
+    {
+      "key": "OQ-DESIGNDOC-5",
+      "head": "OQ-DESIGNDOC-5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
+      "source": "design-pipeline.epic.md"
+    }
+  ],
+  "skipped": [
+    {
+      "key": "OQ-DESIGNDOC-5",
+      "head": "OQ-DESIGNDOC-5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
+      "source": "design-pipeline.epic.md",
+      "reason": "empty-resolution"
+    }
+  ],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [],
+  "followUps": [
+    "epicman update design-pipeline — 2 entries resolved in design-pipeline.epic.md"
+  ]
+}

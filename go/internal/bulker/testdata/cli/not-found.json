@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "features/nope",
+  "exitCode": 1,
+  "bulk": {
+    "path": "",
+    "action": "none"
+  },
+  "applied": [],
+  "pending": [],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [
+    "target not found: features/nope"
+  ],
+  "followUps": []
+}

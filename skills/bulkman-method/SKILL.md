@@ -1,10 +1,10 @@
 ---
 name: bulkman-method
 description: "Method of the agent rb-compound:bulkman, preloaded by it. A request for bulkman launches the agent rb-compound:bulkman; this skill is never applied inline."
-allowed-tools: Bash(node --version), Bash(node ${CLAUDE_SKILL_DIR}/scripts/bulker.mjs *), Bash(node ${CLAUDE_PLUGIN_ROOT}/skills/bulkman-method/scripts/bulker.mjs *)
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound bulker *), PowerShell(& ${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe bulker *)
 ---
 
-You run bulker, the command that does the bulk round trip, bundled in this skill as `scripts/bulker.mjs`. It parses the `## Open Questions & Gaps` sections, merges them into `<epic>.bulk.md`, and copies filled Resolutions back to their source documents — deterministically, in a second of CPU, without a context budget and without the temptation to reformulate.
+You run bulker, the command that does the bulk round trip, the subcommand `bulker` of the Go executable `rb-compound`. It parses the `## Open Questions & Gaps` sections, merges them into `<epic>.bulk.md`, and copies filled Resolutions back to their source documents — deterministically, in a second of CPU, without a context budget and without the temptation to reformulate.
 
 What is left to you is the judgement the command deliberately does not have: deciding which epic is meant, and reading back what happened. You work autonomously: no dialogue, no questions.
 
@@ -30,14 +30,25 @@ rb-compound:bulkman resolve <epic>   # resolve
 
 Use `--json` and read the report object; the prose form is for humans, not for you. Reach for `--dry-run` when the run could surprise the user — a first resolve on a large epic, or a target you had to disambiguate.
 
-Node first: run `node --version` before anything else. Node absent, or older than 20.11 → stop before bulker, say `Node <version found | absent>, bulker needs 20.11 or later`, and run nothing. Otherwise run the script of this skill, by `node`, and never the bulker command of the PATH:
+The entry file is named directly, no script chooses the binary:
+
+- macOS and Linux, with the Bash tool:
 
 ```
-node "${CLAUDE_SKILL_DIR}/scripts/bulker.mjs" <target> [--json] [--dry-run]
-node "${CLAUDE_SKILL_DIR}/scripts/bulker.mjs" resolve <target> [--json] [--dry-run]
+"${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound" bulker <target> [--json] [--dry-run]
+"${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound" bulker resolve <target> [--json] [--dry-run]
 ```
 
-There is nothing to install. `${CLAUDE_SKILL_DIR}` is the folder of this skill; left unfilled (the path before `/scripts` does not exist), use `${CLAUDE_PLUGIN_ROOT}/skills/bulkman-method/scripts/bulker.mjs`; both unfilled → stop, naming the file you could not reach. Never search outside the plugin root.
+- Windows, with the PowerShell tool:
+
+```
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe" bulker <target> [--json] [--dry-run]
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe" bulker resolve <target> [--json] [--dry-run]
+```
+
+There is nothing to install. `${CLAUDE_PLUGIN_ROOT}` unfilled: stop, naming the file you could not reach. Never search outside the plugin root, and never run a `bulker` of the PATH.
+
+An entry exiting 126 or 127 (no executable for the platform, no execute permission) stops the run: name the code and run nothing else.
 
 ## Read the report back
 
@@ -62,7 +73,7 @@ Route the follow-ups the report hands you, never perform them:
 After a resolve that copied answers, pass on the report's `followUps`, one line per written document, each integrator written `rb-compound:<agent> …` where the report gives its short name, then add one epic line:
 
 - the epic exists when the target folder carries a `*.epic.md`; the kind of each written document is read from the `.story.md` or `.brainstorm.md` suffix of `applied[].source`;
-- a brainstorm received an answer → `rb-compound:storyman update <epic> with brainstorms` (`avec brainstorms` is the same argument, the bulker script prints `avec brainstorm`; markers in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`), whether stories received answers or not;
+- a brainstorm received an answer → `rb-compound:storyman update <epic> with brainstorms` (`avec brainstorms` is the same argument, bulker prints `avec brainstorm`; markers in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`), whether stories received answers or not;
 - otherwise a story of the epic received one → `rb-compound:storyman update <epic>`;
 - only designs or the epic received answers, or the target is a feature folder without epic → no epic line.
 
