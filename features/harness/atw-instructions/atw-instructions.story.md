@@ -52,6 +52,8 @@ Statuts et ligne de mode valent pour ces quatre agents seulement ; codeman, epic
 ## Documentation updates
 
 - change la description du mode atw dans README.md si elle en existe une — why: renvoyer à `atw.md` et aux quatre statuts
+- ajoute dans `skills/compound-routine/references/ubiquitous-language.md`, section « Doubt and arbitration », une entrée par statut (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED) — why: mots exacts lus par le Boss et, plus tard, par les hooks ; sens du statut et cas des entrées `Rloq: true` sans Resolution
+- ajoute dans le même fichier l'entrée `Mode: atw` (ligne de mode en tête du prompt d'un sous-agent) et l'entrée `Concerns:` (ligne qui suit `Status:` en DONE_WITH_CONCERNS) — why: ce sont des termes du contrat, lus par les sous-agents et par le Boss
 
 ## Dependencies
 
