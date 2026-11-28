@@ -1,6 +1,8 @@
 # Headers — the French and English series
 
-Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion.
+**Last updated:** 2026-11-28
+
+Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata markers of the header zone are read as frontmatter keys, see `frontmatter.md`.
 
 Line grammar: one marker per line, `- <key>: `<fr>` | `<en>``. Keys are unique across the file. A marker with two French forms gets two lines with distinct keys. The French column is copied byte for byte from the documents written before the English series existed.
 

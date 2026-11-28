@@ -3,7 +3,7 @@
 **Last update:** 2026-11-28
 **Feature:** frontmatter-schema
 **Infix:** FRONTSCHEMA
-**Status:** APPROVED (2026-11-28 — validated by boss atw)
+**Status:** IMPLEMENTED (2026-11-28, commit 1d43c0c)
 **Sources:** [story](frontmatter-schema.story.md), [brainstorm](frontmatter-schema.brainstorm.md), [epic](../frontmatter.epic.md), [decisions log](../decisions-and-questions.md)
 
 ## Goal

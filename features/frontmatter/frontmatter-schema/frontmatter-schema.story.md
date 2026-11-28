@@ -3,7 +3,7 @@
 **Dernière mise à jour :** 2026-11-28
 **Feature :** frontmatter-schema
 **Infix :** FRONTSCHEMA
-**Status :** ACTIVE
+**Status :** SUBMITTED (2026-11-28, commit 1d43c0c)
 
 ## Story
 
@@ -11,63 +11,24 @@ En tant que Nicolas, je veux un schéma unique des clés du frontmatter (noms, t
 
 ## Contexte & objectif
 
-Aujourd'hui les métadonnées sont des lignes grasses en deux séries, française et anglaise (`skills/compound-routine/references/headers.md`). L'epic `frontmatter` les remplace par un bloc YAML en tête de fichier. Avant tout code, il faut fixer ce que ce bloc contient. Cette story est la référence que `frontmatter-parser`, `frontmatter-migrate`, `frontmatter-bulker`, `frontmatter-hook` et `frontmatter-agents` citent ; elle n'écrit aucun programme.
+Les métadonnées passent des lignes grasses en deux séries à un bloc YAML en tête de fichier. Cette story fixe ce bloc : les clés, la matrice par type de document et la table marqueur vers clé. Elle n'écrit aucun programme ; `frontmatter-parser`, `frontmatter-migrate`, `frontmatter-bulker`, `frontmatter-hook` et `frontmatter-agents` la citent.
 
-## Les clés
+## Livré
 
-Une seule série, en anglais, camelCase, quelle que soit la langue du projet. Valeurs : chaînes, jamais de liste ni d'objet (l'union `string | number | boolean` reste la marge d'évolution).
+### Requirements
 
-- `lastUpdate` : date `YYYY-MM-DD`, en chaîne. Tous les documents.
-- `feature` : slug de la feature. Story, design, brainstorm.
-- `epic` : slug de l'epic. Epic.
-- `infix` : l'infix du document. Epic, story, design, brainstorm, fix.
-- `status` : le mot seul. Story : `ACTIVE`, `SUBMITTED`, `LANDED`, `DONE`. Design : `DRAFT`, `APPROVED`, `IMPLEMENTED`. Fix : `OPEN`, `CLOSED`.
-- `statusDate` : date du statut, en chaîne. Absente tant que le statut n'en porte pas (ACTIVE, DRAFT).
-- `commit` : sha abrégé, toujours une chaîne.
-- `branch` : branche d'intégration d'un statut DONE.
-- `version` : `POC`, `MVP`, `V1`, `V2`. Epic.
-- `module` : id lu dans `roadmap.yaml`. Epic, absente sans module.
-- `dependsOn` : ids d'epics séparés par des virgules. Epic, absente sans dépendance.
-- `owner` : chemin du document propriétaire. Fix.
-- `grain` : grain du fix (`BATCH`). Fix.
-- `sources` : liens relatifs séparés par des virgules. Design. Un lien contenant une virgule est signalé par `check`.
+- R-FRONTSCHEMA-01 : the frontmatter carries only the 14 keys of `Key`, in English camelCase whatever the project's language, each value one scalar read as text.
+- R-FRONTSCHEMA-02 : each document kind has its row of required, optional and unknown keys, the status-carried keys depending on the current status.
+- R-FRONTSCHEMA-03 : `status`, `version`, `grain`, the two dates and `commit` accept only the values of their grammar; `LANDED` and `READY` are valid on a story as legacy.
+- R-FRONTSCHEMA-21 : every marker of the header zone, French or English series, with or without a space before the colon, gives one fixed set of keys or stays body text.
+- R-FRONTSCHEMA-22 : a composite status gives `status`, then `statusDate`, `commit` and `branch` when present; a rest beyond the canonical grammar becomes a `Status note:` line.
+- R-FRONTSCHEMA-41 : writers emit the keys in schema order, quote the values the format names, and keep unknown keys byte for byte.
+- R-FRONTSCHEMA-42 : readers return every known key as its written text, whatever YAML resolves.
+- R-FRONTSCHEMA-43 : a status change removes `statusDate`, `commit` and `branch` before writing those the new status carries.
+- R-FRONTSCHEMA-61 : `check` reports each finding with its file, line, severity and reason; warnings leave the exit code at 0, an error sets it to 3.
+- R-FRONTSCHEMA-81 : `skills/compound-routine/references/frontmatter.md` carries the format block of this design, and `headers.md` sends its metadata markers there.
 
-Clés par type de document :
-
-- `.epic` : requises `lastUpdate`, `epic`, `infix`, `version` ; optionnelles `module`, `dependsOn` ; pas de `status`.
-- `.story` : requises `lastUpdate`, `feature`, `infix`, `status` ; `statusDate` pour SUBMITTED et DONE, `commit` pour SUBMITTED et DONE quand il est connu, `branch` pour DONE quand elle est connue.
-- `.design` : requises `lastUpdate`, `feature`, `infix`, `status` ; optionnelles `statusDate`, `sources`, et `commit` pour IMPLEMENTED quand il est connu.
-- `.brainstorm` : requises `lastUpdate`, `infix` ; `feature` seulement si elle est déjà écrite.
-- `.fix` : requises `lastUpdate`, `owner`, `infix`, `status`, `grain`.
-
-Règles :
-
-- Le `status` des designs et des fix suit la règle du mot seul, comme celui des stories ; la date et le commit vont dans `statusDate` et `commit`.
-- Ordre d'écriture : `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, puis les autres, les clés inconnues à la fin.
-- L'écrivain met entre guillemets simples (guillemet interne doublé) `lastUpdate`, `statusDate`, `commit`, `branch`, `sources`, et toute autre valeur que YAML lirait de travers ; le lecteur rend les clés connues en texte, quoi que YAML devine.
-- Statut composite partiel : la date seule donne `statusDate`, les clés absentes restent absentes, le document reste valide.
-- Texte libre après la date d'un statut (`APPROVED (2026-08-08 — validé par l'humain)`) : `statusDate` prend la date ; le reste est gardé sur une ligne de note du corps, sous le frontmatter, et la migration le rapporte.
-- Un statut `LANDED` ou `READY` est gardé tel quel, valide en lecture comme legacy ; aucun écrivain ne produit ces mots.
-- Une clé légale pour un autre type (`status` dans un epic, `owner` dans une story) compte comme clé inconnue.
-
-## Table marqueur vers clé
-
-Chaque marqueur, dans les deux séries, avec ou sans espace avant les deux-points (`**Status :**`, `**Status:**`), donne les mêmes clés :
-
-- `**Dernière mise à jour :**` ou `**Last update :**` → `lastUpdate`
-- `**Date :**` (brainstorm) → `lastUpdate`
-- `**Feature :**`, `**Epic :**`, `**Infix :**`, `**Version :**`, `**Module :**`, `**Owner :**`, `**Grain :**` → `feature`, `epic`, `infix`, `version`, `module`, `owner`, `grain`
-- `**Depends on :**` → `dependsOn`
-- `**Sources:**` → `sources`
-- `**Status :** <MOT>` → `status`
-- `**Status :** SUBMITTED (AAAA-MM-JJ, commit abc1234)` ou sa forme anglaise → `status`, `statusDate`, `commit`
-- `**Status :** DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` ou `on <branch>` → `status`, `statusDate`, `commit`, `branch`
-- `**Participants :**`, `**Source :**` (brainstorm) : pas de clé, ils restent dans le corps.
-- `# Story :`, `# Epic :`, `# Fix :` et tous les titres de section : pas de clé, ils restent dans le corps.
-
-Les anciens statuts se lisent comme dans storyman : `LANDED` vaut `SUBMITTED`, `READY` vaut `ACTIVE`, sans que le schéma les écrive.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FRONTSCHEMA-1 : Given un document de chaque type (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`), When on lit le schéma, Then la matrice type de document par clé donne pour chaque clé son caractère requis, optionnel ou absent, et son type de valeur
 - AC-FRONTSCHEMA-2 : Given un marqueur gras de la série française ou anglaise, avec ou sans espace avant les deux-points, brainstorm compris, When on cherche son sort dans la table, Then un seul jeu de clés répond, le même pour les deux séries, ou la table le déclare texte du corps
@@ -97,8 +58,8 @@ type Meta = Partial<Record<Key, string>>
 
 ## Documentation updates
 
-- create le schéma des clés, la matrice par type et la table marqueur vers clé in `skills/compound-routine/references/frontmatter.md` — why: référence unique des lecteurs et des writers
-- change le préambule de `skills/compound-routine/references/headers.md` — why: renvoyer les marqueurs de métadonnées vers cette référence
+- créé le schéma des clés, la matrice par type et la table marqueur vers clé dans `skills/compound-routine/references/frontmatter.md`
+- changé le préambule de `skills/compound-routine/references/headers.md` : il renvoie les marqueurs de métadonnées vers cette référence
 
 ## Dependencies
 

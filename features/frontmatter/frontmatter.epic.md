@@ -44,7 +44,7 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
 
 ## Stories de l'epic
 
-- `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (à faire)
+- `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (landed)
 - `frontmatter-go` : fondation Go, module, binaires par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (à faire)
 - `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` (à faire)
 - `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris (à faire)
@@ -62,8 +62,8 @@ Zoom : les packages du plugin. Aucun `roadmap.yaml` à la racine : pas de module
 Client code: package `bulker`, hook `SessionStart` ; plus tard, les hooks de `harness-mechanics`.
 
 ```go
-// Scalar is a string, a number or a boolean.
-type Meta map[string]any
+// Meta: the 14 keys of frontmatter-schema, each value one scalar read as text.
+type Meta map[string]string
 
 type Repair struct{ Line int; Text string }
 
@@ -89,17 +89,14 @@ Réécrit en Go (le TypeScript et `@masala/parser` disparaissent) : `bulker` lit
 
 ## Fait
 
-Rien de livré.
+- 2026-11-28 — `frontmatter-schema` : le schéma du frontmatter est livré et validé (14 clés, matrice par type de document, table marqueur gras vers clé, statut composite décomposé, `check` et ses codes de sortie), documenté dans `skills/compound-routine/references/frontmatter.md` (commit 1d43c0c).
 
 ## À faire
 
-* Batch B1
-    - `frontmatter-schema` — story à écrire
-
-* Batch B2 — fondation
+* Batch B2 — fondation (B1 livré : `frontmatter-schema`)
     - `frontmatter-go` — story à écrire
 
-* Batch B3 — bloqué par frontmatter-schema, frontmatter-go
+* Batch B3 — bloqué par frontmatter-go
     - `frontmatter-parser` — story à écrire
 
 * Batch B4 — bloqué par frontmatter-parser
@@ -133,6 +130,8 @@ Rien de livré.
 - 2026-11-28 — Go est la seule technologie des programmes du plugin : un exécutable autonome par plateforme (macOS ARM et Intel, Windows x64 et ARM, Linux x64), construit d'une seule source, lancé sur place depuis le dossier du plugin, sans Node, sans Python, sans élévation de droits. Le hook `SessionStart` (`hooks/session-start.mjs`) et `bulker` (`bulker/`, TypeScript) sont réécrits en Go ; `@masala/parser` est abandonné. Pourquoi : Node et Python ne peuvent pas être supposés sur les machines des développeurs, Windows compris. Remplace le lancement par `node` (skill, bulker) et le mode de lancement ouvert.
 - 2026-11-28 — Le YAML mal formé doit être lu, tolérance comprise. Le choix de la bibliothèque revient à la story `frontmatter-parser` ; fait connu : `gopkg.in/yaml.v3` n'est plus maintenue depuis avril 2025, reprise par l'organisation YAML sous `go.yaml.in/yaml/v3`. Piste pour la story : lecture stricte d'abord, puis repli ligne à ligne `key: value` qui répare aussi `key:value` et rapporte chaque ligne réparée. Pourquoi : les documents écrits à la main portent des erreurs de frappe.
 - 2026-11-28 — La fondation Go (module, binaires par plateforme commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills) précède le parser ; le port du hook et celui de bulker rejoignent l'épique, et `frontmatter-bulker` devient la réécriture Go de bulker lisant le frontmatter. Pourquoi : tout programme du plugin en dépend. À noter côté harnais : README §Compatibility (Node 20.11+), README §bulker et la contrainte « Node 20.11+, un script lit du JSON, pas du YAML » deviennent faux une fois livré.
+
+- 2026-11-28 — Le frontmatter porte 14 clés ; chaque valeur est un scalaire lu comme texte, quoi que le YAML résolve (sha, date, branche `no` ou `2026` reviennent à l'identique). `LANDED` et `READY` restent valides sur une story comme legacy ; une réouverture en `ACTIVE` retire `statusDate`, `commit` et `branch`. Pourquoi : un sha `1e10234` ou une branche `null` ne doivent pas changer de type. Précise la décision du 2026-11-28 sur les valeurs typées (chaîne, nombre, booléen) : seul le texte est lu pour l'instant. Source : `frontmatter-schema`.
 
 ## Open Questions & Gaps
 
