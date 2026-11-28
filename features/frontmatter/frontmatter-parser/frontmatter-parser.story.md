@@ -17,6 +17,8 @@ Les documents écrits à la main portent des fautes de frappe (`key:value`, espa
 
 Le skill `rb-compound:frontmatter` est créé ici : il décrit le lancement de la sous-commande `frontmatter` de l'exécutable (`go/bin/rb-compound`, `.exe` sous Windows). Les commandes `migrate` et `check` arrivent avec `frontmatter-migrate`.
 
+Le codec ignore le type de document : les règles par type (`Schema`, `DocKind`) sont hors de cette story, `frontmatter-migrate` les implémente à côté de `check`. Les clés connues du lecteur et de l'écrivain sont les 14 du schéma, quel que soit le type ; une clé du schéma hors du type du document (`epic` dans une story) est écrite dans l'ordre et la forme canonique du schéma.
+
 ## Acceptance Criteria
 
 - AC-FRONTPARSER-1 : Given un document dont l'en-tête est un frontmatter valide, When on le lit, Then on obtient les clés connues comme texte (un sha `1e10234`, une branche `no` ou `null`, une date, reviennent tels qu'écrits), les clés inconnues, et le corps inchangé octet pour octet
@@ -56,7 +58,11 @@ interface Codec {
 
 - créer le skill `skills/frontmatter/SKILL.md` — pourquoi : donne à Nicolas la commande documentée de lancement, Windows compris
 - changer `go/README.md` et `go/go.archi.md` — pourquoi : le package `internal/frontmatter` et la sous-commande `frontmatter` s'y ajoutent
-- changer `skills/compound-routine/references/frontmatter.md` — pourquoi : les règles de lecture tolérante et de réparation y sont décrites
+- changer `skills/compound-routine/references/frontmatter.md` — pourquoi : les règles de lecture tolérante et de réparation y sont décrites ; §Writing cite aussi les valeurs terminées par `:` ou commençant ou finissant par une espace, et précise que l'écrivain connaît les 14 clés quel que soit le type du document
+- changer `README.md` §Skills — pourquoi : le nouveau skill `frontmatter` y est listé
+- changer `README.md` §Compatibility — pourquoi : la phrase « No hook or skill calls it yet » devient fausse, le skill `frontmatter` lance l'exécutable
+- changer `README.md` §License — pourquoi : la notice de licence de `go.yaml.in/yaml/v3`, compilée dans les binaires versionnés
+- changer `rb-compound.archi.md` — pourquoi : le nombre de skills et le module `go`, qui ne se limite plus à `version`
 
 ## Dependencies
 
