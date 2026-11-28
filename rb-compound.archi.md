@@ -40,7 +40,7 @@
 - package `code-comments` — rules for comments in code, write and review modes
 - package `deslop` — rules against AI slop in technical writing, write and review modes
 - package `open-question` — format of the `## Open Questions & Gaps` section
-- package `relevant-oq` — sorts a doubt into `ask`, `decide` or nothing before it is written
+- package `relevant-oq` — sorts a doubt into `RLOQ`, `decide` or nothing before it is written
 - package `schematic` — ASCII schematics in markdown, 80 columns, patterns in `references/patterns.md`
 - module `go` (`go/`, [go.archi.md](go/go.archi.md)) — Go sources of the executable `rb-compound`, its build tooling and its binaries in `go/bin/`; subcommands `version`, `frontmatter`, `hook` and `bulker`
 

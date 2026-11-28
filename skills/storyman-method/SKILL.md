@@ -242,9 +242,9 @@ A domain rule is an AC like any other expectation: no identifier of its own is a
 
 ## Open Questions
 
-Before writing the section, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `ask`, `decide` or `nothing`, and only `ask` and `decide` become an entry.
+Before writing the section, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry.
 
-Imposed format: the `rb-compound:open-question` skill, the single source of the format and discipline. The `Resolution:` of an `ask` entry is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (storyman)`, the only one you write, with `- Rloq: false` (line format: skill `rb-compound:open-question`). Write as if you were proposing to the PO to decide; short answers: the resource asked for, nothing more.
+Imposed format: the `rb-compound:open-question` skill, the single source of the format and discipline. The `Resolution:` of an RLOQ is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (storyman)`, the only one you write, with `- Rloq: false` (line format: skill `rb-compound:open-question`). Write as if you were proposing to the PO to decide; short answers: the resource asked for, nothing more.
 
 Systematic update: on each pass over an existing story, first handle the entries whose `Resolution:` is filled — the decision is stated in the body of the story, then the entry is deleted. Entries with an empty Resolution stay: they block nothing.
 

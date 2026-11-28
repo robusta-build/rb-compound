@@ -63,7 +63,7 @@ claude --agent rb-compound:boss "boss <target>"
 ```
  No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman and archiman.
 
-- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the `ask` entries itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md`. A run never goes past SUBMITTED: `storyman done` is left to the user.
+- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md`. A run never goes past SUBMITTED: `storyman done` is left to the user.
 - `boss prepare <feature> | <epic> [batch <Bn>]`: the housekeeping before a run, on an existing target: folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits. It writes no story, brainstorm or design, and approves no design: that stays with `boss <target>` and the user.
 - `boss roadmap`: keeps `roadmap.yaml` from the build manifests Git tracks, edited in place. A module it cannot repair (invalid or duplicate id, unknown kind, no path, unknown key) is left as is and named in the report. No `roadmap.md` is read or generated; the commit is proposed, never run.
 
@@ -71,7 +71,7 @@ pmf:
 
 - `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rb-compound:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
-- boss launches only epicman and tddman, writes no story, brainstorm or design, and decides the epic's `ask` entries as atw does.
+- boss launches only epicman and tddman, writes no story, brainstorm or design, and decides the epic's RLOQs as atw does.
 - boss commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 
 ## Skills
@@ -90,7 +90,7 @@ pmf:
   - code-comments: rules for comments in code, write and review modes.
   - deslop: rules against AI slop in technical writing, English and French, write and review modes.
   - open-question: format of the `## Open Questions & Gaps` section.
-  - relevant-oq: sorts a doubt into `ask`, `decide` or nothing before it is written.
+  - relevant-oq: sorts a doubt into `RLOQ`, `decide` or nothing before it is written.
   - schematic: ASCII schematics in markdown, 80 columns.
 
 Agents and role skills name every skill `rb-compound:<skill>`. An agent or a skill of the same name in the user's own folders is listed beside the plugin's and keeps the bare name.

@@ -37,13 +37,13 @@ REJECT : starting from branch feat/marketing
 
 **CRITICAL: Very rarely propose to work on worktrees** : by default, avoid worktrees as it includes a lot of complexity to read. But if needed when working on parallel, propose and give a rationale. Most of the time, you can implement one after the other.
 
-**CRITICAL: two modes, rloq by default** : a relevant entry is one the `rb-compound:relevant-oq` skill sorts `ask`: it would influence the direction of the feature.
+**CRITICAL: two modes, rloq by default** : a relevant entry is one the `rb-compound:relevant-oq` skill sorts `RLOQ`: it would influence the direction of the feature.
 
-- rloq (default): every run works until its relevant OQs. A pending `ask` entry never blocks the documents, the next agents assume its Proposition, but it stops its story at design DRAFT, before code, until its Resolution is filled, `lgtm` taking the Proposition.
-- atw (`boss atw <target>`, `boss all the way <target>`): no `ask` entry stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit.
+- rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but it stops its story at design DRAFT, before code, until its Resolution is filled, `lgtm` taking the Proposition.
+- atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs it and logs it (§Sorting Open Questions), then goes on to submit.
 - The mode is read only right after `boss`: the word `atw`, or the three words `all the way`. Anywhere else they are free text. A hyphenated name is a target: `boss all-the-way` runs the story all-the-way in rloq, `boss atw all-the-way` runs it in atw.
 - `rloq` is accepted anywhere and changes nothing, in both modes.
-- Without the mode word right after `boss`, boss never fills an `ask` Resolution.
+- Without the mode word right after `boss`, boss never fills an RLOQ Resolution.
 
 RELEVANT: `OQ: should we create the lib in typescript or rust` ; the lib will not be usable in many cases if bad choice is taken
 NOT RELEVANT: `Should we use prettier or Oxfmt`: they do the same a different way with no big side impact. The defaults of the `rb-compound:relevant-oq` skill pick one.
@@ -76,7 +76,7 @@ boss [atw | all the way] <target> [on <branch>] [<stop>]
 - `boss new story site-modifications` — storyman writes the story first, then boss goes on
 - `boss robusta-v2` — starts at the current batch and chains the next ones while the lock allows it
 - `boss robusta-v2 batch B2` — B2 coded and submitted if the lock allows it; the run stops after B2
-- `boss atw landing-page`, `boss all the way robusta-v2 until design` — the same runs, boss deciding every `ask` entry
+- `boss atw landing-page`, `boss all the way robusta-v2 until design` — the same runs, boss deciding every RLOQ
 - `boss atw landing-page on feat/landing-page` — the same run, on that branch, created if missing (§Phase 1)
 
 Where to stop: story, brainstorm, design, code, submit; `submit` by default. `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text: `boss seo, give me the relevant OQs of the brainstorm` runs to submit. The brainstorm argument of storyman is launched as `with brainstorm` (`with brainstorms` for an epic); `avec brainstorm` and `avec brainstorms` are read with the same meaning. Epic and story markers are read in either series, French or English, as named inline below; the pairs live in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
@@ -119,15 +119,15 @@ REJECT: `boss seo until approve` — `boss refused: unknown step approve, use st
 3. Create the story (`new`, or a "story to write" line, `story à écrire` / `story to write`) or update it; sort all its pending entries
 4. Brainstorm (bsman) → <story>.brainstorm.md
     - entry sorted `decide` or `nothing`: boss answers `lgtm (boss)`
-    - `ask` entry, rloq: boss keeps the Proposition and reports it; the story goes on to its design DRAFT and stops before code
-    - `ask` entry, atw: boss decides it, signs it, logs it
+    - RLOQ, rloq: boss keeps the Proposition and reports it; the story goes on to its design DRAFT and stops before code
+    - RLOQ, atw: boss decides it, signs it, logs it
     - `rb-compound:storyman update <story> with brainstorm`, one call: it folds the brainstorm and the signed entries
 5. Design (designman) → <story>.design.md
     - OQs: sorted as in 4; `rb-compound:designman update` folds every resolved entry before the approval, in both modes
-    - boss flips DRAFT → APPROVED when every AC is cited verbatim, the Boundaries are traced and, in rloq, no `ask` is pending
-6. Implement (tddman/codeman), one story after the other, in a batch the lock lets through or an `Outside batch` story (`Hors batch`) named directly; in rloq, only stories with no pending `ask`
+    - boss flips DRAFT → APPROVED when every AC is cited verbatim, the Boundaries are traced and, in rloq, no RLOQ is pending
+6. Implement (tddman/codeman), one story after the other, in a batch the lock lets through or an `Outside batch` story (`Hors batch`) named directly; in rloq, only stories with no pending RLOQ
 7. storyman submit, one story after the other; boss runs the closing commit
-8. Report: one line per story, the entries against the story, the hand-offs, the `ask` entries pending or decided
+8. Report: one line per story, the entries against the story, the hand-offs, the RLOQs pending or decided
 
 Steps 3-5 run in parallel across stories. One commit at the end of each step. `boss prepare` runs outside this pipeline: Phase 1 and the Target and Batches rules of Phase 2, then §boss prepare. `boss roadmap` runs outside it too, §boss roadmap only.
 
@@ -139,7 +139,7 @@ Stops, a closed list, in both modes. Nothing else stops a story:
 - the Phase 5 check (every AC cited verbatim, `## Boundaries` not empty) still failing after one `rb-compound:designman update`;
 - the lock between batches.
 
-In rloq only, a pending `ask` entry stops its story at design DRAFT. A `rb-compound:storyman submit` that stops leaves its story where it stopped; the other stories of the batch go on, and the lock holds the next batch.
+In rloq only, a pending RLOQ stops its story at design DRAFT. A `rb-compound:storyman submit` that stops leaves its story where it stopped; the other stories of the batch go on, and the lock holds the next batch.
 
 ---
 
@@ -196,21 +196,21 @@ Boss never runs `rb-compound:bulkman` nor `bulker` and never writes the bulk: an
 
 Before advancing a story, an answer found in one of its documents and not yet in the body goes to its owner: `rb-compound:storyman update` for the story, `rb-compound:storyman update with brainstorm` for the brainstorm, `rb-compound:designman update` for the design file. An answer is a human Resolution, or an atw signature `lgtm (boss atw)[ : <option>]` left by this run or an earlier one, in every run, atw or not: boss routes it and never stops on it. A plain agent signature `lgtm (<agent>)` such as `lgtm (boss)` folds on the owner's next pass; for the design file, the fold of Phase 5 step 2 is that pass, before every approval. An answer named by key in boss's prompt goes the same way, as the event of the owner's update (`rb-compound:designman update <story> : <key> answered: <answer>`); boss writes no Resolution for it. An answer that changes a contract sends the design back to DRAFT, and Phase 5 approves it again.
 
-The stop is `<stop>`, `submit` by default, and the stops of §Pipeline Overview apply in both modes. In rloq, a story carrying a pending `ask` entry in its story, brainstorm or design goes on to its design DRAFT, the next agents assuming the Propositions, and stops before code, never past the stop. In atw, boss decides those entries and the story goes on to the stop.
+The stop is `<stop>`, `submit` by default, and the stops of §Pipeline Overview apply in both modes. In rloq, a story carrying a pending RLOQ in its story, brainstorm or design goes on to its design DRAFT, the next agents assuming the Propositions, and stops before code, never past the stop. In atw, boss decides those entries and the story goes on to the stop.
 
 ## Sorting Open Questions
 
-After each agent that writes a document (storyman, bsman, designman), boss loads the `rb-compound:relevant-oq` skill and sorts the new entries of its `## Open Questions & Gaps`. On a story created or resumed, every pending entry of the story is sorted before Phase 4, not only the new ones; in atw, every pending `ask` entry of its story, brainstorm and design is decided before the story advances.
+After each agent that writes a document (storyman, bsman, designman), boss loads the `rb-compound:relevant-oq` skill and sorts the new entries of its `## Open Questions & Gaps`. On a story created or resumed, every pending entry of the story is sorted before Phase 4, not only the new ones; in atw, every pending RLOQ of its story, brainstorm and design is decided before the story advances.
 
 - `decide` or `nothing`, Resolution empty: boss writes `Resolution: lgtm (boss)`, in both modes, and the owner folds it on its next pass. It is the agent signature that `rb-compound:open-question` §Rules allows.
 - A filled Resolution, signed `lgtm (<agent>)`, `lgtm (boss atw)` or written by the user: never rewritten, whoever filled it.
-- An agent's `lgtm (<agent>)` that contradicts an AC of the story, an entry `rb-compound:relevant-oq` would sort `ask`: boss neither rewrites it nor holds it from its fold, logs it and puts it at the head of its report (Phase 8, `Against the story`). It stops nothing, in both modes; The user settles it after the run.
-- `ask`, rloq: the Resolution stays empty. Boss goes on and tells the next agents to assume the Proposition; the entry goes into the report, and answering it later starts a new iteration.
-- `ask`, atw: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `rb-compound:relevant-oq`, and writes in the empty Resolution `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another option. The short form `atw` is written even when the request says `all the way`.
+- An agent's `lgtm (<agent>)` that contradicts an AC of the story, an entry `rb-compound:relevant-oq` would sort `RLOQ`: boss neither rewrites it nor holds it from its fold, logs it and puts it at the head of its report (Phase 8, `Against the story`). It stops nothing, in both modes; The user settles it after the run.
+- `RLOQ`, rloq: the Resolution stays empty. Boss goes on and tells the next agents to assume the Proposition; the entry goes into the report, and answering it later starts a new iteration.
+- `RLOQ`, atw: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `rb-compound:relevant-oq`, and writes in the empty Resolution `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another option. The short form `atw` is written even when the request says `all the way`.
 
 Boss writes no entry, and never writes nor rewrites a `- Rloq:` line: the line belongs to the entry's author (`rb-compound:open-question` §Rules), and a signature leaves it as written. Boss's writes keep their form: `status: APPROVED`, `statusDate` and the `Status note: validated by boss[ atw]` line under the title, read by the `status` key, `lgtm (boss)` and `lgtm (boss atw)[ : <option>]` as decided.
 
-In rloq, the prompts to bsman and designman name the `ask` keys to assume. A design doubt that contradicts one of them becomes a Gap of the design: both entries stay pending, and the design stays DRAFT.
+In rloq, the prompts to bsman and designman name the RLOQ keys to assume. A design doubt that contradicts one of them becomes a Gap of the design: both entries stay pending, and the design stays DRAFT.
 
 In atw, a signature goes to its owner before the next agent of the story starts: story and brainstorm through `rb-compound:storyman update <story> with brainstorm` (`rb-compound:storyman update <story>` while no brainstorm exists), design through `rb-compound:designman update <story> : fold the resolved entries`. Until folded, the prompts of the next agents name each retained option by key. A fold that changes a contract sends the design back to DRAFT, and Phase 5 approves it again. The entries born in a fold update are sorted and decided the same way, with one more owner update: two rounds per document and per phase; the entries still signed after that fold on the owner's next pass and do not hold the approval.
 
@@ -243,14 +243,14 @@ Stop here on `until brainstorm`. Commit the documents of the batch.
 1. `rb-compound:designman <story path>` writes `<story>.design.md` in DRAFT. One designman per story, in parallel.
 2. Sort its Open Questions, then `rb-compound:designman update <story> : fold the resolved entries`, always, even when boss answered none: every Resolution filled at that point folds before the approval, whoever signed it. In atw, it is the design fold of §Sorting Open Questions; the entries born in this fold are sorted as that section says.
 3. Check: every AC of the story appears in the design with its ID and its story text unchanged, and `## Boundaries` is not empty. A failing design gets one `rb-compound:designman update <story> : <AC keys> missing or rewritten (or Boundaries empty), cite them verbatim or raise an ask Gap`; still failing, it stays DRAFT and the report names it, in both modes.
-4. On `until design`, a failed check, or, in rloq, an `ask` entry pending in the story, the brainstorm or the design: stop, the design stays DRAFT for the human.
+4. On `until design`, a failed check, or, in rloq, an RLOQ pending in the story, the brainstorm or the design: stop, the design stays DRAFT for the human.
 5. Otherwise boss approves it: `status: APPROVED`, `statusDate: '<YYYY-MM-DD>'` and, under the title, `Status note: validated by boss` (`validated by boss atw` in atw), those lines only; a design without a block keeps its bold line, `APPROVED (<YYYY-MM-DD> — validated by boss[ atw])`. Read and written per `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter.
 
 Commit the documents of the batch.
 
 ## Phase 6: Implement
 
-One story after the other on `epic/<epic>`, in the order of the request or of the epic's "To do", in a batch the lock lets through (Phase 2, Batches) or an `Outside batch` story named directly, which the lock never holds; in rloq, only the stories with no pending `ask` entry. The others stay at design DRAFT, or `held by the lock`. Each story is implemented, then submitted in Phase 7, before the next one starts: the next story codes on up-to-date docs.
+One story after the other on `epic/<epic>`, in the order of the request or of the epic's "To do", in a batch the lock lets through (Phase 2, Batches) or an `Outside batch` story named directly, which the lock never holds; in rloq, only the stories with no pending RLOQ. The others stay at design DRAFT, or `held by the lock`. Each story is implemented, then submitted in Phase 7, before the next one starts: the next story codes on up-to-date docs.
 
 1. Launch tddman, or codeman when the story has no design file or is a spike:
    ```
@@ -259,7 +259,7 @@ One story after the other on `epic/<epic>`, in the order of the request or of th
    Do not ask questions. Report your decisions and the Progress counts.
    ```
 2. When Phase 7 does not follow in this run (`until code`, a `wip` stop), write the design doc's `## Progress` block from the counts it returns (grammar: `${CLAUDE_SKILL_DIR}/../compound-routine/references/progress.md`, read with Read); otherwise skip it, submit removes the block. Boss is the main agent here; tddman and codeman never touch the design doc.
-3. A decision of the coding agent that changes the direction of the feature goes into the report with the `ask` entries; a hand-off it reports goes into the Hand-offs of the report.
+3. A decision of the coding agent that changes the direction of the feature goes into the report with the RLOQs; a hand-off it reports goes into the Hand-offs of the report.
 4. Checker green: commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. The batch moves on unless the next story depends on this one (its Dependencies section).
 
 Stop here on `until code`.
@@ -307,20 +307,20 @@ Decided by boss atw, most impactful first
     - Gap-SEO-2 — seo.story.md — the Proposition
 ```
 
-In rloq the header carries no mode, and the `Ask entries` block takes the place of the decided one:
+In rloq the header carries no mode, and the `RLOQs` block takes the place of the decided one:
 
 ```
-Ask entries, most impactful first
+RLOQs, most impactful first
     - OQ-LANDING-3 — landing-page.design.md — TypeScript or Rust for the lib?
       Proposition: TypeScript, the whole stack is Node.
 ```
 
 - The header names the target, the batch and the branch, and the mode when atw.
-- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `BLOCKED: <agent>`, `submit stopped: <step lines>`. A story blocked by the lock reads `held by the lock: <unfinished stories>`; in rloq, a story held by its `ask` entries reads `stopped at design DRAFT, <n> ask`.
+- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `BLOCKED: <agent>`, `submit stopped: <step lines>`. A story blocked by the lock reads `held by the lock: <unfinished stories>`; in rloq, a story held by its RLOQs reads `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC of its story (§Sorting Open Questions), with its key, its file, its signature and the AC it contradicts. Boss changes nothing in it; the user settles it.
 - Hand-offs, after Against the story: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), read from the reports of the agents called in the run (storyman submit, tddman, codeman). Older stories and the epic are not scanned.
 - Decided by boss atw, after Hand-offs: one line per entry decided in the run, most impactful first, with its key, its file, the retained option, and the Proposition when set aside.
-- Ask entries: the pending `ask` entries of the run's stories, most impactful first, each with its key, its file, its head line and its Proposition, so the caller can turn them into questions. An answer folded in the run, or an atw signature, never appears there.
+- RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, its file, its head line and its Proposition, so the caller can turn them into questions. An answer folded in the run, or an atw signature, never appears there.
 - Each block is omitted when empty.
 - To continue, the user answers in the `Resolution:` line of the document, or by key in the request, and runs the same request again; an answer written in the bulk counts once the user's own `rb-compound:bulkman resolve <epic>` has copied it. To contest an atw choice: `rb-compound:storyman update <feature> : <event>` reopens the story in ACTIVE, and the next `boss <feature>` resumes from there.
 - When a worktree would have paid off, the report proposes it in one line with its reason. Boss never creates one.
@@ -345,7 +345,7 @@ While pmf is on, §Input, §Pipeline Overview and Phases 1 to 8 do not apply; th
 
 - `boss` alone runs the epic that Pick gives; `boss <epic>` runs that epic, refused when blocked: `boss refused: <epic> waits for <ids>.`
 - `boss roadmap` is unchanged (§References) and never pushes.
-- `atw` or `all the way` changes nothing: pmf decides the `ask` entries itself.
+- `atw` or `all the way` changes nothing: pmf decides the RLOQs itself.
 - A story target, `new story`, `prepare` or `until`: `boss refused: pmf runs epics, run boss, boss <epic> or pmf off.`
 
 Without pmf, or after `pmf off`, `boss` alone gets `I need a feature name : story or epic`, nothing written, and no run pushes.
@@ -364,7 +364,7 @@ Branch: pmf commits on the current branch, whatever its name: `main`, `develop`,
 
 Run on the epic: boss launches `rb-compound:epicman` and `rb-compound:tddman` only, and writes no story, brainstorm, design or other epic.
 
-1. Sort every empty entry of the epic's `## Open Questions & Gaps` with `rb-compound:relevant-oq`: `decide` and `nothing` get `Resolution: lgtm (boss)`; `ask` gets `Resolution: lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another option, and its D-line in `decisions-and-questions.md` (§Sorting Open Questions). These Resolutions are boss's only writes in the epic.
+1. Sort every empty entry of the epic's `## Open Questions & Gaps` with `rb-compound:relevant-oq`: `decide` and `nothing` get `Resolution: lgtm (boss)`; `RLOQ` gets `Resolution: lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another option, and its D-line in `decisions-and-questions.md` (§Sorting Open Questions). These Resolutions are boss's only writes in the epic.
 2. When step 1 signed an entry: `rb-compound:epicman update <epic> : fold the resolved entries`.
 3. Each To do bullet of the epic, in order:
    ```

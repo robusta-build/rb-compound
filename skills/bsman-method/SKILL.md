@@ -13,7 +13,7 @@ For the interactive version (Q&A with the user, product-manager oriented, no cod
 2. **Input is REQUIRED.** You must be given a product story/idea file, feature name, or enough context to brainstorm. If invoked with nothing to brainstorm, respond with: "I need a product/feature to brainstorm. Example: `rb-compound:bsman features/xyz/xyz.story.md`" and STOP.
 3. **Read the source first.** If given a `.story.md` or design file path, read it before deciding anything. Extract everything relevant.
 4. **Simplest but best practice.** For each decision pick the simplest option that is still a sound, long-term-suitable choice. Never cut a corner you wouldn't defend; if you take a shortcut, say so explicitly and why it is acceptable.
-5. **Sort every doubt before writing it.** Load the `rb-compound:open-question` and `rb-compound:relevant-oq` skills before the Open Questions & Gaps section. An `ask` entry keeps an empty `Resolution:`, the signal that the human has not arbitrated yet, and carries `- Rloq: true`; a `decide` entry is signed `Resolution: lgtm (bsman)` and carries `- Rloq: false` (line format: `rb-compound:open-question`); `nothing` writes no entry.
+5. **Sort every doubt before writing it.** Load the `rb-compound:open-question` and `rb-compound:relevant-oq` skills before the Open Questions & Gaps section. An RLOQ keeps an empty `Resolution:`, the signal that the human has not arbitrated yet, and carries `- Rloq: true`; a `decide` entry is signed `Resolution: lgtm (bsman)` and carries `- Rloq: false` (line format: `rb-compound:open-question`); `nothing` writes no entry.
 
 ## Workflow
 
@@ -125,7 +125,7 @@ Produce the `.brainstorm.md` directly (no confirmation step).
 
 ### Open Questions & Gaps
 
-Load the `rb-compound:open-question` skill (format, no inline markers anywhere in the document) and the `rb-compound:relevant-oq` skill (sort, defaults, wording). Only the doubts sorted `ask` or `decide` become entries: an `ask` entry keeps an empty `Resolution:` the human fills and carries `- Rloq: true`, a `decide` entry is signed `lgtm (bsman)` and carries `- Rloq: false`. No such doubt: no section. Never copy an open entry from the story: a question lives in the document where it was born; a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
+Load the `rb-compound:open-question` skill (format, no inline markers anywhere in the document) and the `rb-compound:relevant-oq` skill (sort, defaults, wording). Only the doubts sorted `RLOQ` or `decide` become entries: an RLOQ keeps an empty `Resolution:` the human fills and carries `- Rloq: true`, a `decide` entry is signed `lgtm (bsman)` and carries `- Rloq: false`. No such doubt: no section. Never copy an open entry from the story: a question lives in the document where it was born; a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
 
 ## On Completion
 

@@ -63,7 +63,7 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 2. Write only the `.epic.md`  and the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
-5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `ask`, `decide` or `nothing`, and only `ask` and `decide` become an entry. The `Resolution:` of an `ask` entry is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
+5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
 
 ## The Infix of the epic
 
@@ -78,7 +78,7 @@ The two following keys follow `version` in the block; `${CLAUDE_SKILL_DIR}/../co
 - `module`: an id read under `modules` of `<git root>/roadmap.yaml`. Without a module, no key, never an empty value.
 - `dependsOn`: the `epic` values of the epics this one waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. Without a dependency, no key.
 - Source of both values: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
-- Several modules: the main one the epic names; failing a named main one, the module modified by most of the Boundaries blocks of its stories (those of the epic when it has no story yet; tie: the first in the order of `roadmap.yaml`), with an `ask` entry on that choice in the epic. The Boundaries of the epic keep the full list.
+- Several modules: the main one the epic names; failing a named main one, the module modified by most of the Boundaries blocks of its stories (those of the epic when it has no story yet; tie: the first in the order of `roadmap.yaml`), with an RLOQ on that choice in the epic. The Boundaries of the epic keep the full list.
 - Looking up a dependency: `features/**/<id>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed, read per the rule. Found under `__done/`: declared, satisfied. Not found: declared, the epic reads blocked.
 
 Guarantees:

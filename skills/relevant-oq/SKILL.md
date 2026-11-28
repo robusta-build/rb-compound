@@ -1,6 +1,6 @@
 ---
 name: relevant-oq
-description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `ask` (an entry the human arbitrates, Resolution empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
+description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `RLOQ` (an entry the human arbitrates, Resolution empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
 ---
 
 # Sort a doubt before writing it
@@ -13,7 +13,7 @@ Scope: a doubt before it is written. A pending entry (empty Resolution) is neith
 
 1. Split a doubt that carries two decisions; sort each part on its own.
 2. `nothing` if the doubt is verifiable, dependent, or an agent action.
-3. `ask` if one of the four criteria holds.
+3. `RLOQ` if one of the four criteria holds.
 4. `decide` otherwise.
 
 The same doubt gets the same outcome whichever agent sorts it.
@@ -25,9 +25,9 @@ The same doubt gets the same outcome whichever agent sorts it.
 - Dependent: the doubt follows from an entry still open. The body follows the root entry's Proposition and cites its key; no entry, no "blocked on" line.
 - Agent action: fold a story, complete a documentation plan, run a `storyman update`, measure after delivery. The agent names it in its report (a brainstorm's Next Steps).
 
-A contradiction found while verifying (the code or a document against the story) is not a verified answer: it is `ask`, as a Gap, never settled in favour of the code.
+A contradiction found while verifying (the code or a document against the story) is not a verified answer: it is `RLOQ`, as a Gap, never settled in favour of the code.
 
-## `ask`: the human arbitrates
+## `RLOQ`: the human arbitrates
 
 One criterion is enough:
 
@@ -64,11 +64,11 @@ Writes one OQ:
 
 The writer never folds it in the same run: the next update of the document folds it like a human answer. A signed entry never enters the epic bulk. The human contests it by replacing the Resolution before that update, or after the fold with `storyman update <feature> : <event>`.
 
-To arbitrate stays the human's act: an agent decides, and arbitrates an `ask` entry only under a mode the human named in the request, signed `lgtm (<agent> <mode>)[ : <option>]` (`open-question` §Rules). In a French document, « trancher » is the human's verb, and the outcomes stay `ask`, `decide` and `nothing`, in backticks.
+To arbitrate stays the human's act: an agent decides, and arbitrates an RLOQ only under a mode the human named in the request, signed `lgtm (<agent> <mode>)[ : <option>]` (`open-question` §Rules). In a French document, « trancher » is the human's verb, and the outcomes stay `RLOQ`, `decide` and `nothing`, in backticks.
 
 ## Defaults
 
-They build the Proposition of a `decide` entry and of an `ask` entry alike.
+They build the Proposition of a `decide` entry and of an RLOQ alike.
 
 - Tool: the one already in place, as long as its maintainers keep it alive; otherwise the most modern standard the industry accepts.
 - The lightest option, without added rigour: no branch protection, proof or snapshot.
@@ -81,7 +81,7 @@ Sources:
 
 ## Writing an entry
 
-For `ask` and `decide` alike, the head line:
+For `RLOQ` and `decide` alike, the head line:
 
 - ends with the question the human decides, and a `?`;
 - fits in about 150 characters and carries one decision;
@@ -94,10 +94,10 @@ Final test: the entry reads in the bulk without its source.
 
 ## Examples
 
-- Rust or TypeScript for a library, which decides who can consume it: `ask`.
+- Rust or TypeScript for a library, which decides who can consume it: `RLOQ`.
 - Prettier or oxfmt, Prettier configured in the repo: `decide`, Prettier.
 - Terraform installed on every machine, OpenTofu more modern: `decide`, Terraform, unless its maintainers abandon it.
-- After how many days data goes stale: `ask`, a business tolerance.
-- The story disagrees with the code it describes: `ask`, as a Gap.
+- After how many days data goes stale: `RLOQ`, a business tolerance.
+- The story disagrees with the code it describes: `RLOQ`, as a Gap.
 - An answer the human gave earlier in the session: `nothing`, asserted.
-- A design doubt that contradicts a Proposition assumed upstream: `ask`, as a Gap of the design; both entries stay pending.
+- A design doubt that contradicts a Proposition assumed upstream: `RLOQ`, as a Gap of the design; both entries stay pending.
