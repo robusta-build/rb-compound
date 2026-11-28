@@ -35,7 +35,9 @@ Called by `rb-compound:storyman submit` (step 4) or by the user, **after human v
 5. Sweep the Open Questions & Gaps of the `.epic.md`: any entry whose `Resolution:` is filled migrates to a dated structuring decision, then disappears. Entries with an empty Resolution stay — they block nothing.
 6. Set `lastUpdate`. Write or update the `module` and `dependsOn` keys when the Structuring decisions name the module or the dependencies and the header does not carry them, or when the event changes them (§Module and dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
 
-If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated. Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rb-compound:storyman submit` matches it word for word).
+Reintegration event, `rb-compound:epicman update <epic> : reintegration <story>: <key>, <key>` (called by the Boss, Phase 4 step 3): per key, one dated structuring decision ending `Réf : <key>` / `Ref: <key>`; update the `## Boundaries` sketch when the epic draws the boundary the answer moved. Nothing moves between To do and Done; write `lastUpdate`, nothing else.
+
+If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated (a reintegration event carries a decision, not an implementation, and is never refused). Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rb-compound:storyman submit` matches it word for word).
 
 ### Mode 3 — `rb-compound:epicman done <epic>`
 

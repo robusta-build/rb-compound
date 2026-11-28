@@ -34,7 +34,7 @@ Run without asking, before the next agent of the story:
 - `rb-compound:storyman update <story> with brainstorm`, or without `with brainstorm` while no brainstorm exists.
 - `rb-compound:designman update <story> : fold the resolved entries`, and the Phase 5 fold before approval.
 - One `D<n>` line per decision.
-- The reintegration step, as the reintegration-steps story defines it.
+- The reintegration step: `SKILL.md` Phase 4 step 3, and the gate of Phase 5.
 
 ## Forbidden questions
 

@@ -45,6 +45,9 @@ Create a story or evolve an existing one — the whole rest of this document des
 - A READY story goes back to `ACTIVE` at the first update.
 - On a SUBMITTED, LANDED or DONE story, an update that changes the scope or the contracts sets the Status back to `ACTIVE` and adds a dated line to Decisions (`réouverte : <pourquoi>` / `reopened: <why>`; the section is `## Décisions` / `## Decisions`); the contracts go back through designman.
 - `with brainstorm` (`avec brainstorm`, same meaning): read `<feature>.brainstorm.md`, bring the challenged AC and the retained edge cases into the story, and integrate its filled Resolutions. A brainstorm answer that is integrated leaves the brainstorm: you delete its entry from the brainstorm's Open Questions & Gaps section, nothing else in that file.
+- Reintegration step: an update `with brainstorm` (integration-only form included) on an existing brainstorm ends by writing `reintegration: '<today>'` in the story frontmatter, after `branch`, pending entries or not, even when nothing was folded; a rerun changes only the date. The key is written last, once the story is written; a failed run leaves it as it was. Never written without a brainstorm. A story with no frontmatter block is first migrated with `rb-compound frontmatter migrate <feature directory>`; a conflict (exit 3) ends the run BLOCKED, key not written. A status change never removes the key.
+- Folded answers are rewritten into the AC, context and Boundaries they touch, never pasted from the brainstorm; an answer contrary to an AC corrects that AC.
+- Final message of an update `with brainstorm`, one more line in every mode (after `Status:` and `Concerns:` in atw): `epicman update: none | <key>, <key>`. A key is listed when its folded answer changes a block of the story's `## Boundaries`, or contradicts a line of the epic's `## Décisions structurantes` / `## Structuring decisions`; any other answer is not listed.
 - Without `with brainstorm`, the brainstorm is not read for integration. A filled Resolution it carries is not integrated: the output names the entry and `rb-compound:storyman update <feature> with brainstorm`.
 - A significant widening → propose a new story rather than an obese one.
 
@@ -56,7 +59,7 @@ Form received from `update <epic>`: `rb-compound:storyman update <story path> �
 - A decision that comes from the epic ends with `Réf : <clé>` / `Ref: <key>`.
 - You fix the AC or the Boundary that the decision makes false, and you reword nothing else: the diff reads entry by entry.
 - READY becomes ACTIVE; no other Status change.
-- Output, one line: `integrated: <keys> | pending: <keys> | designman update: none | <feature> — <why>`. `rb-compound:designman update <feature>` when the design carries a filled Resolution, or when an integrated answer changes an AC or a Boundary of a story whose design is APPROVED. The design is never written.
+- Output, one line: `integrated: <keys> | pending: <keys> | designman update: none | <feature> — <why> | epicman update: none | <keys>`. `rb-compound:designman update <feature>` when the design carries a filled Resolution, or when an integrated answer changes an AC or a Boundary of a story whose design is APPROVED. The design is never written.
 
 ### update <epic> — `rb-compound:storyman update <epic> [Bn] [with brainstorms]`
 
@@ -74,7 +77,7 @@ Not launched, and named in the output: a SUBMITTED, LANDED or DONE story, and a 
 
 The bulk is read for one use only: an answer filled in `<epic>.bulk.md` and empty in its source → "run `rb-compound:bulkman resolve <epic>` first", no update launched for it. The bulk is never an integration input. No candidate story → "nothing to integrate".
 
-Launch: one Agent `rb-compound:storyman` per candidate story, in parallel, under the contract of §Integration only (`with brainstorm` when `with brainstorms` is given, `epic entries:` with the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`). A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman.
+Launch: one Agent `rb-compound:storyman` per candidate story, in parallel, under the contract of §Integration only (`with brainstorm` when `with brainstorms` is given, `epic entries:` with the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`). A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman; it relays each story's `epicman update:` field in its report.
 
 Without the Agent tool (a subagent does not receive it): nothing is written, the output returns the list of `rb-compound:storyman update <story path> — integration only …` for the calling agent to launch.
 

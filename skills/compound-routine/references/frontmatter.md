@@ -31,7 +31,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 ## Presence per kind
 
 - `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `module`, `dependsOn`.
-- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`. A status without its date is valid.
+- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `reintegration` with any status. A status without its date is valid.
 - `.design`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
 - `.brainstorm`: required `lastUpdate`, `infix`; optional `feature`.
 - `.fix`: required `lastUpdate`, `owner`, `infix`, `status`, `grain`.
@@ -39,10 +39,10 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Writing
 
-- The writer knows the 14 keys whatever the kind of the document.
-- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `version`, `module`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
-- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
-- A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
+- The writer knows the 15 keys whatever the kind of the document.
+- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `module`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
+- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch`, `reintegration` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
+- A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `reintegration` stays.
 - An unknown key read without repair is kept byte for byte.
 - The block takes the line ending of the file's first line (CRLF or LF). A BOM is kept.
 

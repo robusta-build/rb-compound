@@ -5,6 +5,9 @@
 //
 // Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-01, R-FRONTMIGRATE-02, R-FRONTMIGRATE-03, R-FRONTMIGRATE-04, R-FRONTMIGRATE-05, R-FRONTMIGRATE-21, R-FRONTMIGRATE-22, R-FRONTMIGRATE-23, R-FRONTMIGRATE-24, R-FRONTMIGRATE-25, R-FRONTMIGRATE-26, R-FRONTMIGRATE-27, R-FRONTMIGRATE-41, R-FRONTMIGRATE-42
+//
+// Design: features/harness/reintegration-steps/reintegration-steps.design.md
+// Requirements: R-REINTEGRATION-21, R-REINTEGRATION-22, R-REINTEGRATION-23, R-REINTEGRATION-24
 package frontmatter
 
 import (
@@ -72,9 +75,9 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "version", "module", "dependsOn", "owner", "grain", "sources"}
+var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "module", "dependsOn", "owner", "grain", "sources"}
 
-// Keys returns the 14 known keys in writing order.
+// Keys returns the 15 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }
 
 func isKnown(key string) bool {

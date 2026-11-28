@@ -184,13 +184,14 @@ Batches, read in `<epic>.epic.md`, never written; boss never chooses nor changes
 - the lock: `Bn` is coded only when every story of the batches above it is submitted; otherwise it is held by the lock: its documents are written, its code is not, even when named by `batch <Bn>`. A pending hand-off never blocks;
 - `boss <epic>` starts at the current batch; once every story of `Bn` is submitted, `Bn+1` runs like `Bn`. The run ends when the lock holds the next batch (documents written, no code), when To do has no batch left, or after `Bn` with `batch <Bn>`.
 
-Where each story stands, first match wins. Boss reads the statuses only and compares no date:
+Where each story stands, first match wins. Boss reads the statuses and compares one pair of dates, the reintegration gate (Phase 5):
 
 - story SUBMITTED, LANDED or DONE → nothing to do, reported as such; a READY story reads as ACTIVE
 - design file APPROVED, with or without a `## Progress` block → Phase 6
 - design file DRAFT → Phase 5, from step 2: fold, then approval
 - story ACTIVE with its design IMPLEMENTED, a story reopened by `rb-compound:storyman update` → `rb-compound:designman update <story> : story reopened: <reason of its Decisions line>`, the line being `réouverte : <pourquoi>` / `reopened: <why>`, then Phase 5
-- brainstorm present → Phase 4, storyman update step
+- brainstorm present and the gate not done → Phase 4 step 3, storyman update step
+- brainstorm present → Phase 5
 - story present → Phase 4
 - no story → Phase 3
 
@@ -236,10 +237,13 @@ In a design doc boss writes only its status keys and its `Status note:` line, it
 3. `rb-compound:storyman update <story path> with brainstorm`. Without `with brainstorm` storyman ignores the brainstorm. The challenged AC, the edge cases and, in atw, the decided entries enter the story in this one call: no separate fold update.
 4. Sort the story's new Open Questions.
 
+Step 3 runs with no question to the human, in normal, rloq and atw runs. It ends by writing `reintegration: '<today>'` in the story. When storyman's `epicman update:` line names keys, boss runs `rb-compound:epicman update <epic> : reintegration <story>: <key>, <key>` before step 4 and before Phase 5; a story outside any epic launches no epicman, and `none` launches none.
+
 Stop here on `until brainstorm`. Commit the documents of the batch.
 
 ## Phase 5: Design
 
+0. The reintegration gate, before step 1 and before any `designman update`. It is done without a brainstorm, or when the story's `reintegration` is on or after the brainstorm's `lastUpdate` (key, else the `**Date :**` marker), compared as text; a brainstorm with no readable date needs only the key's presence. Not done: back to Phase 4 step 3, one more storyman call; still not done, the story is treated as an agent BLOCKED (rloq stop; atw motive 7 under the relaunch rule of D10).
 1. `rb-compound:designman <story path>` writes `<story>.design.md` in DRAFT. One designman per story, in parallel.
 2. Sort its Open Questions, then `rb-compound:designman update <story> : fold the resolved entries`, always, even when boss answered none: every Resolution filled at that point folds before the approval, whoever signed it. In atw, it is the design fold of `references/atw.md` §Decision protocol; the entries born in this fold are sorted as that section says.
 3. Check: every AC of the story appears in the design with its ID and its story text unchanged, and `## Boundaries` is not empty. A failing design gets one `rb-compound:designman update <story> : <AC keys> missing or rewritten (or Boundaries empty), cite them verbatim or raise an ask Gap`; still failing, it stays DRAFT and the report names it, in both modes.
