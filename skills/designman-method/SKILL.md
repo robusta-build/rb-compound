@@ -31,7 +31,7 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 
 Load with the Skill tool:
 
-- **`rb-compound:open-question`** — the single format of doubts; the `Resolution:` of an RLOQ is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (designman)`, with `- Rloq: false`. No inline marker (`*(to validate)*`, `*(defined autonomously)*`) anywhere. Never a copy of an open entry of the story or the brainstorm: a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
+- **`rb-compound:open-question`** — the single format of doubts; the `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (designman)`, with `- Rloq: false`. No inline marker (`*(to validate)*`, `*(defined autonomously)*`) anywhere. Never a copy of an open entry of the story or the brainstorm: a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
 - **`rb-compound:relevant-oq`** — always, before writing Open Questions & Gaps: sorts each doubt into `RLOQ`, `decide` or `nothing`, sets the defaults of a Proposition and the wording of the head line.
 - **`rb-compound:boundaries`** — always: notation of the `## Boundaries` section (types, interfaces, client code). The design doc takes up the blocks of the story at full zoom and adds errors and invariants to them.
 - Read with Read `${CLAUDE_SKILL_DIR}/references/bulk.md`, only if an `<epic>.bulk.md` exists for the epic: contract of the bulk (never read to integrate, never written).

@@ -7,7 +7,7 @@ Read with Read on `boss atw` or `boss all the way`, right after the mode word, b
 - This file wins over `SKILL.md` where both differ.
 - The mode word rules are those of `SKILL.md`; `all-the-way` stays a target.
 - Never read on `boss prepare`, `boss roadmap` or an rloq run.
-- In pmf, only §Launching a sub-agent and §Sub-agent contract apply: pmf implies ATW for tddman.
+- In pmf, §Decision protocol, §Launching a sub-agent and §Sub-agent contract apply: pmf implies ATW for tddman.
 
 ## Stop list
 
@@ -16,9 +16,16 @@ Read with Read on `boss atw` or `boss all the way`, right after the mode word, b
 
 ## Decision protocol
 
-- An RLOQ entry: the `RLOQ, atw` line of `SKILL.md` §Sorting Open Questions.
-- Each decision: the `D<n>` line of `references/decision-register.md`, written before the Resolution, with its three costs.
-- A `touches-outside` cost goes to §Stop list.
+- Scope: every pending RLOQ, Gap or OQ, of the story, brainstorm and design of each story the run advances. An epic RLOQ only when a story of the launched batch, not submitted, cites its key, or when its Proposition bears on a file or a boundary of those stories (their Boundaries, their Documentation updates). In pmf the run has no story: every pending RLOQ of the epic is in scope, the batch filter is atw only. An RLOQ of a document the run does not touch (a story outside the target, a submitted story) gets no answer.
+- When: story documents, after each agent that writes them, before the story advances (the sorting of `SKILL.md` §Sorting Open Questions). Epic entries, once per batch, before the first agent of its stories.
+- A filled Resolution is never rewritten (common rule, `SKILL.md`). A register line `atw <key> — <file>` already present means decided: boss fills an empty Resolution from it, writes no second line (`references/decision-register.md` §Rules).
+- Option: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `rb-compound:relevant-oq`. An option that contradicts an AC of the story is never retained: another option, or a stop on motive 4 when every option contradicts one.
+- Cost: rated per `references/decision-register.md`. `touches-outside`: boss looks for a motive of `references/stop-list.md`; none applies, the cost was over-rated, boss re-rates it and writes the line.
+- Write: the `D<n>` line first, then in the empty Resolution `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another. The short form `atw` holds for `all the way` and for pmf.
+- Stop: a motive applies. Resolution empty, no line, the run stops at once. Entries already signed keep their signature and their line; the others stay empty. Report: the `Stopped:` line names the entry's key; the `Not reached` block lists the other pending RLOQs of the documents the run touched, each with `motive <n>`. The signatures and register lines already written go into the docs commit of the stage reached, staged by explicit path (`SKILL.md` §Commits); in pmf, a `docs(<epic>)` commit of the epic and `decisions-and-questions.md`.
+- Epic entries left outside the scope stay empty, go to the report's `RLOQs` block, and are not a stop. A signed epic entry goes to the stories through `rb-compound:storyman-method` §update <epic> (integration only, `epic entries: <keys>`, each launch with `Mode: atw`), then `rb-compound:epicman update <epic> : fold the resolved entries`, before the first agent of the batch's stories.
+- Fold: a story-document signature goes to its owner before the next agent of the story (§Mandatory updates); until folded, the prompts of the next agents name each retained option by key. A fold that changes a contract sends the design back to DRAFT, and Phase 5 approves it again. Entries born in a fold are sorted and decided the same way, with one more owner update: two rounds per document and per phase; entries still signed after that fold on the owner's next pass and do not hold the approval.
+- pmf: the same protocol, on every pending RLOQ of the epic (`SKILL.md` §pmf step 1). A stop ends the pmf run before any tddman launch.
 
 ## Mandatory updates
 

@@ -1,6 +1,6 @@
 ---
 name: relevant-oq
-description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `RLOQ` (an entry the human arbitrates, Resolution empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
+description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `RLOQ` (an entry the human or, in atw, boss arbitrates; Resolution born empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
 ---
 
 # Sort a doubt before writing it
@@ -27,7 +27,7 @@ The same doubt gets the same outcome whichever agent sorts it.
 
 A contradiction found while verifying (the code or a document against the story) is not a verified answer: it is `RLOQ`, as a Gap, never settled in favour of the code.
 
-## `RLOQ`: the human arbitrates
+## `RLOQ`: the human or, in atw, boss arbitrates
 
 One criterion is enough:
 
@@ -64,7 +64,7 @@ Writes one OQ:
 
 The writer never folds it in the same run: the next update of the document folds it like a human answer. A signed entry never enters the epic bulk. The human contests it by replacing the Resolution before that update, or after the fold with `storyman update <feature> : <event>`.
 
-To arbitrate stays the human's act: an agent decides, and arbitrates an RLOQ only under a mode the human named in the request, signed `lgtm (<agent> <mode>)[ : <option>]` (`open-question` §Rules). In a French document, « trancher » is the human's verb, and the outcomes stay `RLOQ`, `decide` and `nothing`, in backticks.
+An RLOQ is arbitrated by the human or, in atw and pmf, by boss, signed per `open-question` §Rules; another agent decides, never arbitrates. In a French document, « trancher » is the human's verb, and the outcomes stay `RLOQ`, `decide` and `nothing`, in backticks.
 
 ## Defaults
 
@@ -83,12 +83,12 @@ Sources:
 
 For `RLOQ` and `decide` alike, the head line:
 
-- ends with the question the human decides, and a `?`;
+- ends with the question to arbitrate, and a `?`;
 - fits in about 150 characters and carries one decision;
 - names the options by their consequence;
 - uses UL or plain words only, in the document's language: no term coined in the document, no key other than the entry's own (a requirement, an acceptance criterion, another entry), no `file:line`.
 
-A Gap head line names what is missing or contradictory, then the decision expected. A Gap with no decision for the human is an agent action: `nothing`.
+A Gap head line names what is missing or contradictory, then the decision expected. A Gap with no decision to arbitrate is an agent action: `nothing`.
 
 Final test: the entry reads in the bulk without its source.
 

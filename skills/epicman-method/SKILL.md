@@ -63,7 +63,7 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 2. Write only the `.epic.md`  and the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
-5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
+5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
 
 ## The Infix of the epic
 

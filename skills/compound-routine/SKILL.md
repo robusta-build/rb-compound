@@ -93,7 +93,7 @@ Never implicit, each acts only when typed:
 
 Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
 
-Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, the human arbitrates), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement), `B-<INFIX>-n` (batch).
+Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement), `B-<INFIX>-n` (batch).
 
 The glossary's terms win over this skill.
 

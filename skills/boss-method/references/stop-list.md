@@ -1,6 +1,6 @@
 # Stop list
 
-Governs ATW only. rloq keeps the stops of `SKILL.md` §Pipeline Overview; pmf keeps its own flow, §pmf. Read before the first stop decision of an ATW run.
+Governs ATW, and the RLOQ stops of pmf (`references/atw.md` §Decision protocol). rloq keeps the stops of `SKILL.md` §Pipeline Overview; pmf keeps its own flow, §pmf. Read before the first stop decision of an ATW run.
 
 ## Motives
 
@@ -22,7 +22,7 @@ Governs ATW only. rloq keeps the stops of `SKILL.md` §Pipeline Overview; pmf ke
 
 ## Not a stop
 
-The Boss decides, then logs it as `SKILL.md` §Sorting Open Questions says.
+The Boss decides, then logs it as `references/atw.md` §Decision protocol says.
 
 - An RLOQ: decide and sign it.
 - A bug inside the epic's scope: fix it in the run.
