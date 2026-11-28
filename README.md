@@ -34,6 +34,8 @@ One step each:
 - Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `**Status:**` line to `APPROVED`.
 - Test-first: `rb-compound:tddman` implements the design; `LFG` starts it.
 
+The features live in `features/` of the checkout: `features/<epic>/<feature>/`, and `features/<epic>/__done/<feature>/` once delivered.
+
 ## Agents
 
 Thirteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `medium` except designman and boss, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
@@ -64,7 +66,7 @@ claude --agent rb-compound:boss "boss <target>"
  No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman and archiman.
 
 - `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the `ask` entries itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md`. A run never goes past SUBMITTED: `storyman done` is left to the user.
-- `boss prepare <feature> | <epic> [batch <Bn>]`: the housekeeping before a run, on an existing target: folds the answers, signs the entries that need no human, approves the designs that pass the check, applies the arbitrated fixes, commits. It writes no story, brainstorm or design.
+- `boss prepare <feature> | <epic> [batch <Bn>]`: the housekeeping before a run, on an existing target: folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits. It writes no story, brainstorm or design, and approves no design: that stays with `boss <target>` and the user.
 - `boss roadmap`: keeps `roadmap.yaml` from the build manifests Git tracks, edited in place. A module it cannot repair (invalid or duplicate id, unknown kind, no path, unknown key) is left as is and named in the report. No `roadmap.md` is read or generated; the commit is proposed, never run.
 
 pmf:
