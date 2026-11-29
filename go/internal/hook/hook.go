@@ -1,10 +1,13 @@
-// Package hook — the hook command: SessionStart context and reminder, and the ATW guards of Stop, SubagentStop and PreToolUse.
+// Package hook — the hook command: SessionStart context and reminder, the ATW guards of Stop, SubagentStop and PreToolUse, and the run report guards of SubagentStart, SubagentStop and PreToolUse.
 //
 // Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02, R-FRONTHOOK-21, R-FRONTHOOK-22, R-FRONTHOOK-23, R-FRONTHOOK-24, R-FRONTHOOK-41, R-FRONTHOOK-42, R-FRONTHOOK-43, R-FRONTHOOK-44, R-FRONTHOOK-45, R-FRONTHOOK-46, R-FRONTHOOK-61
 //
 // Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
 // Requirements: R-ATWSTOPHOOK-01, R-ATWSTOPHOOK-02, R-ATWSTOPHOOK-03, R-ATWSTOPHOOK-04, R-ATWSTOPHOOK-05, R-ATWSTOPHOOK-06, R-ATWSTOPHOOK-21, R-ATWSTOPHOOK-22, R-ATWSTOPHOOK-23, R-ATWSTOPHOOK-24, R-ATWSTOPHOOK-25, R-ATWSTOPHOOK-26, R-ATWSTOPHOOK-41, R-ATWSTOPHOOK-42, R-ATWSTOPHOOK-61, R-ATWSTOPHOOK-62, R-ATWSTOPHOOK-63, R-ATWSTOPHOOK-82, R-ATWSTOPHOOK-83
+//
+// Design: features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-01, R-RUNREPORT-02, R-RUNREPORT-03, R-RUNREPORT-04, R-RUNREPORT-05, R-RUNREPORT-06, R-RUNREPORT-41, R-RUNREPORT-44, R-RUNREPORT-61, R-RUNREPORT-62, R-RUNREPORT-63, R-RUNREPORT-64
 package hook
 
 import (
@@ -16,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
@@ -52,6 +56,8 @@ type Deps struct {
 	Executable func() (string, error)
 	Draw       Draw
 	Open       func(dir string) (harness.StateStore, error)
+	Reports    func(dir string) (harness.ReportStore, error)
+	Now        func() time.Time
 }
 
 // Run reads stdin once and dispatches on hook_event_name: the ATW guards, else the SessionStart hook.

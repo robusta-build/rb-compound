@@ -130,3 +130,7 @@ The story is not touched: the fix document is the record, and an open entry neve
 ## Report
 
 End with a short report: the owner you resolved and the path you wrote, the entries opened or enriched with their keys and priorities, the entries reopened and the resulting document Status, and the follow-ups to route — a `rb-compound:storyman update` when a contract moved, the repair to run when you stopped without writing.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

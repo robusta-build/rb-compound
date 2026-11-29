@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic and the run reports of the sub-agents.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -17,6 +17,9 @@
 //
 // Design: ./features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
 // Requirements: R-FIXMANBUDGETS-21, R-FIXMANBUDGETS-22, R-FIXMANBUDGETS-23, R-FIXMANBUDGETS-24, R-FIXMANBUDGETS-25, R-FIXMANBUDGETS-26, R-FIXMANBUDGETS-27, R-FIXMANBUDGETS-28, R-FIXMANBUDGETS-29, R-FIXMANBUDGETS-30, R-FIXMANBUDGETS-31
+//
+// Design: ./features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-21, R-RUNREPORT-22, R-RUNREPORT-23, R-RUNREPORT-24, R-RUNREPORT-42, R-RUNREPORT-43, R-RUNREPORT-44, R-RUNREPORT-45, R-RUNREPORT-46, R-RUNREPORT-65, R-RUNREPORT-81, R-RUNREPORT-82
 package harness
 
 import (

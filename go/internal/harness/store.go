@@ -104,7 +104,7 @@ func (s *store) apply(st State, change func(*State) error) error {
 }
 
 func (s *store) Launch(preset Preset, batch string, reset bool) (Launch, error) {
-	if err := s.excludeFromGit(); err != nil {
+	if err := excludeFromGit(s.root, excludeLine); err != nil {
 		return Launch{}, err
 	}
 	var result Launch
@@ -259,21 +259,22 @@ func syncDir(dir string) {
 	}
 }
 
-func (s *store) excludeFromGit() error {
-	out, err := runGit(s.root, "rev-parse", "--git-path", "info/exclude")
+// excludeFromGit adds line once to info/exclude of the common git directory of the worktree at root.
+func excludeFromGit(root, line string) error {
+	out, err := runGit(root, "rev-parse", "--git-path", "info/exclude")
 	if err != nil {
 		return fmt.Errorf("exclude file: %w", err)
 	}
 	path := filepath.FromSlash(out)
 	if !filepath.IsAbs(path) {
-		path = filepath.Join(s.root, path)
+		path = filepath.Join(root, path)
 	}
 	existing, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	for _, line := range strings.Split(string(existing), "\n") {
-		if strings.TrimSpace(line) == excludeLine {
+	for _, l := range strings.Split(string(existing), "\n") {
+		if strings.TrimSpace(l) == line {
 			return nil
 		}
 	}
@@ -284,7 +285,7 @@ func (s *store) excludeFromGit() error {
 	if err != nil {
 		return err
 	}
-	text := excludeLine + "\n"
+	text := line + "\n"
 	if len(existing) > 0 && !strings.HasSuffix(string(existing), "\n") {
 		text = "\n" + text
 	}

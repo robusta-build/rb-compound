@@ -129,3 +129,7 @@ Read `${CLAUDE_SKILL_DIR}/assets/design.template.md`: the mandatory and optional
 ## Final report
 
 After writing, report in a few lines: file path, status (DRAFT), number of APIs touched, count of the R-, story AC cited, edge cases listed, and the one-line list of the Open Questions & Gaps to arbitrate. Ask no questions.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

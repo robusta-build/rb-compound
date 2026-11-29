@@ -290,3 +290,7 @@ Write **a single file**: `<feature>.story.md`. Additional writes allowed, and on
 ### Template
 
 Read `${CLAUDE_SKILL_DIR}/assets/story.template.md`: the ACTIVE and SUBMITTED sections, mandatory and optional, in order. You do not copy it here. A LANDED story follows the SUBMITTED section. An update or a submit checks before writing that no mandatory section is missing. In a French project the English headers of the template are written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.
