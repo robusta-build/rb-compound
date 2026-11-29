@@ -85,6 +85,8 @@ type PermissionTemplate = { allow: string[]; deny: string[] }
 
 - change la section Hook du README du plugin — why: deux événements de plus dans `rb-compound hook`, la commande `harness check permissions` et le modèle de permissions à poser à la main
 - create le modèle de permissions dans `hooks/` et sa procédure de vérification (`harness check permissions`) — why: `autoMode` ne se livre pas dans un plugin, Nicolas le recopie
+- change `go/internal/harness/README.md` — why: la commande `check permissions`, le journal des refus, et sa ligne disant qu'aucun hook ne lit `presets`, que le garde rend fausse (D13)
+- change `go/internal/hook/hook.archi.md` — why: les deux événements ajoutés (`PreToolUse` sur `Bash|PowerShell`, `PermissionDenied`) et leur aiguillage (D22)
 - change le chemin ATW de `skills/boss-method/` pour citer le refus du garde — why: le Boss doit savoir qu'un refus n'appelle pas une variante de la commande (porté par `atw-instructions`)
 
 ## Dependencies
