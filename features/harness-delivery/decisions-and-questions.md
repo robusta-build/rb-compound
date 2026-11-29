@@ -1,0 +1,10 @@
+# Decisions and questions — harness-delivery
+
+Log written by boss. Line format: `skills/boss-method/references/decision-register.md` of this branch.
+
+## 2026-11-29 — boss atw harness-delivery (B9 to B12), on epic/harness
+
+- D1 — atw — harness-delivery.epic.md — decided: run on `epic/harness`, batch by batch from B9, the documents of `Bn+1` written once `Bn` is submitted; `features/bulker/` stays untracked and untouched; `harness-tuning` is not run. Why: the branch named by the request, already checked out; later designs read the delivered code. Cost-if-wrong: reversible-in-epic. Confidence: high.
+- D2 — atw — harness-delivery.epic.md — decided: merge-rollback leaves the epic: epicman removes it from the stories and To do and deletes its story directory; B12 keeps forge-auto-merge only. Why: the decision of `harness.epic.md` of 2026-11-28 (Gap-HARNESS-2, Nicolas) puts the rollback outside the Boss and says the story is to remove; keeping it as a story to rewrite was set aside. Cost-if-wrong: reversible-in-epic. Confidence: high.
+- D3 — atw — harness-delivery.epic.md — decided: the epic's Boundaries name the Go harness (`rb-compound harness …`, `go/internal/harness`) in place of the `check.mjs` / `tidy.mjs` sketch, and the reviewer's model is a tier of `compound.yaml` read, until it ships, from the agent's `model:` frontmatter. Why: D3 and D31 of `harness-mechanics` and the decision of `harness.epic.md` on OQ-HARNESS-8; designing four stories on Node commands that will not exist was set aside. Cost-if-wrong: reversible-in-epic. Confidence: high.
+- D4 — atw OQ-MERGEREVIEW-1 — merge-review.story.md — decided: another option, the verdict is a JSON file at the worktree root, never committed, next to `.harness-state.json` and `.harness-reports/`, carrying the sha of the last commit reviewed; a verdict on another sha is stale. Why: a verdict committed next to the epic adds a commit, so its sha is never the head it describes and every verdict would read stale; the Proposition (a file next to the epic) was set aside for that reason, the sha rule is kept. Cost-if-wrong: reversible-in-epic. Confidence: medium.
