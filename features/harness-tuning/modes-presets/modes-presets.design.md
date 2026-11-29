@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: modes-presets
 infix: MODESPRESETS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '6f8d973'
 sources: '[story](./modes-presets.story.md), [brainstorm](./modes-presets.brainstorm.md), [epic](../harness-tuning.epic.md), [decisions](../decisions-and-questions.md), [atw-state-file design](../../harness-mechanics/atw-state-file/atw-state-file.design.md)'
 ---
 # Design: ATW and PMF as two presets of the state file

@@ -47,9 +47,14 @@ type Counters struct { FixRounds map[string]int; HookRelaunches int } // FixRoun
 type Attempt struct { Bug string; Round int; Model, Changed, At string } // At: RFC 3339
 (State) Enforced() bool
 (State) Spent() []Counter // hookRelaunches only
+type LaunchRequest struct { Preset Preset; Batch, Epic string; Reset bool } // Epic: required with PMF, empty with ATW
+type Launch struct { Outcome LaunchOutcome; OldBatch string; Switched Preset; Rollback string; Dirty bool }
+type LaunchRefusalReason string // DetachedHead, NoCommit, TagExists
+type LaunchRefusal struct { Reason LaunchRefusalReason; Tag string } // error of Launch
+RollbackTag(epic string) string // "pmf/<epic>/avant"
 type StateStore interface {
     Read() (State, error)
-    Launch(preset Preset, batch string, reset bool) (Launch, error)
+    Launch(req LaunchRequest) (Launch, error) // a *FieldError or *LaunchRefusal leaves file, tags and exclude unchanged
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error
     Finish() error
@@ -192,7 +197,8 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 - `ReportStore` keeps one current run per agent id. `Begin` stores the start time in `.harness-reports/.runs/<agentID>.json`: a run not ended is kept, a run ended is archived as `<agentID>.<n>.json` and a new one starts. The report of the sub-agent is `.harness-reports/<agentID>.json`. `Check` validates the file the sub-agent wrote; `Complete` adds `Measured` (start, end, seconds); `Missing` replaces the file with a stub `{version, agent, missing, fault, measured}`. `Refuse` counts the refusals of the run against the `hookRelaunches` budget. An agent id that is empty, starts with a dot or holds `/`, `\` or `..` is refused.
 - `CheckReport` compares the net diff of HEAD against the merge-base (`develop`, else `main`) with the current run reports (the run records, archived reports ignored) and the `AC-<infix>-<n>` of the stories of the epic. The epic resolves as in `CheckBoundaries`. It reports a missing or invalid report, a reported file changed by no commit of the branch, a file of the diff in no report (the harness files and `go/bin/` exempt), a story without infix or AC, an AC cited by no test of the diff and no report, and the lines of `CheckBoundaries` when the epic carries a `Mode :` line. An empty net diff is the single failure `EmptyReview`. The failures are sorted by reason; it writes nothing.
 - `WriteVerdict` reads the two judgements `conformity` and `quality` as JSON, refuses an unknown field, a missing judgement, a result other than `pass` or `fail`, a `fail` without gap, a `pass` with a gap and a blank `what` or `evidence`. It stamps `Head` and `Written`, writes `.harness-verdict.json` atomically at the worktree root and excludes it from git. `CheckVerdict` reads it: `VerdictMissing` (absent, or out of shape with `Invalid` set), `VerdictStale` (`Head` is not the current HEAD), `VerdictFailed`, else `VerdictPassed`.
-- `Launch` resumes a state with `Delivery.Branch` emptied: a delivery is given per invocation, then set by `Deliver`.
+- `Launch` resumes a state with `Delivery.Branch` emptied: a delivery is given per invocation, then set by `Deliver`. A resume under another preset applies it (`Presets`, `Settings`, `Delivery.Tidy`) and reports the old one in `Launch.Switched`.
+- `Launch` of a PMF state sets the lightweight local tag `pmf/<epic>/avant` on HEAD and reports it in `Launch.Rollback`, with `Dirty` when tracked changes are uncommitted. An existing tag is kept on a resume or when the file already held PMF, else `TagExists`. A tag set by a call whose write fails is deleted. `LaunchRefusal` (`DetachedHead`, `NoCommit`, `TagExists`) and a `*FieldError` on `preset` or `epic` (unknown preset, epic missing with PMF or given with ATW, epic that makes no tag name) are raised before any write.
 - `CheckTree` compares the trees of two commits and writes nothing. `TidyRun` reads `State.Delivery.Tidy`, refuses a protected or dirty branch and any `squash!` or `amend!` commit, runs one non-interactive autosquash rebase of `base..HEAD` onto the base (`develop`, else `main`), and rolls HEAD back to `Tidy.Before` on a conflict, a tree that differs or a fixup left. `TidyPush` runs only when `Delivery.Tidy` is true, `Delivery.Branch` names the current branch and no fixup remains; it pushes with `--force-with-lease` to the upstream remote or `origin`. Both return a `*TidyFailure` when they stop.
 - `RefusalJournal` appends one JSON line per refusal to `.harness-denied.jsonl` at the worktree root and reads them back. `SourceClassifier` is a refusal of the auto mode classifier, `SourceGuard` a push refused by the push guard. Without `.harness-state.json` at the root, `Append` writes nothing.
 - `CheckPermissions` compares the union of the allow and deny rules of the settings files (`ConfigDir`, `Project`) with the template. It reports a template rule missing (`MissingAllow`, `MissingDeny`) and an allow rule of the settings that opens `git push` (`ExtraPushAllow`). It writes nothing.
@@ -200,7 +206,7 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 - `CheckForge` lists each missing or unreadable setting of `develop` for `ForgeInput.Kind`, else the detected forge: auto-merge, protected branch, required checks and admins on GitHub (the rulesets are never read), version, pipelines must succeed, protected branch and admins on GitLab. No forge call writes.
 - `OpenPullRequest`, `RequestAutoMerge` and `CancelAutoMerge` refuse with a `*ForgeFailure` before any forge call unless `Delivery.Branch` is explicit, HEAD is on it and it is not protected. `OpenPullRequest` reuses the open pull request of the branch to `develop`, else opens one titled with the epic, whose body carries the epic path and HEAD; an open pull request to another base is `ForgeOtherBase`. `RequestAutoMerge` arms a merge commit only while the forge head is HEAD (`ForgeHeadDiffers`), refuses a pull request mergeable now (`ForgeMergeableNow`) and re-reads it. `CancelAutoMerge` disarms whatever the head. A process or decode error of the CLI is `ForgeError`, never a pass. No method pushes or merges.
 - The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
-- The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
+- The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `LaunchOutcome`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 

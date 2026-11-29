@@ -10,7 +10,14 @@
 
 ## Commands
 
-- `harness write --preset atw|pmf --batch <batch> [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`. `--deliver` sets `delivery.branch`, refused with `--preset pmf`, an empty name, `develop` or `main`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
+- `harness write --preset atw|pmf --batch <batch> [--epic <epic>] [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`, then, when they apply:
+  - `preset: <old> -> <new>` on a resume that switches the preset;
+  - `rollback: git reset --hard pmf/<epic>/avant`;
+  - `warning: uncommitted changes are outside the rollback`, when tracked files are modified.
+- `--epic` is required with `--preset pmf` and refused with `atw`. Its rollback tag is `pmf/<epic>/avant`, a local lightweight tag never pushed.
+- A PMF launch sets the tag on HEAD before the first commit, in the same locked write as the state file. An existing tag is kept on a resume, or when the file already held pmf; otherwise the launch is refused and nothing is written. No tag is set while a budget is spent.
+- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, an epic that makes no valid tag name, `--deliver` with `pmf`, an empty name, `develop` or `main`.
+- `--deliver` sets `delivery.branch`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
 - `harness finish` sets the end marker of a run that delivered its batch.
 - `harness read` prints the state as JSON.
@@ -76,6 +83,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 - `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
 - `presets`: `["atw"]` or `["atw", "pmf"]`. The push guard of the hook turns off when `pmf` is in the list.
+- `delivery.tidy`: true with atw, false with pmf.
 - `batch`: the batch name, non-empty.
 - `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`.
 - `delivery`: `branch`, `merge`, `tidy`.
@@ -85,7 +93,12 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
 - `finished`: end marker. The push guard turns off on it.
 
-The presets `atw` and `pmf` write the same fields with different values.
+Values written by each preset:
+
+- atw: `presets` `["atw"]`, `settings` `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true, `review` full; `delivery.tidy` true.
+- pmf: `presets` `["atw", "pmf"]`, `workBranch` current, `pullRequest` false, `review` light; `delivery.tidy` false. The other `settings` keep the atw values.
+
+A resume with another preset rewrites `presets`, `settings` and `delivery.tidy` only. Counters, attempts, budgets, `delivery.merge` and the rollback tag are kept. A resume with the same preset rewrites none of them.
 
 ## Run reports
 
@@ -147,4 +160,4 @@ The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host contain
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI` and `GitLabCI`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI` and `GitLabCI`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

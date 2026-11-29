@@ -25,7 +25,7 @@ B12 (`harness-delivery`) est soumis (5bdec6b) : B13 n'est plus bloqué. harness-
 
 ## Stories de l'epic
 
-- [modes-presets](modes-presets/modes-presets.story.md) — ATW et PMF deviennent deux préréglages du fichier d'état — à faire
+- [modes-presets](modes-presets/modes-presets.story.md) — ATW et PMF deviennent deux préréglages du fichier d'état — soumise
 - [harness-replay](harness-replay/harness-replay.story.md) — rejouer une épique pour compter les arrêts du Boss — à faire
 
 ## Boundaries
@@ -42,7 +42,7 @@ Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine :
       │ CLI
       ↓
   package `harness` (go/internal/harness)
-  [modified: modes-presets (write --preset)]
+  [modified: modes-presets (write --preset, delivered)]
   [new: harness-replay (replay)]
       │ reads
       ↓
@@ -54,8 +54,9 @@ Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine :
 Client code: `boss-method` (le Boss et Nicolas lancent les commandes).
 
 ```
-rb-compound harness write --preset atw|pmf [--batch <Bn>]   exit 0, writes the settings of the preset (pmf implies atw)
-    refused (unknown preset, detached HEAD, existing tag)   exit 1, the reason
+rb-compound harness write --preset atw|pmf --batch <Bn> [--epic <epic>]   exit 0, writes the settings of the preset (pmf implies atw)
+    --epic required with pmf, names the tag pmf/<epic>/avant
+    refused (unknown preset, detached HEAD, existing tag)   exit 1, stderr: one line, the reason
 rb-compound harness replay run --epic <path> --ref <git ref>   exit 0 report written, 1 replay failed
 rb-compound harness replay compare <before.json> <after.json>  exit 0 no rise, 1 rise of out-of-list questions
 ```
@@ -73,13 +74,12 @@ type ReplayReport = { epic: string; complete: boolean; asked: Asked[]
 
 ## Fait
 
-Rien n'est livré.
+* 2026-11-29 — [modes-presets](modes-presets/modes-presets.story.md), lot B13, commit 6f8d973, validée par Nicolas. `harness write --preset atw|pmf` écrit seul les réglages d'un mode ; une reprise avec un autre préréglage ne réécrit que `presets`, `settings` et `delivery.tidy` ; un lancement PMF pose l'étiquette locale `pmf/<epic>/avant` (`--epic` requis) et affiche le retour arrière ; le Boss et les hooks lisent chaque comportement à son réglage, `boss-method` §pmf est réduit au préréglage.
 
 ## À faire
 
 * Batch B13 — B12 (epic harness-delivery) soumis, plus bloqué
-    - [modes-presets](modes-presets/modes-presets.story.md) — story écrite, pas commencée. Action 10. PMF implique ATW (autonomie plus livraison), les deux préréglages écrits dans le fichier d'état par `boss atw` et `boss pmf` ; le Boss, les sous-agents et les hooks lisent ce seul fichier, et la prose de `skills/boss-method/SKILL.md` §pmf se réduit à un préréglage. Garde-fou PMF : étiquette Git avant chaque épique ; aucun contrôle de branche protégée, le push échoue et l'erreur remonte. Passer d'un mode à l'autre ne modifie que le fichier d'état.
-    - [harness-replay](harness-replay/harness-replay.story.md) — story écrite, pas commencée. Action 11, boucle continue. Rejouer une épique passée après chaque changement du Boss et compter les arrêts ; trois mesures (questions par épique, part hors liste d'arrêts, rulings annulés après coup) ; les refus journalisés par `PermissionDenied` alimentent la même boucle. Fini quand le nombre de questions par épique ATW égale celui des seuls motifs d'arrêt. Touche `harness/` et `skills/boss-method/references/`. Dépend de harness-baseline, atw-stop-hook, decision-register, permission-guard, run-report et modes-presets (même lot B13).
+    - [harness-replay](harness-replay/harness-replay.story.md) — story écrite, pas commencée. Action 11, boucle continue. Rejouer une épique passée après chaque changement du Boss et compter les arrêts ; trois mesures (questions par épique, part hors liste d'arrêts, rulings annulés après coup) ; les refus journalisés par `PermissionDenied` alimentent la même boucle. Fini quand le nombre de questions par épique ATW égale celui des seuls motifs d'arrêt. Touche `harness/` et `skills/boss-method/references/`. Dépend de harness-baseline, atw-stop-hook, decision-register, permission-guard, run-report et modes-presets (soumise, 6f8d973) : seule story restante du lot B13.
 
 ## Décisions structurantes
 
@@ -92,3 +92,6 @@ Rien n'est livré.
 - 2026-11-29 — PMF implique ATW : `boss pmf` active aussi l'autonomie d'ATW, les deux ne sont pas des réglages indépendants (OQ-HARNESS-4, Nicolas, 2026-11-28).
 - 2026-11-29 — PMF reste possible sur develop, sans contrôle de Compound : une branche protégée fait échouer le push et l'erreur remonte. Le refus « branche protégée » quitte la CLI de `harness write` (OQ-HARNESS-5, Nicolas, 2026-11-28).
 - 2026-11-29 — Le harnais est en Go (D3 de `harness-mechanics`) : les esquisses `node harness/*.mjs` deviennent des sous-commandes `rb-compound harness …` dans `go/internal/harness`. Les noms restent des esquisses fixées par designman.
+- 2026-11-29 — Le garde de push teste la présence de `pmf` dans `presets`, seul endroit où le code branche sur un nom de préréglage ; aucun champ nouveau dans le fichier d'état (D8 de `decisions-and-questions.md`). Livré avec modes-presets, 6f8d973.
+- 2026-11-29 — `pmf on` et `pmf off` restent des mots de session qui n'écrivent rien ; un run du Boss écrit `harness write --preset …` avant son premier commit, et le `write` suivant bascule le préréglage (D6). Livré avec modes-presets, 6f8d973.
+- 2026-11-29 — L'étiquette `pmf/<epic>/avant` n'est jamais déplacée : posée sur le HEAD courant au premier lancement PMF, conservée par un `--reset` ou un retour à ATW, et le Boss ne force jamais un push (D7, D14). Livré avec modes-presets, 6f8d973.

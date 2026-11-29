@@ -2,10 +2,11 @@
 lastUpdate: '2026-11-29'
 feature: modes-presets
 infix: MODESPRESETS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '6f8d973'
 ---
 # Story : ATW et PMF deviennent deux préréglages du fichier d'état
-
 
 ## Story
 
@@ -13,19 +14,28 @@ En tant que Nicolas, je veux qu'ATW et PMF ne soient plus que deux préréglages
 
 ## Context & goal
 
-Aujourd'hui ATW est un paragraphe et PMF une section entière de `skills/boss-method/SKILL.md` : chaque mode porte ses propres consignes, et les sous-agents et les hooks ne les voient pas. Le harnais Go (`harness write --preset atw|pmf`, `go/internal/harness/README.md`) écrit déjà `presets`, `settings` (`rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`) et `delivery` dans `.harness-state.json`. Reste à faire ce qui suit.
+`harness write --preset atw|pmf` écrit seul les réglages d'un mode dans `.harness-state.json`. Une reprise avec un autre préréglage réécrit les champs du préréglage, et un lancement PMF pose l'étiquette locale `pmf/<epic>/avant`. Le Boss et les hooks lisent ce seul fichier ; `skills/boss-method/SKILL.md` §pmf ne garde que ce qu'un préréglage ne peut pas dire.
 
-- Valeurs : ATW règle l'autonomie (`rloqAnswer` boss, `stopRight` stop-list) ; PMF cumule ATW et règle la livraison (`workBranch` current, `pullRequest` false, `review` light, `delivery.tidy` false). `boss pmf` écrit `presets: ["atw","pmf"]`. Réf : OQ-HARNESS-4
-- Écriture : `pmf on` et `pmf off` restent des mots de session qui n'écrivent rien. Un run du Boss sous PMF écrit `harness write --preset pmf --epic <epic> --batch <Bn>` avant son premier commit, un run `boss atw` écrit `--preset atw` ; `epic` est obligatoire avec pmf. Réf : Gap-MODESPRESETS-1
-- Changement de préréglage sur un lot en cours, dans les deux sens : `presets`, `settings.*` et `delivery.tidy` sont réécrits ; compteurs, tentatives, budgets et `delivery.merge` restent. Même préréglage : rien n'est réécrit, une retouche à la main survit. Réf : OQ-MODESPRESETS-2
-- PMF garde les tests verts et le registre de décisions ; il retire la revue adversariale et la porte de merge.
-- PMF reste possible sur develop, sans contrôle de Compound : une branche protégée fait échouer le push et l'erreur remonte. Réf : OQ-HARNESS-5
-- Étiquette Git locale `pmf/<epic>/avant`, jamais poussée, posée par `write` sur le HEAD courant avant le premier commit PMF, dans la même opération que l'écriture du fichier : un refus n'écrit rien. Sur une épique déjà lancée sous ATW, elle est posée au HEAD du passage, et le retour arrière n'annule que la partie PMF. Réf : OQ-MODESPRESETS-3, OQ-MODESPRESETS-4
-- Lecture : le Boss et les hooks lisent ce seul fichier ; le Boss écrit `Mode: atw` dans le prompt de chaque sous-agent d'après `settings.rloqAnswer`, aucun sous-agent n'ouvre `.harness-state.json` ; `skills/boss-method/SKILL.md` §pmf se réduit à ce que le préréglage ne peut pas dire (choix de l'épique, boucle du To do, push de la branche courante, rapport) et perd la phrase « aucun fichier ne l'active ». Le garde de push des hooks teste le nom `pmf` dans `presets` : c'est le seul endroit où le code se branche sur un nom de préréglage, documenté, sans nouveau champ. Réf : OQ-MODESPRESETS-5, Gap-MODESPRESETS-2
+## Delivered
 
-Ce qui ne change dans aucun mode : les arrêts sur l'irréversible et la sécurité, les tests verts avant chaque commit, le registre de décisions.
+### Requirements
 
-## Acceptance Criteria
+- R-MODESPRESETS-01 : `write --preset atw` writes `presets ["atw"]`, `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true, `review` full, `delivery.tidy` true; `--preset pmf` writes `presets ["atw","pmf"]` with the same autonomy settings and `workBranch` current, `pullRequest` false, `review` light, `delivery.tidy` false.
+- R-MODESPRESETS-02 : a resume with another preset rewrites `presets`, `settings.*` and `delivery.tidy` only; `batch`, `delivery.merge`, `budgets`, `counters` and `attempts` are kept, and `write` prints `preset: <old> -> <new>`.
+- R-MODESPRESETS-03 : a resume with the same preset rewrites no preset-owned field.
+- R-MODESPRESETS-04 : `--epic` is required with `pmf` and refused with `atw`; an unknown preset is refused by the CLI and by `Launch`; each refusal writes nothing.
+- R-MODESPRESETS-21 : a state that ends in PMF has the lightweight local tag `pmf/<epic>/avant`; `Launch` sets it on HEAD when absent and never moves an existing one.
+- R-MODESPRESETS-22 : a detached HEAD, a HEAD without commit, an invalid tag name, or an existing tag outside the kept cases refuses the launch before any write: no state file change, no tag, no `info/exclude` line.
+- R-MODESPRESETS-23 : a state write that fails after the tag was set deletes the tag this call created.
+- R-MODESPRESETS-24 : `write` prints the one-line rollback for every state that ends in PMF, and the `warning:` line when it set the tag with uncommitted tracked changes.
+- R-MODESPRESETS-25 : a state that ends in ATW never touches a tag; a switch back to ATW keeps the tag.
+- R-MODESPRESETS-41 : the push guard keeps testing `pmf` in `presets`, the only place the code branches on a preset name; a missing state file leaves the hooks inactive.
+- R-MODESPRESETS-42 : `boss-method` launches `write --preset atw` in a `boss atw` run and `write --preset pmf --epic <epic> --batch <Bn>` in a pmf run, before the run's first commit; `pmf on` and `pmf off` write nothing.
+- R-MODESPRESETS-43 : each behaviour of `boss-method` listed under its setting reads that setting from `harness read`, never the mode name; §Phase 7 bis and §Delivery run in every run that wrote the file.
+- R-MODESPRESETS-44 : §pmf keeps only Pick, the To do loop, the push of the current branch and the report, plus the rollback lines of the report; it loses "no file sets it".
+- R-MODESPRESETS-45 : the stop list, green tests before each commit and the decision register hold in both presets: both write `stopRight` stop-list and `rloqAnswer` boss, and no setting reaches the checker or the register.
+
+### Acceptance Criteria
 
 - AC-MODESPRESETS-1 : Given une épique prête, When Nicolas lance `boss atw <batch>` puis, dans un autre worktree, `boss pmf`, Then ATW écrit les réglages d'autonomie et `presets` vaut `["atw"]`, PMF écrit ceux d'ATW plus ceux de livraison (dont `delivery.tidy` false) et `presets` vaut `["atw","pmf"]`, rien d'autre
 - AC-MODESPRESETS-2 : Given un fichier d'état en PMF, When le Boss déroule l'épique, Then les commits vont sur la branche courante, aucune pull request ni porte de merge, aucun rangement des commits, une revue légère, tests verts et registre maintenus, chaque comportement tenant au réglage qui le commande et à aucune consigne propre au mode
@@ -71,16 +81,19 @@ Le Boss lit les réglages du fichier d'état à chaque étape et les transmet au
 type Preset = "atw" | "pmf"   // PMF implies ATW
 ```
 
+## Decisions
+
+- 2026-11-29 — le garde de push des hooks teste `pmf` dans `presets`, seul branchement du code sur un nom de préréglage. Réf : OQ-MODESPRESETS-5
+- 2026-11-29 — l'étiquette est posée avant le fichier d'état et supprimée si l'écriture échoue. Réf : OQ-MODESPRESETS-3
+
 ## Documentation updates
 
-- change §pmf in `skills/boss-method/SKILL.md` — why: réduit à un préréglage lu dans le fichier d'état
-- change la section des modes in `README.md` — why: ATW règle l'autonomie, PMF cumule ATW et règle la livraison
-- change la section State file et la commande `write` in `go/internal/harness/README.md` — why: valeurs de chaque préréglage, `--epic`, bascule de préréglage, étiquette `pmf/<epic>/avant`, refus
-- change le README du package hook — why: le garde de push teste `pmf` dans `presets`, seul branchement sur un nom de préréglage
+- changed §pmf in `skills/boss-method/SKILL.md`
+- changed la section des modes in `README.md` (puces pmf, garde de push)
+- changed la commande `write`, les valeurs des préréglages et l'étiquette in `go/internal/harness/README.md`
+- le README du package hook n'existe pas : la section Hook de `README.md` porte le garde de push
 
 ## Dependencies
 
-- Dep 1: atw-state-file (B6), livré : le fichier d'état, son schéma, `--preset`, `presets`, `settings` et `delivery`.
-- Dep 2: branch-tidy et merge-gate (B10, B11), dont PMF désactive le rangement et la porte ; le lot B13 suit B12.
-- Dep 3: aucune ; le cumul `boss pmf` = ATW + livraison est décidé (OQ-HARNESS-4, D5 de harness-mechanics).
-- Dep 4: aucune ; PMF sur develop n'est pas refusé par Compound (OQ-HARNESS-5).
+- Dep 1: atw-state-file (B6), lifted.
+- Dep 2: branch-tidy et merge-gate (B10, B11), lifted.

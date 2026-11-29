@@ -73,6 +73,7 @@ pmf:
 - `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rb-compound:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
 - boss launches only epicman and tddman, writes no story, brainstorm or design, and answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`; the batch filter of atw does not apply in pmf.
+- pmf cumulates atw and sets the delivery: `harness write --preset pmf --epic <epic>` gives the commits on the current branch, no pull request, no tidy, a light review, and the local tag `pmf/<epic>/avant` on HEAD, the rollback of the epic. The merge gate is off with it.
 - boss commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 
 ## Skills
@@ -108,7 +109,7 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 - `SubagentStart`: a Compound sub-agent (the Boss excepted) gets the path of its run report in its context, and the harness records the start of the run.
 - `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once. A Compound sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report that is missing or malformed, is refused.
-- `PreToolUse` on `Bash` and `PowerShell`: in an enforced ATW run, refuses a push to develop, main or master, and any push whose target cannot be read as a literal branch name. The reason names the branch. Sub-agents are bound too.
+- `PreToolUse` on `Bash` and `PowerShell`: in an enforced run whose `presets` lacks `pmf`, refuses a push to develop, main or master, and any push whose target cannot be read as a literal branch name. The reason names the branch. Sub-agents are bound too.
 - `PermissionDenied`: appends each refusal of the auto mode classifier to the refusal journal; the decision is unchanged.
 
 Without a state file, or with a state that is not enforced, these events let through silently; a state file that cannot be read applies the push guard. The hook writes the ATW state file through its state store, the run reports in `.harness-reports/`, the refusal journal `.harness-denied.jsonl`, and no other file; it exports no variable and makes no network call.
