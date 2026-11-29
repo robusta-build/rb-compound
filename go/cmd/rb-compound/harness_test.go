@@ -240,3 +240,96 @@ func TestHarnessUsageListsCheckAndOtherCodesStay(t *testing.T) {
 		t.Fatalf("unknown: %d", code)
 	}
 }
+
+func boundariesRepo(t *testing.T, epic string) string {
+	t.Helper()
+	dir := harnessRepo(t)
+	steps := [][]string{{"checkout", "-q", "-b", "main"}}
+	for _, args := range steps {
+		gitCmd(t, dir, args...)
+	}
+	files := map[string]string{
+		"roadmap.yaml":         "modules:\n  - id: go\n    path: go\n  - id: web\n    path: web\n",
+		"features/x/x.epic.md": "---\nepic: x\n---\n# E\n\n## Boundaries\n\n" + epic,
+		"go/a.go":              "x\n",
+		"web/w.ts":             "x\n",
+	}
+	for name, text := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitCmd(t, dir, "add", "-A")
+	gitCmd(t, dir, "commit", "-q", "-m", "c")
+	gitCmd(t, dir, "checkout", "-q", "-b", "epic/x")
+	return dir
+}
+
+func gitCmd(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	full := append([]string{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"}, args...)
+	cmd := exec.Command("git", full...)
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v %s", args, err, out)
+	}
+}
+
+const boundariesEpic = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\n\n### library API of app `web` — unchanged\n\nMode : read-only\n\n"
+
+func TestHarnessCheckBoundariesPassesWithEmptyStdout(t *testing.T) {
+	dir := boundariesRepo(t, boundariesEpic)
+	if err := os.WriteFile(filepath.Join(dir, "go/a.go"), []byte("changed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"check", "boundaries"},
+		{"check", "boundaries", "--epic", "features/x/x.epic.md", "--base", "main"},
+		{"check", "boundaries", "--epic=features/x/x.epic.md"},
+	} {
+		if code, out, errOut := runHarness(dir, args...); code != 0 || out != "" || errOut != "" {
+			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+}
+
+func TestHarnessCheckBoundariesPrintsOneLinePerFailedFact(t *testing.T) {
+	dir := boundariesRepo(t, boundariesEpic)
+	if err := os.WriteFile(filepath.Join(dir, "web/w.ts"), []byte("changed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runHarness(dir, "check", "boundaries", "--epic", "features/x/x.epic.md")
+	if code != 1 || out != "web read-only touched: web/w.ts\n" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckBoundariesInvalidUsesExitFive(t *testing.T) {
+	dir := boundariesRepo(t, boundariesEpic)
+	cases := [][]string{
+		{"check", "boundaries", "extra"},
+		{"check", "boundaries", "--epic"},
+		{"check", "boundaries", "--epic", "features/x/absent.epic.md"},
+		{"check", "boundaries", "--base", "nope"},
+		{"check", "boundaries", "--bogus", "1"},
+	}
+	for _, args := range cases {
+		code, out, errOut := runHarness(dir, args...)
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, out, errOut := runHarness(t.TempDir(), "check", "boundaries"); code != 5 || out != "" || !strings.Contains(errOut, "rb-compound harness: ") {
+		t.Fatalf("outside repo: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckUsageNamesBothChecks(t *testing.T) {
+	_, _, errOut := runHarness(t.TempDir(), "check")
+	if !strings.Contains(errOut, "reintegration") || !strings.Contains(errOut, "boundaries") {
+		t.Fatalf("%q", errOut)
+	}
+}

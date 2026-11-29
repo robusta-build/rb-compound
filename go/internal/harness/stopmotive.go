@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json` and the reintegration check of a story.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -11,6 +11,9 @@
 //
 // Design: ./features/harness-mechanics/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-21, R-REINTCHECK-22, R-REINTCHECK-23, R-REINTCHECK-24, R-REINTCHECK-41, R-REINTCHECK-42, R-REINTCHECK-43, R-REINTCHECK-44, R-REINTCHECK-61, R-REINTCHECK-62
+//
+// Design: ./features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
+// Requirements: R-BOUNDARIESGATE-01, R-BOUNDARIESGATE-02, R-BOUNDARIESGATE-03, R-BOUNDARIESGATE-04, R-BOUNDARIESGATE-21, R-BOUNDARIESGATE-22, R-BOUNDARIESGATE-23, R-BOUNDARIESGATE-24, R-BOUNDARIESGATE-41, R-BOUNDARIESGATE-42, R-BOUNDARIESGATE-43, R-BOUNDARIESGATE-44, R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
 package harness
 
 import (

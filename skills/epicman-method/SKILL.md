@@ -67,6 +67,8 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
 
+Boundaries blocks of the epic: each block carries a `Mode : read-only` or `Mode : modifiable-by-this-epic` line under its head line, and a `Path : <repository-relative folder or file>` line unless its kind is `module` or `app` (the id of `roadmap.yaml`). `— unchanged` is allowed on a `read-only` block, to name a boundary the epic must not touch. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
+
 ## The Infix of the epic
 
 The `infix` key carries the human infix that prefixes the epic-level identifiers. Hard rules: **5 letters minimum, 15 maximum**, identifiable by a human at first glance — never initials (`RP` forbidden; `REGPROVISION` correct). Better too many letters than too few. You choose it yourself in creation mode (a readable derivation of the epic name) and it never changes afterwards: brainstorm, designman and the stories reuse it as is. Each story also carries its own `infix` (set by storyman), which prefixes the `R-`/`AC-` of its design file.
