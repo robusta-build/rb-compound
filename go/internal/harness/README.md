@@ -10,7 +10,7 @@
 
 ## Commands
 
-- `harness write --preset atw|pmf --batch <batch> [--reset]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`.
+- `harness write --preset atw|pmf --batch <batch> [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`. `--deliver` sets `delivery.branch`, refused with `--preset pmf`, an empty name, `develop` or `main`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
 - `harness finish` sets the end marker of a run that delivered its batch.
 - `harness read` prints the state as JSON.
@@ -21,6 +21,9 @@
 - `harness check report [--epic <path>]` runs the mechanical stage of the review, see Review. It prints one line per failed fact. It reads the epic, its stories, `.harness-reports/`, git, never the state file.
 - `harness check verdict` reads `.harness-verdict.json` and compares its head with HEAD. It never writes.
 - `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
+- `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
+- `harness tidy run` absorbs the `fixup!` commits of `base..HEAD` into their targets, with one non-interactive `git rebase -i --autosquash` onto the base (develop, else main). It prints the head sha before. A refusal or a rollback prints its reason and the detail lines, and leaves HEAD at its previous sha.
+- `harness tidy push` force-pushes HEAD to the delivery branch with `--force-with-lease`, to its upstream remote or `origin`. It runs only when `delivery.tidy` is true, `delivery.branch` names the current branch, and no fixup remains.
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
@@ -51,6 +54,10 @@
 `check report` exits 0 on pass, 1 with one line per failed fact, 5 on invalid use.
 
 `check verdict` exits 0 when both judgements pass on the current head, 1 otherwise with `missing`, `stale` or `fail` on its first stdout line, 5 on invalid use.
+
+`check tree` exits 0 when the trees are equal, 1 with one differing path per line, 5 on invalid use or an unknown commit.
+
+`tidy run` and `tidy push` exit 0 on success, 1 on a refusal or a rollback (line 1 of stdout: `refused: <reason>` or `rolled back: <reason>`, then the detail lines), 5 on invalid use, including a missing state file.
 
 `verdict write` exits 0 on write, 1 on an invalid shape or use (stderr: `verdict.<judgement>.<field>: <rule>`), 2 outside a repository or with no commit on HEAD, 4 on a write failure.
 
@@ -102,4 +109,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict` and `CheckVerdict`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun` and `TidyPush`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

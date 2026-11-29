@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: branch-tidy
 infix: BRANCHTIDY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: 'a0e6ab0'
 sources: '[story](./branch-tidy.story.md), [brainstorm](./branch-tidy.brainstorm.md), [epic](../harness-delivery.epic.md), [decisions](../decisions-and-questions.md), [merge-review design](../merge-review/merge-review.design.md), [atw-state-file design](../../harness-mechanics/atw-state-file/atw-state-file.design.md)'
 ---
 # Design: tidy the feature branch before the merge

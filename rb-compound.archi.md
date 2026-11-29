@@ -1,6 +1,6 @@
 # Architecture: rb-compound
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 **Kind:** app
 
 ## Children
@@ -15,7 +15,7 @@
 ## Apps, modules, packages
 
 - app `rb-compound` — the plugin and its marketplace, read in place from the checkout; the manifests carry no `version`; `plugin.json` declares one `userConfig` option, `license_number`; the marketplace entry `rb-business-rules` points to a github repository, its content is not part of this project
-- package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codeman,fixman,docman,archiman,doneman,wkman,boss}.md`, header only: `skills:` naming the role skill alone, `model: sonnet` and `effort: medium` (designman and boss: `opus`, `high`; docman: `haiku`, `low`), `tools` (absent for tddman and codeman, which inherit every tool; boss's ends with `Agent(...)` naming the eight agents it launches), and one line loading the role skill with the Skill tool
+- package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codeman,fixman,docman,archiman,doneman,wkman,boss}.md`, header only: `skills:` naming the role skill alone, `model: sonnet` and `effort: medium` (designman and boss: `opus`, `high`; docman: `haiku`, `low`), `tools` (absent for tddman and codeman, which inherit every tool; boss's ends with `Agent(...)` naming the ten agents it launches), and one line loading the role skill with the Skill tool
 - package `epicman-method` — epicman's method, writes `<epic>.epic.md` from `assets/epic.template.md`; reads the Definition of Done in `storyman-method` §done
 - package `storyman-method` — storyman's method, writes `<feature>.story.md` from `assets/story.template.md`; `submit` and `done` delegate to other agents
 - package `bsman-method` — bsman's method, the autonomous brainstorm into `<feature>.brainstorm.md`
@@ -28,7 +28,7 @@
 - package `archiman-method` — archiman's method, writes the `*.archi.md` files and the package headers, archi template inline; `check` reports drift without writing
 - package `doneman-method` — doneman's method, checks a finished feature, moves it into `__done/` and rewrites the paths pointing into it, then its epic with the last story
 - package `wkman-method` — wkman's method, opens, resumes or closes the worktree of `feat/<feature>` or `epic/<epic>` through herdr or git, then runs `features/__chore/setup.sh|ps1`
-- package `boss-method` — boss's method, runs the routine on a named feature or epic up to submit, one commit per step, and pmf, which commits on the current branch and pushes it; `references/prepare.md`, read for `boss prepare` only, and `references/roadmap.md`, read for `boss roadmap` only, which keeps `roadmap.yaml`; `references/atw.md`, read in an ATW run right after the mode word, which wins over `SKILL.md` where both differ and holds the sub-agent contract; `references/stop-list.md`, the stop motives, and `references/decision-register.md`, the register line, both read in an ATW run
+- package `boss-method` — boss's method, runs the routine on a named feature or epic up to submit, one commit per step, and pmf, which commits on the current branch and pushes it; `references/prepare.md`, read for `boss prepare` only, and `references/roadmap.md`, read for `boss roadmap` only, which keeps `roadmap.yaml`; `references/atw.md`, read in an ATW run right after the mode word, which wins over `SKILL.md` where both differ and holds the sub-agent contract; `references/stop-list.md`, the stop motives, and `references/decision-register.md`, the register line, both read in an ATW run; in an ATW run it keeps its state through the subcommand `harness` of module `go` (`allowed-tools` of `SKILL.md`), runs the delivery (`harness tidy run`, `harness tidy push`) and the review of the epic (Phase 7 bis, `rb-compound:reviewman`), and reads `references/fix-loop.md` of `fixman-method`
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`
 - package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, and `references/headers.md`, the French and English series of document headers
 - package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rb-compound frontmatter migrate` and `check` on a directory of the Claude project; the schema is `compound-routine`, `references/frontmatter.md`
@@ -79,7 +79,7 @@
 - `designman-method`, `tddman-method`, `codeman-method`, `fixman-method` and `boss-method` read the `references/` files of `compound-routine` with Read, and never load it as a skill.
 - `references/headers.md` is read by `storyman-method`, `epicman-method`, `bsman-method`, `brainstorm`, `designman-method` (`references/bulk.md`), `bulkman-method`, `fixman-method`, `docman-method`, `doneman-method` and `boss-method`.
 - `storyman-method`, `bsman-method`, `designman-method` and `tddman-method` carry an `## ATW mode` section, applied only when line 1 of the prompt is `Mode: atw`, which boss passes to them; the final message then starts with `Status: <DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>`.
-- `boss-method` loads `relevant-oq` and `commit`; agent `boss` launches storyman, bsman, designman, tddman, codeman, epicman, docman and archiman with the Agent tool, and no other agent.
+- `boss-method` loads `relevant-oq` and `commit`; agent `boss` launches storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman with the Agent tool, and no other agent; fixman and reviewman only in an ATW run.
 - `tddman-method`, `codeman-method` and `checker` name `/rb-compound:commit` to the user and never load it.
 - `bulkman-method` runs `go/bin/rb-compound bulker`, with no Node and no install.
 - `wkman-method` loads no shared skill; it runs `git`, and `herdr` when usable.
@@ -160,7 +160,7 @@ boss | boss <epic>                                  in pmf only
 ```
 
 - Outputs of boss: documents, signatures, design Status lines, `decisions-and-questions.md` lines and one commit per pipeline step, never pushed; `boss roadmap` edits `roadmap.yaml` and proposes its commit; in pmf, commits on the current branch, then that branch pushed, never forced, or `Not pushed: <reason> — local: <shas>`.
-- boss launches only the eight agents of its `tools`; wkman, fixman, doneman and bulkman are named as the user's commands. `rb-compound:storyman done` is never run nor proposed.
+- boss launches only the ten agents of its `tools`, fixman and reviewman in an ATW run only; wkman, fixman outside an ATW run, doneman and bulkman are named as the user's commands. `rb-compound:storyman done` is never run nor proposed.
 - Refusals of boss write nothing and switch no branch: `I need a feature name : story or epic`, `boss refused: <reason>`, `pmf: no epic left.`, `pmf: no unblocked epic — <epic> waits for <ids>`.
 
 ### CLI API of package `hooks`

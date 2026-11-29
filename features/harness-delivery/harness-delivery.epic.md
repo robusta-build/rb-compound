@@ -38,7 +38,7 @@ Attente des épiques voisines : `harness-mechanics` livre le fichier d'état, le
 ## Stories de l'epic
 
 - [merge-review](merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — landed
-- [branch-tidy](branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — à faire
+- [branch-tidy](branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — landed
 - [permission-guard](permission-guard/permission-guard.story.md) — refus du push direct sur develop et main, journal des refus, modèle de permissions (B10) — à faire
 - [merge-gate](merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — à faire
 - [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) — auto-merge demandé à la forge, réglages vérifiés (B12) — à faire
@@ -96,16 +96,16 @@ Livré : agent `reviewman` (`agents/reviewman.md`), méthode dans `skills/review
 ## Fait
 
 - 2026-11-29 — merge-review (B9), commit 4b775ae : agent `reviewman` avec sa méthode `reviewman-method`, `rb-compound harness check report|verdict` et écriture du verdict (`verdict write`), nouvelle étape de livraison du Boss en mode ATW. Voir [merge-review](merge-review/merge-review.story.md) et son [design](merge-review/merge-review.design.md).
+- 2026-11-29 — branch-tidy (B10), commit a0e6ab0 : commits fixup, `rebase -i --autosquash`, contrôle d'arbre identique (`rb-compound harness check tree`), `tidy run|push` avec `push --force-with-lease` sur la branche de feature seulement, livraison explicite. Voir [branch-tidy](branch-tidy/branch-tidy.story.md) et son [design](branch-tidy/branch-tidy.design.md).
 
 ## À faire
 
-Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. B9 (merge-review) est livré, voir Fait.
+Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. B9 (merge-review) et branch-tidy (B10) sont livrés, voir Fait.
 
-* Batch B10 — bloqué par B7 (harness-mechanics)
-    - [branch-tidy](branch-tidy/branch-tidy.story.md) — story écrite. Commits fixup, `rebase -i --autosquash`, contrôle d'arbre identique, `push --force-with-lease` sur la branche de feature seulement. Ajoute `rb-compound harness check tree` et la commande de rangement (`tidy run|push`, nom d'esquisse).
+* Batch B10 — bloqué par B7 (harness-mechanics) ; branch-tidy livré
     - [permission-guard](permission-guard/permission-guard.story.md) — story écrite. Hook `PreToolUse` qui refuse le push direct sur develop et main, hook `PermissionDenied` qui journalise, modèle de `permissions.allow` et `permissions.deny` et vérification en lecture seule.
 
-* Batch B11 — bloqué par B10 (B9 livré)
+* Batch B11 — bloqué par B10 (permission-guard restant ; B9 et branch-tidy livrés)
     - [merge-gate](merge-gate/merge-gate.story.md) — story écrite. `rb-compound harness check gate` : CI verte, critères validés par le relecteur, boundaries, aucun ruling « touche l'extérieur ». Un échec renvoie à la boucle Fixman de `harness-mechanics`, sauf boundaries (motif 5) et « touche l'extérieur » (arrêt ; Gap-MERGEGATE-1, ouvert, propose le motif 3).
 
 * Batch B12 — bloqué par merge-gate (forge-auto-merge seule)
