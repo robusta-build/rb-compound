@@ -52,7 +52,7 @@ Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec
 
 ## Stories de l'epic
 
-- audit-boss — comparer ce que le Go garantit à ce que la prose du Boss et des agents décrit encore — à faire
+- [audit-boss](audit-boss/audit-boss.story.md) — comparer ce que le Go garantit à ce que la prose du Boss et des agents décrit encore — landed
 - drop-roadmap-prepare — supprimer `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` ; la porte boundaries ne lit que `Path :` ; le Boss refuse de démarrer sur un arbre sale (vérification Go) — à faire
 - methods-into-agents — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — à faire
 - rbc-prefix — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — à faire
@@ -136,15 +136,12 @@ Path : hooks
 
 ## Fait
 
-Rien : l'épique vient d'être décidée.
+- 2026-11-29 — audit-boss : rapport en lecture seule [audit-boss.report.md](audit-boss/audit-boss.report.md), commit e2cb479. Total de référence 12 737 mots : Go 546, en partie 2 681, prose seule 6 616, à part (prepare, roadmap) 2 894. Estimation après réduction 7 433 mots, soit 141 sous la cible. Deux contradictions prose/Go relevées, liste inverse des commandes Go avec leur appelant.
 
 ## À faire
 
-* Batch B1
-    - audit-boss — story à écrire. Rapport en lecture seule : pour chaque règle de la prose du Boss et des agents, appliquée par le Go (commande et test), en partie, ou prose seule ; puis la liste inverse, les commandes Go que la prose n'appelle jamais. Entrée de boss-reduction.
-
-* Batch B2 — bloqué par audit-boss (ordre voulu par Nicolas, pas une dépendance de fichiers)
-    - drop-roadmap-prepare — story à écrire. Partie Go (porte boundaries sur `Path :` seul, raisons `RoadmapMissing`, `RoadmapUnreadable`, `UnknownModule`, `NewModule` et lecture YAML retirées avec leurs tests, `go/internal/harness/README.md`, `harness.archi.md` ; clé `module` du schéma frontmatter) : test d'abord, tddman. Partie prose : codeman. Suppression de `boss prepare`, `boss roadmap` et leurs références sans renvoi, des noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml`, de la clé `module` (epicman-method, `epic.template.md`, `ubiquitous-language.md`, `headers.md`, `boundaries`) ; retrait de l'item `compound.yaml` de `features/harness/harness.epic.md`. Arbre propre (remplace ce que `boss prepare` commitait) : nouvelle vérification Go, test d'abord (tddman), appelée par le Boss avant la Phase 1 ; un arbre sale est un refus, rien n'est écrit ; la phrase de `skills/boss-method/SKILL.md:179` (« A dirty working tree is fine: boss stages by explicit path and never stashes. ») disparaît. Aucune commande du harnais ne la couvre aujourd'hui (`harness check tree` compare deux commits, `go/internal/harness/README.md:31`). Point ouvert à porter dans la story : OQ-AGENTITERATION-5 (fichiers non suivis).
+* Batch B2
+    - drop-roadmap-prepare — story à écrire. Partie Go (porte boundaries sur `Path :` seul, raisons `RoadmapMissing`, `RoadmapUnreadable`, `UnknownModule`, `NewModule` et lecture YAML retirées avec leurs tests, `go/internal/harness/README.md`, `harness.archi.md` ; clé `module` du schéma frontmatter) : test d'abord, tddman. Partie prose : codeman. Suppression de `boss prepare`, `boss roadmap` et leurs références sans renvoi, des noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml`, de la clé `module` (epicman-method, `epic.template.md`, `ubiquitous-language.md`, `headers.md`, `boundaries`) ; retrait de l'item `compound.yaml` de `features/harness/harness.epic.md`. Arbre propre (remplace ce que `boss prepare` commitait) : nouvelle vérification Go, test d'abord (tddman), appelée par le Boss avant la Phase 1 ; un arbre sale est un refus, rien n'est écrit ; la phrase de `skills/boss-method/SKILL.md:179` (« A dirty working tree is fine: boss stages by explicit path and never stashes. ») disparaît. Aucune commande du harnais ne la couvre aujourd'hui (`harness check tree` compare deux commits, `go/internal/harness/README.md:31`). Les fichiers non suivis ne comptent pas (décision du 2026-11-29). L'audit liste `harness check tree` parmi les commandes jamais appelées : le nom de la nouvelle vérification est à distinguer de lui.
 
 * Batch B3 — bloqué par drop-roadmap-prepare (mêmes fichiers)
     - methods-into-agents — story à écrire, sans brainstorm ni design, codeman directement. Prérequis : la modification de `skills/boss-method/SKILL.md` commitée. Premier commit de livraison : vérifier sur le plugin installé que `${CLAUDE_PLUGIN_ROOT}` est substitué et qu'un fichier annexe se lit, sous `claude -p --agent` et en sous-agent, et que le dossier des fichiers annexes n'est pas chargé comme agent.
@@ -152,8 +149,11 @@ Rien : l'épique vient d'être décidée.
 * Batch B4 — bloqué par methods-into-agents (mêmes fichiers)
     - rbc-prefix — story à écrire, sans brainstorm ni design, codeman directement. Un commit après le déplacement. Inclut le renommage de l'exécutable en `rbc` (`go/cmd/rb-compound` → `go/cmd/rbc`, `go/bin/rbc-*`, `hooks/hooks.json`, la prose), la réinstallation `rbc@robusta-build` à noter pour chaque machine et la liste des `CLAUDE.md` d'autres projets à mettre à jour.
 
-* Batch B5 — bloqué par rbc-prefix et audit-boss
-    - boss-reduction — story à écrire. Sous 7 574 mots ; ce que le Go garantit se réduit à l'appel de la commande ; Review et Delivery ne se lisent qu'avec `deliver`. `rbc harness replay` compare les rejeux avant et après le changement de prose.
+* Batch B5 — bloqué par rbc-prefix (l'audit est livré)
+    - boss-reduction — story à écrire. Entrée : [audit-boss.report.md](audit-boss/audit-boss.report.md). Sous 7 574 mots, marge estimée de 141 mots seulement ; ce que le Go garantit se réduit à l'appel de la commande ; Review et Delivery ne se lisent qu'avec `deliver`. `rbc harness replay` compare les rejeux avant et après le changement de prose.
+
+* Hors batch
+    - Contradiction `Status:` à trancher dans boss-reduction : la prose de `atw.md` réserve la ligne `Status:` aux agents lancés avec `Mode: atw`, le hook refuse le retour de tout agent `rb-compound:` dès qu'un fichier d'état est actif (audit-boss, §Contradictions). L'autre contradiction (porte boundaries et `roadmap.yaml`) tombe avec drop-roadmap-prepare.
 
 ## Décisions structurantes
 
@@ -170,14 +170,8 @@ Rien : l'épique vient d'être décidée.
 - 2026-11-29 — La réduction du Boss vise moins que l'ancien agent (7 574 mots) ; ce que le Go garantit se réduit à l'appel de la commande ; les sections Review et Delivery ne se lisent qu'avec `deliver` (Nicolas).
 - 2026-11-29 — Les fichiers annexes lus à la demande vivent dans `references/<agent>/` à la racine du plugin, hors de `agents/` et de `skills/` ; la première livraison vérifie qu'ils ne sont pas chargés comme agents (Nicolas, lgtm).
 - 2026-11-29 — Le Boss ne démarre pas quand le working directory n'est pas propre. Règle déterministe : une vérification Go du harnais, appelée avant la Phase 1, pas de la prose ; un arbre sale est un refus, rien n'est écrit. Remplace ce que faisait `boss prepare` (commiter les documents modifiés à la main) et renverse la phrase actuelle du Boss « a dirty working tree is fine » (Nicolas). Porté par drop-roadmap-prepare.
-
-## Open Questions & Gaps
-
-- OQ-AGENTITERATION-5: Un fichier non suivi (untracked) rend-il le working directory sale, donc le Boss refuse-t-il de démarrer, ou seuls les fichiers suivis comptent-ils ?
-- Proposition: seuls les fichiers suivis modifiés ou indexés comptent ; les fichiers non suivis sont ignorés.
-- Rationale: le Boss stage par chemin explicite ; un `features/bulker/` non suivi d'un autre travail, comme dans ce worktree, ne doit pas bloquer. Contrepartie : un fichier non suivi peut finir dans un run sans avoir été vu.
-- Rloq: true
-- Resolution: lgtm
+- 2026-11-29 — Arbre propre : seuls les fichiers suivis modifiés ou indexés comptent, les fichiers non suivis sont ignorés (lgtm). Le Boss stage par chemin explicite ; un dossier non suivi d'un autre travail ne bloque pas. Contrepartie : un fichier non suivi peut finir dans un run sans avoir été vu. Ancienne OQ-AGENTITERATION-5.
+- 2026-11-29 — Le total de référence du Boss est 12 737 mots (`SKILL.md` et ses six références, lus dans l'arbre commité) ; les 12 795 du Contexte ne se reproduisent pas depuis l'arbre. La cible de boss-reduction se mesure sur 12 737 (audit-boss).
 
 ## Hors scope
 
