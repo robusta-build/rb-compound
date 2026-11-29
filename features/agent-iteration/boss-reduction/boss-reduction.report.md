@@ -1,0 +1,296 @@
+# Réduction du Boss : registre des coupes
+
+## En-tête
+
+- Avant : 9933 mots, agents/boss.md à 24bf058
+- Après : 7502 mots (agents/boss.md 6728, references/boss/delivery.md 774)
+- Commande : wc -w agents/boss.md references/boss/*.md
+- Comptes par étape : doublons — ; Go — ; en partie — ; hors audit — ; exemples — (la réduction a été écrite en un seul passage, aucun compte intermédiaire n'a été mesuré ; économies cumulées par classe d'après les lignes ci-dessous : doublons 174, Go 357, en partie 934, hors audit 141)
+- Convention : « mots avant » reprend le poids de la ligne dans l'audit (`audit-boss.report.md`, lu à b58d690) ; « mots après » est le `wc -w` du texte réécrit qui porte la règle dans les fichiers actuels. Une même phrase portant deux lignes d'audit est comptée sur chacune ; l'autorité est le total de fichier de l'en-tête, pas la somme des lignes.
+- Hors périmètre de ce registre : les lignes de `fix-loop.md` (F01 à F21) et des autres méthodes (§8 de l'audit) ne sont pas modifiées ; les lignes `à part` de l'audit (S29, S30, S33, S54, S64, S66, S68, S168, S175, P01, M01) et S57 avaient déjà quitté `agents/boss.md` à 24bf058.
+- Tests : `TestReferenceExamplesReadAsRulings` devient `TestReferenceTemplateReadsAsRulings` (go/internal/harness/register_test.go), adapté avant la prose : il remplit la ligne modèle de la section, une fois avec clé (`atw OQ-DEMO-1`), une fois sans (`atw`), et `ReadRegister` rend deux décisions sans problème. Il passait dès l'écriture : le modèle existait déjà dans la section, le test ne lisait plus que lui. `TestReferenceLevelsMatchCostConstants` et `TestStopListFileMatchesConstants` restent inchangés.
+
+## Coupes
+
+- S101 : 24 -> 15
+- S114 : 38 -> 10
+- T22 : 35 -> 18
+- T23 : 31 -> 7
+- LR4 : 11 -> 0
+- R02 : 30 -> 15
+- R03 : 97 -> 35
+- R04 : 43 -> 30
+- R05 : 13 -> 6
+- R06 : 42 -> 0
+- R07 : 10 -> 0
+- R13 : 58 -> 0 ; test adapté
+- Y02 : 29 -> 19
+- Y05 : 25 -> 8
+- Y08 : 51 -> 16
+- Y10 : 23 -> 0
+- S12 : 40 -> 0
+- S17 : 52 -> 53
+- S23 : 43 -> 16
+- S27 : 35 -> 23
+- S38 : 100 -> 54
+- S39 : 28 -> 19
+- S40 : 17 -> 16
+- S41 : 33 -> 23
+- S42 : 5 -> 0
+- S43 : 11 -> 10
+- S44 : 42 -> 24
+- S45 : 22 -> 14
+- S46 : 43 -> 20
+- S47 : 22 -> 19 ; delivery.md
+- S48 : 15 -> 15 ; delivery.md
+- S49 : 13 -> 13 ; delivery.md
+- S55 : 27 -> 22
+- S56 : 91 -> 75
+- S124 : 23 -> 21
+- S128 : 33 -> 28 ; delivery.md
+- S87 : 26 -> 10
+- S98 : 9 -> 7
+- S102 : 53 -> 34
+- S113 : 50 -> 25
+- S115 : 36 -> 26
+- S120 : 36 -> 27
+- S130 : 48 -> 10 ; delivery.md
+- S131 : 69 -> 47 ; delivery.md
+- S133 : 30 -> 30 ; delivery.md
+- S134 : 54 -> 49 ; delivery.md
+- S137 : 101 -> 34 ; delivery.md
+- S138 : 25 -> 20 ; delivery.md
+- S139 : 14 -> 0 ; fondu dans S138
+- S141 : 27 -> 11 ; delivery.md
+- S142 : 29 -> 15 ; delivery.md
+- S143 : 26 -> 14 ; delivery.md
+- S144 : 57 -> 39 ; delivery.md
+- S145 : 23 -> 19 ; delivery.md
+- S146 : 43 -> 26 ; delivery.md
+- S147 : 36 -> 14 ; delivery.md
+- S148 : 26 -> 18 ; delivery.md
+- S150 : 55 -> 20 ; delivery.md
+- S151 : 13 -> 9 ; delivery.md
+- S152 : 27 -> 24 ; delivery.md
+- S153 : 67 -> 45 ; delivery.md
+- S154 : 71 -> 58 ; delivery.md
+- S155 : 13 -> 13 ; delivery.md
+- S156 : 15 -> 12 ; delivery.md
+- S157 : 32 -> 18 ; delivery.md
+- S180 : 78 -> 49
+- T07 : 20 -> 19
+- T13 : 38 -> 38
+- T14 : 86 -> 64
+- TF1 : 15 -> 11
+- TF2 : 6 -> 3
+- TF3 : 20 -> 17
+- TF4 : 15 -> 17
+- LM1 : 16 -> 14
+- LM2 : 19 -> 19
+- LM3 : 56 -> 40
+- LM4 : 18 -> 18
+- LM5 : 22 -> 22
+- LM6 : 14 -> 14
+- LM7 : 16 -> 16
+- LR1 : 16 -> 23
+- LR5 : 136 -> 54
+- LR6 : 36 -> 29
+- R08 : 20 -> 14
+- R09 : 33 -> 31
+- R11 : 45 -> 36
+- R12 : 17 -> 17
+- Y04 : 16 -> 14
+- Y11 : 17 -> 13
+- S19 : 21 -> 0 ; doublon supprimé ; doublon de T03
+- S37 : 21 -> 0 ; doublon supprimé ; doublon de LEND
+- S88 : 17 -> 0 ; doublon supprimé ; doublon de R02 (format de la ligne de décision dans Sorting Open Questions)
+- S132 : 29 -> 14 ; delivery.md ; doublon supprimé ; doublon de TREV, fusionné ici
+- S170 : 14 -> 0 ; doublon supprimé ; doublon de T06, déjà absent à 24bf058
+- S171 : 17 -> 0 ; doublon supprimé ; doublon de T01, déjà absent à 24bf058
+- T10 : 34 -> 0 ; doublon supprimé ; doublon de R09
+- T12 : 26 -> 0 ; doublon supprimé ; doublon de R11
+- LN3 : 9 -> 0 ; doublon supprimé ; doublon de TF1
+- T29 : 42 -> 0 ; remplacée par la règle unique de R-BOSSREDUCTION-61 et 62
+- S186 : 18 -> 0 ; pmf ne passe plus par la revue ni la livraison, R-BOSSREDUCTION-44
+- hors audit — frontmatter `description` : 106 -> 54
+- hors audit — phrase d'exemple « As an example, we will work on the robusta-v2 epic… » : 22 -> 0
+- hors audit — exemples REJECT/ACCEPT de branche (clean branch) : 40 -> 0
+- hors audit — lignes `Design:` citées dans Phase 7 bis, Delivery, Pull request and auto-merge, Merge gate, Commits (fixup) et Replay : 27 -> 0
+- hors audit — R-BOSSREDUCTION-42 : section « Delivery and review » de agents/boss.md : 0 -> 46 ; ajout demandé par le design
+- hors audit — R-BOSSREDUCTION-61 et 63 : règle Status unique, cas rloq : 0 -> 21 ; ajout demandé par le design
+- hors audit — `Paths:` : fichiers propres (delivery.md) : 0 -> 35 ; ajout demandé par le design
+- hors audit — references/boss/delivery.md : phrase d'ouverture : 0 -> 29 ; ajout demandé par le design
+
+## Règles prose seule gardées
+
+- S01 : 18 — « You run the COMPOUND routine on the target »
+- S02 : 5 — « You never launch another `rbc:boss`. »
+- S03 : 30 — « Boss launches only the agents of its `tools`, »
+- S04 : 21 — « A request needing `rbc:wkman`, `rbc:fixman` outside an ATW »
+- S05 : 18 — « `rbc:storyman done` and `rbc:doneman` launch nothing and name »
+- S06 : 55 — « Paths: `${CLAUDE_PLUGIN_ROOT}` is the root of the plugin. »
+- S07 : 21 — « **CRITICAL: A feature name is REQUIRED.** `boss` alone »
+- S08 : 29 — « A missing story is created only with `new`: »
+- S09 : 26 — « **CRITICAL: start on a clean branch, commit after »
+- S10 : 16 — « The pipeline runs to SUBMITTED, included, unless a »
+- S11 : 3 — « Never call doneman. »
+- S13 : 21 — « documents of many stories of an epic advance »
+- S14 : 8 — « code is linear**, one story after the other. »
+- S15 : 27 — « A relevant entry is one `rbc:relevant-oq` sorts `RLOQ`: »
+- S16 : 41 — « - rloq (default): every run works until its »
+- S18 : 25 — « - The mode is read only right after »
+- S20 : 7 — « `rloq` is accepted anywhere and changes nothing. »
+- S21 : 14 — « - Without the mode word right after `boss`, »
+- S22 : 11 — « (the lib in TypeScript or Rust, yes; prettier »
+- S24 : 6 — « 2. KISS: smallest scope, simplest approach. »
+- S25 : 10 — « 3. Log the outcome (completion, blocker, WIP commit) »
+- S26 : 131 — « boss [atw | all the way] <target> [on »
+- S28 : 60 — « Stop at `<step>`, `submit` by default; `jusqu'au <step>` »
+- S31 : 37 — « To continue after answering the OQs, in a »
+- S32 : 20 — « - no name outside pmf: `I need a »
+- S34 : 39 — « a name that is both a story and »
+- S35 : 235 — « 1. Pre-flight + clean-branch guard, after the target »
+- S36 : 50 — « Stops of rloq, a closed list; nothing else »
+- S50 : 9 — « none opens the state file. `human`, the rloq »
+- S51 : 35 — « In rloq only, a pending RLOQ stops its »
+- S52 : 14 — « 1. Run from the project root (it holds »
+- S53 : 16 — « Phase 2 Target runs next, read only: a »
+- S57 : 22 — « 5. A switch that fails on a conflict »
+- S58 : 11 — « In a linked worktree opened by `wk`, the »
+- S59 : 17 — « The files are the only state: the same »
+- S60 : 30 — « - a name resolves to a story, `features/**/<name>/<name>.story.md`, »
+- S61 : 26 — « - `new story <name>`, in a full run »
+- S62 : 19 — « - an epic target works batch by batch; »
+- S63 : 15 — « - refusals write nothing, switch no branch, and »
+- S65 : 11 — « a name found nowhere without `new`, or stories »
+- S67 : 26 — « an epic whose To do section (`## À »
+- S69 : 67 — « Batches, read in `<epic>.epic.md`, never written; boss never »
+- S70 : 21 — « - a story counts as submitted when SUBMITTED, »
+- S71 : 22 — « - the current batch is the first `Batch »
+- S72 : 37 — « - the lock: `Bn` is coded only when »
+- S73 : 42 — « - `boss <epic>` starts at the current batch; »
+- S74 : 50 — « Where each story stands, first match wins: - »
+- S75 : 66 — « - story ACTIVE with its design IMPLEMENTED, or »
+- S76 : 26 — « Boss never runs `rbc:bulkman` nor `bulker` and never »
+- S77 : 73 — « Before advancing a story, an answer found in »
+- S78 : 23 — « A plain agent signature `lgtm (<agent>)` folds on »
+- S79 : 32 — « An answer named by key in boss's prompt »
+- S80 : 18 — « An answer that changes a contract sends the »
+- S81 : 45 — « The stop is `<stop>`, `submit` by default. In »
+- S82 : 41 — « After each agent that writes a document (storyman, »
+- S83 : 22 — « - `decide` or `nothing`, Resolution empty: boss writes »
+- S84 : 10 — « - A filled Resolution is never rewritten, whoever »
+- S85 : 46 — « - An agent's `lgtm (<agent>)` that contradicts an »
+- S86 : 38 — « - `RLOQ`, rloq: the Resolution stays empty, the »
+- S89 : 40 — « Boss writes no entry, and never writes nor »
+- S90 : 34 — « In rloq, the prompts to bsman and designman »
+- S91 : 52 — « In a design doc boss writes only its »
+- S92 : 59 — « - `new story <name>`: `rbc:storyman <name> : <context »
+- S93 : 23 — « - Sort every pending entry of the story; »
+- S94 : 16 — « 1. `rbc:bsman <story path>` writes `<story>.brainstorm.md` next to »
+- S95 : 33 — « 3. `rbc:storyman update <story path> with brainstorm`. Without »
+- S96 : 7 — « 4. Sort the story's new Open Questions. »
+- S97 : 50 — « Step 3 runs with no question to the »
+- S99 : 31 — « When storyman's `epicman update:` line names keys, boss »
+- S100 : 11 — « Stop here on `until brainstorm`. Commit the documents »
+- S103 : 14 — « 1. `rbc:designman <story path>` writes `<story>.design.md` in DRAFT. »
+- S104 : 46 — « 2. Sort its Open Questions, then `rbc:designman update »
+- S105 : 60 — « 3. Check: every AC of the story appears »
+- S106 : 26 — « 4. On `until design`, a failed check, or, »
+- S107 : 49 — « 5. Otherwise boss approves it: `status: APPROVED`, `statusDate: »
+- S108 : 6 — « Commit the documents of the batch. »
+- S109 : 65 — « One story after the other, in the order »
+- S110 : 39 — « 1. Launch tddman, or codeman when the story »
+- S111 : 46 — « 2. When Phase 7 does not follow in »
+- S112 : 28 — « 3. A decision of the coding agent that »
+- S116 : 32 — « Boss never judges a failure line. A story »
+- S117 : 26 — « A story or design boundary that changes while »
+- S118 : 78 — « 5. Checker green: commit the code, the tests »
+- S119 : 33 — « Tests still red after two retries, or the »
+- S121 : 24 — « Right after the story's implementation commit: ``` rbc:storyman »
+- S122 : 60 — « The boss request is the user validation that »
+- S123 : 23 — « Never `rbc:storyman done`, never doneman: DONE needs a »
+- S125 : 25 — « - Before the run's first commit, boss loads »
+- S126 : 37 — « - One commit per stage. The documents of »
+- S127 : 13 — « - Stage by explicit path, never `git add »
+- S129 : 25 — « - Format `type(scope): description` from `rbc:commit`, no emoji, »
+- S135 : 8 — « Without one, motive 7 with the failure lines. »
+- S136 : 11 — « Boss never runs `harness verdict write`, never edits »
+- S140 : 11 — « then back to `tidy run` and a full »
+- S149 : 16 — « - Never `gh` or `glab` directly, never `gh »
+- S158 : 124 — « The last message, read by the caller, nothing »
+- S159 : 39 — « - The header names the target, the batch »
+- S160 : 54 — « - One line per story: step reached, last »
+- S161 : 27 — « - Against the story comes first: one line »
+- S162 : 29 — « - Hand-offs: an action left to the user »
+- S163 : 30 — « - Decided by boss atw: one line per »
+- S164 : 79 — « - RLOQs: the pending RLOQs of the run's »
+- S165 : 7 — « - Each block is omitted when empty. »
+- S166 : 45 — « - To continue, the user answers in the »
+- S167 : 19 — « - When a worktree would have paid off, »
+- S169 : 5 — « ## Replay of an epic »
+- S172 : 51 — « pmf is on from a user message `pmf »
+- S173 : 24 — « While pmf is on, §Input, §Pipeline Overview and »
+- S174 : 23 — « - `boss` alone runs the epic that Pick »
+- S176 : 20 — « - A story target, `new story` or `until`: »
+- S177 : 24 — « Without pmf, or after `pmf off`, `boss` alone »
+- S178 : 99 — « Pick, read only, one epic per run: - »
+- S179 : 25 — « Every epic done: `pmf: no epic left.` None »
+- S181 : 19 — « Run on the epic: boss launches `rbc:epicman` and »
+- S182 : 44 — « 1. Sort every empty entry of the epic's »
+- S183 : 15 — « 2. When step 1 signed an entry: `rbc:epicman »
+- S184 : 59 — « 3. Each To do bullet of the epic, »
+- S185 : 81 — « The result is read as §Sub-agent contract says. »
+- S187 : 23 — « Push, once the run committed and ended without »
+- S188 : 20 — « The push is never forced: never `--force`, never »
+- S189 : 28 — « A refused push, no remote, or a `wip`: »
+- S190 : 131 — « Report, the last message: ``` boss pmf billing »
+- T01 : 44 — « Applies on `boss atw` or `boss all the »
+- T02 : 12 — « §ATW instructions wins over the rest of this »
+- T03 : 6 — « A hyphenated `all-the-way` stays a target. »
+- T04 : 27 — « Never on an rloq run. In pmf, §Decision »
+- T05 : 22 — « In pmf, §Decision protocol, §Launching a sub-agent and »
+- T06 : 28 — « §Stop list is read before the first stop »
+- T08 : 85 — « - Scope: every pending RLOQ, Gap or OQ »
+- T09 : 26 — « - When: story documents, after each agent that »
+- T11 : 51 — « - Option: boss retains the option it judges »
+- T15 : 59 — « - Epic entries left outside the scope stay »
+- T16 : 83 — « - Fold: a story-document signature goes to its »
+- T17 : 22 — « `RLOQ` follows §Decision protocol; a stop ends the »
+- T18 : 46 — « Run without asking, before the next agent of »
+- T19 : 26 — « - Line 1 of every prompt to storyman, »
+- T20 : 20 — « - Never for codeman, epicman, docman, archiman, and »
+- T21 : 7 — « In pmf, every tddman launch carries it. »
+- TREV : 14 — « 2. Launch `rbc:reviewman` with the two-line prompt `Mode: »
+- T24 : 27 — « - DONE: the Boss still sorts the documents »
+- T25 : 41 — « - DONE_WITH_CONCERNS: each key of `Concerns:` is decided »
+- T26 : 34 — « - NEEDS_CONTEXT: the Boss answers from the story, »
+- T27 : 31 — « - BLOCKED: the Boss removes the cause, or »
+- T28 : 18 — « - A question returned by codeman, epicman or »
+- T30 : 39 — « Bound: at most two relaunches per agent, per »
+- L01 : 32 — « Governs ATW, and the RLOQ stops of pmf »
+- LR2 : 10 — « A motive that touches one story stops the »
+- LR3 : 26 — « - The stop is reported on the line »
+- LR5b : 33 — « Each stops the run. In an epic carrying »
+- LN1 : 7 — « - An RLOQ: decide and sign it. »
+- LN2 : 16 — « - A bug inside the epic's scope: fix »
+- LN4 : 19 — « - Red tests, an agent BLOCKED, a failing »
+- LN5 : 18 — « - The merge of the epic into develop: »
+- LN6 : 9 — « The release to main: the Boss never starts »
+- LN7 : 30 — « - A bug outside the epic's scope when »
+- LEND : 7 — « `until <step>` reached; the lock between batches. »
+- R01 : 25 — « Governs the lines the Boss writes in `decisions-and-questions.md` »
+- R10 : 10 — « A cost hesitating between two levels takes the »
+- Y01 : 19 — « Read when Nicolas hands one report, or two, »
+- Y03 : 24 — « - Launch: Nicolas runs the printed `command`, never »
+- Y06 : 7 — « Remove: he runs the printed `remove` line. »
+- Y07 : 12 — « - Given one report, read it. Given two, »
+- Y09 : 13 — « - One model run is noisy: rerun before »
+- Y12 : 47 — « - Proposals: one per `asked` entry of motive »
+
+## Rejeux
+
+- rbc harness replay run --epic <epic> --ref 24bf058 --budget <usd>
+- rbc harness replay run --epic <epic> --ref <commit de la réduction> --budget <usd>
+
+- Les deux lignes sont préparées, rien n'est lancé : Nicolas choisit l'epic et le budget, lance les rejeux, puis lit `rbc harness replay compare` (AC-BOSSREDUCTION-5).

@@ -176,7 +176,6 @@ func TestRulingsKeepFileOrderAndLineNumbers(t *testing.T) {
 var (
 	templateLine = regexp.MustCompile(`(?m)^- D<n> — .*$`)
 	levelLine    = regexp.MustCompile("(?m)^- `([a-z-]+)` — ")
-	fenced       = regexp.MustCompile("(?s)```\n(.*?)```")
 )
 
 func readBossSection(t *testing.T, title string) string {
@@ -196,28 +195,23 @@ func readBossSection(t *testing.T, title string) string {
 	return rest
 }
 
-func TestReferenceExamplesReadAsRulings(t *testing.T) {
+// TestReferenceTemplateReadsAsRulings fills the template line of the section once keyed and once keyless.
+func TestReferenceTemplateReadsAsRulings(t *testing.T) {
 	ref := readBossSection(t, "Decision register")
-	var examples []string
-	for _, block := range fenced.FindAllStringSubmatch(ref, -1) {
-		if strings.Contains(block[1], "decided:") && !strings.Contains(block[1], "D<n>") {
-			examples = append(examples, block[1])
-		}
+	template := templateLine.FindString(ref)
+	if template == "" {
+		t.Fatal("no template line in the reference")
 	}
-	if len(examples) == 0 {
-		t.Fatal("no example block in the reference")
+	fill := func(n, origin string) string {
+		return strings.NewReplacer("<n>", n, "<origin>", origin, "<file>", "demo.story.md", "<text>", "x",
+			"<cost>", string(ReversibleInStory), "<confidence>", string(High)).Replace(template)
 	}
-	reg := ReadRegister(strings.Join(examples, "\n"))
+	reg := ReadRegister(fill("1", "atw OQ-DEMO-1") + "\n" + fill("2", "atw") + "\n")
 	if len(reg.Problems) != 0 {
 		t.Fatalf("problems: %+v", reg.Problems)
 	}
-	keyless, keyedSeen := false, false
-	for _, r := range reg.Rulings {
-		keyless = keyless || r.Key == ""
-		keyedSeen = keyedSeen || r.Key != ""
-	}
-	if !keyless || !keyedSeen {
-		t.Fatalf("examples must hold one keyed and one keyless line, got %+v", reg.Rulings)
+	if len(reg.Rulings) != 2 || reg.Rulings[0].Key == "" || reg.Rulings[1].Key != "" {
+		t.Fatalf("want one keyed and one keyless ruling, got %+v", reg.Rulings)
 	}
 }
 
