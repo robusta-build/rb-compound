@@ -230,5 +230,5 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 
 ## Dependencies
 
-- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; the Go standard library; the `git` executable, also to clone the replay; the `gh` executable, through `GitHubCI` and `GitHubForge`; the `glab` executable, through `GitLabCI` and `GitLabForge`; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
+- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; the Go standard library; the `git` executable, also to clone the replay; the `gh` executable, through `GitHubCI` and `GitHubForge`; the `glab` executable, through `GitLabCI` and `GitLabForge`; `hooks/permissions.template.json`, passed by the caller; the Stop list and Decision register sections of `agents/boss.md`, read by its tests.
 - Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).

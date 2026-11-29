@@ -109,7 +109,7 @@ Example:
 - Do NOT write user stories
 - Do NOT propose detailed technical solutions
 - Stay at the product/capabilities level; Axis 11 stays at sketch zoom
-- Keep the conversation in English; the labels of the document follow the project language, read through `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md` §Project language (the French series: `**Décision:**`, `**Problème:**`, `**Options considérées:**`, `**Conséquences si on ne fait rien:**`)
+- Keep the conversation in English; the labels of the document follow the project language, read through `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md` §Project language (the French series: `**Décision:**`, `**Problème:**`, `**Options considérées:**`, `**Conséquences si on ne fait rien:**`)
 
 ## Final Output
 
@@ -133,7 +133,7 @@ Example:
 
 **Format:** Produce a structured markdown document with:
 
-- Frontmatter block of a brainstorm (`${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter): `lastUpdate`, `feature` (when a story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line with the participants
+- Frontmatter block of a brainstorm (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): `lastUpdate`, `feature` (when a story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line with the participants
 - One section per axis (H2 headers with `---` separators)
 - For each axis: context, options considered (if any), **Decision**, **Rationale**
 - An "Acceptance Criteria challenge" section: the verdict per story AC, then the business edge cases proposed to storyman

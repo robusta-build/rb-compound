@@ -3,8 +3,6 @@ package harness
 import (
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -79,27 +77,9 @@ func seven(t *testing.T, skip int, extra string) string {
 }
 
 func TestStopListFileMatchesConstants(t *testing.T) {
-	root := filepath.Join("..", "..", "..")
-	list, err := os.ReadFile(filepath.Join(root, "skills", "boss-method", "references", "stop-list.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if failures := compareToConstants(string(list)); len(failures) > 0 {
+	list := readBossSection(t, "Stop list")
+	if failures := compareToConstants(list); len(failures) > 0 {
 		t.Fatal(strings.Join(failures, "\n"))
-	}
-	skill, err := os.ReadFile(filepath.Join(root, "skills", "boss-method", "SKILL.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	lowerSkill := strings.ToLower(string(skill))
-	if !strings.Contains(lowerSkill, "references/stop-list.md") {
-		t.Error("SKILL.md does not cite references/stop-list.md")
-	}
-	entries, _ := extractMotives(string(list))
-	for _, e := range entries {
-		if strings.Contains(lowerSkill, strings.ToLower(e.label)) {
-			t.Errorf("SKILL.md carries the label of motive %d: %q", e.number, e.label)
-		}
 	}
 }
 

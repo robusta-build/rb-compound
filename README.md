@@ -53,7 +53,7 @@ Fourteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `med
 - reviewman: independent review of an epic before its merge gate, in an atw run; hands its two verdicts, conformity and quality, to `harness verdict write`.
 - boss: runs the pipeline on a story or an epic without human validation, see §boss.
 
-An agent file holds only its header; its method is its role skill, loaded with the Skill tool.
+An agent file holds its header and its method; its side files sit under `references/<agent>/`, read with Read.
 
 ## boss
 
@@ -64,7 +64,7 @@ claude --agent rb-compound:boss "boss <target>"
 ```
  No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
 
-- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in `skills/boss-method/references/atw.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. Once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on.
+- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in the section ATW instructions of `agents/boss.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. Once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on.
 
 pmf:
 
@@ -80,7 +80,7 @@ pmf:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
   - `references/headers.md`: the French and English marker series, and how the language of a project is read. The bold markers of the series are read in fallback, on a document without a block.
-- Role skills: `rb-compound:<agent>-method`, the method of each agent; its templates sit under `assets/`, its scripts under `scripts/`, its references under `references/`. A request for an agent launches the agent, never its role skill inline.
+- Agent side files: `references/<agent>/`, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: the templates of designman, epicman and storyman, and the bulk contract of designman.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
 - frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.
 - commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rb-compound:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
@@ -93,7 +93,7 @@ pmf:
   - relevant-oq: sorts a doubt into `RLOQ`, `decide` or nothing before it is written.
   - schematic: ASCII schematics in markdown, 80 columns.
 
-Agents and role skills name every skill `rb-compound:<skill>`. An agent or a skill of the same name in the user's own folders is listed beside the plugin's and keeps the bare name.
+Agents name every skill `rb-compound:<skill>`. An agent or a skill of the same name in the user's own folders is listed beside the plugin's and keeps the bare name.
 
 ## Command
 

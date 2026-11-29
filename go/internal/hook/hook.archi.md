@@ -64,5 +64,5 @@ Internal guards, registered per event, the first block wins:
 
 ## Dependencies
 
-- Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/compound-routine/SKILL.md`; `skills/boss-method/references/stop-list.md` and `atw.md`, named in the reasons it writes.
+- Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/compound-routine/SKILL.md`; `agents/boss.md`, whose Stop list section is named in the reasons it writes.
 - Used by: `cmd/rb-compound`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.

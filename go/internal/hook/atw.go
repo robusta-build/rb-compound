@@ -244,7 +244,7 @@ func stopCommand(root, goos string) string {
 }
 
 func turnEndReason(root string, remaining int) string {
-	return fmt.Sprintf("An ATW run binds this turn: the stop list is closed, seven motives numbered 1 to 7 in skills/boss-method/references/stop-list.md. "+
+	return fmt.Sprintf("An ATW run binds this turn: the stop list is closed, seven motives numbered 1 to 7 in the Stop list section of agents/boss.md. "+
 		"If no motive applies, decide, log the decision in the register, and go on with the work. "+
 		"If one applies, run `%s`, then end the turn. Relaunches left: %d.", stopCommand(root, runtime.GOOS), remaining)
 }

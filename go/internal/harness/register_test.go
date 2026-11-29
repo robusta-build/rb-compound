@@ -179,18 +179,25 @@ var (
 	fenced       = regexp.MustCompile("(?s)```\n(.*?)```")
 )
 
-func readSkillFile(t *testing.T, parts ...string) string {
+func readBossSection(t *testing.T, title string) string {
 	t.Helper()
-	path := filepath.Join(append([]string{"..", "..", "..", "skills", "boss-method"}, parts...)...)
-	text, err := os.ReadFile(path)
+	text, err := os.ReadFile(filepath.Join("..", "..", "..", "agents", "boss.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return string(text)
+	start := strings.Index(string(text), "\n## "+title+"\n")
+	if start < 0 {
+		t.Fatalf("agents/boss.md has no section %q", title)
+	}
+	rest := string(text)[start+1:]
+	if end := strings.Index(rest[3:], "\n## "); end >= 0 {
+		rest = rest[:end+3]
+	}
+	return rest
 }
 
 func TestReferenceExamplesReadAsRulings(t *testing.T) {
-	ref := readSkillFile(t, "references", "decision-register.md")
+	ref := readBossSection(t, "Decision register")
 	var examples []string
 	for _, block := range fenced.FindAllStringSubmatch(ref, -1) {
 		if strings.Contains(block[1], "decided:") && !strings.Contains(block[1], "D<n>") {
@@ -215,7 +222,7 @@ func TestReferenceExamplesReadAsRulings(t *testing.T) {
 }
 
 func TestReferenceLevelsMatchCostConstants(t *testing.T) {
-	ref := readSkillFile(t, "references", "decision-register.md")
+	ref := readBossSection(t, "Decision register")
 	got := map[string]bool{}
 	for _, m := range levelLine.FindAllStringSubmatch(ref, -1) {
 		got[m[1]] = true
@@ -233,22 +240,5 @@ func TestReferenceLevelsMatchCostConstants(t *testing.T) {
 		if !strings.Contains(ref, "`"+string(c)+"`") {
 			t.Errorf("confidence %q absent from the reference", c)
 		}
-	}
-}
-
-func TestSkillTemplateMatchesReferenceAndHoldsNoLevel(t *testing.T) {
-	ref := templateLine.FindString(readSkillFile(t, "references", "decision-register.md"))
-	skill := readSkillFile(t, "SKILL.md")
-	if ref == "" {
-		t.Fatal("no template line in the reference")
-	}
-	if got := templateLine.FindString(skill); got != ref {
-		t.Errorf("SKILL.md template %q, reference %q", got, ref)
-	}
-	if !strings.Contains(skill, "references/decision-register.md") {
-		t.Error("SKILL.md does not cite references/decision-register.md")
-	}
-	if defs := levelLine.FindAllString(skill, -1); len(defs) > 0 {
-		t.Errorf("SKILL.md defines levels: %q", defs)
 	}
 }

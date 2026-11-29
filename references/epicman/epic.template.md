@@ -8,7 +8,7 @@ Owner: `rb-compound:epicman`. The agent reads this file at every write and never
 - `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list.
 
-The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
+The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
 
 ---- Start of the template
 

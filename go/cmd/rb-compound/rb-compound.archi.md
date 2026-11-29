@@ -58,4 +58,4 @@ rb-compound harness replay compare <before.json> <after.json>
 ## Dependencies
 
 - Depends on: `internal/cli`, `internal/frontmattercmd`, `internal/hook`, `internal/bulker`, `internal/harness`.
-- Used by: nothing in the code; the skills `frontmatter`, `bulkman-method`, `boss-method` and package `hooks` run the executable.
+- Used by: nothing in the code; the skill `frontmatter`, the agents `bulkman` and `boss` and package `hooks` run the executable.

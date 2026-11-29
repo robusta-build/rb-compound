@@ -155,7 +155,7 @@ func TestMainSessionTurnEndWithoutStopIsBlockedAndCounted(t *testing.T) {
 		t.Fatalf("code %d err %q", code, errOut)
 	}
 	reason := blocked(t, out)
-	for _, want := range []string{"stop-list.md", testRoot + "/go/bin/rb-compound", "harness stop --motive", "Relaunches left: 2"} {
+	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/rb-compound", "harness stop --motive", "Relaunches left: 2"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("reason lacks %q: %q", want, reason)
 		}

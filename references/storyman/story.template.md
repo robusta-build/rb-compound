@@ -9,7 +9,7 @@ Owner: `rb-compound:storyman`. The agent reads this file at every write and neve
 - Optional frontmatter key `reintegration: 'YYYY-MM-DD'`, written by `storyman update … with brainstorm` (§Reintegration step) and never by hand in a new story; absent means the step is not done.
 - Infix hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct). Derive it readably from the feature name; it prefixes the R-/AC- of the design file.
 
-The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
+The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
 
 ## ACTIVE
 
