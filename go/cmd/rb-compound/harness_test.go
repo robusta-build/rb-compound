@@ -136,7 +136,7 @@ func TestHarnessReadPrintsTheFileLayoutWithDefaults(t *testing.T) {
 	dir := harnessRepo(t)
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"batch":"B1"}`), 0o644)
 	code, out, _ := runHarness(dir, "read")
-	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 1,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
+	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 2,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
 		t.Fatalf("%d %s", code, out)
 	}
 }
@@ -331,5 +331,85 @@ func TestHarnessCheckUsageNamesBothChecks(t *testing.T) {
 	_, _, errOut := runHarness(t.TempDir(), "check")
 	if !strings.Contains(errOut, "reintegration") || !strings.Contains(errOut, "boundaries") {
 		t.Fatalf("%q", errOut)
+	}
+}
+
+func TestHarnessAttemptCountsDownThenRefusesSameModelNoChange(t *testing.T) {
+	dir := harnessRepo(t)
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	code, out, errOut := runHarness(dir, "attempt", "--bug", "FIX-X-1", "--model", "sonnet", "--changed", "")
+	if code != 0 || out != "4\n" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	code, out, errOut = runHarness(dir, "attempt", "--bug", "FIX-X-1", "--model", "sonnet")
+	if code != 1 || out != "same-model-no-change\n" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	code, out, _ = runHarness(dir, "attempt", "--bug=FIX-X-1", "--model=opus")
+	if code != 0 || out != "3\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessAttemptBudgetRefusalListsEverySpentCounter(t *testing.T) {
+	dir := harnessRepo(t)
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	path := filepath.Join(dir, ".harness-state.json")
+	data, _ := os.ReadFile(path)
+	_ = os.WriteFile(path, bytes.Replace(data, []byte(`"fixRounds": 5`), []byte(`"fixRounds": 1`), 1), 0o644)
+	runHarness(dir, "attempt", "--bug", "FIX-X-1", "--model", "sonnet")
+	code, out, errOut := runHarness(dir, "attempt", "--bug", "FIX-X-1", "--model", "opus", "--changed", "x")
+	if code != 1 || out != "budget-exhausted fixRounds 1/1\n" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessAttemptMisuseExitsOneOnStderrAndCountsNothing(t *testing.T) {
+	dir := harnessRepo(t)
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
+	cases := [][]string{
+		{"attempt"}, {"attempt", "--model", "m"}, {"attempt", "--bug", "b"}, {"attempt", "--bug", " ", "--model", "m"},
+		{"attempt", "--bug", "b", "--model", " "}, {"attempt", "--bug", "b", "--model", "m", "--wat"}, {"attempt", "--bug"},
+	}
+	for _, args := range cases {
+		code, out, errOut := runHarness(dir, args...)
+		if code != 1 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: ") || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	after, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
+	if !bytes.Equal(before, after) {
+		t.Error("file changed")
+	}
+}
+
+func TestHarnessAttemptExitCodesForAbsentFileAndNoRepository(t *testing.T) {
+	dir := harnessRepo(t)
+	notRepo, _ := filepath.EvalSymlinks(t.TempDir())
+	args := []string{"attempt", "--bug", "b", "--model", "m"}
+	if code, out, errOut := runHarness(dir, args...); code != 3 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		t.Errorf("absent: %d %q %q", code, out, errOut)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".harness-state.json")); err == nil {
+		t.Error("a state file was created")
+	}
+	if code, _, _ := runHarness(notRepo, args...); code != 2 {
+		t.Errorf("not a repository: %d", code)
+	}
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json.lock"), []byte("1 now"), 0o644)
+	if code, _, _ := runHarness(dir, args...); code != 4 {
+		t.Errorf("locked: %d", code)
+	}
+}
+
+func TestHarnessUsageListsAttemptAndBumpStillRefusesFixRounds(t *testing.T) {
+	dir := harnessRepo(t)
+	if _, _, errOut := runHarness(dir); !strings.Contains(errOut, "attempt") {
+		t.Errorf("usage %q", errOut)
+	}
+	if code, _, _ := runHarness(dir, "bump", "minutes"); code != 1 {
+		t.Errorf("bump minutes: %d", code)
 	}
 }

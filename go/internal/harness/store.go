@@ -39,6 +39,9 @@ type StateStore interface {
 	Finish() error
 	// Bump counts one more use of a counter and returns the remaining count; ErrBudgetExhausted leaves it unchanged.
 	Bump(counter Counter) (remaining int, err error)
+	// Attempt counts one correction round of bug and returns the rounds left for it;
+	// a *Refusal, a *FieldError or ErrAbsent leaves the file unchanged.
+	Attempt(bug, model, changed string) (remaining int, err error)
 	// Update is the locked read-modify-write the other methods use.
 	Update(change func(*State) error) error
 }
@@ -48,6 +51,7 @@ type store struct {
 	lockWait     time.Duration
 	lockStale    time.Duration
 	beforeRename func() error
+	now          func() time.Time
 }
 
 // Open resolves the worktree root of dir with git; ErrNotRepository outside a repository.
@@ -56,7 +60,7 @@ func Open(dir string) (StateStore, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
 	}
-	return &store{root: filepath.FromSlash(out), lockWait: 2 * time.Second, lockStale: 10 * time.Second}, nil
+	return &store{root: filepath.FromSlash(out), lockWait: 2 * time.Second, lockStale: 10 * time.Second, now: time.Now}, nil
 }
 
 func runGit(dir string, args ...string) (string, error) {
@@ -164,7 +168,7 @@ func (s *store) Bump(counter Counter) (int, error) {
 		if n >= budget {
 			return fmt.Errorf("%w: %s %d/%d", ErrBudgetExhausted, counter, n, budget)
 		}
-		st.setCounter(counter, n+1)
+		st.setCounter(n + 1)
 		remaining = budget - n - 1
 		return nil
 	})

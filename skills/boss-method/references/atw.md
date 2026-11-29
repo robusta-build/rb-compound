@@ -45,7 +45,7 @@ Run without asking, before the next agent of the story:
 
 ## Launching a sub-agent
 
-- Line 1 of every prompt to storyman, bsman, designman and tddman is `Mode: atw`: create, update, submit and relaunch alike. The launch as `SKILL.md` writes it follows from line 2.
+- Line 1 of every prompt to storyman, bsman, designman, tddman and fixman is `Mode: atw`: create, update, submit and relaunch alike. The launch as `SKILL.md` writes it follows from line 2.
 - Never for codeman, epicman, docman, archiman, and never in an rloq run.
 - In pmf, every tddman launch carries it.
 

@@ -6,13 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
+	"time"
 )
 
 // StateFile is the name of the state file at the root of a worktree.
 const StateFile = ".harness-state.json"
 
-const schemaVersion = 1
+const schemaVersion = 2
 
 type Preset string
 
@@ -27,6 +29,9 @@ const (
 	FixRounds      Counter = "fixRounds"
 	HookRelaunches Counter = "hookRelaunches"
 )
+
+// Minutes names the time budget in a refusal; Bump refuses it.
+const Minutes Counter = "minutes"
 
 type Stop struct {
 	Motive StopMotive `json:"motive"`
@@ -53,22 +58,33 @@ type Budgets struct {
 	Minutes        int `json:"minutes"`
 }
 
+// Counters holds the rounds per bug key (written by Attempt only) and the hook relaunches.
 type Counters struct {
-	FixRounds      int `json:"fixRounds"`
-	HookRelaunches int `json:"hookRelaunches"`
+	FixRounds      map[string]int `json:"fixRounds"`
+	HookRelaunches int            `json:"hookRelaunches"`
+}
+
+// Attempt is one accepted correction round of a bug; Changed is declared, never verified.
+type Attempt struct {
+	Bug     string `json:"bug"`
+	Round   int    `json:"round"`
+	Model   string `json:"model"`
+	Changed string `json:"changed"`
+	At      string `json:"at"`
 }
 
 // State is the content of the state file; the field order is the file order.
 type State struct {
-	Version  int      `json:"version"`
-	Presets  []string `json:"presets"`
-	Batch    string   `json:"batch"`
-	Settings Settings `json:"settings"`
-	Delivery Delivery `json:"delivery"`
-	Budgets  Budgets  `json:"budgets"`
-	Counters Counters `json:"counters"`
-	Stop     *Stop    `json:"stop"`
-	Finished bool     `json:"finished"`
+	Version  int       `json:"version"`
+	Presets  []string  `json:"presets"`
+	Batch    string    `json:"batch"`
+	Settings Settings  `json:"settings"`
+	Delivery Delivery  `json:"delivery"`
+	Budgets  Budgets   `json:"budgets"`
+	Counters Counters  `json:"counters"`
+	Attempts []Attempt `json:"attempts"`
+	Stop     *Stop     `json:"stop"`
+	Finished bool      `json:"finished"`
 }
 
 // FieldError names the faulty field by its JSON path.
@@ -89,12 +105,9 @@ var (
 // Enforced is true when the state binds the Boss: not finished and stopRight is stop-list.
 func (s State) Enforced() bool { return !s.Finished && s.Settings.StopRight == "stop-list" }
 
-// Spent lists the counters that reached their budget.
+// Spent lists the counters that reached their budget: hookRelaunches only.
 func (s State) Spent() []Counter {
 	var out []Counter
-	if s.Counters.FixRounds >= s.Budgets.FixRounds {
-		out = append(out, FixRounds)
-	}
 	if s.Counters.HookRelaunches >= s.Budgets.HookRelaunches {
 		out = append(out, HookRelaunches)
 	}
@@ -103,25 +116,19 @@ func (s State) Spent() []Counter {
 
 func (s State) counter(c Counter) (count, budget int, ok bool) {
 	switch c {
-	case FixRounds:
-		return s.Counters.FixRounds, s.Budgets.FixRounds, true
 	case HookRelaunches:
 		return s.Counters.HookRelaunches, s.Budgets.HookRelaunches, true
 	}
 	return 0, 0, false
 }
 
-func (s *State) setCounter(c Counter, n int) {
-	if c == FixRounds {
-		s.Counters.FixRounds = n
-	} else {
-		s.Counters.HookRelaunches = n
-	}
-}
+func (s *State) setCounter(n int) { s.Counters.HookRelaunches = n }
 
 func defaults() State {
 	return State{
 		Version:  schemaVersion,
+		Counters: Counters{FixRounds: map[string]int{}},
+		Attempts: []Attempt{},
 		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true, Review: "full"},
 		Delivery: Delivery{Branch: "", Merge: "none", Tidy: true},
 		Budgets:  Budgets{FixRounds: 5, HookRelaunches: 3, Minutes: 15},
@@ -155,6 +162,7 @@ func decodeState(data []byte) (State, error) {
 			return State{}, &FieldError{key, "required"}
 		}
 	}
+	data = dropVersionOneFixRounds(present, data)
 	s := defaults()
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
@@ -167,7 +175,33 @@ func decodeState(data []byte) (State, error) {
 	if err := validate(s); err != nil {
 		return State{}, err
 	}
+	if s.Counters.FixRounds == nil {
+		s.Counters.FixRounds = map[string]int{}
+	}
+	if s.Attempts == nil {
+		s.Attempts = []Attempt{}
+	}
+	s.Version = schemaVersion
 	return s, nil
+}
+
+// dropVersionOneFixRounds removes the integer `counters.fixRounds` of a version 1 file.
+func dropVersionOneFixRounds(present map[string]json.RawMessage, data []byte) []byte {
+	var version int
+	if json.Unmarshal(present["version"], &version) != nil || version != 1 {
+		return data
+	}
+	var counters map[string]json.RawMessage
+	if json.Unmarshal(present["counters"], &counters) != nil {
+		return data
+	}
+	delete(counters, "fixRounds")
+	present["counters"], _ = json.Marshal(counters)
+	out, err := json.Marshal(present)
+	if err != nil {
+		return data
+	}
+	return out
 }
 
 func decodeError(err error) error {
@@ -182,6 +216,9 @@ func decodeError(err error) error {
 }
 
 func typeName(goType string) string {
+	if strings.HasPrefix(goType, "map[") {
+		return "an object"
+	}
 	if strings.HasPrefix(goType, "int") || goType == "harness.StopMotive" {
 		return "an integer"
 	}
@@ -219,13 +256,16 @@ func validate(s State) error {
 		value int
 	}{
 		{"budgets.fixRounds", s.Budgets.FixRounds}, {"budgets.hookRelaunches", s.Budgets.HookRelaunches},
-		{"budgets.minutes", s.Budgets.Minutes}, {"counters.fixRounds", s.Counters.FixRounds},
+		{"budgets.minutes", s.Budgets.Minutes},
 		{"counters.hookRelaunches", s.Counters.HookRelaunches},
 	}
 	for _, n := range numbers {
 		if n.value < 0 {
 			return &FieldError{n.field, "must be an integer >= 0"}
 		}
+	}
+	if err := validateAttempts(s); err != nil {
+		return err
 	}
 	if s.Stop != nil {
 		if !IsValid(s.Stop.Motive) {
@@ -245,4 +285,32 @@ func contains(list []string, v string) bool {
 		}
 	}
 	return false
+}
+
+func validateAttempts(s State) error {
+	keys := make([]string, 0, len(s.Counters.FixRounds))
+	for k := range s.Counters.FixRounds {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if s.Counters.FixRounds[k] < 0 {
+			return &FieldError{"counters.fixRounds." + k, "must be an integer >= 0"}
+		}
+	}
+	for i, a := range s.Attempts {
+		field := func(name string) string { return fmt.Sprintf("attempts[%d].%s", i, name) }
+		if _, err := time.Parse(time.RFC3339, a.At); err != nil {
+			return &FieldError{field("at"), "must be an RFC 3339 time"}
+		}
+		switch {
+		case strings.TrimSpace(a.Bug) == "":
+			return &FieldError{field("bug"), "must not be empty"}
+		case strings.TrimSpace(a.Model) == "":
+			return &FieldError{field("model"), "must not be empty"}
+		case a.Round < 1:
+			return &FieldError{field("round"), "must be an integer >= 1"}
+		}
+	}
+	return nil
 }

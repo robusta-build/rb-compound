@@ -5,7 +5,7 @@ skills:
   - rb-compound:boss-method
 model: opus
 effort: high
-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rb-compound:storyman, rb-compound:bsman, rb-compound:designman, rb-compound:tddman, rb-compound:codeman, rb-compound:epicman, rb-compound:docman, rb-compound:archiman)
+tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rb-compound:storyman, rb-compound:bsman, rb-compound:designman, rb-compound:tddman, rb-compound:codeman, rb-compound:epicman, rb-compound:docman, rb-compound:archiman, rb-compound:fixman)
 ---
 
 Load your method with the Skill tool, skill rb-compound:boss-method, then apply it to the request.

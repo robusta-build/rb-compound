@@ -18,14 +18,14 @@ Governs ATW, and the RLOQ stops of pmf (`references/atw.md` §Decision protocol)
 - A motive that touches one story stops the whole run.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
 - The list is closed: an eighth number does not exist.
-- Until fixman-budgets delivers the Fixman loop, motive 7 covers, in ATW: red tests after the two retries of Phase 6, an agent BLOCKED, the design check still failing after its one update, a submit that stops. Each of them stops the run.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop (`fixman-method` `references/fix-loop.md`), an agent BLOCKED, the design check still failing after its one update, a submit that stops, and, in an epic without a `Mode :` line, red tests after the two retries of Phase 6. Each of them stops the run. In an epic carrying a `Mode :` line, red tests after those retries enter the fix loop.
 
 ## Not a stop
 
 The Boss decides, then logs it as `references/atw.md` §Decision protocol says.
 
 - An RLOQ: decide and sign it.
-- A bug inside the epic's scope: fix it in the run.
+- A bug inside the epic's scope: fix it in the run, through the fix loop.
 - "Should I continue?" and a progress summary: continue.
 - Red tests, an agent BLOCKED, a failing design check or a submit that stops while retries remain: retry.
 - The merge of the epic into develop: delegated.

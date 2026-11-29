@@ -11,6 +11,10 @@ Paths: `${CLAUDE_SKILL_DIR}` is the folder of this skill. A file of the skill `r
 
 You write exactly one file per run, a `*.fix.md`, created or updated. Nothing else, ever.
 
+## ATW mode
+
+Applied when line 1 of the prompt is `Mode: atw`: the final message starts with the `Status:` line of the sub-agent contract (`rb-compound:boss-method` `references/atw.md`). A capture or an enrichment written is DONE; a stop for an unresolved owner or a missing infix is BLOCKED, naming the repair. No question. The loop that launches you is in `${CLAUDE_SKILL_DIR}/references/fix-loop.md`.
+
 ## The two modes
 
 `rb-compound:fixman [capture] <bug description | path | feature | epic>` — the default. Resolve the owner, create the fix document if it is absent, otherwise open a new entry or enrich an existing one. The material comes from the conversation you were called in, not from a repo-wide investigation: read the owner header, read the fix document if it exists, write once. No `git log` archaeology.

@@ -8,6 +8,9 @@
 //
 // Design: features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
 // Requirements: R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+//
+// Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
+// Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05
 package main
 
 import (
@@ -39,7 +42,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|check")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -53,6 +56,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.read(rest, stdio)
 	case "bump":
 		return c.bump(rest, stdio)
+	case "attempt":
+		return c.attempt(rest, stdio)
 	case "check":
 		return c.check(rest, stdio)
 	}
@@ -219,6 +224,34 @@ func (c harnessCommand) bump(args []string, stdio cli.Stdio) int {
 		return code
 	}
 	remaining, err := store.Bump(harness.HookRelaunches)
+	if err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	fmt.Fprintln(stdio.Out, remaining)
+	return 0
+}
+
+func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--bug", "--model", "--changed"}, nil)
+	if err != nil {
+		return harnessFail(stdio, exitUsage, err.Error())
+	}
+	switch {
+	case strings.TrimSpace(f["--bug"]) == "":
+		return harnessFail(stdio, exitUsage, "missing --bug <fix key>")
+	case strings.TrimSpace(f["--model"]) == "":
+		return harnessFail(stdio, exitUsage, "missing --model <id>")
+	}
+	store, code := c.open(stdio, exitNotRepository)
+	if store == nil {
+		return code
+	}
+	remaining, err := store.Attempt(f["--bug"], f["--model"], f["--changed"])
+	var refusal *harness.Refusal
+	if errors.As(err, &refusal) {
+		fmt.Fprintln(stdio.Out, refusal.Error())
+		return exitUsage
+	}
 	if err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
