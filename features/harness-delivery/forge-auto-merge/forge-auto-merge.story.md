@@ -75,6 +75,8 @@ Phase de livraison : ouverture de la pull request après `tidy push`, demande d'
 
 - create la liste des réglages de forge à poser à la main (dont les règles appliquées aux administrateurs) et la commande de vérification in `README.md` — why: Nicolas les pose hors du dépôt
 - change la phase de livraison in `skills/boss-method/SKILL.md` — why: ouverture, demande, annulation avant correction et arrêt remplacent tout geste de fusion
+- change `go/internal/harness/README.md` : sections `check forge` et `forge open-pr|auto-merge`, commandes et codes de sortie, et la protection classique à poser sur GitHub (D42) — why: le README du package est la référence des commandes de `harness`
+- change `skills/boss-method/references/stop-list.md` : motifs 2, 3 et 7 pour les cas de forge — why: le Boss s'arrête sur ces motifs (réglage manquant, demande refusée, `mergeable now`)
 - create le compte rendu de la mesure du classifieur in `features/harness-delivery/forge-auto-merge/` — why: il alimente `permission-guard`
 
 ## Dependencies
