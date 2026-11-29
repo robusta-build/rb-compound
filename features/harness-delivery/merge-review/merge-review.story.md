@@ -40,7 +40,7 @@ Agents (prompt) : jugement de la conformité aux critères et de la qualité du 
 - AC-MERGEREVIEW-3 : Given une story dont un critère d'acceptance n'est cité dans aucun test ni aucun rapport, When l'étage mécanique tourne, Then il échoue en nommant le critère, sans appel de modèle.
 - AC-MERGEREVIEW-4 : Given une épique portant une ligne `Mode :` et un diff qui touche un module non déclaré, When l'étage mécanique tourne, Then il échoue par `rb-compound harness check boundaries`, sans que le relecteur en juge, et l'échec se lit comme un échec de boundaries, y compris sans `roadmap.yaml` ; sans ligne `Mode :`, le contrôle n'est pas lancé et ne bloque pas.
 - AC-MERGEREVIEW-5 : Given l'étage mécanique passé, When l'étage adversarial tourne, Then il lit toute la branche en contexte neuf, par un agent lié au palier `high` et sans modèle écrit en dur, et rend deux verdicts distincts, conformité et qualité.
-- AC-MERGEREVIEW-6 : Given un verdict absent, périmé ou en échec, When le Boss lit `check verdict`, Then la première ligne dit lequel des trois ; absent ou périmé relance la revue, en échec renvoie les écarts à la boucle Fixman de `fixman-budgets` ; le Boss ne contourne ni n'efface le verdict, et ne s'arrête que sur le motif 7 si le budget est épuisé.
+- AC-MERGEREVIEW-6 : Given un verdict absent, périmé ou en échec, When le Boss lit `check verdict`, Then la première ligne dit lequel des trois ; absent ou périmé relance la revue, en échec (`check report` en échec, ou verdict `fail`) dépend de l'épique, hors lignes `boundaries:` : sans ligne `Mode :`, il n'y a pas de boucle de correctifs et le Boss s'arrête sur le motif 7 ; avec une ligne `Mode :`, les écarts entrent dans la boucle Fixman de `fixman-budgets`, et le Boss ne s'arrête sur le motif 7 que si le budget est épuisé ; les lignes `boundaries:` d'un `check report` en échec n'entrent jamais dans la boucle de correctifs et arrêtent le Boss sur le motif 5 (AC-MERGEREVIEW-4) ; dans tous les cas, le Boss ne contourne ni n'efface le verdict. Réf : D8, D10
 - AC-MERGEREVIEW-7 : Given les cas limites, When ils sont rejoués, Then un rapport absent échoue l'étage 1 ; une épique sans diff est refusée comme revue vide ; un fichier rapporté puis annulé par un correctif n'est pas un écart ; une story sans AC est nommée comme écart de l'étage 1, sans AC inventé ; un correctif ou un nouveau head après verdict impose une nouvelle revue complète ; un verdict `pass` sur une épique modifiée depuis est refusé comme périmé ; un verdict invalide vaut absence de verdict.
 
 ## Boundaries
@@ -91,6 +91,12 @@ interface MergeReviewer {
 - change la phase de livraison, avant la porte de merge, dans `skills/boss-method/SKILL.md` — why: le Boss lance `check report`, le relecteur, puis `check verdict`, et distingue absent, périmé et en échec
 - create la méthode du relecteur dans `skills/` et son agent dans `agents/` (agent mince, méthode dans un skill) — why: contrat de rendu de deux verdicts
 - change `README.md` (§Agents, §Harnais) — why: un nouvel agent, deux commandes de contrôle et `verdict write`
+- change `go/internal/harness/README.md` — why: les commandes `check report`, `check verdict` et `verdict write`, et le fichier `.harness-verdict.json`
+- change `go/internal/harness/harness.archi.md` — why: le package porte l'étage mécanique et l'écriture du verdict
+- change `go/cmd/rb-compound/rb-compound.archi.md` — why: les nouvelles sous-commandes `check report`, `check verdict` et `verdict write`
+- change `skills/boss-method/references/atw.md` (prompt du relecteur) — why: les entrées du relecteur et ses deux verdicts
+- change `skills/boss-method/references/stop-list.md` (ligne du motif 7) — why: le motif 7 couvre aussi un échec de revue sans ligne `Mode :`, ou budget épuisé avec
+- change `skills/fixman-method/references/fix-loop.md` (règle d'entrée dans la boucle) — why: un `check report` en échec et un verdict `fail` sont des bugs dans le périmètre de la boucle, hors lignes `boundaries:`
 
 ## Dependencies
 
