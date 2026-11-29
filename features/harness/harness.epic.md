@@ -48,7 +48,7 @@ Contraintes :
 
 ## Boundaries
 
-Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Seules les boundaries que les stories B1 à B5 traversent sont décrites ici ; celles du package `harness`, du package `hooks` et du skill `boundaries` vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`.
+Zoom : les packages du module `rb-compound`. Les noms de commandes et de types sont des esquisses, fixés par designman. Seules les boundaries que les stories B1 à B5 traversent sont décrites ici ; celles du package `harness`, du package `hooks` et du skill `boundaries` vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`.
 
 Création du package Go `internal/harness` (module `go`) : stop-list (B2) le crée avec `stopmotive.go`, les sept motifs d'arrêt en constantes `StopMotive` (1 à 7) et leur validation, premier fichier du package ; atw-state-file (B6, `harness-mechanics`) l'adopte et y ajoute le fichier d'état.
 
@@ -96,8 +96,6 @@ type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string 
 
 Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré), registre et liste d'arrêts (B2, livré), réécrire le texte (B3 et B4 livrés), essayer `/goal` (B5, livré). B6 à B13 vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`. Les lots restent à réordonner par Nicolas.
 
-* Hors batch
-    - `compound.yaml` et paliers de modèles `cheap`, `medium`, `high` — story à écrire. Fichier de configuration, résolution du modèle par palier, liaison des agents aux paliers (OQ-HARNESS-8). L'épique qui l'accueille reste à choisir.
 
 ## Décisions structurantes
 
@@ -140,3 +138,4 @@ Ordre proposé d'après l'« Ordre conseillé » du plan : mesurer (B1, livré),
 - Le retour arrière d'une épique fusionnée : hors du Boss, voir la décision du 2026-11-28 sur le retour arrière.
 - La release de develop vers main : décision du projet, éventuellement de sa CI.
 - B6 à B13 : elles vivent dans `harness-mechanics`, `harness-delivery` et `harness-tuning`.
+- Le fichier de configuration des paliers de modèles `cheap`, `medium`, `high` : plus à écrire ici, voir l'épique [agent-iteration](../agent-iteration/agent-iteration.epic.md).

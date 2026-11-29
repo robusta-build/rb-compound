@@ -6,7 +6,7 @@ Read with Read on `boss atw` or `boss all the way`, right after the mode word, b
 
 - This file wins over `SKILL.md` where both differ.
 - The mode word rules are those of `SKILL.md`; `all-the-way` stays a target.
-- Never read on `boss prepare`, `boss roadmap` or an rloq run.
+- Never read on an rloq run.
 - In pmf, §Decision protocol, §Launching a sub-agent and §Sub-agent contract apply: pmf implies ATW for tddman.
 
 ## Stop list

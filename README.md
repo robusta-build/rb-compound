@@ -57,7 +57,7 @@ An agent file holds only its header; its method is its role skill, loaded with t
 
 ## boss
 
-`boss <target>`, `boss atw <target>` or `boss prepare <target>`, typed in any session with or without the `rb-compound:` prefix, launches the agent `rb-compound:boss` in the background; the session reports its result. boss can also be the main agent of its own session:
+`boss <target>` or `boss atw <target>`, typed in any session with or without the `rb-compound:` prefix, launches the agent `rb-compound:boss` in the background; the session reports its result. boss can also be the main agent of its own session:
 
 ```
 claude --agent rb-compound:boss "boss <target>"
@@ -65,8 +65,6 @@ claude --agent rb-compound:boss "boss <target>"
  No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
 
 - `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in `skills/boss-method/references/atw.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. Once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on.
-- `boss prepare <feature> | <epic> [batch <Bn>]`: the housekeeping before a run, on an existing target: folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits. It writes no story, brainstorm or design, and approves no design: that stays with `boss <target>` and the user.
-- `boss roadmap`: keeps `roadmap.yaml` from the build manifests Git tracks, edited in place. A module it cannot repair (invalid or duplicate id, unknown kind, no path, unknown key) is left as is and named in the report. No `roadmap.md` is read or generated; the commit is proposed, never run.
 
 pmf:
 

@@ -22,7 +22,7 @@ You create the `.epic.md` or you put an existing file back in shape.
 1. Locate the epic folder (`features/<epic-slug>/` by default).
 2. Explore the folder: story subfolders, `*.story.md`, `*.design.md`, `*.brainstorm.md`. Look at `git log --oneline` on the folder to date what is delivered.
 3. Restructure the content to the template **without losing useful information**. The existing analysis content (target architecture, phase plan, open questions, out of scope) is kept if still true, condensed if it has been settled, deleted if it is stale — a settled decision migrates to Structuring decisions (`## Décisions structurantes` / `## Structuring decisions`). A section outside the template, found in an existing epic, stays byte for byte: neither synchronized, nor deleted.
-4. Write the `module` and `dependsOn` keys of the block, according to §Module and dependencies.
+4. Write the `dependsOn` key of the block, according to §Dependencies.
 
 ### Mode 2 — log: `rb-compound:epicman update <epic> : <event>`
 
@@ -33,7 +33,8 @@ Called by `rb-compound:storyman submit` (step 4) or by the user, **after human v
 3. Add to **To do** the new work discovered along the way (debt, revealed dependency, follow-up).
 4. If the delivered story changed a boundary sketched in the `## Boundaries` section of the epic, update the sketch in the format of the `rb-compound:boundaries` skill: the real delivered names, sketch zoom, and the overview figure with them.
 5. Sweep the Open Questions & Gaps of the `.epic.md`: any entry whose `Resolution:` is filled migrates to a dated structuring decision, then disappears. Entries with an empty Resolution stay — they block nothing.
-6. Set `lastUpdate`. Write or update the `module` and `dependsOn` keys when the Structuring decisions name the module or the dependencies and the header does not carry them, or when the event changes them (§Module and dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
+   A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree.
+6. Set `lastUpdate`. Write or update the `dependsOn` key when the Structuring decisions name the dependencies and the header does not carry them, or when the event changes them (§Dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
 
 Reintegration event, `rb-compound:epicman update <epic> : reintegration <story>: <key>, <key>` (called by the Boss, Phase 4 step 3): per key, one dated structuring decision ending `Réf : <key>` / `Ref: <key>`; update the `## Boundaries` sketch when the epic draws the boundary the answer moved. Nothing moves between To do and Done; write `lastUpdate`, nothing else.
 
@@ -67,7 +68,7 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
 
-Boundaries blocks of the epic carry a `Mode : read-only` or `Mode : modifiable-by-this-epic` line, and a `Path : <folder or file>` line unless their kind is `module` or `app` (resolved by id in `roadmap.yaml`). `— unchanged` is allowed on a `read-only` block. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
+Boundaries blocks of the epic carry a `Mode : read-only` or `Mode : modifiable-by-this-epic` line, and a `Path : <folder or file>` line, module and app blocks included. `— unchanged` is allowed on a `read-only` block. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
 
 ## The Infix of the epic
 
@@ -75,20 +76,16 @@ The `infix` key carries the human infix that prefixes the epic-level identifiers
 
 
 
-## Module and dependencies
+## Dependencies
 
-The two following keys follow `version` in the block; `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter governs their reading and writing. An existing epic without a block keeps its markers (mode 1 changes none of them to keys).
+The following key follows `version` in the block; `${CLAUDE_SKILL_DIR}/../compound-routine/SKILL.md` §Frontmatter governs their reading and writing. An existing epic without a block keeps its markers (mode 1 changes none of them to keys).
 
-- `module`: an id read under `modules` of `<git root>/roadmap.yaml`. Without a module, no key, never an empty value.
 - `dependsOn`: the `epic` values of the epics this one waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. Without a dependency, no key.
-- Source of both values: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
-- Several modules: the main one the epic names; failing a named main one, the module modified by most of the Boundaries blocks of its stories (those of the epic when it has no story yet; tie: the first in the order of `roadmap.yaml`), with an RLOQ on that choice in the epic. The Boundaries of the epic keep the full list.
+- Source of the value: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
 - Looking up a dependency: `features/**/<id>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed, read per the rule. Found under `__done/`: declared, satisfied. Not found: declared, the epic reads blocked.
 
 Guarantees:
 
-- `roadmap.yaml` is read, never written; an unreadable file, or one without `modules`, counts as absent.
-- A `module` key is written only with an id that `roadmap.yaml` lists, and is never removed: an id gone from `roadmap.yaml` stays.
 - A dependency outside the repository never enters `dependsOn`.
 - No discrepancy stops a run.
 
@@ -104,17 +101,12 @@ Read `${CLAUDE_SKILL_DIR}/assets/epic.template.md`: the mandatory and optional s
 
 End with a short report: file written, items moved to Done, decisions added, and what stands out as the next To do item.
 
-When a discrepancy of §Module and dependencies occurs, add this block, headed `Module and dependencies:` (`Module et dépendances :` in a French project), one line per discrepancy; otherwise omit it:
+When a discrepancy of §Dependencies occurs, add this block, headed `Dependencies:` (`Dépendances :` in a French project), one line per discrepancy; otherwise omit it:
 
 ```
-Modules and dependencies:
-- roadmap.yaml absent: no module written
-- module absent from roadmap.yaml, not written: <id>
-- module gone from roadmap.yaml, line kept: <id>
-- main module chosen among <id>, <id>: <id> (<OQ key>)
+Dependencies:
 - expected epic not written yet: <id>
 - dependency on an archived epic, satisfied: <id>
-- external dependency outside Depends on, to declare in roadmap.yaml: <name>
 ```
 
 ## Run report

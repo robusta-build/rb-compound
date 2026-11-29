@@ -145,7 +145,7 @@ func TestRenamedFileCountsBothPaths(t *testing.T) {
 
 func TestNoRepositoryFileIsRead(t *testing.T) {
 	s := newScene(t, goMod)
-	mkdirPut(t, s.dir, "roadmap.yaml", "modules: [\n")
+	mkdirPut(t, s.dir, "config.yaml", "modules: [\n")
 	mkdirPut(t, s.dir, "go/a.go", "changed\n")
 	gitIn(t, s.dir, "add", "-A")
 	wantLines(t, s.lines(t))

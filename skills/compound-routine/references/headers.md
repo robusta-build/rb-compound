@@ -61,9 +61,8 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 - blockedByX: `bloqué par X` | `blocked by X`
 - epicTitle: `<Titre court et parlant>` | `<Short, telling title>`
 - epicVersion: `<POC | MVP | V1 | V2 — version en cours de l'epic>` | `<POC | MVP | V1 | V2 — current version of the epic>`
-- moduleOmitted: `<id lu dans roadmap.yaml — ligne omise sans module>` | `<id read in roadmap.yaml — line omitted without a module>`
 - dependsOmitted: `<ids d'epics séparés par des virgules — ligne omise sans dépendance>` | `<epic ids separated by commas — line omitted without a dependency>`
-- moduleBlock: `Module et dépendances :` | `Module and dependencies:`
+- dependsBlock: `Dépendances :` | `Dependencies:`
 
 ## Fix
 

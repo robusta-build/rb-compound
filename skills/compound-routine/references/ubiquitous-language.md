@@ -14,13 +14,12 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 ## Documents
 
 - story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`.
-- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares zero or one module, the `module` key with an id of `roadmap.yaml`, and the epics it waits for, the `dependsOn` key. Owner `epicman`.
+- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares the epics it waits for, the `dependsOn` key. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: a batch of independent fixes by default, one complex bug when its Grain is SINGLE. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - archi file — `*.archi.md`. A curated architecture summary living next to the code it describes, `root.archi.md` at the repository root.
-- roadmap.yaml — at the repository root: the system the repository builds, its modules and its external dependencies, each with a stable id; no epic, no story. Kept by `boss roadmap`.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, archiman, update the `Progress` block, etc. 
 
 ## Identifiers
@@ -51,7 +50,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
   - An epic has no Status: it reads the Status of its stories. A brainstorm has none either: it is disposable.
 - Grain — a fix document's BATCH or SINGLE: several independent fixes handled in one pass, or one complex bug with a document to itself.
-- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `doneman` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all three when they scan `features/`; `boss roadmap` reads the epics archived in `__done/` for the modules they declare.
+- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `doneman` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all three when they scan `features/`.
 
 ## Workflow verbs
 
@@ -84,7 +83,7 @@ Work whose artefacts do not survive the subagent belongs in a skill; work that m
 ## Code structure
 
 - app — a directory with its own build manifest (`package.json`, `pom.xml`) that is run, not depended on: a CLI, a server, a web front. An app depends on modules; nothing depends on an app.
-- module — any unit the repository builds, app included, listed under `modules` in `roadmap.yaml` with its kind: `app`, `module`, `infra` or `spike`. `boss roadmap` makes a module of the folder of each outermost build manifest Git tracks; a manifest nested in it, a Maven module or a yarn workspace package, belongs to that module, and is a module only when added to `roadmap.yaml` by hand. A module of kind `module` is built and tested as one, and apps or other modules depend on it. Never a single JS file: that is a file.
+- module — a unit the repository builds, with its own build manifest, that apps or other modules depend on. It is built and tested as one. Never a single JS file: that is a file.
 - package — a directory inside an app or a module that groups code around one responsibility: the Java package, the TypeScript folder. It exposes an API to the other packages and hides its internal code, as Java's package-private does.
 - component is banned as a Compound term. It keeps its native meaning only, the React component; everywhere else it resolves to app, module or package.
 

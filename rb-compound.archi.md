@@ -28,7 +28,7 @@
 - package `archiman-method` — archiman's method, writes the `*.archi.md` files and the package headers, archi template inline; `check` reports drift without writing
 - package `doneman-method` — doneman's method, checks a finished feature, moves it into `__done/` and rewrites the paths pointing into it, then its epic with the last story
 - package `wkman-method` — wkman's method, opens, resumes or closes the worktree of `feat/<feature>` or `epic/<epic>` through herdr or git, then runs `features/__chore/setup.sh|ps1`
-- package `boss-method` — boss's method, runs the routine on a named feature or epic up to submit, one commit per step, and pmf, which commits on the current branch and pushes it; `references/prepare.md`, read for `boss prepare` only, and `references/roadmap.md`, read for `boss roadmap` only, which keeps `roadmap.yaml`; `references/atw.md`, read in an ATW run right after the mode word, which wins over `SKILL.md` where both differ and holds the sub-agent contract; `references/stop-list.md`, the stop motives, and `references/decision-register.md`, the register line, both read in an ATW run; in an ATW run it keeps its state through the subcommand `harness` of module `go` (`allowed-tools` of `SKILL.md`), runs the delivery (`harness tidy run`, `harness tidy push`) and the review of the epic (Phase 7 bis, `rb-compound:reviewman`), and reads `references/fix-loop.md` of `fixman-method`
+- package `boss-method` — boss's method, runs the routine on a named feature or epic up to submit, one commit per step, and pmf, which commits on the current branch and pushes it; its first command is `harness check clean`, which refuses a dirty tree; `references/atw.md`, read in an ATW run right after the mode word, which wins over `SKILL.md` where both differ and holds the sub-agent contract; `references/stop-list.md`, the stop motives, and `references/decision-register.md`, the register line, both read in an ATW run; in an ATW run it keeps its state through the subcommand `harness` of module `go` (`allowed-tools` of `SKILL.md`), runs the delivery (`harness tidy run`, `harness tidy push`) and the review of the epic (Phase 7 bis, `rb-compound:reviewman`), and reads `references/fix-loop.md` of `fixman-method`
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`
 - package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, and `references/headers.md`, the French and English series of document headers
 - package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rb-compound frontmatter migrate` and `check` on a directory of the Claude project; the schema is `compound-routine`, `references/frontmatter.md`
@@ -153,13 +153,11 @@ claude --agent rb-compound:boss "<request>"
 ```
 boss [atw | all the way] <feature> | <epic> [batch <Bn>] [until <step>]
 boss new story <name>
-boss prepare <feature> | <epic> [batch <Bn>]
-boss roadmap
 pmf on | pmf off
 boss | boss <epic>                                  in pmf only
 ```
 
-- Outputs of boss: documents, signatures, design Status lines, `decisions-and-questions.md` lines and one commit per pipeline step, never pushed; `boss roadmap` edits `roadmap.yaml` and proposes its commit; in pmf, commits on the current branch, then that branch pushed, never forced, or `Not pushed: <reason> — local: <shas>`.
+- Outputs of boss: documents, signatures, design Status lines, `decisions-and-questions.md` lines and one commit per pipeline step, never pushed; in pmf, commits on the current branch, then that branch pushed, never forced, or `Not pushed: <reason> — local: <shas>`.
 - boss launches only the ten agents of its `tools`, fixman and reviewman in an ATW run only; wkman, fixman outside an ATW run, doneman and bulkman are named as the user's commands. `rb-compound:storyman done` is never run nor proposed.
 - Refusals of boss write nothing and switch no branch: `I need a feature name : story or epic`, `boss refused: <reason>`, `pmf: no epic left.`, `pmf: no unblocked epic — <epic> waits for <ids>`.
 

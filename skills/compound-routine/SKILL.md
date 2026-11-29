@@ -39,7 +39,7 @@ First-level agents: `rb-compound:boss`, `rb-compound:epicman`, `rb-compound:stor
 
 ## boss
 
-`boss <target>`, `boss atw <target>` and `boss prepare <target>` launch `rb-compound:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>`, plus `on <branch>` when the branch changes; never a command line.
+`boss <target>` and `boss atw <target>` launch `rb-compound:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>`, plus `on <branch>` when the branch changes; never a command line.
 
 rloq is the default of `rb-compound:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 

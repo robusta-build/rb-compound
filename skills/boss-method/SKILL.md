@@ -14,7 +14,7 @@ Paths: `${CLAUDE_SKILL_DIR}` is the folder of this skill. Its references are rea
 
 As an example, we will work on the robusta-v2 epic, which includes stories like seo or landing-page, but marketing is another epic
 
-**CRITICAL: A feature name is REQUIRED.** If invoked without a feature name (`boss` alone), respond with: "I need a feature name : story or epic". The exceptions are `boss roadmap` (§boss roadmap) and, in pmf, `boss` alone (§pmf).
+**CRITICAL: A feature name is REQUIRED.** If invoked without a feature name (`boss` alone), respond with: "I need a feature name : story or epic". The exception is, in pmf, `boss` alone (§pmf).
 
 
 **CRITICAL: new story needs `new` keyword**: Most of the time the story already exists. If not, `boss new story site-modifications` will call storyman, and storyman will create the story based on the context.
@@ -83,33 +83,10 @@ boss [atw | all the way] <target> [on <branch>] [<delivery>] [<stop>]
 
 Where to stop: story, brainstorm, design, code, submit; `submit` by default. `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text: `boss seo, give me the relevant OQs of the brainstorm` runs to submit. The brainstorm argument of storyman is launched as `with brainstorm` (`with brainstorms` for an epic); `avec brainstorm` and `avec brainstorms` are read with the same meaning. Epic and story markers are read in either series, French or English, as named inline below; the pairs live in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
 
-`boss prepare` is a separate command, run before boss: the housekeeping between the user's arbitration and the run, approving no design (§boss prepare).
-
-```
-boss prepare <feature> | <epic> [batch <Bn>]
-```
-
-- `boss prepare landing-page` — folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits
-- `boss prepare robusta-v2 [batch B2]` — the same for the epic and the stories of the current batch, or of B2
-- prepare needs an existing target and writes no story, brainstorm or design: a missing one is named in the report with the boss run that writes it. It takes no `<stop>`, it is not a `<step>`, and atw does not apply to it.
-
-`boss roadmap` is another separate command, with no target: it keeps `roadmap.yaml` (§boss roadmap).
-
-```
-boss roadmap
-```
-
-- `roadmap` is a keyword right after `boss`, like `prepare`: no target, no mode, no stop. A story named `roadmap` is passed by its path.
-
 To continue after answering the OQs, in a `Resolution:` line or by key in the request, run the same request again: boss picks each story up where it stopped. An answer written in the bulk counts once your own `rb-compound:bulkman resolve <epic>` has copied it.
 
 REJECT: `boss` without pmf, or `boss modifie mon site` — no story named: "I need a feature name : story or epic", and STOP
 REJECT: `boss robusta-v2, marketing` — two epics in one run
-REJECT: `boss prepare site-modifications` on an unknown story, epic or batch, or `boss prepare new story <name>` — prepare needs an existing target, nothing is written
-REJECT: `boss atw prepare seo`, `boss all the way prepare seo` — `boss refused: atw does not apply to prepare, run boss prepare seo or boss atw seo.`
-REJECT: `boss prepare seo until design` — `boss refused: prepare takes no stop, run boss seo until design.`
-REJECT: `boss atw roadmap`, `boss all the way roadmap` — `boss refused: atw does not apply to roadmap, run boss roadmap.`
-REJECT: `boss roadmap until design` — `boss refused: roadmap takes no stop, run boss roadmap.`
 REJECT: `boss robusta-v2` when `robusta-v2` is both a story and an epic directory — `boss refused: robusta-v2 is <story path> and <epic directory>, pass a path.`
 REJECT: `boss seo until approve` — `boss refused: unknown step approve, use story, brainstorm, design, code or submit.`
 
@@ -131,7 +108,7 @@ REJECT: `boss seo until approve` — `boss refused: unknown step approve, use st
 7. storyman submit, one story after the other; boss runs the closing commit
 8. Report: one line per story, the entries against the story, the hand-offs, the RLOQs pending or decided
 
-Steps 3-5 run in parallel across stories. One commit at the end of each step. `boss prepare` runs outside this pipeline: Phase 1 and the Target and Batches rules of Phase 2, then §boss prepare. `boss roadmap` runs outside it too, §boss roadmap only.
+Steps 3-5 run in parallel across stories. One commit at the end of each step.
 
 Stops of rloq, a closed list. Nothing else stops a story:
 
@@ -145,7 +122,7 @@ In atw, the stops are the motives of `references/stop-list.md`; `<stop>` and the
 
 In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through the subcommand `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound` (`rb-compound.exe` on Windows):
 
-- Launch, one `harness write` per run, before the run's first commit: `harness write --preset atw --batch <batch>`, the batch of the report header, before Phase 1; in a pmf run, §pmf. `--reset` only when the user wrote it. Exit 1: the run stops and the report carries the stderr line. A run writes the file before it reads it; an rloq run neither writes nor reads it and keeps the rloq rules.
+- Launch, one `harness write` per run, after `harness check clean` (§Phase 1) and before the run's first commit: `harness write --preset atw --batch <batch>`, the batch of the report header, before Phase 1; in a pmf run, §pmf. `--reset` only when the user wrote it. Exit 1: the run stops and the report carries the stderr line. A run writes the file before it reads it; an rloq run neither writes nor reads it and keeps the rloq rules.
 - Read: `harness read` at the start of each phase and after each sub-agent returns. The file wins over the conversation for presets, batch, budgets, counters and stop.
 - Stop: `harness stop --motive <n> --detail "<text>"` before the turn ends. No secret in the detail.
 - Attempt: `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 0 prints the rounds left, exit 1 prints the refusal line on stdout. Never `bump` a fix counter.
@@ -168,14 +145,19 @@ In rloq only, a pending RLOQ stops its story at design DRAFT. A `rb-compound:sto
 
 ## Phase 1: Pre-flight and branch
 
-1. Run from the project root (it holds `features/`, `roadmap.yaml` or `CLAUDE.md`). Boss never leaves pwd.
-2. Phase 2 Target runs first, read only, then for `boss prepare` the read-only pass of §boss prepare: a refusal, `boss stopped: ...` or `nothing to prepare` switches no branch and writes no file. For `boss prepare`, when the expected branch exists and is not the current one, both read that branch, with no switch.
+1. Run from the project root (it holds `features/` or `CLAUDE.md`). Boss never leaves pwd.
+2. First command of every run, every mode (rloq, atw, pmf), before `harness write`, Pick and the rest of this phase: `harness check clean`.
+   - exit 0: the run goes on, `harness write` (atw, pmf), Pick (pmf), then the steps below.
+   - exit 1: `boss refused: dirty working tree, commit or discard these paths, then relaunch.`, then one line per stdout line, as printed.
+   - exit 5: `boss stopped: harness check clean: <stderr reason>.`
+   - on 1 or 5: no branch switched, no file written, no state file.
+   Phase 2 Target runs next, read only: a refusal or `boss stopped: ...` switches no branch and writes no file.
 3. The expected branch is the one the request names (`on <branch>`), else `epic/<epic>` for a story of an epic, `feat/<story>` for a story outside any epic.
 4. Read the current branch (`git rev-parse --abbrev-ref HEAD`):
    - the expected branch: stay there, it is a resume or the user prepared it;
    - `main`, `master` or `develop`: switch to the expected branch when it exists. A missing branch is created (`git switch -c`, never `git checkout -B`) only when the request names it, `on <branch>`; otherwise stop with `boss stopped: <expected branch> does not exist; relaunch with on <expected branch>.` and write nothing;
    - any other branch: refuse with `boss refused: on <branch>, expected <expected branch>.` and write nothing.
-5. A dirty working tree is fine: boss stages by explicit path and never stashes. A switch that fails on a conflict stops the run.
+5. A switch that fails on a conflict stops the run.
 6. In a linked worktree opened by `wk` (`rb-compound:wkman-method`), the same rules apply.
 
 ## Phase 2: Target and state
@@ -186,20 +168,16 @@ Target:
 
 - a name resolves to a story, `features/**/<name>/<name>.story.md`, or to an epic, a directory `features/**/<name>/` holding a `*.epic.md`, as `rb-compound:storyman update <epic>` reads it; `__done/`, `__future/` and `__chore/` are excluded; a path is read as is;
 - `new story <name>`, in a full run only, is created in Phase 3, inside the epic directory when an epic is named, in `features/<name>/` otherwise;
-- an epic target (`<epic>`, `prepare <epic>`) works batch by batch, see Batches; several named stories of one epic are not an epic target;
+- an epic target (`<epic>`) works batch by batch, see Batches; several named stories of one epic are not an epic target;
 - refusals, nothing written, no branch switched, the reply gives the accepted form (§Input):
-  - `prepare` with `atw` or `all the way` in the same request (a hyphenated name such as `all-the-way` is a target, not refused): `boss refused: atw does not apply to prepare, run boss prepare <x> or boss atw <x>.`;
-  - `prepare` with a `<stop>` (`until`, `jusqu'au`, `jusqu'à la <step>`): `boss refused: prepare takes no stop, run boss <x> until <step>.`;
   - a name that resolves both to a story and to an epic directory: `boss refused: <name> is <story path> and <epic directory>, pass a path.`;
-  - an unknown `<step>`: `boss refused: unknown step <step>, use story, brainstorm, design, code or submit.`; for `until prepare` the reply adds `run boss prepare <x>.`;
+  - an unknown `<step>`: `boss refused: unknown step <step>, use story, brainstorm, design, code or submit.`;
   - a name found nowhere without `new`, or stories from two epics;
-  - `prepare` on an unknown story, epic or batch, or with `new story <name>`: prepare needs an existing target. A name absent from the checkout is first looked up on the local branches, and a clean story of the checkout absent from the existing expected branch counts as unknown: `boss refused: <name> is not on <expected branch>.` (§boss prepare);
   - an epic whose To do section (`## À faire` / `## To do`) carries no `Batch Bn`: `boss refused: no batch in <epic>.epic.md, run epicman <epic>.`;
-  - a target whose stories are all submitted gets `nothing to prepare`, no commit, already modified documents included.
 
 Batches, read in `<epic>.epic.md`, never written; boss never chooses nor changes the content of a batch:
 
-- a batch is the bullets under `Batch Bn` of To do, read as `rb-compound:storyman update <epic> [Bn]` does: a link gives the story path, a "story to write" line (`story à écrire` / `story to write`) gives the slug at its head. `Outside batch` bullets (`Hors batch`) are never prepared with a batch; an `Outside batch` story named directly in the request is a story target, never held by the lock;
+- a batch is the bullets under `Batch Bn` of To do, read as `rb-compound:storyman update <epic> [Bn]` does: a link gives the story path, a "story to write" line (`story à écrire` / `story to write`) gives the slug at its head. `Outside batch` bullets (`Hors batch`) are never run with a batch; an `Outside batch` story named directly in the request is a story target, never held by the lock;
 - a story counts as submitted when SUBMITTED, LANDED or DONE, or already moved to Done (`## Fait` / `## Done`);
 - the current batch is the first `Batch Bn` of To do holding a story not submitted; `batch <Bn>` names another one;
 - the lock: `Bn` is coded only when every story of the batches above it is submitted; otherwise it is held by the lock: its documents are written, its code is not, even when named by `batch <Bn>`. A pending hand-off never blocks;
@@ -242,7 +220,7 @@ Boss writes no entry, and never writes nor rewrites a `- Rloq:` line: the line b
 
 In rloq, the prompts to bsman and designman name the RLOQ keys to assume. A design doubt that contradicts one of them becomes a Gap of the design: both entries stay pending, and the design stays DRAFT.
 
-In a design doc boss writes only its status keys and its `Status note:` line, its `## Progress` block, `lgtm (boss)` and, in atw, `lgtm (boss atw)[ : <option>]`, each in an empty Resolution: never a new entry, never a human answer. Boss never writes `<epic>.epic.md` nor its entries, with two exceptions: `boss prepare` (`Resolution: lgtm (boss)` in an empty epic entry sorted `decide` or `nothing`, nothing else in the epic, folded by `rb-compound:epicman update <epic>` in the same run) and, in atw, the RLOQs of `references/atw.md` §Decision protocol. In pmf, §pmf gives boss the Resolutions of the epic it runs.
+In a design doc boss writes only its status keys and its `Status note:` line, its `## Progress` block, `lgtm (boss)` and, in atw, `lgtm (boss atw)[ : <option>]`, each in an empty Resolution: never a new entry, never a human answer. Boss never writes `<epic>.epic.md` nor its entries, with one exception: in atw, the RLOQs of `references/atw.md` §Decision protocol. In pmf, §pmf gives boss the Resolutions of the epic it runs.
 
 ## Phase 3: Story
 
@@ -407,11 +385,6 @@ RLOQs, most impactful first
 
 ## References
 
-`boss prepare` and `boss roadmap` each live in a reference of this skill, read with Read before any step of its command, never for another command:
-
-- `boss prepare`: `${CLAUDE_SKILL_DIR}/references/prepare.md`
-- `boss roadmap`: `${CLAUDE_SKILL_DIR}/references/roadmap.md`
-
 A request naming a `*.replay-*.json` report: `${CLAUDE_SKILL_DIR}/references/replay.md`, read with Read.
 
 `${CLAUDE_SKILL_DIR}/references/stop-list.md` is read with Read in an ATW run, before the first stop decision.
@@ -430,8 +403,7 @@ pmf off: boss never pushes.
 While pmf is on, §Input, §Pipeline Overview and Phases 1 to 8 do not apply; this section does, with §Sorting Open Questions and §Commits:
 
 - `boss` alone runs the epic that Pick gives; `boss <epic>` runs that epic, refused when blocked: `boss refused: <epic> waits for <ids>.`
-- `boss roadmap` is unchanged (§References) and never pushes.
-- A story target, `new story`, `prepare` or `until`: `boss refused: pmf runs epics, run boss, boss <epic> or pmf off.`
+- A story target, `new story` or `until`: `boss refused: pmf runs epics, run boss, boss <epic> or pmf off.`
 
 Without pmf, or after `pmf off`, `boss` alone gets `I need a feature name : story or epic`, nothing written, and no run pushes.
 
@@ -439,13 +411,13 @@ Pick, read only, one epic per run:
 
 - the epics are the `features/**/*.epic.md` outside `__done/`, `__future/` and `__chore/`;
 - an epic is done when it lies under `__done/`, or when its To do lists no item;
-- each id of its `dependsOn` resolves as `rb-compound:epicman-method` §Module and dependencies says: `features/**/<id>/*.epic.md`, `__done/` included, its `epic` value confirmed; an id found nowhere reads blocked;
+- each id of its `dependsOn` resolves as `rb-compound:epicman-method` §Dependencies says: `features/**/<id>/*.epic.md`, `__done/` included, its `epic` value confirmed; an id found nowhere reads blocked;
 - an epic is unblocked when it is not done, lies on no `dependsOn` cycle, and every id it depends on is done;
 - among several unblocked epics, the one whose file was committed last (`git log -1 --format=%ct -- <path>`), ties in path byte order.
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <ids>[; …]`. Both write nothing and push nothing.
 
-Launch, after Pick and before step 1: `harness write --preset pmf --epic <epic> --batch <Bn>`, `<Bn>` the current batch as §Phase 2 Batches reads it, the epic name when To do carries no `Batch Bn`. It sets the local tag `pmf/<epic>/avant` on HEAD when absent. Exit 1: the run stops and the report carries the stderr line; a detached HEAD reaches the Boss as that refusal, nothing written. The settings of `harness read` command the run (§Pipeline Overview).
+Launch, after `harness check clean` (§Phase 1) and Pick, before step 1: `harness write --preset pmf --epic <epic> --batch <Bn>`, `<Bn>` the current batch as §Phase 2 Batches reads it, the epic name when To do carries no `Batch Bn`. It sets the local tag `pmf/<epic>/avant` on HEAD when absent. Exit 1: the run stops and the report carries the stderr line; a detached HEAD reaches the Boss as that refusal, nothing written. The settings of `harness read` command the run (§Pipeline Overview).
 
 Run on the epic: boss launches `rb-compound:epicman` and `rb-compound:tddman` only, and writes no story, brainstorm, design or other epic.
 

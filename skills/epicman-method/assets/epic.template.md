@@ -5,7 +5,7 @@ Owner: `rb-compound:epicman`. The agent reads this file at every write and never
 - Mandatory: Epic, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
-- `version`: the current version of the epic. `module`: the id read in roadmap.yaml. `dependsOn`: the epic ids separated by `, `. `module` and `dependsOn` are omitted when empty, never an empty value.
+- `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
@@ -18,7 +18,6 @@ lastUpdate: 'YYYY-MM-DD'
 epic: <epic-slug>
 infix: <INFIX>
 version: <POC | MVP | V1 | V2>
-module: <id>
 dependsOn: <epic ids>
 ---
 
@@ -39,7 +38,7 @@ dependsOn: <epic ids>
 
 ## Boundaries
 
-<Mandatory. The boundaries the epic crosses, in the format of the `rb-compound:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rb-compound:schematic` skill, pattern I). Each block carries `Mode : read-only` or `Mode : modifiable-by-this-epic`, and `Path : <folder or file>` unless its kind is module or app. No mapping imposed between the epic and a module.>
+<Mandatory. The boundaries the epic crosses, in the format of the `rb-compound:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rb-compound:schematic` skill, pattern I). Each block carries `Mode : read-only` or `Mode : modifiable-by-this-epic`, and `Path : <folder or file>`, module and app blocks included. No mapping imposed between the epic and a module.>
 
 
 ## Done

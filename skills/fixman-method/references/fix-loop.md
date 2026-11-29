@@ -24,7 +24,7 @@ type LoopAttempt = { bug: string; rung: Rung; model: Tier; changed: string } // 
   4. nicolas: reached when `attempt` refuses `budget-exhausted`, or when no tier sits above the previous model.
 - nicolas: `harness stop --motive 7 --detail "<bug key>: <refusal line>"`, or `"<bug key>: no stronger model than <model>, fixRounds <n>/<max>"`. It is the only question to Nicolas about that bug.
 - `same-model-no-change`: change the context, the split, the plan or the model, then ask again. Never launch a refused attempt.
-- After each attempt, red or green, `harness check boundaries --epic <epic path>` before the next attempt or the commit. Exit 1 is motive 5 with the gate's lines, never one more attempt. A repository without `roadmap.yaml` fails the gate there too.
+- After each attempt, red or green, `harness check boundaries --epic <epic path>` before the next attempt or the commit. Exit 1 is motive 5 with the gate's lines, never one more attempt.
 - Green: tddman stamps `- Fixed:` on the entry; the fix document goes into the Phase 6 commit of the story.
 - A bug fixed that reveals another: a new entry, a new key, its own rounds. A bug reopened by `fixman reopen` keeps its key and its counted rounds.
 - No reproduction: captured, no attempt; the run goes on.

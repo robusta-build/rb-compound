@@ -17,7 +17,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 - `status`: one word of the kind's set (see Status sets).
 - `version`: `POC`, `MVP`, `V1`, `V2`.
 - `grain`: `BATCH`, `SINGLE`.
-- `feature`, `epic`, `infix`, `branch`, `module`, `owner`: one-line text.
+- `feature`, `epic`, `infix`, `branch`, `owner`: one-line text.
 - `dependsOn`: epic ids joined by `, `.
 - `sources`: relative markdown links joined by `, `; free text may follow them.
 
@@ -30,7 +30,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Presence per kind
 
-- `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `module`, `dependsOn`.
+- `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `dependsOn`.
 - `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `reintegration` with any status. A status without its date is valid.
 - `.design`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
 - `.brainstorm`: required `lastUpdate`, `infix`; optional `feature`.
@@ -40,7 +40,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 ## Writing
 
 - The writer knows the 15 keys whatever the kind of the document.
-- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `module`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
+- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
 - Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch`, `reintegration` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `reintegration` stays.
 - An unknown key read without repair is kept byte for byte.

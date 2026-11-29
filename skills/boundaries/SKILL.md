@@ -13,7 +13,7 @@ The skill writes nothing on its own: it shapes a section of the document being w
 
 - project: the system we want to build, contains the git repository, father of all files (app, modules, ...)
 - app — has its own build manifest (`package.json`, `pom.xml`), is run, nothing depends on it.
-- module — any unit the repository builds, app included, of kind `app`, `module`, `infra` or `spike` in `roadmap.yaml`. Of kind `module`: has its own build manifest, apps or modules depend on it.
+- module — has its own build manifest, apps or modules depend on it.
 - package — a directory inside an app or a module, around one responsibility.
 - API — everything client code may depend on; qualified by kind: library, CLI, HTTP, MCP.
 - client code — code outside an app, module or package, using only its API.
@@ -62,7 +62,7 @@ Mode : read-only
 ```
 
 - `Mode : read-only` or `Mode : modifiable-by-this-epic`, one line under the head line. Story and design blocks carry none.
-- `Path : <repository-relative folder or file>` on every block whose kind is neither `module` nor `app`. A module or an app is located by its id in `roadmap.yaml`.
+- `Path : <repository-relative folder or file>` on every block, module and app included.
 - `— unchanged` joins `— new | modified`, on a `read-only` block only: the one exception to "only what is new or modified".
 
 ## Two zooms
