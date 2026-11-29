@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: merge-review
 infix: MERGEREVIEW
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '4b775ae'
 sources: '[story](./merge-review.story.md), [brainstorm](./merge-review.brainstorm.md), [epic](../harness-delivery.epic.md), [decisions](../decisions-and-questions.md), [run-report design](../../harness-mechanics/run-report/run-report.design.md), [boundaries-gate design](../../harness-mechanics/boundaries-gate/boundaries-gate.design.md)'
 ---
 # Design: independent review of an epic before the merge gate

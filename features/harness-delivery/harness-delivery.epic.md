@@ -37,7 +37,7 @@ Attente des épiques voisines : `harness-mechanics` livre le fichier d'état, le
 
 ## Stories de l'epic
 
-- [merge-review](merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — à faire
+- [merge-review](merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — landed
 - [branch-tidy](branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — à faire
 - [permission-guard](permission-guard/permission-guard.story.md) — refus du push direct sur develop et main, journal des refus, modèle de permissions (B10) — à faire
 - [merge-gate](merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — à faire
@@ -59,7 +59,7 @@ Zoom : les packages du module `rb-compound`, esquisse reprise de l'épique racin
   package `harness` (Go) [modified: check          │
    report|verdict|tree|gate|forge, tidy]←──────────┘ CLI
 
-  agent `reviewer` [new, OQ-HARNESS-14] ── reads ──→ story, diff, tests
+  agent `reviewman` [delivered] ── reads ──→ story, diff, tests
 
   Prose only, no arrow: `commit`
 ```
@@ -69,7 +69,8 @@ Zoom : les packages du module `rb-compound`, esquisse reprise de l'épique racin
 Package Go `go/internal/harness`, exposé par la sous-commande `rb-compound harness`. Client code: les hooks de `hooks/hooks.json`, `boss-method` (le Boss lance les commandes). Le package est créé dans `harness-mechanics`.
 
 ```
-rb-compound harness check report|verdict         merge-review
+rb-compound harness check report|verdict         merge-review [delivered]
+rb-compound harness verdict write                merge-review [delivered]
 rb-compound harness check tree                   branch-tidy
 rb-compound harness check gate                   merge-gate
 rb-compound harness check forge <github|gitlab>  forge-auto-merge
@@ -88,26 +89,23 @@ Dans `hooks/hooks.json` : `PreToolUse` (garde de push, lit la commande entière)
 
 La phase de livraison : rangement, appel du relecteur, porte de merge, demande d'auto-merge, procédure de retour arrière. La section commits change pour branch-tidy.
 
-### Agent relecteur — new
+### Agent relecteur — delivered
 
-Un agent mince, avec sa méthode en skill (OQ-HARNESS-14, ouverte dans `harness.epic.md`). Nom fixé par merge-review.
+Livré : agent `reviewman` (`agents/reviewman.md`), méthode dans `skills/reviewman-method`.
 
 ## Fait
 
-Rien n'est livré.
+- 2026-11-29 — merge-review (B9), commit 4b775ae : agent `reviewman` avec sa méthode `reviewman-method`, `rb-compound harness check report|verdict` et écriture du verdict (`verdict write`), nouvelle étape de livraison du Boss en mode ATW. Voir [merge-review](merge-review/merge-review.story.md) et son [design](merge-review/merge-review.design.md).
 
 ## À faire
 
-Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent.
-
-* Batch B9 — bloqué par B8 (harness-mechanics)
-    - [merge-review](merge-review/merge-review.story.md) — story écrite. Relecteur en deux étages : contrôles mécaniques sur un palier économique, revue adversariale de toute la branche en contexte neuf sur le palier `high` (OQ-HARNESS-8) ; le palier est lu dans le `model:` du frontmatter de l'agent jusqu'à la livraison de `compound.yaml` (D31 de `harness-mechanics`). Deux verdicts, conformité et qualité. Ajoute `rb-compound harness check report|verdict`. Fini quand aucune épique ne passe la porte sur la seule parole de son auteur.
+Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. B9 (merge-review) est livré, voir Fait.
 
 * Batch B10 — bloqué par B7 (harness-mechanics)
     - [branch-tidy](branch-tidy/branch-tidy.story.md) — story écrite. Commits fixup, `rebase -i --autosquash`, contrôle d'arbre identique, `push --force-with-lease` sur la branche de feature seulement. Ajoute `rb-compound harness check tree` et la commande de rangement (`tidy run|push`, nom d'esquisse).
     - [permission-guard](permission-guard/permission-guard.story.md) — story écrite. Hook `PreToolUse` qui refuse le push direct sur develop et main, hook `PermissionDenied` qui journalise, modèle de `permissions.allow` et `permissions.deny` et vérification en lecture seule.
 
-* Batch B11 — bloqué par B9, B10
+* Batch B11 — bloqué par B10 (B9 livré)
     - [merge-gate](merge-gate/merge-gate.story.md) — story écrite. `rb-compound harness check gate` : CI verte, critères validés par le relecteur, boundaries, aucun ruling « touche l'extérieur ». Un échec renvoie à la boucle Fixman de `harness-mechanics`, sauf boundaries (motif 5) et « touche l'extérieur » (arrêt ; Gap-MERGEGATE-1, ouvert, propose le motif 3).
 
 * Batch B12 — bloqué par merge-gate (forge-auto-merge seule)
@@ -121,6 +119,9 @@ Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B
 - 2026-11-29 — Le retour arrière d'une épique fusionnée sort de l'épique : la story merge-rollback est retirée, son dossier supprimé. Le Boss ne prépare ni ne déclenche de revert (Gap-HARNESS-2 de `harness`, Nicolas, 2026-11-28 ; D2 de `decisions-and-questions.md`).
 - 2026-11-29 — Le harnais est en Go : sous-commande `rb-compound harness …`, code dans `go/internal/harness`, non des scripts Node. Le modèle du relecteur est un palier (`high`), lu dans le `model:` du frontmatter de l'agent jusqu'à la livraison de `compound.yaml` (OQ-HARNESS-8 de `harness` ; D3 et D31 de `harness-mechanics` ; D3 de `decisions-and-questions.md`).
 - 2026-11-28 — Celui qui a fait le travail ne décide pas seul qu'il est bon. Le relecteur juge les pièces brutes, jamais le récit de l'auteur (plan, action 8). Copiée de `harness`.
+
+- 2026-11-29 — Le relecteur est l'agent `reviewman`, sa méthode est en skill (OQ-HARNESS-14 de `harness`). Le périmètre relu est la branche entière depuis le merge-base avec develop, sans option `--base` : l'auteur ne rétrécit jamais ce qui est relu. Le verdict est lié au sha de HEAD et écrit dans `.harness-verdict.json`, exclu de git ; `check verdict` lit ce fichier, sans argument d'épique. merge-gate lira ce verdict (D8, D9 de [merge-review.design.md](merge-review/merge-review.design.md)).
+- 2026-11-29 — Une épique dont des fichiers ont été committés avant les rapports d'exécution, ou modifiés à la main, échoue à l'étage 1 (`Unreported`) : `epic/harness` n'est pas relue par `reviewman` et est fusionnée par l'humain.
 
 ## Hors scope
 

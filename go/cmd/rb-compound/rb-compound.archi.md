@@ -36,9 +36,12 @@ rb-compound harness write|stop|finish|read|bump
 rb-compound harness attempt --bug <key> --model <id> [--changed <text>]
 rb-compound harness check reintegration <story path>
 rb-compound harness check boundaries [--epic <path>] [--base <ref>]
+rb-compound harness check report [--epic <path>]
+rb-compound harness check verdict
+rb-compound harness verdict write   # two judgements on stdin
 ```
 
-- `harness check reintegration` prints one line per failed fact, `<story path>: <reason> (brainstorm <brainstorm path>)`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line. `harness attempt` prints the rounds left for the bug (exit 0), or one stdout line on a refusal (`same-model-no-change`, `budget-exhausted <counter> <n>/<max>`; exit 1); missing `--bug` or `--model` is exit 1 on stderr. The other `harness` commands keep exits 0 to 4. `harness check boundaries` prints one line per failed fact, sorted, `<subject> <reason>[: <files or value>]`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line (unknown flag, epic of the branch absent or ambiguous, not an epic, no base, not a repository). Details in [go](../../go.archi.md).
+- `harness check reintegration` prints one line per failed fact, `<story path>: <reason> (brainstorm <brainstorm path>)`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line. `harness attempt` prints the rounds left for the bug (exit 0), or one stdout line on a refusal (`same-model-no-change`, `budget-exhausted <counter> <n>/<max>`; exit 1); missing `--bug` or `--model` is exit 1 on stderr. The other `harness` commands keep exits 0 to 4. `harness check boundaries` prints one line per failed fact, sorted, `<subject> <reason>[: <files or value>]`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line (unknown flag, epic of the branch absent or ambiguous, not an epic, no base, not a repository). `harness check report` prints one line per failed fact, or `empty review` on an empty net diff; exit 0 pass, 1 a fact failed, 5 invalid use. `harness check verdict` prints `missing`, `stale` or `fail` as its first line when the verdict is not a pass on the current HEAD; exit 0 only on pass, 1 otherwise, 5 invalid use. `harness verdict write` prints the head sha it stamped (exit 0); a malformed input or a missing repository is a failure on stderr (exit 1 to 4). Details in [go](../../go.archi.md).
 
 ## Dependencies
 

@@ -36,7 +36,7 @@ The features live in `features/` of the checkout: `features/<epic>/<feature>/`, 
 
 ## Agents
 
-Thirteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `medium` except designman and boss, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
+Fourteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewman, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
 
 - epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman done <epic>`.
 - storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman update <epic> [Bn]`, `storyman submit <feature>`, `storyman done <feature>`.
@@ -50,6 +50,7 @@ Thirteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `med
 - archiman: sole writer of the `*.archi.md` files and of the package headers, launched by `storyman submit` after docman; `archiman <path>`, `archiman root`, `archiman check [path]`.
 - doneman: checks a finished and tested feature, moves it into `__done/` and rewrites the paths pointing into it, then the epic with its last story; launched by `storyman done`, `doneman [<feature>]`.
 - wkman: opens, resumes or closes the long worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise; `wk <name>`, `wk open <name>`, `wk close <name>`.
+- reviewman: independent review of an epic before its merge gate, in an atw run; hands its two verdicts, conformity and quality, to `harness verdict write`.
 - boss: runs the pipeline on a story or an epic without human validation, see §boss.
 
 An agent file holds only its header; its method is its role skill, loaded with the Skill tool.
@@ -61,9 +62,9 @@ An agent file holds only its header; its method is its role skill, loaded with t
 ```
 claude --agent rb-compound:boss "boss <target>"
 ```
- No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman and archiman.
+ No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
 
-- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in `skills/boss-method/references/atw.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user.
+- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in `skills/boss-method/references/atw.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. Once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on.
 - `boss prepare <feature> | <epic> [batch <Bn>]`: the housekeeping before a run, on an existing target: folds the answers, signs the entries that need no human, applies the arbitrated fixes, commits. It writes no story, brainstorm or design, and approves no design: that stays with `boss <target>` and the user.
 - `boss roadmap`: keeps `roadmap.yaml` from the build manifests Git tracks, edited in place. A module it cannot repair (invalid or duplicate id, unknown kind, no path, unknown key) is left as is and named in the report. No `roadmap.md` is read or generated; the commit is proposed, never run.
 

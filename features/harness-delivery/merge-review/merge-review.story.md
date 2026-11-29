@@ -2,7 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: merge-review
 infix: MERGEREVIEW
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '4b775ae'
 ---
 # Story : Relecteur indépendant avant la porte de merge
 
@@ -13,27 +15,32 @@ En tant que Nicolas, je veux qu'un relecteur indépendant juge chaque épique su
 
 ## Contexte & objectif
 
-Epic `harness`, batch B9, action 8 du plan. Le Boss et ses sous-agents écrivent le code, les tests et leur propre rapport. Sans relecteur, la fin de l'épique repose sur ce que l'auteur déclare.
+Epic `harness`, batch B9. Sans relecteur, la fin de l'épique repose sur ce que l'auteur déclare. Deux étages : un contrôle de code sans modèle (rapports contre diff, AC cités, boundaries), puis une revue adversariale de toute la branche par un agent du palier `high`, qui rend deux verdicts, conformité et qualité. Le harnais est le seul écrivain de `.harness-verdict.json`, estampillé du sha du head.
 
-Deux étages. Le premier vérifie ce qui se prouve, sans appel de modèle : le rapport correspond au diff, les critères d'acceptance sont cités, les boundaries tiennent. Le second est une revue adversariale de toute la branche, en contexte neuf, par un agent lié au palier `high` de `compound.yaml`. Le relecteur lit la story, le diff et les tests, jamais le récit de l'auteur ; le rapport factuel lui sert d'index, pas de preuve. L'absence de récit tient à la méthode et à la liste des entrées, pas à un mur technique.
+## Livré
 
-Répartition de l'épique. Harnais (code) : comparaison rapport-diff, contrôle des boundaries (appel de `rb-compound harness check boundaries`, seulement si l'épique porte une ligne `Mode :`), écriture et lecture du verdict. Le harnais est le seul écrivain du verdict : le relecteur lui envoie ses deux verdicts, il pose le sha du head et valide la forme. Réf : Gap-MERGEREVIEW-1 (brainstorm)
+### Requirements
 
-Le verdict est le fichier JSON `.harness-verdict.json` à la racine du worktree, jamais commité, à côté de `.harness-state.json` ; il porte le sha du head relu, et un autre sha le rend périmé, même après un tri de branche qui garde le même arbre. Réf : OQ-MERGEREVIEW-1
+- R-MERGEREVIEW-01: `CheckReport` compares the current run reports with the committed net diff of the merge-base with `develop`, else `main`, and prints one line per failed fact; no model call, no write.
+- R-MERGEREVIEW-02: Current reports are those of the run records; archived reports are ignored; a run with no report or with a `missing` stub fails as `report <id>: missing`.
+- R-MERGEREVIEW-03: A reported file touched by no commit of the branch fails; a file reported then reverted inside the branch passes.
+- R-MERGEREVIEW-04: A file of the net diff listed by no current report fails, outside the exemption list: `go/bin/`, the harness's own files, the epic's `decisions-and-questions.md`.
+- R-MERGEREVIEW-05: Each `AC-<infix>-<n>` of each story of the epic must appear in a test file of the net diff or in a current report; a story with no infix or no AC fails by name.
+- R-MERGEREVIEW-06: When the epic carries a `Mode :` line, `CheckBoundaries` runs and each of its lines is printed after `boundaries: `; without one, it does not run.
+- R-MERGEREVIEW-07: An empty net diff prints the single line `empty review` and exits 1.
+- R-MERGEREVIEW-21: `verdict write` reads the two judgements on stdin, refuses an invalid shape or any extra field, stamps the HEAD sha and the time, and writes `.harness-verdict.json` atomically, git-excluded.
+- R-MERGEREVIEW-22: `check verdict` exits 0 only when both judgements pass on the current HEAD; otherwise its first stdout line is `missing`, `stale` or `fail`, with that precedence, and an invalid file reads `missing`.
+- R-MERGEREVIEW-23: `CheckVerdict` is a library function that writes nothing, for `check verdict` and the merge gate.
+- R-MERGEREVIEW-41: `agents/reviewman.md` is a thin agent bound to the `high` tier through its `model:` frontmatter, its method in `skills/reviewman-method`, with no model id in the method.
+- R-MERGEREVIEW-42: The reviewer's prompt holds the mode line and the epic path only; its method lists the allowed inputs (stories, diff, tests it runs, reports as an index) and the forbidden ones (commit messages, the decisions log, the state file, rulings and statuses of the reports).
+- R-MERGEREVIEW-43: The reviewer hands two judgements, conformity and quality, only through `verdict write`, and reviews a documentation-only story like any other.
+- R-MERGEREVIEW-61: In atw, once every story of the epic is SUBMITTED, the Boss runs `check report`, then reviewman, then `check verdict`, and routes each outcome as §library API of skill `boss-method` says.
+- R-MERGEREVIEW-62: The Boss never writes, edits or deletes the verdict; every new head after a verdict restarts the sequence at `check report`.
+- R-MERGEREVIEW-63: `agents/boss.md` and `boss-method` list `rb-compound:reviewman` among the agents the Boss launches.
+- R-MERGEREVIEW-64: A failed `check report` (outside `boundaries:` lines) or a `fail` verdict enters the fix loop when the epic carries a `Mode :` line, and stops on motive 7 only once the fix budget is exhausted; without one, it stops the run on motive 7 with the failure lines; the stop list's motive 7 line names both cases, and `fix-loop.md` names them as bugs of the loop.
+- R-MERGEREVIEW-65: The `boundaries:` lines of a failed `check report` never enter the fix loop: they stop the run on motive 5, as Phase 6 step 4, even when other lines are printed.
 
-Agents (prompt) : jugement de la conformité aux critères et de la qualité du code.
-
-## Livrable du relecteur
-
-- Étage 1, mécanique, sans modèle : un contrôle de code compare les fichiers des rapports courants (`.harness-reports/<agent_id>.json`, hors archivés) au diff réel ; les commandes du rapport ne sont pas comparées, elles restent un index pour le relecteur. Réf : OQ-MERGEREVIEW-5 (brainstorm)
-- Base du diff : `git diff $(git merge-base develop HEAD)..HEAD`, changements commités seulement. Réf : OQ-MERGEREVIEW-3 (brainstorm)
-- Fichiers du diff dispensés de rapport : `go/bin/` (binaires reconstruits), les fichiers propres du harnais et le `decisions-and-questions.md` de l'épique, que le Boss écrit seul. Tout autre fichier doit figurer dans un rapport. Réf : OQ-MERGEREVIEW-1 (brainstorm)
-- Couverture des AC : le contrôle cherche `AC-<INFIX>-n` dans les fichiers de test et les rapports, pour chaque AC de chaque story. Qu'un test couvre vraiment le critère reste jugé par le verdict de conformité. Réf : OQ-MERGEREVIEW-2 (brainstorm)
-- Étage 2, adversarial : un relecteur en contexte neuf, sans l'historique du Boss, lit le diff de toute la branche contre les stories et leurs AC.
-- Deux verdicts, rendus séparément : conformité (la story est-elle faite ?) et qualité (le code est-il sain ?). Chacun porte `pass` ou `fail` et la liste des écarts, un par ligne, avec la pièce qui le prouve. Un `fail` sans écart, ou un fichier qui ne porte pas les deux verdicts, est invalide et vaut absence de verdict.
-- Revue d'une story qui ne touche que de la documentation : comme les autres, sans exemption.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-MERGEREVIEW-1 : Given une épique dont le travail est terminé, When la revue se lance, Then le relecteur ne reçoit que les stories, le diff et les résultats de tests, et aucun récit de l'auteur ; le rapport factuel n'est donné que comme index.
 - AC-MERGEREVIEW-2 : Given un rapport qui déclare un fichier modifié absent du diff, ou un fichier du diff absent des rapports hors liste de dispense, When l'étage mécanique tourne, Then il échoue et nomme chaque écart, sans appel à l'agent du palier `high`.
@@ -86,22 +93,27 @@ interface MergeReviewer {
 }
 ```
 
+## Decisions
+
+- 2026-11-29 — Le verdict est le fichier `.harness-verdict.json`, git-exclu, estampillé du sha du head ; un autre sha le rend périmé. Why: le harnais seul l'écrit, le Boss ne le contourne pas (OQ-MERGEREVIEW-1).
+- 2026-11-29 — Le palier `high` se lit dans le `model:` du frontmatter de `agents/reviewman.md` tant que `compound.yaml` n'existe pas. Why: OQ-HARNESS-8.
+
 ## Documentation updates
 
-- change la phase de livraison, avant la porte de merge, dans `skills/boss-method/SKILL.md` — why: le Boss lance `check report`, le relecteur, puis `check verdict`, et distingue absent, périmé et en échec
-- create la méthode du relecteur dans `skills/` et son agent dans `agents/` (agent mince, méthode dans un skill) — why: contrat de rendu de deux verdicts
-- change `README.md` (§Agents, §Harnais) — why: un nouvel agent, deux commandes de contrôle et `verdict write`
-- change `go/internal/harness/README.md` — why: les commandes `check report`, `check verdict` et `verdict write`, et le fichier `.harness-verdict.json`
-- change `go/internal/harness/harness.archi.md` — why: le package porte l'étage mécanique et l'écriture du verdict
-- change `go/cmd/rb-compound/rb-compound.archi.md` — why: les nouvelles sous-commandes `check report`, `check verdict` et `verdict write`
-- change `skills/boss-method/references/atw.md` (prompt du relecteur) — why: les entrées du relecteur et ses deux verdicts
-- change `skills/boss-method/references/stop-list.md` (ligne du motif 7) — why: le motif 7 couvre aussi un échec de revue sans ligne `Mode :`, ou budget épuisé avec
-- change `skills/fixman-method/references/fix-loop.md` (règle d'entrée dans la boucle) — why: un `check report` en échec et un verdict `fail` sont des bugs dans le périmètre de la boucle, hors lignes `boundaries:`
+- changed la phase de livraison dans `skills/boss-method/SKILL.md`
+- created `agents/reviewman.md` et `skills/reviewman-method/SKILL.md`
+- changed `README.md` (§Agents, §boss)
+- changed `go/internal/harness/README.md`
+- changed `go/internal/harness/harness.archi.md`
+- changed `go/cmd/rb-compound/rb-compound.archi.md`
+- changed `skills/boss-method/references/atw.md` (prompt du relecteur)
+- changed `skills/boss-method/references/stop-list.md` (motif 7)
+- changed `skills/fixman-method/references/fix-loop.md` (règle d'entrée)
 
 ## Dependencies
 
-- Dep 1: `boundaries-gate` (B8), l'étage mécanique appelle `rb-compound harness check boundaries` quand l'épique porte une ligne `Mode :` ; le contrôle échoue sans `roadmap.yaml`.
-- Dep 2: `run-report` (B8), les rapports `.harness-reports/<agent_id>.json` que l'étage mécanique compare au diff.
-- Dep 3: un agent mince, sa méthode dans un skill, nommés selon la convention des agents. Réf : OQ-HARNESS-14
-- Dep 4: l'agent est lié à un palier de modèle de `compound.yaml`, `high` pour le relecteur, jamais un modèle écrit en dur ; tant que `compound.yaml` n'existe pas, le palier se lit dans le `model:` du frontmatter de l'agent. Réf : OQ-HARNESS-8
-- Dep 5: `fixman-budgets`, la boucle Fixman où repartent les écarts (AC-MERGEREVIEW-6).
+- Dep 1: `boundaries-gate` (B8), lifted
+- Dep 2: `run-report` (B8), lifted
+- Dep 3: agent mince et skill de méthode, lifted
+- Dep 4: palier `high` par le `model:` du frontmatter, lifted
+- Dep 5: `fixman-budgets`

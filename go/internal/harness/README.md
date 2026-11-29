@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 
-`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader and the run reports of the sub-agents, see Run reports.
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, and the review of an epic, see Review.
 
 ## In rb-compound
 
@@ -18,6 +18,9 @@
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
 - `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
 - `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by module then file. It reads the epic, `roadmap.yaml` and git, never the state file.
+- `harness check report [--epic <path>]` runs the mechanical stage of the review, see Review. It prints one line per failed fact. It reads the epic, its stories, `.harness-reports/`, git, never the state file.
+- `harness check verdict` reads `.harness-verdict.json` and compares its head with HEAD. It never writes.
+- `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
@@ -45,6 +48,12 @@
 
 `check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff, including a missing `roadmap.yaml`, is code 1.
 
+`check report` exits 0 on pass, 1 with one line per failed fact, 5 on invalid use.
+
+`check verdict` exits 0 when both judgements pass on the current head, 1 otherwise with `missing`, `stale` or `fail` on its first stdout line, 5 on invalid use.
+
+`verdict write` exits 0 on write, 1 on an invalid shape or use (stderr: `verdict.<judgement>.<field>: <rule>`), 2 outside a repository or with no commit on HEAD, 4 on a write failure.
+
 ## State file
 
 - `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
@@ -69,6 +78,16 @@ The presets `atw` and `pmf` write the same fields with different values.
 - The folder is excluded from git: the line `/.harness-reports/` is added once to `info/exclude` of the common git directory.
 - `ReportStore`, from `OpenReports(dir)`, is the only API on these files.
 
+## Review
+
+- `check report` prints these lines, sorted inside each group: `empty review: no committed change since <base>`; `report <id>: missing`; `report <id>: invalid <field>: <rule>`; `report <id>: <file> changed by no commit of the branch`; `diff: <file> in no report`; `story <path>: no infix`; `story <path>: no AC`; `AC <id> (<story>): cited by no test and no report`; `boundaries: <line of check boundaries>`.
+- The base is the merge-base of HEAD with `develop`, else `main`. The net diff holds committed changes only.
+- Exempt from the reports: `go/bin/`, the harness's own files, the epic's `decisions-and-questions.md`.
+- An AC is cited by a test file of the net diff, or by a current report.
+- `.harness-verdict.json`, at the root of the worktree, git-excluded: `{version: 1, head, written, conformity, quality}`, each judgement `{result: pass | fail, gaps: [{what, evidence, story?, ac?}]}`.
+- Input with an unknown field, `head`, `written` or `version` included, is refused.
+- `check verdict` precedence: `missing` (absent or out of shape), then `stale` (head differs from HEAD, even on the same tree), then `fail`.
+
 ## Rules
 
 - Writes are atomic: a temporary file, `fsync`, then rename. An interrupted write leaves the previous file.
@@ -83,4 +102,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict` and `CheckVerdict`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

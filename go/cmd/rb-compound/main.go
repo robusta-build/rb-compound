@@ -23,6 +23,9 @@
 //
 // Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
+//
+// Design: features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-05
 package main
 
 import (

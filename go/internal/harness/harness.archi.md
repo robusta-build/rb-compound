@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic and the run reports of the sub-agents in the folder `.harness-reports/`. It reads text, the state file, stories, brainstorms, epics, `roadmap.yaml` and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic and the verdict file `.harness-verdict.json`. It reads text, the state file, stories, brainstorms, epics, run reports, `roadmap.yaml` and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -18,6 +18,7 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
   internal/hook   ──library──→       │
                                      ├──→ .harness-state.json (file, lock)
                                      ├──→ .harness-reports/ (files)
+                                     ├──→ .harness-verdict.json (file)
                                      ├──→ roadmap.yaml, epic files (read)
                                      └──→ git (process)
 ```
@@ -91,12 +92,31 @@ type ReportStore interface {
     Ended(agentID string) (bool, error)
 }
 OpenReports(dir string) (ReportStore, error) // resolves the worktree root with git
+
+type ReviewReason string // EmptyReview, ReportMissing, ReportInvalid, ReportedUnchanged, Unreported, StoryNoInfix, StoryNoAC, ACNotCited, BoundariesFailed
+type ReviewFailure struct { Subject string; Reason ReviewReason; Value string }
+type ReviewInput struct { Dir, Epic string }
+(ReviewFailure) Line() string // stdout line of `check report`
+CheckReport(in ReviewInput) ([]ReviewFailure, error) // empty: pass
+
+const VerdictFile string // ".harness-verdict.json"
+type VerdictResult string // VerdictPass, VerdictFail
+type VerdictGap struct { What, Evidence, Story, AC string }
+type Judgement struct { Result VerdictResult; Gaps []VerdictGap }
+type Verdict struct { Version int; Head, Written string; Conformity, Quality Judgement }
+type VerdictState string // VerdictMissing, VerdictStale, VerdictFailed, VerdictPassed
+type VerdictCheck struct { State VerdictState; Verdict *Verdict; Head, Invalid string }
+(VerdictCheck) Lines() []string // stdout of `check verdict`, empty when passed
+WriteVerdict(dir string, input io.Reader, now time.Time) (Verdict, error) // stamps HEAD and now
+CheckVerdict(dir string) (VerdictCheck, error) // writes nothing
 ```
 
 - `Attempt` counts one correction round of a bug in `Counters.FixRounds[bug]` and appends an `Attempt`. It refuses with a `*Refusal`: `BudgetExhausted` when `fixRounds` of the bug, `hookRelaunches` or the minutes without progress reached their budget (every spent counter listed), `SameModelNoChange` when the model repeats the previous round of the bug with an empty or identical `changed`. Minutes without progress run from the earliest attempt not older than the committer date of HEAD. A version 1 file is read with its integer `counters.fixRounds` dropped.
 - `CheckReintegration` reads the story, its brainstorm in the same directory (`<name>.brainstorm.md`) and git; never the state file. No brainstorm: pass. The key `reintegration` is read from the story frontmatter; the brainstorm date is its `lastUpdate`. `StoryUnchanged` is reported on git proof only, every git doubt abstains.
 - `CheckBoundaries` compares the diff of HEAD against the merge-base with `Base` (default `develop`, else `main`) with the `Mode` and `Path` lines of the epic `## Boundaries` section and the modules of `roadmap.yaml`. The epic is `Epic`, else the one of the branch `epic/<name>` under `features/`, `__done` excluded. Data facts (mode, path, module, roadmap) are reported first and hide the diff facts `ReadOnlyTouched`, `UndeclaredTouched`, `NewModule`. It writes nothing and never reads the state file. The failures are sorted; a missing or ambiguous epic, an unknown base or a non-repository is an error.
 - `ReportStore` keeps one current run per agent id. `Begin` stores the start time in `.harness-reports/.runs/<agentID>.json`: a run not ended is kept, a run ended is archived as `<agentID>.<n>.json` and a new one starts. The report of the sub-agent is `.harness-reports/<agentID>.json`. `Check` validates the file the sub-agent wrote; `Complete` adds `Measured` (start, end, seconds); `Missing` replaces the file with a stub `{version, agent, missing, fault, measured}`. `Refuse` counts the refusals of the run against the `hookRelaunches` budget. An agent id that is empty, starts with a dot or holds `/`, `\` or `..` is refused.
+- `CheckReport` compares the net diff of HEAD against the merge-base (`develop`, else `main`) with the current run reports (the run records, archived reports ignored) and the `AC-<infix>-<n>` of the stories of the epic. The epic resolves as in `CheckBoundaries`. It reports a missing or invalid report, a reported file changed by no commit of the branch, a file of the diff in no report (the harness files and `go/bin/` exempt), a story without infix or AC, an AC cited by no test of the diff and no report, and the lines of `CheckBoundaries` when the epic carries a `Mode :` line. An empty net diff is the single failure `EmptyReview`. The failures are sorted by reason; it writes nothing.
+- `WriteVerdict` reads the two judgements `conformity` and `quality` as JSON, refuses an unknown field, a missing judgement, a result other than `pass` or `fail`, a `fail` without gap, a `pass` with a gap and a blank `what` or `evidence`. It stamps `Head` and `Written`, writes `.harness-verdict.json` atomically at the worktree root and excludes it from git. `CheckVerdict` reads it: `VerdictMissing` (absent, or out of shape with `Invalid` set), `VerdictStale` (`Head` is not the current HEAD), `VerdictFailed`, else `VerdictPassed`.
 - The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
