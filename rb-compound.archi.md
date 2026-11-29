@@ -16,7 +16,7 @@
 
 - app `rbc` — the plugin and its marketplace, read in place from the checkout; the manifests carry no `version`; `plugin.json` declares one `userConfig` option, `license_number`; the marketplace entry `rb-business-rules` points to a github repository, its content is not part of this project
 - package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codeman,fixman,docman,archiman,doneman,wkman,boss,reviewman}.md`, one file per agent: its frontmatter (`name`, `description`, `model`, `effort`, `tools`; boss's `tools` ends with `Agent(...)` naming the agents it launches) and its method as body; boss also holds the ATW instructions, the stop list, the decision register and the replay procedure
-- package `references` — `references/<agent>/`, the side files of an agent, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: `designman` (`design.template.md`, `bulk.md`, the bulk contract, read only when the epic has a bulk), `epicman` (`epic.template.md`), `storyman` (`story.template.md`); no README, no agent, no skill
+- package `references` — `references/<agent>/`, the side files of an agent, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: `boss` (`delivery.md`, tidy, pull request, review, merge gate and auto-merge of an ATW delivery, read only when `delivery.branch` is set), `designman` (`design.template.md`, `bulk.md`, the bulk contract, read only when the epic has a bulk), `epicman` (`epic.template.md`), `storyman` (`story.template.md`); no README, no agent, no skill
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rbc:brainstorm`
 - package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, `references/fix-loop.md`, the correction loop, and `references/headers.md`, the French and English series of document headers
 - package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rbc frontmatter migrate` and `check` on a directory of the Claude project; the schema is `compound-routine`, `references/frontmatter.md`
@@ -44,7 +44,7 @@
       │ read                           │ skill
       ↓                                ↓
   package `references`            package `brainstorm`
-      │ (designman, epicman,           │
+      │ (boss, designman, epicman,     │
       │  storyman)                     │ skill
       ↓                                ↓
   packages `open-question`, `relevant-oq`, `boundaries`, `schematic`,

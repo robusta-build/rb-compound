@@ -291,6 +291,6 @@
 ## Rejeux
 
 - rbc harness replay run --epic <epic> --ref 24bf058 --budget <usd>
-- rbc harness replay run --epic <epic> --ref <commit de la réduction> --budget <usd>
+- rbc harness replay run --epic <epic> --ref 2589ea8 --budget <usd>
 
 - Les deux lignes sont préparées, rien n'est lancé : Nicolas choisit l'epic et le budget, lance les rejeux, puis lit `rbc harness replay compare` (AC-BOSSREDUCTION-5).

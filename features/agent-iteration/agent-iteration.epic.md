@@ -56,7 +56,7 @@ Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec
 - [drop-roadmap-prepare](drop-roadmap-prepare/drop-roadmap-prepare.story.md) — supprimer `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` ; la porte boundaries ne lit que `Path :` ; le Boss refuse de démarrer sur un arbre sale (vérification Go) — landed
 - [methods-into-agents](methods-into-agents/methods-into-agents.story.md) — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — landed
 - [rbc-prefix](rbc-prefix/rbc-prefix.story.md) — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — landed
-- [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — en cours
+- [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — landed
 
 ## Boundaries
 
@@ -143,13 +143,12 @@ Path : hooks
 - 2026-11-29 — drop-roadmap-prepare : `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` supprimés ; la porte boundaries ne lit que les lignes `Path :` ; vérification Go d'arbre propre ajoutée, le Boss refuse un arbre sale. Validé par Nicolas (boss atw agent-iteration), commit 3815651. Débloque le lot B3.
 - 2026-11-30 — methods-into-agents : le corps des quatorze skills `<agent>-method` est devenu celui de `agents/<agent>.md` ; `skills/*-method/` supprimé ; les annexes de designman, epicman et storyman vivent sous `references/<agent>/`, `fix-loop.md` sous `skills/compound-routine/references/` ; `atw.md`, `stop-list.md`, `decision-register.md` et `replay.md` sont intégrés à l'agent Boss. Validé par Nicolas, commit 376945e. SUBMITTED, AC-METHODSAGENTS-5 tenu sur la moitié `--plugin-dir` seulement (voir À faire). Débloque le lot B4.
 - 2026-11-30 — rbc-prefix : le préfixe du plugin `rb-compound` est devenu `rbc` et l'exécutable Go est devenu `rbc` (`go/cmd/rbc`, `go/bin/rbc-*`) ; `features/` reste tel quel (D13). Reports livrés : `questionReason` cite les sections du Boss, l'en-tête de conception de drop-roadmap-prepare est corrigé. Validé par Nicolas (boss atw agent-iteration), commit eaedeb0, SUBMITTED. Débloque le lot B5.
+- 2026-11-30 — boss-reduction : le Boss pèse 7 502 mots (`agents/boss.md` 6 728 + `references/boss/delivery.md` 774), contre 9 933 avant, sous la cible de 7 574 ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md` ; une seule règle `Status:`. 19 exigences sur 19, 6 critères d'acceptation sur 7. Validé par Nicolas (boss), commit 2589ea8, SUBMITTED. AC-BOSSREDUCTION-5 reste ouvert (voir À faire).
 
 ## À faire
 
-* Batch B5 — débloqué (audit et rbc-prefix livrés)
-    - boss-reduction — story écrite, pas commencée. Entrée : [audit-boss.report.md](audit-boss/audit-boss.report.md). Sous 7 574 mots, marge estimée de 141 mots seulement ; ce que le Go garantit se réduit à l'appel de la commande ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md`, lu seulement quand `harness read` montre `delivery.branch`. Porte aussi la contradiction `Status:` (AC-BOSSREDUCTION-4). `rbc harness replay` compare les rejeux avant et après le changement de prose.
-
 * Hors batch
+    - Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
     - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
     - Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
     - Par machine, après fusion : réinstaller le plugin (`rbc@robusta-build`) et mettre à jour les `CLAUDE.md` des autres projets qui citent encore `rb-compound:`.

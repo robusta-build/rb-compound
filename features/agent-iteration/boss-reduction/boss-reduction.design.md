@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: boss-reduction
 infix: BOSSREDUCTION
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-30'
+commit: '2589ea8'
 sources: '[story](boss-reduction.story.md), [brainstorm](boss-reduction.brainstorm.md), [epic](../agent-iteration.epic.md), [audit](../audit-boss/audit-boss.report.md)'
 ---
 
