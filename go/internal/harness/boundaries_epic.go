@@ -15,13 +15,9 @@ const (
 // EpicBoundary is one `###` block of the epic's `## Boundaries` section, read as written.
 type EpicBoundary struct {
 	Title string   // head line without `### `
-	Kind  string   // the word before the first backticked name: module, app, package, skill…
-	Name  string   // the first backticked name; a roadmap.yaml id at module zoom
 	Modes []string // every `Mode` line value, in order
 	Path  string   // the `Path` line value, empty when absent
 }
-
-func (b EpicBoundary) moduleZoom() bool { return b.Kind == "module" || b.Kind == "app" }
 
 // ReadEpicBoundaries returns the blocks of the `## Boundaries` section; reads text, never a file.
 func ReadEpicBoundaries(epic string) []EpicBoundary {
@@ -66,18 +62,7 @@ func fenceMarker(line string) string {
 }
 
 func newEpicBoundary(title string) EpicBoundary {
-	b := EpicBoundary{Title: strings.TrimSpace(title)}
-	open := strings.Index(b.Title, "`")
-	if open < 0 {
-		return b
-	}
-	if words := strings.Fields(b.Title[:open]); len(words) > 0 {
-		b.Kind = words[len(words)-1]
-	}
-	if length := strings.Index(b.Title[open+1:], "`"); length >= 0 {
-		b.Name = b.Title[open+1 : open+1+length]
-	}
-	return b
+	return EpicBoundary{Title: strings.TrimSpace(title)}
 }
 
 func readField(b *EpicBoundary, line string) {

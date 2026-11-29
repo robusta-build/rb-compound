@@ -85,6 +85,15 @@ func TestCheckCommaInLinkAndUnknownKeyAreWarnings(t *testing.T) {
 	}
 }
 
+func TestCheckEpicCarryingModuleIsAnUnknownKeyWarning(t *testing.T) {
+	text := "---\nlastUpdate: '2026-11-28'\nepic: e\ninfix: E\nversion: MVP\nmodule: go\n---\n"
+	got := shorts(Check("epic", "e", text))
+	want := []shortFinding{{6, "warning", UnknownKey, "module"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("%v", got)
+	}
+}
+
 func TestCheckBoldMarkerOnlyInTheHeaderZoneAndNeverFromABom(t *testing.T) {
 	text := "\uFEFF---\ninfix: X\nlastUpdate: '2026-11-28'\nfeature: f\nstatus: ACTIVE\n---\n# S\n**Status :** DONE\n"
 	got := shorts(Check("story", "a", text))

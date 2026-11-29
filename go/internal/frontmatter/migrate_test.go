@@ -146,3 +146,13 @@ func TestMigrateKeepsEveryOtherBodyByte(t *testing.T) {
 		t.Errorf("%q", m.Text)
 	}
 }
+
+func TestMigrateLeavesAModuleMarkerAsBodyText(t *testing.T) {
+	m, err := Migrate("epic", "# E\n\n**Module :** go\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(m.Text, "module:") || !strings.Contains(m.Text, "**Module :** go") {
+		t.Errorf("%q", m.Text)
+	}
+}

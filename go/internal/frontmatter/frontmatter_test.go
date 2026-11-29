@@ -38,8 +38,8 @@ func values(m Meta) map[string]string {
 	return out
 }
 
-func TestKeysAreTheFifteenInWritingOrder(t *testing.T) {
-	want := []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "module", "dependsOn", "owner", "grain", "sources"}
+func TestKeysAreTheFourteenInWritingOrder(t *testing.T) {
+	want := []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "dependsOn", "owner", "grain", "sources"}
 	if !reflect.DeepEqual(Keys(), want) {
 		t.Errorf("got %v", Keys())
 	}

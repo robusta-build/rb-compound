@@ -3,6 +3,7 @@ package harness
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -473,5 +474,96 @@ func TestEveryLaunchWritesTheDeliveryBranchEmpty(t *testing.T) {
 		if st, _ := s.Read(); st.Delivery.Branch != "" {
 			t.Errorf("%v: kept %q", c, st.Delivery.Branch)
 		}
+	}
+}
+
+// Scenario of reference: a repository holding a.txt, b.txt and c/d.txt on main.
+func cleanScene(t *testing.T) string {
+	t.Helper()
+	dir := repoDir(t)
+	gitIn(t, dir, "checkout", "-q", "-b", "main")
+	mkdirPut(t, dir, "a.txt", "a\n")
+	mkdirPut(t, dir, "b.txt", "b\n")
+	mkdirPut(t, dir, "c/d.txt", "d\n")
+	commitAll(t, dir)
+	return dir
+}
+
+func wantClean(t *testing.T, dir string, want ...string) {
+	t.Helper()
+	got, err := CheckClean(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Fatalf("got %q want %q", got, want)
+	}
+}
+
+func TestCheckCleanListsModifiedStagedAndDeletedOnceSorted(t *testing.T) {
+	dir := cleanScene(t)
+	wantClean(t, dir)
+	mkdirPut(t, dir, "b.txt", "staged\n")
+	gitIn(t, dir, "add", "b.txt")
+	mkdirPut(t, dir, "b.txt", "staged then modified\n")
+	mkdirPut(t, dir, "a.txt", "modified\n")
+	if err := os.Remove(filepath.Join(dir, "c/d.txt")); err != nil {
+		t.Fatal(err)
+	}
+	wantClean(t, dir, "a.txt", "b.txt", "c/d.txt")
+}
+
+func TestCheckCleanListsAStagedDeletionAndBothSidesOfAStagedRename(t *testing.T) {
+	dir := cleanScene(t)
+	gitIn(t, dir, "rm", "-q", "a.txt")
+	gitIn(t, dir, "mv", "b.txt", "e.txt")
+	wantClean(t, dir, "a.txt", "b.txt", "e.txt")
+}
+
+func TestCheckCleanListsUnmergedPathsOfAStoppedMerge(t *testing.T) {
+	dir := cleanScene(t)
+	gitIn(t, dir, "checkout", "-q", "-b", "other")
+	mkdirPut(t, dir, "a.txt", "other\n")
+	commitAll(t, dir)
+	gitIn(t, dir, "checkout", "-q", "main")
+	mkdirPut(t, dir, "a.txt", "main\n")
+	commitAll(t, dir)
+	cmd := exec.Command("git", "merge", "other")
+	cmd.Dir = dir
+	if err := cmd.Run(); err == nil {
+		t.Fatal("merge should conflict")
+	}
+	wantClean(t, dir, "a.txt")
+}
+
+func TestCheckCleanIgnoresUntrackedAndExcludedFiles(t *testing.T) {
+	dir := cleanScene(t)
+	mkdirPut(t, dir, ".git/info/exclude", ".harness-state.json\n.harness-reports/\n")
+	mkdirPut(t, dir, ".harness-state.json", "{}\n")
+	mkdirPut(t, dir, ".harness-reports/r.json", "{}\n")
+	mkdirPut(t, dir, "other-work/x.md", "x\n")
+	wantClean(t, dir)
+}
+
+func TestCheckCleanWritesNothingAndSeesFromASubfolder(t *testing.T) {
+	dir := cleanScene(t)
+	mkdirPut(t, dir, "a.txt", "modified\n")
+	before, err := os.Stat(filepath.Join(dir, ".git", "index"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CheckClean(filepath.Join(dir, "c"))
+	if err != nil || len(got) != 1 || got[0] != "a.txt" {
+		t.Fatalf("%v %v", got, err)
+	}
+	after, _ := os.Stat(filepath.Join(dir, ".git", "index"))
+	if !after.ModTime().Equal(before.ModTime()) || after.Size() != before.Size() {
+		t.Fatal("the index was rewritten")
+	}
+}
+
+func TestCheckCleanOutsideARepository(t *testing.T) {
+	if _, err := CheckClean(t.TempDir()); !errors.Is(err, ErrNotRepository) {
+		t.Fatalf("%v", err)
 	}
 }

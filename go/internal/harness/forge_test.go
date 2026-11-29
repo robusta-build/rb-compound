@@ -75,7 +75,7 @@ type forgeScene struct {
 
 func newForgeScene(t *testing.T) forgeScene {
 	t.Helper()
-	s := newScene(t, "", "")
+	s := newScene(t, "")
 	st, err := Open(s.dir)
 	if err != nil {
 		t.Fatal(err)
@@ -198,7 +198,7 @@ func TestForgeCommandsRefuseBeforeAnyForgeCall(t *testing.T) {
 }
 
 func TestForgeCommandsRefuseWithoutExplicitDelivery(t *testing.T) {
-	s := newScene(t, "", "")
+	s := newScene(t, "")
 	st, _ := Open(s.dir)
 	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
 		t.Fatal(err)
@@ -212,7 +212,7 @@ func TestForgeCommandsRefuseWithoutExplicitDelivery(t *testing.T) {
 }
 
 func TestForgeCommandsNeedTheStateFileAndARepository(t *testing.T) {
-	s := newScene(t, "", "")
+	s := newScene(t, "")
 	if _, err := RequestAutoMerge(ForgeInput{Dir: s.dir, Forge: &fakeForge{}}); !errors.Is(err, ErrAbsent) {
 		t.Errorf("no state file: %v", err)
 	}

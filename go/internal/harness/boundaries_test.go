@@ -8,10 +8,8 @@ import (
 	"testing"
 )
 
-// Scenario of reference: module `go` (go/), module `web` (apps/web) and a nested module `core` (go/core)
-// in roadmap.yaml; the epic declares `go` read-only except the package go/internal/harness.
-
-const baseRoadmap = "version: 1\nmodules:\n  - id: go\n    path: go\n  - id: web\n    path: apps/web\n  - id: core\n    path: go/core\n"
+// Scenario of reference: the epic declares `go` read-only except the package go/internal/harness,
+// and `web` (apps/web) read-only; every block carries a Path line, no configuration file exists.
 
 func epicText(blocks string) string {
 	return "---\nepic: x\n---\n# Epic\n\n## Boundaries\n\n" + blocks + "\n## Next\n\n### CLI API of package `ignored` — new\n\nMode : read-only\n"
@@ -24,14 +22,11 @@ type scene struct {
 	epic string
 }
 
-// newScene commits roadmap, epic and sources on main, then branches to epic/x.
-func newScene(t *testing.T, roadmap, boundaries string) scene {
+// newScene commits the epic and sources on main, then branches to epic/x.
+func newScene(t *testing.T, boundaries string) scene {
 	t.Helper()
 	dir := repoDir(t)
 	gitIn(t, dir, "checkout", "-q", "-b", "main")
-	if roadmap != "" {
-		put(t, dir, "roadmap.yaml", roadmap)
-	}
 	mkdirPut(t, dir, "features/x/x.epic.md", epicText(boundaries))
 	for _, f := range []string{"go/a.go", "go/internal/harness/h.go", "go/core/c.go", "apps/web/w.ts", "docs/d.md"} {
 		mkdirPut(t, dir, f, "x\n")
@@ -70,10 +65,10 @@ func wantLines(t *testing.T, got []string, want ...string) {
 }
 
 const (
-	goRO      = "### library API of module `go` — unchanged\n\nMode : read-only\n\n"
-	goMod     = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\n\n"
+	goRO      = "### library API of module `go` — unchanged\n\nMode : read-only\nPath : go\n\n"
+	goMod     = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\nPath : go\n\n"
 	harnessMo = "### CLI API of package `harness` — modified\n\nMode : modifiable-by-this-epic\nPath : go/internal/harness\n\n"
-	webRO     = "### library API of app `web` — unchanged\n\nMode : read-only\n\n"
+	webRO     = "### library API of app `web` — unchanged\n\nMode : read-only\nPath : apps/web\n\n"
 )
 
 func TestReadEpicBoundariesReadsBlocksOfTheSectionOnly(t *testing.T) {
@@ -83,10 +78,10 @@ func TestReadEpicBoundariesReadsBlocksOfTheSectionOnly(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 	a, b := got[0], got[1]
-	if a.Kind != "package" || a.Name != "harness" || a.Title != "CLI API of package `harness` — modified" || len(a.Modes) != 1 || a.Modes[0] != "modifiable-by-this-epic" || a.Path != `go\internal\harness` {
+	if a.Title != "CLI API of package `harness` — modified" || len(a.Modes) != 1 || a.Modes[0] != "modifiable-by-this-epic" || a.Path != `go\internal\harness` {
 		t.Fatalf("%+v", a)
 	}
-	if b.Kind != "module" || b.Name != "go" || len(b.Modes) != 1 || b.Modes[0] != "read-only" {
+	if b.Title != "library API of module `go` — unchanged" || len(b.Modes) != 1 || b.Modes[0] != "read-only" {
 		t.Fatalf("%+v", b)
 	}
 }
@@ -98,15 +93,16 @@ func TestReadEpicBoundariesWithoutSectionIsEmpty(t *testing.T) {
 }
 
 func TestPassesWhenOnlyModifiableOrUnownedFilesChange(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
+	s := newScene(t, goMod+webRO)
 	mkdirPut(t, s.dir, "go/a.go", "changed\n")
 	mkdirPut(t, s.dir, "docs/d.md", "changed\n")
 	mkdirPut(t, s.dir, "skills/new.md", "new\n")
+	mkdirPut(t, s.dir, "features/x/x.story.md", "new\n")
 	wantLines(t, s.lines(t))
 }
 
-func TestReadOnlyModuleTouchedByEveryKindOfChange(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
+func TestReadOnlyPathTouchedByEveryKindOfChange(t *testing.T) {
+	s := newScene(t, goMod+webRO)
 	mkdirPut(t, s.dir, "apps/web/w.ts", "changed\n")
 	gitIn(t, s.dir, "add", "-A")
 	gitIn(t, s.dir, "commit", "-q", "-m", "c")
@@ -114,121 +110,98 @@ func TestReadOnlyModuleTouchedByEveryKindOfChange(t *testing.T) {
 		t.Fatal(err)
 	}
 	mkdirPut(t, s.dir, "apps/web/new.ts", "untracked\n")
-	wantLines(t, s.lines(t), "web read-only touched: apps/web/new.ts, apps/web/w.ts")
+	wantLines(t, s.lines(t), "apps/web read-only touched: apps/web/new.ts, apps/web/w.ts")
 }
 
-func TestUndeclaredModuleAndFilesOutsideDeclaredPackages(t *testing.T) {
-	s := newScene(t, baseRoadmap, harnessMo)
+func TestFileUnderNoPathIsIgnored(t *testing.T) {
+	s := newScene(t, harnessMo)
 	mkdirPut(t, s.dir, "go/a.go", "changed\n")
 	mkdirPut(t, s.dir, "apps/web/w.ts", "changed\n")
-	mkdirPut(t, s.dir, "go/internal/harness/h.go", "changed\n")
-	wantLines(t, s.lines(t),
-		"go touched, declared by no boundary: go/a.go",
-		"web touched, declared by no boundary: apps/web/w.ts")
+	mkdirPut(t, s.dir, "README.md", "changed\n")
+	wantLines(t, s.lines(t))
 }
 
-func TestDeeperPathWinsAndModuleBlockCoversNothingInsideAPathZoomModule(t *testing.T) {
-	ro := "### CLI API of package `frontmatter` — unchanged\n\nMode : read-only\nPath : go/internal\n\n"
-	s := newScene(t, baseRoadmap, goMod+ro+harnessMo)
+func TestLongestPathDecidesBetweenNestedBlocks(t *testing.T) {
+	s := newScene(t, goRO+harnessMo)
 	mkdirPut(t, s.dir, "go/internal/harness/h.go", "changed\n")
 	wantLines(t, s.lines(t))
-	mkdirPut(t, s.dir, "go/internal/other.go", "new\n")
 	mkdirPut(t, s.dir, "go/a.go", "changed\n")
-	wantLines(t, s.lines(t),
-		"go touched, declared by no boundary: go/a.go",
-		"go/internal read-only touched: go/internal/other.go")
+	wantLines(t, s.lines(t), "go read-only touched: go/a.go")
 }
 
-func TestDeeperModuleOwnsItsFiles(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+"### library API of module `core` — unchanged\n\nMode : read-only\n\n")
-	mkdirPut(t, s.dir, "go/core/c.go", "changed\n")
-	mkdirPut(t, s.dir, "go/a.go", "changed\n")
-	wantLines(t, s.lines(t), "core read-only touched: go/core/c.go")
-}
-
-func TestMovedModuleResolvesThroughMergeBaseRoadmap(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
-	gitIn(t, s.dir, "mv", "apps/web", "apps/site")
-	mkdirPut(t, s.dir, "roadmap.yaml", strings.ReplaceAll(baseRoadmap, "apps/web", "apps/site"))
-	wantLines(t, s.lines(t), "web read-only touched: apps/site/w.ts, apps/web/w.ts")
-}
-
-func TestNewManifestOutsideEveryModuleFailsButNestedOneDoesNot(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
-	mkdirPut(t, s.dir, "go/sub/go.mod", "module y\n")
-	mkdirPut(t, s.dir, "go.mod", "module root\n")
-	wantLines(t, s.lines(t))
+func TestNewFolderWithAManifestIsAFileLikeAnyOther(t *testing.T) {
+	s := newScene(t, goMod+webRO)
 	mkdirPut(t, s.dir, "tools/new/go.mod", "module z\n")
-	wantLines(t, s.lines(t), "tools/new is a new module absent from roadmap.yaml")
+	mkdirPut(t, s.dir, "go.mod", "module root\n")
+	mkdirPut(t, s.dir, "apps/web2/package.json", "{}\n")
+	wantLines(t, s.lines(t))
 }
 
 func TestRenamedFileCountsBothPaths(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
+	s := newScene(t, goMod+webRO)
 	gitIn(t, s.dir, "mv", "apps/web/w.ts", "go/w.ts")
-	wantLines(t, s.lines(t), "web read-only touched: apps/web/w.ts")
+	wantLines(t, s.lines(t), "apps/web read-only touched: apps/web/w.ts")
+}
+
+func TestNoRepositoryFileIsRead(t *testing.T) {
+	s := newScene(t, goMod)
+	mkdirPut(t, s.dir, "roadmap.yaml", "modules: [\n")
+	mkdirPut(t, s.dir, "go/a.go", "changed\n")
+	gitIn(t, s.dir, "add", "-A")
+	wantLines(t, s.lines(t))
 }
 
 func TestDataFactsAreAllReportedAndHideTheDiffFacts(t *testing.T) {
-	s := newScene(t, "", "### library API of module `go` — new\n\n### CLI API of package `p` — new\n\nMode : read-only\n\n")
+	s := newScene(t, "### library API of module `go` — new\n\n### CLI API of package `p` — new\n\nMode : read-only\n\n")
 	mkdirPut(t, s.dir, "apps/web/w.ts", "changed\n")
 	wantLines(t, s.lines(t),
 		"CLI API of package `p` — new has no path",
 		"library API of module `go` — new has no mode",
-		"roadmap.yaml missing")
+		"library API of module `go` — new has no path")
+}
+
+func TestModuleAndAppBlocksWithoutPathFailNamed(t *testing.T) {
+	old := "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\n\n### library API of app `web` — unchanged\n\nMode : read-only\n\n"
+	s := newScene(t, old)
+	wantLines(t, s.lines(t),
+		"library API of app `web` — unchanged has no path",
+		"library API of module `go` — modified has no path")
 }
 
 func TestDataFactLines(t *testing.T) {
 	cases := []struct {
-		name, roadmap, blocks string
-		want                  []string
+		name, blocks string
+		want         []string
 	}{
-		{"no block", baseRoadmap, "", []string{"features/x/x.epic.md has no boundary"}},
-		{"unknown mode", baseRoadmap, "### library API of module `go` — new\n\nMode : writable\n\n",
+		{"no block", "", []string{"features/x/x.epic.md has no boundary"}},
+		{"unknown mode", "### library API of module `go` — new\n\nMode : writable\nPath : go\n\n",
 			[]string{"library API of module `go` — new has an unknown mode: writable"}},
-		{"conflicting modes in one block", baseRoadmap, "### library API of module `go` — new\n\nMode : read-only\nMode : modifiable-by-this-epic\n\n",
+		{"conflicting modes in one block", "### library API of module `go` — new\n\nMode : read-only\nMode : modifiable-by-this-epic\nPath : go\n\n",
 			[]string{"library API of module `go` — new has conflicting modes"}},
-		{"conflicting modules", baseRoadmap, goRO + goMod, []string{"go has conflicting modes"}},
-		{"same mode twice", baseRoadmap, goMod + goMod, nil},
-		{"conflicting paths", baseRoadmap, harnessMo + "### CLI API of package `h2` — new\n\nMode : read-only\nPath : go/internal/harness/\n\n",
+		{"conflicting blocks of one path", goRO + goMod, []string{"go has conflicting modes"}},
+		{"same mode twice", goMod + goMod, nil},
+		{"conflicting cleaned paths", harnessMo + "### CLI API of package `h2` — new\n\nMode : read-only\nPath : go/internal/harness/\n\n",
 			[]string{"go/internal/harness has conflicting modes"}},
-		{"invalid paths", baseRoadmap, goMod + "### skill `s` — new\n\nMode : read-only\nPath : ../x\n\n### skill `t` — new\n\nMode : read-only\nPath : /abs\n\n",
+		{"invalid paths", goMod + "### skill `s` — new\n\nMode : read-only\nPath : ../x\n\n### skill `t` — new\n\nMode : read-only\nPath : /abs\n\n",
 			[]string{"skill `s` — new has an invalid path: ../x", "skill `t` — new has an invalid path: /abs"}},
-		{"unknown module", baseRoadmap, "### library API of module `ghost` — new\n\nMode : read-only\n\n", []string{"ghost unknown in roadmap.yaml"}},
-		{"unreadable roadmap", "modules: [", goMod, nil},
-		{"roadmap without modules", "version: 1\n", goMod, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			s := newScene(t, c.roadmap, c.blocks)
-			got := s.lines(t)
-			if strings.HasPrefix(c.name, "unreadable") || strings.HasPrefix(c.name, "roadmap without") {
-				if len(got) != 1 || !strings.HasPrefix(got[0], "roadmap.yaml unreadable: ") {
-					t.Fatalf("%q", got)
-				}
-				return
-			}
-			wantLines(t, got, c.want...)
+			wantLines(t, newScene(t, c.blocks).lines(t), c.want...)
 		})
 	}
 }
 
-func TestRoadmapEntriesMissingIdOrPathAreSkipped(t *testing.T) {
-	s := newScene(t, "modules:\n  - id: go\n    path: go\n  - id: orphan\n  - path: lost\n", goMod)
-	mkdirPut(t, s.dir, "go/a.go", "changed\n")
-	wantLines(t, s.lines(t))
-}
-
 func TestResultIsSortedAndStableAcrossCalls(t *testing.T) {
-	s := newScene(t, baseRoadmap, harnessMo)
+	s := newScene(t, goRO+webRO)
 	mkdirPut(t, s.dir, "go/a.go", "changed\n")
 	mkdirPut(t, s.dir, "apps/web/w.ts", "changed\n")
 	first := s.lines(t)
-	wantLines(t, first, "go touched, declared by no boundary: go/a.go", "web touched, declared by no boundary: apps/web/w.ts")
+	wantLines(t, first, "apps/web read-only touched: apps/web/w.ts", "go read-only touched: go/a.go")
 	wantLines(t, s.lines(t), first...)
 }
-
 func TestEpicOfTheBranchAndInvalidUses(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod)
+	s := newScene(t, goMod)
 	failures, err := CheckBoundaries(BoundariesInput{Dir: s.dir})
 	if err != nil || len(failures) != 0 {
 		t.Fatalf("%v %v", failures, err)
@@ -262,7 +235,7 @@ func TestEpicOfTheBranchAndInvalidUses(t *testing.T) {
 }
 
 func TestNoBaseWhenNeitherDevelopNorMainExists(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod)
+	s := newScene(t, goMod)
 	gitIn(t, s.dir, "branch", "-m", "main", "trunk")
 	if _, err := CheckBoundaries(BoundariesInput{Dir: s.dir, Epic: s.epic}); !errors.Is(err, ErrNoBase) {
 		t.Fatalf("%v", err)
@@ -270,7 +243,7 @@ func TestNoBaseWhenNeitherDevelopNorMainExists(t *testing.T) {
 }
 
 func TestDevelopIsPreferredToMain(t *testing.T) {
-	s := newScene(t, baseRoadmap, goMod+webRO)
+	s := newScene(t, goMod+webRO)
 	gitIn(t, s.dir, "branch", "develop", "main")
 	mkdirPut(t, s.dir, "apps/web/w.ts", "changed\n")
 	commitAll(t, s.dir)

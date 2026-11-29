@@ -1,5 +1,8 @@
 // Subcommand `harness` — writes, reads and updates `.harness-state.json` through internal/harness.
 //
+// Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
+// Requirements: R-DROPROADMAP-25, R-DROPROADMAP-26
+//
 // Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
 // Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
 //
@@ -322,7 +325,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -334,6 +337,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkReport(args[1:], stdio)
 	case args[0] == "verdict":
 		return c.checkVerdict(args[1:], stdio)
+	case args[0] == "clean":
+		return c.checkClean(args[1:], stdio)
 	case args[0] == "tree":
 		return c.checkTree(args[1:], stdio)
 	case args[0] == "permissions":
@@ -471,6 +476,23 @@ func (c harnessCommand) checkGate(args []string, stdio cli.Stdio) int {
 		return exitCheckFailed
 	case harness.GatePending:
 		return exitGatePending
+	}
+	return 0
+}
+
+func (c harnessCommand) checkClean(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 {
+		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	}
+	paths, err := harness.CheckClean(c.dir())
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, path := range paths {
+		fmt.Fprintln(stdio.Out, path)
+	}
+	if len(paths) > 0 {
+		return exitCheckFailed
 	}
 	return 0
 }

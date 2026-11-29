@@ -176,7 +176,7 @@ func TestSpent(t *testing.T) {
 	}
 }
 
-func TestPackageImportsOnlyFrontmatterAndYAML(t *testing.T) {
+func TestPackageImportsOnlyFrontmatter(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	for _, f := range files {
 		src, err := os.ReadFile(f)
@@ -188,7 +188,7 @@ func TestPackageImportsOnlyFrontmatterAndYAML(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, imp := range parsed.Imports {
-			allowed := strings.HasSuffix(imp.Path.Value, `/internal/frontmatter"`) || imp.Path.Value == `"go.yaml.in/yaml/v3"`
+			allowed := strings.HasSuffix(imp.Path.Value, `/internal/frontmatter"`)
 			if strings.Contains(imp.Path.Value, ".") && !allowed {
 				t.Errorf("%s imports %s", f, imp.Path.Value)
 			}

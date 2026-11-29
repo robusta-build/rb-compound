@@ -26,7 +26,8 @@ func TestKeyPresencePerKind(t *testing.T) {
 		want        Presence
 	}{
 		{"epic", "version", "", "required"},
-		{"epic", "module", "", "optional"},
+		{"epic", "module", "", "unknown"},
+		{"epic", "dependsOn", "", "optional"},
 		{"epic", "status", "", "unknown"},
 		{"epic", "feature", "", "unknown"},
 		{"story", "status", "", "required"},
@@ -151,7 +152,6 @@ func TestReadMarkerKeysOfBothSeries(t *testing.T) {
 		{"epic", "**Epic :** e", "epic", "e"},
 		{"story", "**Infix :** FOO", "infix", "FOO"},
 		{"epic", "**Version :** MVP", "version", "MVP"},
-		{"epic", "**Module :** go", "module", "go"},
 		{"fix", "**Owner :** me", "owner", "me"},
 		{"fix", "**Grain :** BATCH", "grain", "BATCH"},
 		{"epic", "**Depends on :** a, b", "dependsOn", "a, b"},
@@ -174,6 +174,7 @@ func TestReadMarkerRefusesBodyText(t *testing.T) {
 		{"story", "**Date :** 2026-11-28"},
 		{"story", "**Participants :** a"},
 		{"story", "**Source :** a"},
+		{"epic", "**Module :** go"},
 		{"story", "# Story : x"},
 		{"story", "  **Infix :** X"},
 		{"story", "**Infix  :** X"},

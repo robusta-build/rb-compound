@@ -59,7 +59,7 @@ var requiredKeys = map[DocKind][]string{
 }
 
 var optionalKeys = map[DocKind][]string{
-	"epic":       {"module", "dependsOn"},
+	"epic":       {"dependsOn"},
 	"brainstorm": {"feature"},
 	"story":      {"reintegration"},
 }

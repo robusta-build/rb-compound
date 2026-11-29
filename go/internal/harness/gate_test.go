@@ -55,7 +55,7 @@ func itoa(n int) string { return strconv.Itoa(n) }
 // newGateScene is a branch epic/x with a passing verdict and a green CI on HEAD; boundaries are `goMod`, with no Mode line when none.
 func newGateScene(t *testing.T, boundaries string) gateScene {
 	t.Helper()
-	s := newScene(t, baseRoadmap, boundaries)
+	s := newScene(t, boundaries)
 	g := gateScene{scene: s, ci: &fakeCI{}}
 	g.verdict(t, passJudgement, passJudgement)
 	g.ci.readings = []CIReading{green(headOf(t, s.dir))}

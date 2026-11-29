@@ -89,6 +89,25 @@ func CheckTree(dir, before, after string) ([]string, error) {
 	return paths, nil
 }
 
+// CheckClean lists the tracked paths that differ from HEAD, staged or not, unmerged included; empty: clean. Writes nothing.
+func CheckClean(dir string) ([]string, error) {
+	top, err := runGit(dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
+	}
+	out, err := rawGit(top, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=no")
+	if err != nil {
+		return nil, fmt.Errorf("git status: %w", err)
+	}
+	var paths []string
+	for _, entry := range strings.Split(out, "\x00") {
+		if len(entry) > 3 {
+			paths = append(paths, entry[3:])
+		}
+	}
+	return uniqueSorted(paths), nil
+}
+
 // TidyRun absorbs the fixups of base..HEAD; a *TidyFailure leaves HEAD at Before.
 func TidyRun(dir string) (Tidy, error) {
 	top, state, err := tidyContext(dir)

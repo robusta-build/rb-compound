@@ -203,10 +203,12 @@ func TestCheckReportStoryWithoutInfixOrWithoutACIsNamedAndNoACIsInvented(t *test
 		"story features/x/m/m.story.md: no AC")
 }
 
+const goModNoPath = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\n\n"
+
 func TestCheckReportBoundariesRunOnlyWhenTheEpicCarriesAModeLine(t *testing.T) {
-	withMode := newReviewScene(t, goMod)
+	withMode := newReviewScene(t, goModNoPath)
 	withMode.green(t)
-	wantLines(t, withMode.lines(t), "boundaries: roadmap.yaml missing")
+	wantLines(t, withMode.lines(t), "boundaries: library API of module `go` — modified has no path")
 
 	without := newReviewScene(t, "### CLI API of package `harness` — modified\n\nNo mode here.\n\n")
 	without.green(t)
@@ -214,7 +216,7 @@ func TestCheckReportBoundariesRunOnlyWhenTheEpicCarriesAModeLine(t *testing.T) {
 }
 
 func TestCheckReportLinesFollowTheGroupOrder(t *testing.T) {
-	s := newReviewScene(t, goMod)
+	s := newReviewScene(t, goModNoPath)
 	s.commit(t, map[string]string{"go/a.go": "x\n"})
 	s.report(t, "tdd-2", "")
 	s.report(t, "tdd-1", strings.Replace(reportJSON("go/a.go", "ghost.go"), "AC-X-2", "none", 1))
@@ -224,7 +226,7 @@ func TestCheckReportLinesFollowTheGroupOrder(t *testing.T) {
 		"report tdd-1: ghost.go changed by no commit of the branch",
 		"AC AC-X-1 (features/x/s/s.story.md): cited by no test and no report",
 		"AC AC-X-2 (features/x/s/s.story.md): cited by no test and no report",
-		"boundaries: roadmap.yaml missing",
+		"boundaries: library API of module `go` — modified has no path",
 	}
 	wantLines(t, got, want...)
 }

@@ -12,7 +12,6 @@ var markerKeys = map[string]string{
 	"Epic":                 "epic",
 	"Infix":                "infix",
 	"Version":              "version",
-	"Module":               "module",
 	"Owner":                "owner",
 	"Grain":                "grain",
 	"Depends on":           "dependsOn",

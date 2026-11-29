@@ -24,7 +24,8 @@
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
 - `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
-- `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by module then file. It reads the epic, `roadmap.yaml` and git, never the state file.
+- `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by path then file. Every block needs a `Path :` line; a touched file belongs to the block with the longest path containing it, under no path it is ignored. It reads the epic and git, never the state file.
+- `harness check clean` lists the tracked files that differ from HEAD, one path per line (exit 1), nothing when the tree is clean (exit 0). Untracked and ignored files never count. It reads git only.
 - `harness check report [--epic <path>]` runs the mechanical stage of the review, see Review. It prints one line per failed fact. It reads the epic, its stories, `.harness-reports/`, git, never the state file.
 - `harness check verdict` reads `.harness-verdict.json` and compares its head with HEAD. It never writes.
 - `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
@@ -67,7 +68,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - 3: no state file, nothing counted.
 - 4: write failure, or the file is locked.
 
-`check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff, including a missing `roadmap.yaml`, is code 1.
+`check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff is code 1.
 
 `check report` exits 0 on pass, 1 with one line per failed fact, 5 on invalid use.
 

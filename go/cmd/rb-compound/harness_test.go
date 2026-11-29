@@ -263,7 +263,6 @@ func boundariesRepo(t *testing.T, epic string) string {
 		gitCmd(t, dir, args...)
 	}
 	files := map[string]string{
-		"roadmap.yaml":         "modules:\n  - id: go\n    path: go\n  - id: web\n    path: web\n",
 		"features/x/x.epic.md": "---\nepic: x\n---\n# E\n\n## Boundaries\n\n" + epic,
 		"go/a.go":              "x\n",
 		"web/w.ts":             "x\n",
@@ -292,7 +291,7 @@ func gitCmd(t *testing.T, dir string, args ...string) {
 	}
 }
 
-const boundariesEpic = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\n\n### library API of app `web` — unchanged\n\nMode : read-only\n\n"
+const boundariesEpic = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\nPath : go\n\n### library API of app `web` — unchanged\n\nMode : read-only\nPath : web\n\n"
 
 func TestHarnessCheckBoundariesPassesWithEmptyStdout(t *testing.T) {
 	dir := boundariesRepo(t, boundariesEpic)
@@ -564,6 +563,46 @@ func TestHarnessCheckTree(t *testing.T) {
 		if code, _, errOut := runHarness(dir, args...); code != 5 || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q", args, code, errOut)
 		}
+	}
+}
+
+func TestHarnessCheckCleanPrintsTheDirtyPathsAndExitsByState(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	first := "t.txt"
+	if err := os.WriteFile(filepath.Join(dir, first), []byte("t\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitCmd(t, dir, "add", first)
+	gitCmd(t, dir, "commit", "-q", "-m", "t")
+	if code, out, errOut := runHarness(dir, "check", "clean"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("clean: %d %q %q", code, out, errOut)
+	}
+	if err := os.WriteFile(filepath.Join(dir, first), []byte("changed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "untracked.txt"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean"); code != 1 || out != first+"\n" || errOut != "" {
+		t.Fatalf("dirty: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	for _, args := range [][]string{{"check", "clean", "extra"}, {"check", "clean", "--x"}} {
+		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, out, errOut := runHarness(t.TempDir(), "check", "clean"); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+		t.Errorf("not a repository: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckUsageListsClean(t *testing.T) {
+	if _, _, errOut := runHarness(t.TempDir(), "check"); !strings.Contains(errOut, "harness check clean") {
+		t.Fatalf("%q", errOut)
 	}
 }
 
