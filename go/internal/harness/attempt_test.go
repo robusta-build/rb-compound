@@ -251,7 +251,7 @@ func TestSpentBugNeverStopsARelaunch(t *testing.T) {
 	s, _, _ := clockedRepo(t)
 	_ = s.Update(func(st *State) error { st.Budgets.FixRounds = 1; return nil })
 	attempt(t, s, "FIX-X-1", "sonnet", "")
-	if _, err := s.Launch(ATW, "B9", false); err != nil {
+	if _, err := s.Launch(LaunchRequest{Preset: ATW, Batch: "B9"}); err != nil {
 		t.Fatalf("got %v", err)
 	}
 	if got, _ := s.Read(); got.Stop != nil {

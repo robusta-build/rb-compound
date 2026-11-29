@@ -35,7 +35,7 @@ func atwRepo(t *testing.T) (string, harness.StateStore) {
 func enforcedRepo(t *testing.T) (string, harness.StateStore) {
 	t.Helper()
 	dir, store := atwRepo(t)
-	if _, err := store.Launch(harness.ATW, "B1", false); err != nil {
+	if _, err := store.Launch(harness.LaunchRequest{Preset: harness.ATW, Batch: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	return dir, store

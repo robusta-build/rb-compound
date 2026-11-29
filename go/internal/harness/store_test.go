@@ -54,7 +54,7 @@ func readFile(t *testing.T, dir string) []byte {
 
 func launch(t *testing.T, s StateStore, p Preset, batch string, reset bool) Launch {
 	t.Helper()
-	l, err := s.Launch(p, batch, reset)
+	l, err := s.Launch(LaunchRequest{Preset: p, Batch: batch, Reset: reset})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +153,7 @@ func TestResumeOnSpentCounterRecordsMotive7NamingReset(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, err := s.Launch(ATW, "B6", false)
+	_, err := s.Launch(LaunchRequest{Preset: ATW, Batch: "B6"})
 	if !errors.Is(err, ErrBudgetExhausted) {
 		t.Fatalf("got %v", err)
 	}

@@ -24,6 +24,18 @@ func harnessRepo(t *testing.T) string {
 	return dir
 }
 
+// committedHarnessRepo is a repository with one commit, which a PMF launch needs for its rollback tag.
+func committedHarnessRepo(t *testing.T) string {
+	t.Helper()
+	dir := harnessRepo(t)
+	cmd := exec.Command("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	return dir
+}
+
 func runHarness(dir string, args ...string) (code int, out, errOut string) {
 	o, e := &bytes.Buffer{}, &bytes.Buffer{}
 	code = harnessCommand{Cwd: dir}.Run(args, cli.Stdio{Out: o, Err: e})
@@ -42,14 +54,14 @@ func TestHarnessIsRegisteredAfterBulker(t *testing.T) {
 }
 
 func TestHarnessWriteLines(t *testing.T) {
-	dir := harnessRepo(t)
+	dir := committedHarnessRepo(t)
 	steps := []struct {
 		args []string
 		line string
 	}{
 		{[]string{"write", "--preset", "atw", "--batch", "B6"}, "fresh B6\n"},
 		{[]string{"write", "--preset", "atw", "--batch", "B6"}, "resumed B6\n"},
-		{[]string{"write", "--preset", "pmf", "--batch", "B7"}, "replaced B6 by B7\n"},
+		{[]string{"write", "--preset", "pmf", "--epic", "e", "--batch", "B7"}, "replaced B6 by B7\nrollback: git reset --hard pmf/e/avant\n"},
 		{[]string{"write", "--preset", "atw", "--batch", "B7", "--reset"}, "reset B7\n"},
 	}
 	for _, s := range steps {
@@ -1016,5 +1028,63 @@ func TestHarnessUsageNamesForge(t *testing.T) {
 	_, _, errOut = runHarness(harnessRepo(t), "forge")
 	if !strings.Contains(errOut, "harness forge open-pr") || !strings.Contains(errOut, "harness forge auto-merge") {
 		t.Errorf("forge usage: %q", errOut)
+	}
+}
+
+func TestHarnessWritePMFPrintsSwitchRollbackAndDirtyWarning(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "-C", dir, "add", "a.txt").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	want := "resumed B1\npreset: atw -> pmf\nrollback: git reset --hard pmf/e/avant\nwarning: uncommitted changes are outside the rollback\n"
+	if code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1"); code != 0 || out != want {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	want = "resumed B1\nrollback: git reset --hard pmf/e/avant\n"
+	if code, out, _ := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1"); code != 0 || out != want {
+		t.Fatalf("a kept tag prints no warning: %d %q", code, out)
+	}
+	if code, out, _ := runHarness(dir, "write", "--preset", "atw", "--batch", "B1"); code != 0 || out != "resumed B1\npreset: pmf -> atw\n" {
+		t.Fatalf("back to atw: %d %q", code, out)
+	}
+}
+
+func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	runHarnessGit := func(args ...string) {
+		if out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
+		}
+	}
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"write", "--preset", "pmf", "--batch", "B1"}, "rb-compound harness: epic: required with --preset pmf\n"},
+		{[]string{"write", "--preset", "atw", "--epic", "e", "--batch", "B1"}, "rb-compound harness: epic: refused with --preset atw\n"},
+		{[]string{"write", "--preset", "pmf", "--epic", "a b", "--batch", "B1"}, "rb-compound harness: epic: \"a b\" makes no valid tag name\n"},
+	}
+	for _, c := range cases {
+		if code, out, errOut := runHarness(dir, c.args...); code != 1 || out != "" || errOut != c.want {
+			t.Errorf("%v: %d %q %q", c.args, code, out, errOut)
+		}
+	}
+	runHarnessGit("tag", "pmf/e/avant")
+	code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
+	if code != 1 || out != "" || errOut != "rb-compound harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
+		t.Errorf("tag: %d %q %q", code, out, errOut)
+	}
+	runHarnessGit("tag", "-d", "pmf/e/avant")
+	runHarnessGit("checkout", "-q", "--detach")
+	code, _, errOut = runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
+	if code != 1 || errOut != "rb-compound harness: detached HEAD: pmf needs a current branch\n" {
+		t.Errorf("detached: %d %q", code, errOut)
+	}
+	if code, _, _ := runHarness(dir, "read"); code != 3 {
+		t.Errorf("a refusal wrote the state file")
 	}
 }

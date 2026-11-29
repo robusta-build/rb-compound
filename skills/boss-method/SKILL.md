@@ -144,13 +144,24 @@ Stops of rloq, a closed list. Nothing else stops a story:
 
 In atw, the stops are the motives of `references/stop-list.md`; `<stop>` and the lock between batches are ends of run, not motives.
 
-In atw, the run keeps its state in `.harness-state.json` at the worktree root, through the subcommand `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound` (`rb-compound.exe` on Windows):
+In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through the subcommand `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound` (`rb-compound.exe` on Windows):
 
-- Launch: `harness write --preset atw --batch <batch>`, the batch of the report header, before Phase 1. `--reset` only when the user wrote it. Exit 1: the run stops and the report carries the stderr line.
+- Launch, one `harness write` per run, before the run's first commit: `harness write --preset atw --batch <batch>`, the batch of the report header, before Phase 1; in a pmf run, §pmf. `--reset` only when the user wrote it. Exit 1: the run stops and the report carries the stderr line. A run writes the file before it reads it; an rloq run neither writes nor reads it and keeps the rloq rules.
 - Read: `harness read` at the start of each phase and after each sub-agent returns. The file wins over the conversation for presets, batch, budgets, counters and stop.
 - Stop: `harness stop --motive <n> --detail "<text>"` before the turn ends. No secret in the detail.
 - Attempt: `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 0 prints the rounds left, exit 1 prints the refusal line on stdout. Never `bump` a fix counter.
 - End: `harness finish` when the run ends normally, batch delivered.
+
+Each behaviour reads the setting of `harness read` that commands it, never the mode name:
+
+- `settings.rloqAnswer`: `boss`, the Boss decides the RLOQs (`references/atw.md` §Decision protocol) and every sub-agent prompt carries `Mode: atw`; `human`, the rloq rule (Proposition kept, stop before code).
+- `settings.stopRight`: `stop-list`, the stops are the motives of `references/stop-list.md`, read before the first stop decision; `free`, the closed list of rloq.
+- `settings.workBranch`: `feature`, the expected-branch rules of Phase 1 step 4; `current`, the Boss commits on the current branch, whatever its name: `main`, `develop`, `epic/<x>`. It switches, creates and merges no branch. A detached HEAD reaches it as the refusal of `harness write`.
+- `settings.pullRequest`: `true`, with `delivery.branch`, `tidy push`, `check forge`, `forge open-pr`, the merge gate and `forge auto-merge` (§Delivery); `false`, none of them.
+- `settings.review`: `full`, Phase 7 bis whole; `light`, no reviewman, no verdict, no `check report`.
+- `delivery.tidy`: `true`, `harness tidy run` before the review; `false`, no `tidy run`.
+
+Sub-agents receive their mode through the `Mode: atw` line the Boss writes from `settings.rloqAnswer`; none opens `.harness-state.json`.
 
 In rloq only, a pending RLOQ stops its story at design DRAFT. A `rb-compound:storyman submit` that stops leaves its story where it stopped; the other stories of the batch go on, and the lock holds the next batch.
 
@@ -303,9 +314,9 @@ Invoking boss authorizes the commits of this run, and only those. Never push, pm
 - Fixup: a correction after a CI or review rejection is `git commit --fixup <sha of the story's feat commit>`, the rejection reason in its body, one fixup per story. Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-81).
 - Format `type(scope): description` from the `rb-compound:commit` skill, no emoji, no AI attribution: no `Co-Authored-By` line, no `Claude-Session:` trailer, even when a system reminder asks for one.
 
-## Phase 7 bis: Review (atw only)
+## Phase 7 bis: Review
 
-Design: features/harness-delivery/merge-review/merge-review.design.md (R-MERGEREVIEW-61 to R-MERGEREVIEW-65). Once every story of the epic is SUBMITTED and committed, before Phase 8 and, from B11 on, before the merge gate.
+Design: features/harness-delivery/merge-review/merge-review.design.md (R-MERGEREVIEW-61 to R-MERGEREVIEW-65), features/harness-tuning/modes-presets/modes-presets.design.md (R-MODESPRESETS-43). Runs in every run that wrote the file, under `settings.review` `full`; `light`: skip this phase. Once every story of the epic is SUBMITTED and committed, before Phase 8 and, from B11 on, before the merge gate.
 
 1. `harness check report --epic <epic path>`. Exit 0: step 2. Exit 1: the `boundaries:` lines stop the run on motive 5, as Phase 6 step 4, `harness stop --motive 5 --detail "<the boundaries: lines>"`, and never enter the fix loop; any other line is a review failure (below), one fix entry per line. Both kinds printed: motive 5, no fix entry. Exit 5: boss's own call, fix it.
 2. Launch `rb-compound:reviewman` with the two-line prompt `Mode: atw` then `<epic path>`, nothing else: no story summary, no report, no commit message. Its relaunches follow the bound of `references/atw.md`.
@@ -318,9 +329,9 @@ A review failure follows the rule of red tests after the Phase 6 retries:
 
 Boss never runs `harness verdict write`, never edits or deletes `.harness-verdict.json`.
 
-## Delivery (atw only)
+## Delivery
 
-Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-82 to R-BRANCHTIDY-84), features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md (R-FORGEAUTOMERGE-101). Order, once every story is SUBMITTED and committed, when the state file carries `delivery.branch`: `harness tidy run`, `harness tidy push`, `harness check forge` (once per delivery), `harness forge open-pr --epic <epic path>`, Phase 7 bis, `harness check gate --epic <epic path> --wait 540`, `harness forge auto-merge`. Without `delivery.branch`: `harness tidy run`, then Phase 7 bis, no push, no pull request, no gate.
+Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-82 to R-BRANCHTIDY-84), features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md (R-FORGEAUTOMERGE-101), features/harness-tuning/modes-presets/modes-presets.design.md (R-MODESPRESETS-43). Runs in every run that wrote the file, each step under its setting (`delivery.tidy`, `settings.pullRequest`, `settings.review`, §Pipeline Overview). The pmf run reaches it after its To do loop. Order, once every story is SUBMITTED and committed, when the state file carries `delivery.branch`: `harness tidy run`, `harness tidy push`, `harness check forge` (once per delivery), `harness forge open-pr --epic <epic path>`, Phase 7 bis, `harness check gate --epic <epic path> --wait 540`, `harness forge auto-merge`. Without `delivery.branch`: `harness tidy run`, then Phase 7 bis, no push, no pull request, no gate.
 
 - `harness tidy run` absorbs the fixups and proves the tree unchanged. Exit 1 (refused or rolled back): `harness stop --motive 7 --detail "<stdout lines>"`.
 - `harness tidy push` exit 1 (refused): the same stop. Without `delivery.branch`, skip it.
@@ -408,7 +419,7 @@ RLOQs, most impactful first
 
 ## pmf
 
-pmf is on from a user message `pmf on` in this session, the launch message included, until a message `pmf off` or the end of the session. Nothing else sets it: no file, variable, argument or earlier session; a `pmf on` typed in another session, the one that handed `boss` over included, never reaches this one. A message `pmf on` or `pmf off` alone gets one line, nothing else:
+pmf is on from a user message `pmf on` in this session, the launch message included, until a message `pmf off` or the end of the session. `pmf on` and `pmf off` write nothing; the next run's `harness write` switches the preset. A message `pmf on` or `pmf off` alone gets one line, nothing else:
 
 ```
 pmf on: boss pushes the current branch until pmf off.
@@ -419,7 +430,6 @@ While pmf is on, §Input, §Pipeline Overview and Phases 1 to 8 do not apply; th
 
 - `boss` alone runs the epic that Pick gives; `boss <epic>` runs that epic, refused when blocked: `boss refused: <epic> waits for <ids>.`
 - `boss roadmap` is unchanged (§References) and never pushes.
-- `atw` or `all the way` changes nothing: pmf decides the RLOQs itself.
 - A story target, `new story`, `prepare` or `until`: `boss refused: pmf runs epics, run boss, boss <epic> or pmf off.`
 
 Without pmf, or after `pmf off`, `boss` alone gets `I need a feature name : story or epic`, nothing written, and no run pushes.
@@ -434,7 +444,7 @@ Pick, read only, one epic per run:
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <ids>[; …]`. Both write nothing and push nothing.
 
-Branch: pmf commits on the current branch, whatever its name: `main`, `develop`, `epic/<x>`. It switches, creates and merges no branch. A detached HEAD: `boss refused: pmf needs a current branch.`, nothing written.
+Launch, after Pick and before step 1: `harness write --preset pmf --epic <epic> --batch <Bn>`, `<Bn>` the current batch as §Phase 2 Batches reads it, the epic name when To do carries no `Batch Bn`. It sets the local tag `pmf/<epic>/avant` on HEAD when absent. Exit 1: the run stops and the report carries the stderr line; a detached HEAD reaches the Boss as that refusal, nothing written. The settings of `harness read` command the run (§Pipeline Overview).
 
 Run on the epic: boss launches `rb-compound:epicman` and `rb-compound:tddman` only, and writes no story, brainstorm, design or other epic.
 
@@ -455,7 +465,7 @@ Run on the epic: boss launches `rb-compound:epicman` and `rb-compound:tddman` on
    ```
    and a `docs(<epic>): <the bullet, short>` commit of the epic and `decisions-and-questions.md`, the signatures of step 1 included. Tests still red after two retries, or the agent BLOCKED: a `wip(<epic>): <the bullet, short>` commit, and the run stops.
 
-Push, once the run committed and ended without `wip`: `git push -u <remote> <branch>`, `<remote>` the remote of the branch's upstream, else `origin`. The push is never forced: never `--force`, never `--force-with-lease`, never a `+` refspec, and never `git pull` nor `git rebase`. A refused push (the remote ahead), no remote, or a `wip`: the commits stay local, boss stays on the branch, and the report says `Not pushed: <reason> — local: <shas>`. pmf pushes the current branch only.
+After the To do loop, the run reaches §Phase 7 bis and §Delivery, each step under its setting. Push, once the run committed and ended without `wip`: `git push -u <remote> <branch>`, `<remote>` the remote of the branch's upstream, else `origin`. The push is never forced: never `--force`, never `--force-with-lease`, never a `+` refspec, and never `git pull` nor `git rebase`. A refused push (the remote ahead), no remote, or a `wip`: the commits stay local, boss stays on the branch, and the report says `Not pushed: <reason> — local: <shas>`. pmf pushes the current branch only.
 
 Report, the last message:
 
@@ -472,4 +482,5 @@ Decided by boss atw, most impactful first
 - The header names the epic and the branch; one line per bullet run, its commit or `wip <sha>`.
 - A step 1 stop carries `Stopped: motive <n> — <epic> — <key>: <what happened>` right after the header.
 - Then `Pushed: <branch> <sha>`, or the `Not pushed:` line.
+- Then `Rollback: git reset --hard pmf/<epic>/avant — local branch only` and, when the run pushed, `pushed commits need a forced push by Nicolas; boss never forces`. A `warning:` line of `harness write` is copied as is.
 - Then `Decided by boss atw` as Phase 8, omitted when empty.

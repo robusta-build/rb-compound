@@ -26,6 +26,9 @@
 //
 // Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
 // Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
+//
+// Design: features/harness-tuning/modes-presets/modes-presets.design.md
+// Requirements: R-MODESPRESETS-02, R-MODESPRESETS-04, R-MODESPRESETS-24
 package main
 
 import (
@@ -104,12 +107,13 @@ func harnessFail(stdio cli.Stdio, code int, message string) int {
 // harnessFailure maps a library error to its exit code; notRepositoryCode is 3 for read and 2 elsewhere.
 func harnessFailure(stdio cli.Stdio, err error, notRepositoryCode int) int {
 	var field *harness.FieldError
+	var refusal *harness.LaunchRefusal
 	switch {
 	case errors.Is(err, harness.ErrNotRepository):
 		return harnessFail(stdio, notRepositoryCode, err.Error())
 	case errors.Is(err, harness.ErrAbsent):
 		return harnessFail(stdio, exitAbsent, "no state file: run harness write first")
-	case errors.As(err, &field), errors.Is(err, harness.ErrBudgetExhausted):
+	case errors.As(err, &field), errors.As(err, &refusal), errors.Is(err, harness.ErrBudgetExhausted):
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
 	return harnessFail(stdio, exitWriteFailure, err.Error())
@@ -161,7 +165,7 @@ func contains(list []string, v string) bool {
 }
 
 func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--preset", "--batch", "--deliver"}, []string{"--reset"})
+	f, err := flags(args, []string{"--preset", "--batch", "--epic", "--deliver"}, []string{"--reset"})
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
@@ -187,7 +191,7 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	if store == nil {
 		return code
 	}
-	launch, err := store.Launch(preset, f["--batch"], f["--reset"] == "true")
+	launch, err := store.Launch(harness.LaunchRequest{Preset: preset, Batch: f["--batch"], Epic: f["--epic"], Reset: f["--reset"] == "true"})
 	if err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
@@ -201,6 +205,15 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 		line = fmt.Sprintf("replaced %s by %s", launch.OldBatch, f["--batch"])
 	}
 	fmt.Fprintln(stdio.Out, line)
+	if launch.Switched != "" {
+		fmt.Fprintf(stdio.Out, "preset: %s -> %s\n", launch.Switched, preset)
+	}
+	if launch.Rollback != "" {
+		fmt.Fprintf(stdio.Out, "rollback: git reset --hard %s\n", launch.Rollback)
+	}
+	if launch.Dirty {
+		fmt.Fprintln(stdio.Out, "warning: uncommitted changes are outside the rollback")
+	}
 	return 0
 }
 

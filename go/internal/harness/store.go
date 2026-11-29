@@ -22,17 +22,31 @@ const (
 	Replaced LaunchOutcome = "replaced"
 )
 
+// LaunchRequest is one `harness write`: Epic is required with PMF and empty with ATW.
+type LaunchRequest struct {
+	Preset Preset
+	Batch  string
+	Epic   string
+	Reset  bool
+}
+
+// Launch is the result of a launch; Switched, Rollback and Dirty are empty or false in the plain cases.
 type Launch struct {
 	Outcome  LaunchOutcome
 	OldBatch string // set for Replaced
+	Switched Preset // the preset the file held before a switching resume
+	Rollback string // the tag of a state that ends in PMF, set or kept
+	Dirty    bool   // this call set the tag with uncommitted tracked changes
 }
 
 // StateStore reads and writes the state file of one worktree.
 type StateStore interface {
 	// Read returns the state with defaults filled; ErrAbsent, or a *FieldError for an invalid file.
 	Read() (State, error)
-	// Launch creates, resumes or replaces the state and adds the git exclusion.
-	Launch(preset Preset, batch string, reset bool) (Launch, error)
+	// Launch creates, resumes, resets or replaces the state, sets the rollback tag of a PMF state
+	// and adds the git exclusion. A *FieldError (preset, epic) or a *LaunchRefusal leaves the
+	// state file, the tags and info/exclude unchanged.
+	Launch(req LaunchRequest) (Launch, error)
 	// Deliver sets delivery.branch; a *FieldError for an empty name, develop or main.
 	Deliver(branch string) error
 	// Stop records a stop; a *FieldError for motive or detail leaves the file unchanged.
@@ -105,43 +119,95 @@ func (s *store) apply(st State, change func(*State) error) error {
 	return s.write(st)
 }
 
-func (s *store) Launch(preset Preset, batch string, reset bool) (Launch, error) {
-	if err := excludeFromGit(s.root, excludeLine); err != nil {
+// Launch writes the state of a run and, for PMF, sets or keeps its rollback tag.
+func (s *store) Launch(req LaunchRequest) (Launch, error) {
+	if err := checkLaunchRequest(s.root, req); err != nil {
 		return Launch{}, err
 	}
 	var result Launch
 	var spent error
 	err := s.locked(func() error {
 		old, readErr := s.Read()
-		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !reset {
+		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !req.Reset {
 			return readErr
 		}
 		absent := readErr != nil
-		switch {
-		case reset:
-			result = Launch{Outcome: Reset}
-		case absent:
-			result = Launch{Outcome: Fresh}
-		case old.Batch != batch:
-			result = Launch{Outcome: Replaced, OldBatch: old.Batch}
-		default:
-			result = Launch{Outcome: Resumed}
+		next, outcome := s.nextState(req, old, absent)
+		result = Launch{Outcome: outcome.Outcome, OldBatch: outcome.OldBatch}
+		if outcome.Outcome == Resumed {
+			if presetOf(old) != req.Preset {
+				result.Switched = presetOf(old)
+			}
+			if list := spentList(next); list != "" {
+				spent = fmt.Errorf("%w: %s; relaunch with --reset", ErrBudgetExhausted, list)
+				next.Stop = &Stop{Motive: EscalationBudgetExhausted, Detail: spent.Error()}
+			}
 		}
-		if result.Outcome != Resumed {
-			return s.write(newState(preset, batch))
+		created, err := s.prepareTag(req, old, absent, outcome.Outcome, spent == nil, &result)
+		if err != nil {
+			return err
 		}
-		old.Stop, old.Finished = nil, false
-		old.Delivery.Branch = ""
-		if list := spentList(old); list != "" {
-			spent = fmt.Errorf("%w: %s; relaunch with --reset", ErrBudgetExhausted, list)
-			old.Stop = &Stop{Motive: EscalationBudgetExhausted, Detail: spent.Error()}
+		if err := s.writeLaunched(next); err != nil {
+			if created != "" {
+				deleteTag(s.root, created)
+			}
+			return err
 		}
-		return s.write(old)
+		return nil
 	})
 	if err != nil {
 		return Launch{}, err
 	}
 	return result, spent
+}
+
+func (s *store) nextState(req LaunchRequest, old State, absent bool) (State, Launch) {
+	switch {
+	case req.Reset:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Reset}
+	case absent:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Fresh}
+	case old.Batch != req.Batch:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Replaced, OldBatch: old.Batch}
+	}
+	old.Stop, old.Finished = nil, false
+	old.Delivery.Branch = ""
+	if presetOf(old) != req.Preset {
+		applyPreset(&old, req.Preset)
+	}
+	return old, Launch{Outcome: Resumed}
+}
+
+// prepareTag decides the rollback tag of a state that ends in PMF and sets it when absent; it returns the tag this call created.
+func (s *store) prepareTag(req LaunchRequest, old State, absent bool, outcome LaunchOutcome, noSpentBudget bool, result *Launch) (string, error) {
+	if req.Preset != PMF {
+		return "", nil
+	}
+	tag := RollbackTag(req.Epic)
+	if tagExists(s.root, tag) {
+		kept := outcome == Resumed || (!absent && presetOf(old) == PMF)
+		if !kept {
+			return "", &LaunchRefusal{Reason: TagExists, Tag: tag}
+		}
+		result.Rollback = tag
+		return "", nil
+	}
+	if !noSpentBudget {
+		return "", nil
+	}
+	dirty := trackedChanges(s.root)
+	if err := setTag(s.root, tag); err != nil {
+		return "", err
+	}
+	result.Rollback, result.Dirty = tag, dirty
+	return tag, nil
+}
+
+func (s *store) writeLaunched(next State) error {
+	if err := excludeFromGit(s.root, excludeLine); err != nil {
+		return err
+	}
+	return s.write(next)
 }
 
 func spentList(st State) string {

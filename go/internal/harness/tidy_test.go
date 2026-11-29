@@ -44,7 +44,7 @@ func newTidyScene(t *testing.T) tidyScene {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.Launch(ATW, "B1", false); err != nil {
+	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	git(t, dir, "checkout", "-q", "-b", "feat/x")
@@ -213,7 +213,7 @@ func TestTidyRunConflictAbortsAndKeepsUntrackedFiles(t *testing.T) {
 	git(t, dir, "config", "user.email", "t@t")
 	commitFile(t, dir, "base.txt", "base\n", "chore: base")
 	st, _ := Open(dir)
-	if _, err := st.Launch(ATW, "B1", false); err != nil {
+	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	git(t, dir, "checkout", "-q", "-b", "feat/x")

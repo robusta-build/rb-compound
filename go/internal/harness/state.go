@@ -138,13 +138,28 @@ func defaults() State {
 func newState(preset Preset, batch string) State {
 	s := defaults()
 	s.Batch = batch
+	applyPreset(&s, preset)
+	return s
+}
+
+// applyPreset sets the preset-owned fields: presets, settings and delivery.tidy.
+func applyPreset(s *State, preset Preset) {
 	s.Presets = []string{string(ATW)}
+	s.Settings = defaults().Settings
+	s.Delivery.Tidy = defaults().Delivery.Tidy
 	if preset == PMF {
 		s.Presets = []string{string(ATW), string(PMF)}
 		s.Settings.WorkBranch, s.Settings.PullRequest, s.Settings.Review = "current", false, "light"
 		s.Delivery.Tidy = false
 	}
-	return s
+}
+
+// presetOf is PMF when presets holds pmf, ATW otherwise.
+func presetOf(s State) Preset {
+	if contains(s.Presets, string(PMF)) {
+		return PMF
+	}
+	return ATW
 }
 
 func encodeState(s State) []byte {
