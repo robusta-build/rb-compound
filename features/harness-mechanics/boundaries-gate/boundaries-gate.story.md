@@ -2,38 +2,46 @@
 lastUpdate: '2026-11-29'
 feature: boundaries-gate
 infix: BOUNDARIESGATE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '60cb16a'
 ---
 # Story : Porte des boundaries d'épique
-
 
 ## Story
 
 En tant que Nicolas, je veux que le diff d'une épique soit comparé mécaniquement aux boundaries que l'épique déclare, afin qu'un agent ne « répare » jamais en modifiant l'autre côté d'un contrat sans que le Boss s'arrête.
 
-## Contexte & objectif
+## Context & goal
 
-Action 7 du plan, batch B8 de l'épique `harness-mechanics`. Un agent sous pression modifie volontiers le module voisin pour faire passer son test. Aujourd'hui seul le jugement du Boss l'en empêche. Ici, une donnée (le mode de chaque boundary) et un contrôle sur le diff le font sans lui.
+Action 7 du plan, batch B8 de l'épique `harness-mechanics`. Le mode de chaque boundary d'épique est une donnée lisible, et `rb-compound harness check boundaries` compare le diff de la branche à ces modes ; un échec devient l'arrêt motif 5 du Boss, sans son jugement.
 
-Répartition, selon le principe de l'épique :
+## Delivered
 
-- Code : le mode par boundary, lisible par un programme ; la correspondance module vers chemins par `roadmap.yaml` ; `rb-compound harness check boundaries` ; son code de sortie et ses lignes d'échec. Programme Go du package `go/internal/harness`, comme `harness check reintegration` (décision structurante de l'épique `harness`, 2026-11-28).
-- Prompt : le Boss tranche seul les boundaries internes (design file, story, tant que celles de l'épique tiennent), les consigne au registre et met à jour le design file ; il lance la porte, et sur un échec écrit l'arrêt motif 5 (`rb-compound harness stop --motive 5`). Les skills `boundaries` et `epicman-method` apprennent à écrire le mode.
+### Requirements
 
-## Règle de la porte
+- R-BOUNDARIESGATE-01 : the gate reads only the `###` blocks of the epic's `## Boundaries` section; story and design boundaries are never read.
+- R-BOUNDARIESGATE-02 : each block carries one mode from `Mode : <value>` (`Mode:` accepted, backticks dropped); absent, unknown or two different values in one block each give their failure line.
+- R-BOUNDARIESGATE-03 : a block of kind `module` or `app` resolves its name in `roadmap.yaml`; every other kind needs a valid `Path` line, repository-relative, folder or file.
+- R-BOUNDARIESGATE-04 : two blocks giving one module id, or one cleaned path, different modes fail with `has conflicting modes`; an epic with no block fails with `has no boundary`.
+- R-BOUNDARIESGATE-21 : `roadmap.yaml` at the git top-level is read with `go.yaml.in/yaml/v3`, keys `id` and `path` of `modules` only; absent → `roadmap.yaml missing`, unparsable or without `modules` → `roadmap.yaml unreadable`.
+- R-BOUNDARIESGATE-22 : a module-zoom name absent from the working-tree `roadmap.yaml` fails with `unknown in roadmap.yaml`.
+- R-BOUNDARIESGATE-23 : the modules are those of the working-tree `roadmap.yaml` plus those of the merge-base's; a file belongs to the longest module path containing it, none means it does not count.
+- R-BOUNDARIESGATE-24 : a build manifest added by the diff outside every module path, root excluded, fails with `is a new module absent from roadmap.yaml`.
+- R-BOUNDARIESGATE-41 : the touched files are the committed, staged, unstaged and untracked (not ignored) changes from the merge-base, a rename counting both paths.
+- R-BOUNDARIESGATE-42 : within a module holding a path-zoom boundary, a file is covered by the longest such path only; otherwise by the module-zoom block.
+- R-BOUNDARIESGATE-43 : a file covered by a `read-only` boundary fails with `read-only touched`; a module file covered by no boundary fails with `touched, declared by no boundary`; one line per module or path, its files listed.
+- R-BOUNDARIESGATE-44 : the diff facts are computed only when no data fact failed.
+- R-BOUNDARIESGATE-61 : `rb-compound harness check boundaries [--epic <path>] [--base <ref>]` exits 0 with an empty stdout when no fact fails, 1 with the sorted failure lines otherwise.
+- R-BOUNDARIESGATE-62 : exit 5 with one stderr line and an empty stdout for every invalid use listed in the CLI block, the epic of the branch absent or ambiguous included.
+- R-BOUNDARIESGATE-63 : `--base` defaults to `develop`, else `main`; the diff always starts at the merge-base of HEAD with the ref.
+- R-BOUNDARIESGATE-64 : the gate writes nothing and keeps nothing between calls; `check reintegration` and the other subcommands keep their codes.
+- R-BOUNDARIESGATE-81 : the Boss runs `harness check boundaries --epic <epic path>` after each story's code and before its commit, only when the epic's `## Boundaries` section carries at least one `Mode :` line, read as the gate reads it; otherwise it skips the gate and its report says so. Exit 0 continues; exit 5 is its own invalid call, fixed in the call.
+- R-BOUNDARIESGATE-82 : on exit 1 with a state file, the Boss runs `harness stop --motive 5 --detail "<stdout as printed>"` and ends its turn; without a state file it writes no stop and its report carries the lines. It never judges a failure line.
+- R-BOUNDARIESGATE-83 : a story or design boundary that changes while the epic's hold is decided by the Boss alone: one register line with its cost, the design file updated through `rb-compound:designman update`, no question.
+- R-BOUNDARIESGATE-84 : `skills/boundaries` and `skills/epicman-method` state the `Mode` and `Path` lines and the `— unchanged` suffix of the notation block above.
 
-- La porte lit les seules boundaries de l'épique (`## Boundaries` du fichier d'épique). Toute boundary d'une story ou d'un design file est interne : le Boss la tranche.
-- Boundary d'épique `modifiable-by-this-epic` : le Boss avance, c'est le travail prévu.
-- Boundary d'épique `read-only` : un module touché par le diff fait échouer la porte.
-- Fichier touché et couvert par aucune boundary de l'épique : la porte échoue, sans jugement du Boss. La porte travaille au zoom le plus fin que l'épique déclare : un fichier d'un module déclaré, hors des packages déclarés, échoue.
-- Un échec n'est jamais décidé par le Boss : il écrit le motif 5 dans le fichier d'état et s'arrête. Sans fichier d'état, il n'écrit aucun arrêt et rapporte l'échec. Aucun hook n'appelle la porte : le Boss la lance.
-- Le mode s'écrit dans l'épique par une ligne `Mode : read-only` ou `Mode : modifiable-by-this-epic` sous le titre du bloc de la boundary. Une boundary au zoom package porte aussi une ligne `Path : <dir>` ; au zoom module, le chemin vient de `roadmap.yaml`.
-- Un bloc qui ne fait que déclarer une boundary `read-only` sur une API inchangée porte le suffixe de titre `— unchanged` (seule exception de `boundaries` à « seulement ce qui est nouveau ou modifié »).
-- La porte résout des modules par `roadmap.yaml`. Sans `roadmap.yaml`, elle échoue (AC-BOUNDARIESGATE-5) : Nicolas lance `boss roadmap` avant le premier usage, ce dépôt n'en a pas encore.
-- `roadmap.yaml` est lu avec la bibliothèque YAML du module Go (`go.yaml.in/yaml/v3`, déjà employée par `internal/frontmatter`), clés `id` et `path` seulement.
-- Défauts : `--base` est le merge-base de HEAD avec `develop`, sinon `main` ; `--epic` est l'épique de la branche `epic/<nom>`, code 5 si aucune ou plusieurs. Le diff couvre les fichiers commités, indexés, modifiés et non suivis.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-BOUNDARIESGATE-1 : Given une épique dont les boundaries portent chacune un mode, When le diff de la branche ne touche que des modules `modifiable-by-this-epic` ou des fichiers hors de tout module (features/, skills/, docs), Then `rb-compound harness check boundaries` sort en 0 sans sortie
 - AC-BOUNDARIESGATE-2 : Given un diff, commité ou non, qui modifie, supprime ou ajoute un fichier d'un module `read-only`, When la porte tourne, Then elle sort en 1 et nomme sur une ligne le module et ses fichiers touchés
@@ -45,7 +53,7 @@ Répartition, selon le principe de l'épique :
 
 ## Boundaries
 
-Zoom : les packages du module `rb-compound`. Esquisse, noms fixés par designman.
+Zoom : les packages du module `rb-compound`. Livré : commande `harness check boundaries` et `CheckBoundaries` du package `go/internal/harness` ; les noms exacts sont dans le design file.
 
 ```
   Arrow = depends on, from client code to the API it uses.
@@ -91,13 +99,17 @@ type EpicBoundary = { module: string; mode: Mode; path?: string }  // path: pack
 
 Le suffixe de titre `— unchanged` s'ajoute à `— new | modified`, pour un bloc `read-only` seulement.
 
+## Decisions
+
+- 2026-11-29 — Implémentation validée par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 60cb16a. Why: porte livrée en Go dans `internal/harness`, vérifications vertes.
+
 ## Documentation updates
 
-- change la notation `Mode :`, `Path :` et du suffixe `— unchanged` dans `skills/boundaries/SKILL.md` — why: l'épique les écrit, la porte les lit
-- change la rédaction des boundaries d'épique dans `skills/epicman-method/SKILL.md` — why: epicman pose le mode à la création
-- change la correspondance module vers chemins dans `skills/boss-method/references/roadmap.md` — why: la porte en dépend
-- change le chemin ATW de `skills/boss-method/SKILL.md` — why: tranche les boundaries internes, lance la porte, écrit le motif 5
-- change `go/internal/harness/README.md` — why: commande `check boundaries`, codes de sortie 0, 1 et 5, appelée par le Boss et par merge-gate
+- changed la notation `Mode :`, `Path :` et le suffixe `— unchanged` dans `skills/boundaries/SKILL.md` (livré au commit 60cb16a)
+- changed la rédaction des boundaries d'épique dans `skills/epicman-method/SKILL.md`
+- changed le chemin ATW de `skills/boss-method/SKILL.md`
+- changed `go/internal/harness/README.md` : commande `check boundaries`, codes de sortie 0, 1 et 5
+- not changed `skills/boss-method/references/roadmap.md` : le champ `path` y est déjà défini et c'est lui que la porte lit
 
 ## Dependencies
 

@@ -28,7 +28,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
-- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`, and the reintegration check of a story, `CheckReintegration`, which reads the story frontmatter through package `internal/frontmatter`, the brainstorm and git
+- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`, the reintegration check of a story, `CheckReintegration`, which reads the story frontmatter through package `internal/frontmatter`, the brainstorm and git, and the boundaries gate of an epic, `CheckBoundaries`, which reads the epic `## Boundaries` section, `roadmap.yaml` and git
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -54,6 +54,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
         │             └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
         │
         └──→ internal/harness ──→ internal/frontmatter
+                  ├──→ go.yaml.in/yaml/v3
                   └──→ git (process)
 ```
 
@@ -78,6 +79,7 @@ rb-compound harness stop --motive <1-7> --detail <text>
 rb-compound harness finish
 rb-compound harness read
 rb-compound harness check reintegration <story path>
+rb-compound harness check boundaries [--epic <path>] [--base <ref>]
 rb-compound harness bump hookRelaunches
 cd go && go run ./cmd/build build | check
 ```
@@ -86,7 +88,7 @@ cd go && go run ./cmd/build build | check
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `hook` is the hook of `hooks/hooks.json`: stdin is the hook event, dispatched on `hook_event_name`; any other value, a missing field or a stdin that is not JSON runs `SessionStart`. `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout; the context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`. `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back. `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse. A guard that cannot read the state lets through, exit 0, one stderr line.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
-- `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found).
+- `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found). `check boundaries` compares the diff against the epic `Mode` and `Path` lines and `roadmap.yaml`, prints one sorted line per failed fact, `<subject> <reason>[: <files or value>]`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (unknown flag, epic of the branch absent or ambiguous, not an epic, no base, not a repository).
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
 
 ### library API of package `internal/cli`
@@ -170,6 +172,17 @@ type ReintegrationFailure struct { Story, Brainstorm string; Reason Reintegratio
 var ErrNotStory error
 BrainstormPath(storyPath string) string
 CheckReintegration(storyPath string) ([]ReintegrationFailure, error) // empty: pass
+
+type BoundaryMode string // ReadOnly, ModifiableByThisEpic
+type EpicBoundary struct { Title, Kind, Name string; Modes []string; Path string }
+ReadEpicBoundaries(epic string) []EpicBoundary // reads text, never a file
+
+type BoundaryReason string // NoMode, UnknownMode, ConflictingModes, NoPath, InvalidPath, UnknownModule, NoBoundary, RoadmapMissing, RoadmapUnreadable, NewModule, ReadOnlyTouched, UndeclaredTouched
+type BoundaryFailure struct { Subject string; Reason BoundaryReason; Value string; Files []string }
+type BoundariesInput struct { Dir, Epic, Base string }
+var ErrNoEpic, ErrSeveralEpics, ErrNotEpic, ErrNoBase error
+(BoundaryFailure) Line() string
+CheckBoundaries(in BoundariesInput) ([]BoundaryFailure, error) // empty: pass
 ```
 
 ### library API of package `internal/frontmattercmd`
@@ -227,5 +240,5 @@ Statuses(kind DocKind) (written, legacy []string)
 
 ## Dependencies
 
-- Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` only, and `golang.org/x/text` v0.21.0, imported by `internal/bulker` only; Go 1.23.2 toolchain to build.
+- Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` and `internal/harness`, and `golang.org/x/text` v0.21.0, imported by `internal/bulker` only; Go 1.23.2 toolchain to build.
 - Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`, `Stop`, `SubagentStop` and `PreToolUse`; the skill `bulkman-method`, which runs `rb-compound bulker`; the skill `boss-method`, which runs `rb-compound harness`.

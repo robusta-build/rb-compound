@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree, and the reintegration check of a story. It reads text, the state file, stories, brainstorms and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree, the reintegration check of a story and the boundaries gate of an epic. It reads text, the state file, stories, brainstorms, epics, `roadmap.yaml` and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -17,6 +17,7 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
   cmd/rb-compound ──library──→ internal/harness ──library──→ internal/frontmatter
   internal/hook   ──library──→       │
                                      ├──→ .harness-state.json (file, lock)
+                                     ├──→ roadmap.yaml, epic files (read)
                                      └──→ git (process)
 ```
 
@@ -53,12 +54,24 @@ type ReintegrationFailure struct { Story, Brainstorm string; Reason Reintegratio
 var ErrNotStory error
 BrainstormPath(storyPath string) string
 CheckReintegration(storyPath string) ([]ReintegrationFailure, error) // empty: pass
+
+type BoundaryMode string // ReadOnly, ModifiableByThisEpic
+type EpicBoundary struct { Title, Kind, Name string; Modes []string; Path string }
+ReadEpicBoundaries(epic string) []EpicBoundary // reads text, never a file
+
+type BoundaryReason string // NoMode, UnknownMode, ConflictingModes, NoPath, InvalidPath, UnknownModule, NoBoundary, RoadmapMissing, RoadmapUnreadable, NewModule, ReadOnlyTouched, UndeclaredTouched
+type BoundaryFailure struct { Subject string; Reason BoundaryReason; Value string; Files []string }
+type BoundariesInput struct { Dir, Epic, Base string }
+var ErrNoEpic, ErrSeveralEpics, ErrNotEpic, ErrNoBase error
+(BoundaryFailure) Line() string
+CheckBoundaries(in BoundariesInput) ([]BoundaryFailure, error) // empty: pass
 ```
 
 - `CheckReintegration` reads the story, its brainstorm in the same directory (`<name>.brainstorm.md`) and git; never the state file. No brainstorm: pass. The key `reintegration` is read from the story frontmatter; the brainstorm date is its `lastUpdate`. `StoryUnchanged` is reported on git proof only, every git doubt abstains.
+- `CheckBoundaries` compares the diff of HEAD against the merge-base with `Base` (default `develop`, else `main`) with the `Mode` and `Path` lines of the epic `## Boundaries` section and the modules of `roadmap.yaml`. The epic is `Epic`, else the one of the branch `epic/<name>` under `features/`, `__done` excluded. Data facts (mode, path, module, roadmap) are reported first and hide the diff facts `ReadOnlyTouched`, `UndeclaredTouched`, `NewModule`. It writes nothing and never reads the state file. The failures are sorted; a missing or ambiguous epic, an unknown base or a non-repository is an error.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Counters`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 
-- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check only; the Go standard library; the `git` executable; `skills/boss-method/references/stop-list.md`, read by its test.
+- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; `skills/boss-method/references/stop-list.md`, read by its test.
 - Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`).

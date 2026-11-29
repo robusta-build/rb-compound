@@ -67,7 +67,7 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
 
-Boundaries blocks of the epic: each block carries a `Mode : read-only` or `Mode : modifiable-by-this-epic` line under its head line, and a `Path : <repository-relative folder or file>` line unless its kind is `module` or `app` (the id of `roadmap.yaml`). `— unchanged` is allowed on a `read-only` block, to name a boundary the epic must not touch. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
+Boundaries blocks of the epic carry a `Mode : read-only` or `Mode : modifiable-by-this-epic` line, and a `Path : <folder or file>` line unless their kind is `module` or `app` (resolved by id in `roadmap.yaml`). `— unchanged` is allowed on a `read-only` block. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
 
 ## The Infix of the epic
 

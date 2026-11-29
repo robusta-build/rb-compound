@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: boundaries-gate
 infix: BOUNDARIESGATE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '60cb16a'
 sources: '[story](./boundaries-gate.story.md), [brainstorm](./boundaries-gate.brainstorm.md), [epic](../harness-mechanics.epic.md), [reintegration-check design](../reintegration-check/reintegration-check.design.md), [decision log](../decisions-and-questions.md), [roadmap](../../../skills/boss-method/references/roadmap.md)'
 ---
 # Design: the boundaries gate

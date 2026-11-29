@@ -16,6 +16,7 @@
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
+- `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by module then file. It reads the epic, `roadmap.yaml` and git, never the state file.
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
@@ -32,6 +33,8 @@
 - 0: pass, stdout empty.
 - 1: a fact failed, one line per fact on stdout.
 - 5: invalid use, one line on stderr: no path, unknown check, story not found.
+
+`check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff, including a missing `roadmap.yaml`, is code 1.
 
 ## State file
 
@@ -58,4 +61,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister` and `CheckReintegration`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.

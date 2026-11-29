@@ -34,9 +34,10 @@ rb-compound hook
 rb-compound bulker [resolve] <target>
 rb-compound harness write|stop|finish|read|bump
 rb-compound harness check reintegration <story path>
+rb-compound harness check boundaries [--epic <path>] [--base <ref>]
 ```
 
-- `harness check reintegration` prints one line per failed fact, `<story path>: <reason> (brainstorm <brainstorm path>)`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line. The other `harness` commands keep exits 0 to 4. Details in [go](../../go.archi.md).
+- `harness check reintegration` prints one line per failed fact, `<story path>: <reason> (brainstorm <brainstorm path>)`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line. The other `harness` commands keep exits 0 to 4. `harness check boundaries` prints one line per failed fact, sorted, `<subject> <reason>[: <files or value>]`. Exit 0 pass, stdout empty; 1 a fact failed; 5 invalid use, one stderr line (unknown flag, epic of the branch absent or ambiguous, not an epic, no base, not a repository). Details in [go](../../go.archi.md).
 
 ## Dependencies
 
