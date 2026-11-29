@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	launcherExe    = "rb-compound.exe"
-	launcherScript = "rb-compound"
+	launcherExe    = "rbc.exe"
+	launcherScript = "rbc"
 	recordName     = "fingerprint.txt"
 )
 
@@ -122,7 +122,7 @@ func build(goDir string, compile compileFunc, stdout io.Writer) error {
 	}
 	var steps []step
 	for _, p := range platform.Targets() {
-		steps = append(steps, step{p.FileName(), "./cmd/rb-compound", p.OS, p.Arch})
+		steps = append(steps, step{p.FileName(), "./cmd/rbc", p.OS, p.Arch})
 	}
 	steps = append(steps, step{launcherExe, "./cmd/launch", "windows", "amd64"})
 	for _, s := range steps {
@@ -135,7 +135,7 @@ func build(goDir string, compile compileFunc, stdout io.Writer) error {
 		}
 		fmt.Fprintln(stdout, "wrote go/bin/"+s.name)
 	}
-	script, err := os.ReadFile(filepath.Join(goDir, "cmd", "launch", "rb-compound.sh"))
+	script, err := os.ReadFile(filepath.Join(goDir, "cmd", "launch", "rbc.sh"))
 	if err != nil {
 		return fmt.Errorf("%s: %w", launcherScript, err)
 	}

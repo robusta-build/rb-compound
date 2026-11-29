@@ -1,6 +1,6 @@
-# rb-compound
+# rbc
 
-Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rb-compound:start` command and hooks on `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`. The repository is both the plugin `rb-compound` and the marketplace `robusta-build`. The plugin is source-available, see License.
+Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rbc:start` command and hooks on `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`. The repository is both the plugin `rbc` and the marketplace `robusta-build`. The plugin is source-available, see License.
 
 The plugin is written in English. Stories and epics follow the project language, French or English; designs are always English. `skills/compound-routine/references/headers.md` maps the two marker series.
 
@@ -8,7 +8,7 @@ The plugin is written in English. Stories and epics follow the project language,
 
 ```
 /plugin marketplace add robusta-build/rb-compound
-/plugin install rb-compound@robusta-build
+/plugin install rbc@robusta-build
 ```
 
 The Business Rules plugin of the same marketplace installs on its own:
@@ -30,13 +30,13 @@ One step each:
 - Epic: `epicman <epic>` writes `<epic>.epic.md`.
 - Story: `storyman <feature>` writes `<feature>.story.md`.
 - Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `status` key to `APPROVED` and add `statusDate`.
-- Test-first: `rb-compound:tddman` implements the design; `LFG` starts it.
+- Test-first: `rbc:tddman` implements the design; `LFG` starts it.
 
 The features live in `features/` of the checkout: `features/<epic>/<feature>/`, and `features/<epic>/__done/<feature>/` once delivered.
 
 ## Agents
 
-Fourteen agents, launched as `rb-compound:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewman, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
+Fourteen agents, launched as `rbc:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewman, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
 
 - epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman done <epic>`.
 - storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman update <epic> [Bn]`, `storyman submit <feature>`, `storyman done <feature>`.
@@ -57,18 +57,18 @@ An agent file holds its header and its method; its side files sit under `referen
 
 ## boss
 
-`boss <target>` or `boss atw <target>`, typed in any session with or without the `rb-compound:` prefix, launches the agent `rb-compound:boss` in the background; the session reports its result. boss can also be the main agent of its own session:
+`boss <target>` or `boss atw <target>`, typed in any session with or without the `rbc:` prefix, launches the agent `rbc:boss` in the background; the session reports its result. boss can also be the main agent of its own session:
 
 ```
-claude --agent rb-compound:boss "boss <target>"
+claude --agent rbc:boss "boss <target>"
 ```
- No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rb-compound:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
+ No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rbc:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
 
 - `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in the section ATW instructions of `agents/boss.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. Once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on.
 
 pmf:
 
-- `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rb-compound:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
+- `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rbc:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
 - boss launches only epicman and tddman, writes no story, brainstorm or design, and answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`; the batch filter of atw does not apply in pmf.
 - pmf cumulates atw and sets the delivery: `harness write --preset pmf --epic <epic>` gives the commits on the current branch, no pull request, no tidy, a light review, and the local tag `pmf/<epic>/avant` on HEAD, the rollback of the epic. The merge gate is off with it.
@@ -82,9 +82,9 @@ pmf:
   - `references/fix-loop.md`: the correction loop, read by fixman and boss.
   - `references/headers.md`: the French and English marker series, and how the language of a project is read. The bold markers of the series are read in fallback, on a document without a block.
 - Agent side files: `references/<agent>/`, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: the templates of designman, epicman and storyman, and the bulk contract of designman.
-- brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
-- frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rb-compound:frontmatter`. It runs the Go executable `rb-compound frontmatter migrate` and `check`.
-- commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rb-compound:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
+- brainstorm: the interactive product brainstorm, launched by the user as `/rbc:brainstorm`. `rbc:bsman` is its autonomous variant.
+- frontmatter: migrates the bold markers of the Compound documents into their YAML frontmatter and checks a project against the schema, `/rbc:frontmatter`. It runs the Go executable `rbc frontmatter migrate` and `check`.
+- commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rbc:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
 - Shared skills, which name each other by short name:
   - boundaries: names the boundaries between apps, modules and packages, and shows each API as types, interfaces and client code.
   - checker: runs build, lint and tests before and after coding.
@@ -94,17 +94,17 @@ pmf:
   - relevant-oq: sorts a doubt into `RLOQ`, `decide` or nothing before it is written.
   - schematic: ASCII schematics in markdown, 80 columns.
 
-Agents name every skill `rb-compound:<skill>`. An agent or a skill of the same name in the user's own folders is listed beside the plugin's and keeps the bare name.
+Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in the user's own folders is listed beside the plugin's and keeps the bare name.
 
 ## Command
 
-`/rb-compound:start` reads `README.md`, `ubiquitous-language.md` and `root.archi.md` at the root of the project, loads `rb-compound:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
+`/rbc:start` reads `README.md`, `ubiquitous-language.md` and `root.archi.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
 
 ## Hook
 
-`hooks/hooks.json` runs `go/bin/rb-compound hook` on these events:
+`hooks/hooks.json` runs `go/bin/rbc hook` on these events:
 
-- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License.
+- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rbc:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License.
 - `SubagentStart`: a Compound sub-agent (the Boss excepted) gets the path of its run report in its context, and the harness records the start of the run.
 - `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once. A Compound sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report that is missing or malformed, is refused.
@@ -119,7 +119,7 @@ Run report: a Compound sub-agent writes `.harness-reports/<agent_id>.json` at th
 
 ## Forge settings
 
-The Boss only checks these settings, Nicolas sets them by hand on the forge of the repository. `rb-compound harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
+The Boss only checks these settings, Nicolas sets them by hand on the forge of the repository. `rbc harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
 
 GitHub:
 
@@ -135,17 +135,17 @@ GitLab 17.7 or later:
 
 The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `compound-routine` loads by its description on a call to Compound.
 
-The Go executable `rb-compound` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The hook and the skill `frontmatter` call it.
+The Go executable `rbc` is built for macOS Intel and ARM, Windows x64 and ARM, and Linux x64, into `go/bin/`, see `go/README.md`. The hook and the skill `frontmatter` call it.
 
 ## bulker
 
-`bulker` is the subcommand `bulker` of the Go executable, see `go/internal/bulker/README.md`. `rb-compound:bulkman` runs it through the entry of the platform, never a `bulker` from the PATH, with nothing to install.
+`bulker` is the subcommand `bulker` of the Go executable, see `go/internal/bulker/README.md`. `rbc:bulkman` runs it through the entry of the platform, never a `bulker` from the PATH, with nothing to install.
 
 ## Install from a local checkout
 
 ```
 claude plugin marketplace add <path-to-checkout>
-claude plugin install rb-compound@robusta-build
+claude plugin install rbc@robusta-build
 ```
 
 The plugin is read in place from the checkout: an edit, committed or not, is loaded at the next session.
@@ -156,13 +156,13 @@ The manifests carry no `version`: an installed plugin follows the commits of `ma
 
 ## License
 
-rb-compound is source-available under PolyForm Noncommercial 1.0.0: free for noncommercial use, paid for commercial use. Commercial license: https://robusta.build
+rbc is source-available under PolyForm Noncommercial 1.0.0: free for noncommercial use, paid for commercial use. Commercial license: https://robusta.build
 
 The full text is in `LICENSE`.
 
 The Go executables compile in `go.yaml.in/yaml/v3` v3.0.6, licensed under MIT and Apache 2.0; the module ships its `LICENSE` and `NOTICE`.
 
-Set the license number in a session with `/plugin configure rb-compound@robusta-build` (masked input), or from a shell with `claude plugin configure rb-compound@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
+Set the license number in a session with `/plugin configure rbc@robusta-build` (masked input), or from a shell with `claude plugin configure rbc@robusta-build --values-stdin` and `{"license_number": "<number>"}` on stdin. A value applies from the next session.
 
 - Claude Code keeps the number masked in its secure storage: the macOS Keychain, otherwise its credentials file. Never in `settings.json`, the project or `CLAUDE.md`.
 - The `/plugin install` dialog shows the `license_number` field, optional: leave it empty for noncommercial use.

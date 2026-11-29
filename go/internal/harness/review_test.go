@@ -162,7 +162,7 @@ func TestCheckReportDiffFileInNoReportOutsideTheExemptions(t *testing.T) {
 	s := newReviewScene(t, "")
 	s.green(t)
 	s.commit(t, map[string]string{
-		"go/bin/rb-compound":                    "bin\n",
+		"go/bin/rbc":                            "bin\n",
 		".harness-state.json":                   "{}\n",
 		".harness-verdict.json":                 "{}\n",
 		"features/x/decisions-and-questions.md": "d\n",

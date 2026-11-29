@@ -1,6 +1,6 @@
 # Template — design file
 
-Owner: `rb-compound:designman`. The agent reads this file at every write and never copies it.
+Owner: `rbc:designman`. The agent reads this file at every write and never copies it.
 
 - Mandatory: Goal, Boundaries, Requirements, Acceptance Criteria. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
@@ -17,7 +17,7 @@ sources: '<relative links: story, brainstorm, epic>'
 
 # Design: <short title>
 
-<no `## Progress` at writing: the block is born when the implementation starts and belongs to the main agent — its place is here, between the title and `## Goal`, its grammar in `rb-compound:compound-routine`, `references/progress.md`>
+<no `## Progress` at writing: the block is born when the implementation starts and belongs to the main agent — its place is here, between the title and `## Goal`, its grammar in `rbc:compound-routine`, `references/progress.md`>
 
 ## Goal
 

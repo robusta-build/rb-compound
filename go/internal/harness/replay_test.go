@@ -225,7 +225,7 @@ func TestPrepareReplayCommand(t *testing.T) {
 			t.Errorf("command lacks %q:\n%s", part, w.rep.Command)
 		}
 	}
-	if w.rep.ReportCommand != "rb-compound harness replay report --dir "+w.rep.Dir {
+	if w.rep.ReportCommand != "rbc harness replay report --dir "+w.rep.Dir {
 		t.Errorf("report command %q", w.rep.ReportCommand)
 	}
 	if w.rep.Transcript != filepath.Join(w.rep.Dir, "transcript.jsonl") {

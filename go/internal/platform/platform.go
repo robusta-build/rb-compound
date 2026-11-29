@@ -44,9 +44,9 @@ func Select(os, arch string) (Platform, error) {
 	return Platform{}, fmt.Errorf("no executable for %s/%s", os, arch)
 }
 
-// FileName is "rb-compound-<os>-<arch>", with ".exe" on windows.
+// FileName is "rbc-<os>-<arch>", with ".exe" on windows.
 func (p Platform) FileName() string {
-	name := "rb-compound-" + p.OS + "-" + p.Arch
+	name := "rbc-" + p.OS + "-" + p.Arch
 	if p.OS == "windows" {
 		name += ".exe"
 	}

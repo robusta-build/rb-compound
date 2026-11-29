@@ -32,7 +32,7 @@ import (
 const (
 	contextCap    = 10000
 	rootToken     = "${CLAUDE_PLUGIN_ROOT}"
-	header        = "rb-compound:compound-routine is loaded below; do not load it again with the Skill tool."
+	header        = "rbc:compound-routine is loaded below; do not load it again with the Skill tool."
 	skillPath     = "skills/compound-routine/SKILL.md"
 	reminderOneIn = 40
 )
@@ -53,7 +53,7 @@ type hookSpecificOutput struct {
 	AdditionalContext string `json:"additionalContext"`
 }
 
-// Deps are the outside effects of Run; production values in cmd/rb-compound.
+// Deps are the outside effects of Run; production values in cmd/rbc.
 type Deps struct {
 	Env        Env
 	Executable func() (string, error)
@@ -97,7 +97,7 @@ func sessionStart(stdio cli.Stdio, deps Deps, source string) int {
 			}
 		}
 	}
-	fmt.Fprintf(stdio.Err, "rb-compound hook: %s\n", err)
+	fmt.Fprintf(stdio.Err, "rbc hook: %s\n", err)
 	return 1
 }
 

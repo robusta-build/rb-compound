@@ -20,9 +20,9 @@ func writeFile(t *testing.T, path, content string, mode os.FileMode) {
 
 func TestLaunchRunsTheTargetOfTheDeclaredArchitectureNextToItself(t *testing.T) {
 	dir := t.TempDir()
-	self := filepath.Join(dir, "rb-compound.exe")
-	writeFile(t, filepath.Join(dir, "rb-compound-windows-amd64.exe"), stubTarget, 0o755)
-	writeFile(t, filepath.Join(dir, "rb-compound-windows-arm64.exe"), "#!/bin/sh\nexit 9\n", 0o755)
+	self := filepath.Join(dir, "rbc.exe")
+	writeFile(t, filepath.Join(dir, "rbc-windows-amd64.exe"), stubTarget, 0o755)
+	writeFile(t, filepath.Join(dir, "rbc-windows-arm64.exe"), "#!/bin/sh\nexit 9\n", 0o755)
 	out, errb := &bytes.Buffer{}, &bytes.Buffer{}
 	code := launch(self, "AMD64", []string{"version", "x"}, strings.NewReader(""), out, errb)
 	if code != 5 {
@@ -35,7 +35,7 @@ func TestLaunchRunsTheTargetOfTheDeclaredArchitectureNextToItself(t *testing.T) 
 
 func TestLaunchNoTargetForTheArchitectureExits127NamingIt(t *testing.T) {
 	errb := &bytes.Buffer{}
-	code := launch(filepath.Join(t.TempDir(), "rb-compound.exe"), "x86", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
+	code := launch(filepath.Join(t.TempDir(), "rbc.exe"), "x86", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
 	if code != 127 || !strings.Contains(errb.String(), "windows/x86") {
 		t.Errorf("code %d, stderr %q", code, errb.String())
 	}
@@ -43,18 +43,18 @@ func TestLaunchNoTargetForTheArchitectureExits127NamingIt(t *testing.T) {
 
 func TestLaunchTargetFileMissingExits127(t *testing.T) {
 	errb := &bytes.Buffer{}
-	code := launch(filepath.Join(t.TempDir(), "rb-compound.exe"), "ARM64", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
-	if code != 127 || !strings.Contains(errb.String(), "rb-compound-windows-arm64.exe") {
+	code := launch(filepath.Join(t.TempDir(), "rbc.exe"), "ARM64", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
+	if code != 127 || !strings.Contains(errb.String(), "rbc-windows-arm64.exe") {
 		t.Errorf("code %d, stderr %q", code, errb.String())
 	}
 }
 
 func TestLaunchTargetWithoutExecutePermissionExits126NamingTheFile(t *testing.T) {
 	dir := t.TempDir()
-	writeFile(t, filepath.Join(dir, "rb-compound-windows-amd64.exe"), stubTarget, 0o644)
+	writeFile(t, filepath.Join(dir, "rbc-windows-amd64.exe"), stubTarget, 0o644)
 	errb := &bytes.Buffer{}
-	code := launch(filepath.Join(dir, "rb-compound.exe"), "AMD64", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
-	if code != 126 || !strings.Contains(errb.String(), "rb-compound-windows-amd64.exe: execute permission missing") {
+	code := launch(filepath.Join(dir, "rbc.exe"), "AMD64", nil, strings.NewReader(""), &bytes.Buffer{}, errb)
+	if code != 126 || !strings.Contains(errb.String(), "rbc-windows-amd64.exe: execute permission missing") {
 		t.Errorf("code %d, stderr %q", code, errb.String())
 	}
 }
@@ -66,7 +66,7 @@ func runEntry(t *testing.T, dir, osName, arch string, args ...string) (int, stri
 	stubs := t.TempDir()
 	writeFile(t, filepath.Join(stubs, "uname"),
 		"#!/bin/sh\ncase \"$1\" in -s) echo \"$STUB_OS\";; -m) echo \"$STUB_ARCH\";; esac\n", 0o755)
-	cmd := exec.Command(filepath.Join(dir, "rb-compound"), args...)
+	cmd := exec.Command(filepath.Join(dir, "rbc"), args...)
 	cmd.Env = []string{"PATH=" + stubs + ":/usr/bin:/bin", "STUB_OS=" + osName, "STUB_ARCH=" + arch}
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
@@ -86,19 +86,19 @@ func pluginDir(t *testing.T) string {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	script, err := os.ReadFile("rb-compound.sh")
+	script, err := os.ReadFile("rbc.sh")
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, filepath.Join(dir, "rb-compound"), string(script), 0o755)
+	writeFile(t, filepath.Join(dir, "rbc"), string(script), 0o755)
 	return dir
 }
 
 func TestShEntrySelectsEachUnixPlatformAndPassesArgs(t *testing.T) {
 	cases := []struct{ os, arch, target string }{
-		{"Darwin", "x86_64", "rb-compound-darwin-amd64"},
-		{"Darwin", "arm64", "rb-compound-darwin-arm64"},
-		{"Linux", "x86_64", "rb-compound-linux-amd64"},
+		{"Darwin", "x86_64", "rbc-darwin-amd64"},
+		{"Darwin", "arm64", "rbc-darwin-arm64"},
+		{"Linux", "x86_64", "rbc-linux-amd64"},
 	}
 	for _, c := range cases {
 		dir := pluginDir(t)
@@ -112,23 +112,23 @@ func TestShEntrySelectsEachUnixPlatformAndPassesArgs(t *testing.T) {
 
 func TestShEntryLinuxAarch64Exits127NamingOSAndArch(t *testing.T) {
 	code, _, errb := runEntry(t, pluginDir(t), "Linux", "aarch64")
-	if code != 127 || strings.TrimSpace(errb) != "rb-compound: no executable for Linux/aarch64" {
+	if code != 127 || strings.TrimSpace(errb) != "rbc: no executable for Linux/aarch64" {
 		t.Errorf("code %d, stderr %q", code, errb)
 	}
 }
 
 func TestShEntryTargetWithoutExecutePermissionExits126NamingTheFile(t *testing.T) {
 	dir := pluginDir(t)
-	writeFile(t, filepath.Join(dir, "rb-compound-linux-amd64"), stubTarget, 0o644)
+	writeFile(t, filepath.Join(dir, "rbc-linux-amd64"), stubTarget, 0o644)
 	code, _, errb := runEntry(t, dir, "Linux", "x86_64")
-	if code != 126 || !strings.Contains(errb, "rb-compound-linux-amd64: execute permission missing") {
+	if code != 126 || !strings.Contains(errb, "rbc-linux-amd64: execute permission missing") {
 		t.Errorf("code %d, stderr %q", code, errb)
 	}
 }
 
 func TestShEntryTargetMissingExits127(t *testing.T) {
 	code, _, errb := runEntry(t, pluginDir(t), "Darwin", "arm64")
-	if code != 127 || !strings.Contains(errb, "rb-compound-darwin-arm64") {
+	if code != 127 || !strings.Contains(errb, "rbc-darwin-arm64") {
 		t.Errorf("code %d, stderr %q", code, errb)
 	}
 }

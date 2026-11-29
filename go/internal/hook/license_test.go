@@ -43,7 +43,7 @@ func TestReminderTexts(t *testing.T) {
 		"check":     "wrong check character",
 	}
 	for reason, w := range words {
-		want := "rb-compound: the configured license number is refused (" + w + "). This is the free version, for noncommercial use. Commercial license: https://robusta.build"
+		want := "rbc: the configured license number is refused (" + w + "). This is the free version, for noncommercial use. Commercial license: https://robusta.build"
 		if got := reminderText(licenseState{kind: "refused", reason: reason}); got != want {
 			t.Errorf("%s: got %q", reason, got)
 		}

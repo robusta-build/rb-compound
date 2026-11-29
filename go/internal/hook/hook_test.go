@@ -26,8 +26,8 @@ type golden struct {
 }
 
 const (
-	wantHeader = "rb-compound:compound-routine is loaded below; do not load it again with the Skill tool."
-	absentMsg  = "rb-compound is the free version, for noncommercial use. Commercial license: https://robusta.build"
+	wantHeader = "rbc:compound-routine is loaded below; do not load it again with the Skill tool."
+	absentMsg  = "rbc is the free version, for noncommercial use. Commercial license: https://robusta.build"
 )
 
 func mustRead(t *testing.T, path string) []byte {
@@ -111,7 +111,7 @@ func TestParityWithTheCapturedNodeOutputs(t *testing.T) {
 				t.Fatalf("exit %d, want %d (stderr %q)", code, want.Exit, errOut)
 			}
 			if code != 0 {
-				if out != "" || !strings.HasPrefix(errOut, "rb-compound hook: ") || !strings.Contains(errOut, "skills/compound-routine/SKILL.md") && !strings.Contains(errOut, "context of") {
+				if out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || !strings.Contains(errOut, "skills/compound-routine/SKILL.md") && !strings.Contains(errOut, "context of") {
 					t.Errorf("out %q, stderr %q", out, errOut)
 				}
 				return
@@ -135,16 +135,16 @@ func equalJSON(a, b any) bool {
 
 func TestFailureMessagesNameTheFileAndTheCount(t *testing.T) {
 	_, _, errOut := runHook(pluginWith(t, nil), "", nil, fixedDraw(0.5))
-	if !strings.HasPrefix(errOut, "rb-compound hook: cannot read skills/compound-routine/SKILL.md: ") {
+	if !strings.HasPrefix(errOut, "rbc hook: cannot read skills/compound-routine/SKILL.md: ") {
 		t.Errorf("got %q", errOut)
 	}
 	_, _, errOut = runHook(pluginWith(t, []byte("---\nname: x\n")), "", nil, fixedDraw(0.5))
-	if errOut != "rb-compound hook: the front matter of skills/compound-routine/SKILL.md is never closed\n" {
+	if errOut != "rbc hook: the front matter of skills/compound-routine/SKILL.md is never closed\n" {
 		t.Errorf("got %q", errOut)
 	}
 	body := strings.Repeat("é", 10001-len(wantHeader)-1)
 	_, _, errOut = runHook(pluginWith(t, []byte(body)), "", nil, fixedDraw(0.5))
-	want := "rb-compound hook: context of 10001 characters exceeds 10000; compound-routine loads by its description\n"
+	want := "rbc hook: context of 10001 characters exceeds 10000; compound-routine loads by its description\n"
 	if errOut != want {
 		t.Errorf("got %q", errOut)
 	}
@@ -179,7 +179,7 @@ func TestRootComesFromTheVariableElseFromTheExecutable(t *testing.T) {
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(bin, "rb-compound")
+	exe := filepath.Join(bin, "rbc")
 	os.WriteFile(exe, nil, 0o755)
 	link := filepath.Join(t.TempDir(), "link")
 	if err := os.Symlink(exe, link); err != nil {
@@ -202,7 +202,7 @@ func TestRootComesFromTheVariableElseFromTheExecutable(t *testing.T) {
 func TestUnknownPluginFolderFails(t *testing.T) {
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := Run(cli.Stdio{In: strings.NewReader(""), Out: out, Err: errOut}, deps(envOf(nil), noExecutable, fixedDraw(0)))
-	if code != 1 || out.Len() != 0 || errOut.String() != "rb-compound hook: cannot locate the plugin folder: unknown\n" {
+	if code != 1 || out.Len() != 0 || errOut.String() != "rbc hook: cannot locate the plugin folder: unknown\n" {
 		t.Errorf("code %d, out %q, err %q", code, out, errOut)
 	}
 }

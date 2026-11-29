@@ -1,11 +1,11 @@
 # Template — story
 
-Owner: `rb-compound:storyman`. The agent reads this file at every write and never copies it.
+Owner: `rbc:storyman`. The agent reads this file at every write and never copies it.
 
 - Mandatory: Story, Context & goal, Boundaries, Acceptance Criteria (ACTIVE) or Delivered (SUBMITTED). Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
-- The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rb-compound:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
+- The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rbc:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
 - Optional frontmatter key `reintegration: 'YYYY-MM-DD'`, written by `storyman update … with brainstorm` (§Reintegration step) and never by hand in a new story; absent means the step is not done.
 - Infix hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct). Derive it readably from the feature name; it prefixes the R-/AC- of the design file.
 

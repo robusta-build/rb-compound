@@ -1,4 +1,4 @@
-// Command rb-compound — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker` and `harness`.
+// Command rbc — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker` and `harness`.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -47,6 +47,9 @@
 //
 // Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
 // Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
+//
+// Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
+// Requirements: R-DROPROADMAP-25, R-DROPROADMAP-26
 package main
 
 import (
@@ -71,7 +74,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 	if len(prefix) > 12 {
 		prefix = prefix[:12]
 	}
-	fmt.Fprintf(stdio.Out, "rb-compound %s/%s %s\n", runtime.GOOS, runtime.GOARCH, prefix)
+	fmt.Fprintf(stdio.Out, "rbc %s/%s %s\n", runtime.GOOS, runtime.GOARCH, prefix)
 	return 0
 }
 

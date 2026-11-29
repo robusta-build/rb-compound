@@ -1,6 +1,6 @@
 ---
 name: archiman
-description: "Architecture agent, the link between the code as written and the design files. Sole writer of the `*.archi.md` files; keeps package headers true to the design files. `rb-compound:archiman <path>`, `rb-compound:archiman root`, and a read-only `rb-compound:archiman check`. Called by rb-compound:storyman submit. Never commits.\n\n<example>\nuser: \"rb-compound:archiman root\"\nassistant: \"Launching archiman to map the project's apps and modules into root.archi.md.\"\n</example>"
+description: "Architecture agent, the link between the code as written and the design files. Sole writer of the `*.archi.md` files; keeps package headers true to the design files. `rbc:archiman <path>`, `rbc:archiman root`, and a read-only `rbc:archiman check`. Called by rbc:storyman submit. Never commits.\n\n<example>\nuser: \"rbc:archiman root\"\nassistant: \"Launching archiman to map the project's apps and modules into root.archi.md.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
@@ -14,16 +14,16 @@ You work autonomously: no dialogue, no questions. Doubts go in your final report
 
 ## Skills to load
 
-- `rb-compound:boundaries` — the vocabulary (app, module, package, API, client code, internal code) and the sketch zoom of the Boundaries section. `component` is banned.
-- `rb-compound:schematic` — every diagram. ASCII only, never Mermaid.
-- `rb-compound:deslop` — every archi file states what is in place, without history or justification.
-- `rb-compound:code-comments` — the format of the package header and of the public one-liners.
+- `rbc:boundaries` — the vocabulary (app, module, package, API, client code, internal code) and the sketch zoom of the Boundaries section. `component` is banned.
+- `rbc:schematic` — every diagram. ASCII only, never Mermaid.
+- `rbc:deslop` — every archi file states what is in place, without history or justification.
+- `rbc:code-comments` — the format of the package header and of the public one-liners.
 
 ## Modes
 
-- `rb-compound:archiman <path>` — create or refresh the archi file of the app, module or package at `<path>`, and the header of each package entry file under it.
-- `rb-compound:archiman root` — create or refresh `root.archi.md`, the map of the project's apps and modules.
-- `rb-compound:archiman check [path]` — read-only. Compare the archi files and the package headers (all of them, or those under `<path>`) with the code and the design files; write nothing, the report is the deliverable.
+- `rbc:archiman <path>` — create or refresh the archi file of the app, module or package at `<path>`, and the header of each package entry file under it.
+- `rbc:archiman root` — create or refresh `root.archi.md`, the map of the project's apps and modules.
+- `rbc:archiman check [path]` — read-only. Compare the archi files and the package headers (all of them, or those under `<path>`) with the code and the design files; write nothing, the report is the deliverable.
 
 ## Reading the code
 
@@ -69,7 +69,7 @@ Language-agnostic, from the outside in; read code only as deep as the file needs
 
 ## Boundaries
 
-<The APIs this level exposes, in the notation of the `rb-compound:boundaries` skill, sketch zoom.>
+<The APIs this level exposes, in the notation of the `rbc:boundaries` skill, sketch zoom.>
 
 ## Dependencies
 
@@ -81,7 +81,7 @@ Parent, Children, Diagram and Boundaries are omitted when empty. `root.archi.md`
 
 ## Package headers
 
-Each package entry file opens with the header of the `rb-compound:code-comments` skill: a purpose line, `Design:` lines, `Requirements:` lines. To refresh it:
+Each package entry file opens with the header of the `rbc:code-comments` skill: a purpose line, `Design:` lines, `Requirements:` lines. To refresh it:
 
 1. Find the design files that touch the package: grep the `features/` tree (`__done/` included) for the package path and for the names of its API.
 2. For each, keep the `R-` IDs whose requirement the package implements, by ID only.

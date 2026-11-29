@@ -1,6 +1,6 @@
 ---
 name: reviewman
-description: "Independent reviewer of an epic, stage 2 of the review before the merge gate, run by the Boss in an ATW run. Reads the stories, the branch diff and the tests it runs itself, never the author's account, and hands two judgements, conformity and quality, to `rb-compound harness verdict write`. Never writes in the repository.\n\n<example>\nprompt: \"Mode: atw\\nfeatures/harness-delivery/harness-delivery.epic.md\"\nassistant: \"Launching reviewman to review the epic and write its verdict.\"\n</example>"
+description: "Independent reviewer of an epic, stage 2 of the review before the merge gate, run by the Boss in an ATW run. Reads the stories, the branch diff and the tests it runs itself, never the author's account, and hands two judgements, conformity and quality, to `rbc harness verdict write`. Never writes in the repository.\n\n<example>\nprompt: \"Mode: atw\\nfeatures/harness-delivery/harness-delivery.epic.md\"\nassistant: \"Launching reviewman to review the epic and write its verdict.\"\n</example>"
 model: opus
 effort: high
 tools: Read, Write, Glob, Grep, Bash, Skill
@@ -48,8 +48,8 @@ Only through the command, the judgements on stdin, no other key:
  "quality": {"result": "fail", "gaps": [{"what": "...", "evidence": "go/a.go:12", "story": "...", "ac": "AC-X-1"}]}}
 ```
 
-- macOS and Linux, Bash tool: `"${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound" harness verdict write` with a heredoc.
-- Windows, PowerShell tool: `& "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe" harness verdict write` with a here-string.
+- macOS and Linux, Bash tool: `"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" harness verdict write` with a heredoc.
+- Windows, PowerShell tool: `& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" harness verdict write` with a here-string.
 
 Exit 1 prints `verdict.<field>: <rule>`: fix the JSON and write again. You never write `head`, `written` or `version`, never create or edit `.harness-verdict.json` yourself, and write nothing else in the repository.
 

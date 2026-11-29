@@ -6,7 +6,7 @@
 
 ## In rb-compound
 
-`harness` is the subcommand `harness` of the executable `go/bin/rb-compound`. Below, `harness` stands for that command. The agent `boss` runs it through the entry of the platform, with its Bash tool.
+`harness` is the subcommand `harness` of the executable `go/bin/rbc`. Below, `harness` stands for that command. The agent `boss` runs it through the entry of the platform, with its Bash tool.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 ---
 name: doneman
-description: "Archives a finished and tested feature into `__done/`: checks it first (story SUBMITTED, LANDED or DONE, design IMPLEMENTED, no open entry, checker green), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rb-compound:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rb-compound:storyman done has written DONE on playlist.\nprompt: \"rb-compound:doneman playlist\"\nassistant: \"Launching doneman to check and archive playlist.\"\n</example>"
+description: "Archives a finished and tested feature into `__done/`: checks it first (story SUBMITTED, LANDED or DONE, design IMPLEMENTED, no open entry, checker green), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:doneman playlist\"\nassistant: \"Launching doneman to check and archive playlist.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
@@ -14,10 +14,10 @@ You work autonomously: no dialogue, no questions. A feature that is not finished
 
 ## Invocation
 
-Called by `rb-compound:storyman done` once it has written DONE, never by the human.
+Called by `rbc:storyman done` once it has written DONE, never by the human.
 
-- `rb-compound:doneman <feature>` — archive one feature.
-- `rb-compound:doneman` — scan `features/` (each epic included, `__done/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
+- `rbc:doneman <feature>` — archive one feature.
+- `rbc:doneman` — scan `features/` (each epic included, `__done/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
 
 ## Destination
 
@@ -31,12 +31,12 @@ Create `__done/` if missing. A legacy `_done/` counts as archived when scanning;
 
 All of these hold, or the feature is refused with the first one that fails:
 
-- The story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED. The remaining checks repeat the `rb-compound:storyman done` list (`rb-compound:storyman` §done): a deliberate duplication, since a feature reached by the scan may never have run it.
+- The story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED. The remaining checks repeat the `rbc:storyman done` list (`rbc:storyman` §done): a deliberate duplication, since a feature reached by the scan may never have run it.
 - Every design doc of the feature has `status` `IMPLEMENTED`.
 - Every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed.
 - No open entry in the `## Open Questions & Gaps` of the story or the design doc: a pending entry has an empty `Resolution:`.
 - When the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`).
-- The checker passes: load the `rb-compound:checker` skill on the code the feature touched (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths).
+- The checker passes: load the `rbc:checker` skill on the code the feature touched (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths).
 
 An open fix never refuses: an entry naming the feature in a `*.fix.md` with an empty `Fixed:` is named in the report, and the archive goes on.
 

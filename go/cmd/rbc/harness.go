@@ -108,7 +108,7 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 
 func harnessFail(stdio cli.Stdio, code int, message string) int {
 	message = strings.Join(strings.Fields(message), " ")
-	fmt.Fprintf(stdio.Err, "rb-compound harness: %s\n", message)
+	fmt.Fprintf(stdio.Err, "rbc harness: %s\n", message)
 	return code
 }
 

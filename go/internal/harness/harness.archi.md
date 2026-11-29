@@ -9,12 +9,12 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, clean-tree check, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` the check of the permission rules against the plugin template, the merge gate: one evaluation of the CI, the reviewer verdict, the boundaries and the decision register on HEAD, and the forge: the check of the settings of `develop`, the opening of the pull request and the arming of its auto-merge, on GitHub through `gh` and on GitLab through `glab`, and the replay of an epic: a disposable clone at a git ref, the replay report `<epic>.replay-<date>.json` and the comparison of two reports. It reads text, the state file, stories, brainstorms, epics, run reports, decision registers, git and the CI of the pull request through `gh` or `glab`, rewrites and pushes the branch through git, opens a pull request or arms its auto-merge through the forge CLI, and clones the repository with git and prepares the `claude` command of a replay without running it; it never merges and never pushes through the forge; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, clean-tree check, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` the check of the permission rules against the plugin template, the merge gate: one evaluation of the CI, the reviewer verdict, the boundaries and the decision register on HEAD, and the forge: the check of the settings of `develop`, the opening of the pull request and the arming of its auto-merge, on GitHub through `gh` and on GitLab through `glab`, and the replay of an epic: a disposable clone at a git ref, the replay report `<epic>.replay-<date>.json` and the comparison of two reports. It reads text, the state file, stories, brainstorms, epics, run reports, decision registers, git and the CI of the pull request through `gh` or `glab`, rewrites and pushes the branch through git, opens a pull request or arms its auto-merge through the forge CLI, and clones the repository with git and prepares the `claude` command of a replay without running it; it never merges and never pushes through the forge; it parses no command line (package `cmd/rbc` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
 ```
-  cmd/rb-compound ──library──→ internal/harness ──library──→ internal/frontmatter
+  cmd/rbc ──library──→ internal/harness ──library──→ internal/frontmatter
   internal/hook   ──library──→       │
                                      ├──→ .harness-state.json (file, lock)
                                      ├──→ .harness-reports/ (files)
@@ -32,7 +32,7 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
 
 ### library API of package `internal/harness`
 
-Client code: `cmd/rb-compound`, `internal/hook`.
+Client code: `cmd/rbc`, `internal/hook`.
 
 ```go
 type StopMotive int // 1..7
@@ -231,4 +231,4 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 ## Dependencies
 
 - Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; the Go standard library; the `git` executable, also to clone the replay; the `gh` executable, through `GitHubCI` and `GitHubForge`; the `glab` executable, through `GitLabCI` and `GitLabForge`; `hooks/permissions.template.json`, passed by the caller; the Stop list and Decision register sections of `agents/boss.md`, read by its tests.
-- Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).
+- Used by: `cmd/rbc` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).

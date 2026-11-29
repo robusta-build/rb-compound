@@ -4,7 +4,7 @@
   "owner": { "name": "Robusta Build" },
   "plugins": [
     {
-      "name": "rb-compound",
+      "name": "rbc",
       "source": "./",
       "description": "Compound, the documentation-first workflow of Robusta Build: its agents and the shared skills."
     },

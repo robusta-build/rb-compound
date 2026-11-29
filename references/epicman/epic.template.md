@@ -1,6 +1,6 @@
 # Template — epic
 
-Owner: `rb-compound:epicman`. The agent reads this file at every write and never copies it.
+Owner: `rbc:epicman`. The agent reads this file at every write and never copies it.
 
 - Mandatory: Epic, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
@@ -38,7 +38,7 @@ dependsOn: <epic ids>
 
 ## Boundaries
 
-<Mandatory. The boundaries the epic crosses, in the format of the `rb-compound:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rb-compound:schematic` skill, pattern I). Each block carries `Mode : read-only` or `Mode : modifiable-by-this-epic`, and `Path : <folder or file>`, module and app blocks included. No mapping imposed between the epic and a module.>
+<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rbc:schematic` skill, pattern I). Each block carries `Mode : read-only` or `Mode : modifiable-by-this-epic`, and `Path : <folder or file>`, module and app blocks included. No mapping imposed between the epic and a module.>
 
 
 ## Done
@@ -66,7 +66,7 @@ dependsOn: <epic ids>
 
 ## Open Questions & Gaps
 
-<Optional. The arbitrations still open at epic level, in the format of the `rb-compound:open-question` skill (an RLOQ's `Resolution:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
+<Optional. The arbitrations still open at epic level, in the format of the `rbc:open-question` skill (an RLOQ's `Resolution:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
 
 ## Out of scope
 

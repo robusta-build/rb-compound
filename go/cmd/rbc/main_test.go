@@ -17,7 +17,7 @@ func TestVersionPrintsOSArchAndTwelveHexOfTheFingerprint(t *testing.T) {
 	sources = "0123456789abcdef0123"
 	out := &bytes.Buffer{}
 	code := versionCommand{}.Run(nil, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
-	want := "rb-compound " + runtime.GOOS + "/" + runtime.GOARCH + " 0123456789ab\n"
+	want := "rbc " + runtime.GOOS + "/" + runtime.GOARCH + " 0123456789ab\n"
 	if code != 0 || out.String() != want {
 		t.Errorf("code %d, out %q, want %q", code, out.String(), want)
 	}
@@ -30,7 +30,7 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, "rb-compound-test")
+	exe := filepath.Join(dir, "rbc-test")
 	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789", "-o", exe, ".")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
@@ -52,7 +52,7 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 func TestFrontmatterWithoutCommandPrintsItsUsageOnStderrAndExits1(t *testing.T) {
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := frontmattercmd.Command{}.Run(nil, cli.Stdio{Out: out, Err: errOut})
-	if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "usage: rb-compound frontmatter migrate") {
+	if code != 1 || out.Len() != 0 || !strings.Contains(errOut.String(), "usage: rbc frontmatter migrate") {
 		t.Errorf("code %d, out %q, err %q", code, out.String(), errOut.String())
 	}
 }

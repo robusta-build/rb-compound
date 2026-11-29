@@ -48,7 +48,7 @@ Each boundary is one block, opened by its head line:
 - Client code is named on the next line when it matters: `Client code: module orders`.
 - Only what is new or modified. An unchanged API is not listed.
 
-In an epic only, each block carries a mode, and a path outside module zoom (read by `rb-compound harness check boundaries`):
+In an epic only, each block carries a mode, and a path outside module zoom (read by `rbc harness check boundaries`):
 
 ```md
 ### CLI API of package `harness` — modified

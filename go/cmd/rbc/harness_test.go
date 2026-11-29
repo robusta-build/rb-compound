@@ -78,7 +78,7 @@ func TestHarnessWriteOnSpentBudgetExitsOneNamingReset(t *testing.T) {
 		runHarness(dir, "bump", "hookRelaunches")
 	}
 	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
-	if code != 1 || errOut != "rb-compound harness: budget exhausted: hookRelaunches 3/3; relaunch with --reset\n" {
+	if code != 1 || errOut != "rbc harness: budget exhausted: hookRelaunches 3/3; relaunch with --reset\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	_, out, _ := runHarness(dir, "read")
@@ -96,7 +96,7 @@ func TestHarnessUsageErrorsExitOne(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, _, errOut := runHarness(dir, args...)
-		if code != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 1 || !strings.HasPrefix(errOut, "rbc harness: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q", args, code, errOut)
 		}
 	}
@@ -134,7 +134,7 @@ func TestHarnessFinishAndBump(t *testing.T) {
 		}
 	}
 	code, _, errOut := runHarness(dir, "bump", "hookRelaunches")
-	if code != 1 || errOut != "rb-compound harness: budget exhausted: hookRelaunches 3/3\n" {
+	if code != 1 || errOut != "rbc harness: budget exhausted: hookRelaunches 3/3\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	if code, _, _ := runHarness(dir, "finish"); code != 0 {
@@ -175,7 +175,7 @@ func TestHarnessExitCodes(t *testing.T) {
 		{notRepo, []string{"finish"}, 2},
 		{notRepo, []string{"bump", "hookRelaunches"}, 2},
 	} {
-		if code, _, errOut := runHarness(x.dir, x.args...); code != x.code || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		if code, _, errOut := runHarness(x.dir, x.args...); code != x.code || !strings.HasPrefix(errOut, "rbc harness: ") {
 			t.Errorf("%v: %d %q want %d", x.args, code, errOut, x.code)
 		}
 	}
@@ -238,7 +238,7 @@ func TestHarnessCheckUsageErrorsExitFiveWithOneStderrLine(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -331,11 +331,11 @@ func TestHarnessCheckBoundariesInvalidUsesExitFive(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
-	if code, out, errOut := runHarness(t.TempDir(), "check", "boundaries"); code != 5 || out != "" || !strings.Contains(errOut, "rb-compound harness: ") {
+	if code, out, errOut := runHarness(t.TempDir(), "check", "boundaries"); code != 5 || out != "" || !strings.Contains(errOut, "rbc harness: ") {
 		t.Fatalf("outside repo: %d %q %q", code, out, errOut)
 	}
 }
@@ -387,7 +387,7 @@ func TestHarnessAttemptMisuseExitsOneOnStderrAndCountsNothing(t *testing.T) {
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
-		if code != 1 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 1 || out != "" || !strings.HasPrefix(errOut, "rbc harness: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -401,7 +401,7 @@ func TestHarnessAttemptExitCodesForAbsentFileAndNoRepository(t *testing.T) {
 	dir := harnessRepo(t)
 	notRepo, _ := filepath.EvalSymlinks(t.TempDir())
 	args := []string{"attempt", "--bug", "b", "--model", "m"}
-	if code, out, errOut := runHarness(dir, args...); code != 3 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+	if code, out, errOut := runHarness(dir, args...); code != 3 || out != "" || !strings.HasPrefix(errOut, "rbc harness: ") {
 		t.Errorf("absent: %d %q %q", code, out, errOut)
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".harness-state.json")); err == nil {
@@ -499,7 +499,7 @@ func TestHarnessVerdictWriteThenCheckVerdict(t *testing.T) {
 func TestHarnessVerdictWriteRefusals(t *testing.T) {
 	dir := reviewRepo(t)
 	code, out, errOut := runHarnessIn(dir, `{"conformity":{"result":"fail","gaps":[]},"quality":{"result":"pass","gaps":[]}}`, "verdict", "write")
-	if code != 1 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: verdict.conformity.gaps: ") {
+	if code != 1 || out != "" || !strings.HasPrefix(errOut, "rbc harness: verdict.conformity.gaps: ") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 	if code, _, errOut := runHarnessIn(dir, "{}", "verdict", "write", "extra"); code != 1 || !strings.Contains(errOut, "unknown argument") {
@@ -591,7 +591,7 @@ func TestHarnessCheckCleanPrintsTheDirtyPathsAndExitsByState(t *testing.T) {
 func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
 	dir := committedHarnessRepo(t)
 	for _, args := range [][]string{{"check", "clean", "extra"}, {"check", "clean", "--x"}} {
-		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
 			t.Errorf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
@@ -741,7 +741,7 @@ func TestHarnessCheckPermissionsInvalidUsesExitFive(t *testing.T) {
 	}{{c, []string{"--x"}}, {c, []string{"extra"}}, {noTemplate, nil}, {brokenTemplate, nil}, {brokenSettings, nil}}
 	for _, tc := range cases {
 		code, out, errOut := runPermissions(tc.c, tc.args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
 			t.Errorf("%v: %d %q %q", tc.args, code, out, errOut)
 		}
 	}
@@ -1103,9 +1103,9 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"write", "--preset", "pmf", "--batch", "B1"}, "rb-compound harness: epic: required with --preset pmf\n"},
-		{[]string{"write", "--preset", "atw", "--epic", "e", "--batch", "B1"}, "rb-compound harness: epic: refused with --preset atw\n"},
-		{[]string{"write", "--preset", "pmf", "--epic", "a b", "--batch", "B1"}, "rb-compound harness: epic: \"a b\" makes no valid tag name\n"},
+		{[]string{"write", "--preset", "pmf", "--batch", "B1"}, "rbc harness: epic: required with --preset pmf\n"},
+		{[]string{"write", "--preset", "atw", "--epic", "e", "--batch", "B1"}, "rbc harness: epic: refused with --preset atw\n"},
+		{[]string{"write", "--preset", "pmf", "--epic", "a b", "--batch", "B1"}, "rbc harness: epic: \"a b\" makes no valid tag name\n"},
 	}
 	for _, c := range cases {
 		if code, out, errOut := runHarness(dir, c.args...); code != 1 || out != "" || errOut != c.want {
@@ -1114,13 +1114,13 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 	}
 	runHarnessGit("tag", "pmf/e/avant")
 	code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
-	if code != 1 || out != "" || errOut != "rb-compound harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
+	if code != 1 || out != "" || errOut != "rbc harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
 		t.Errorf("tag: %d %q %q", code, out, errOut)
 	}
 	runHarnessGit("tag", "-d", "pmf/e/avant")
 	runHarnessGit("checkout", "-q", "--detach")
 	code, _, errOut = runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
-	if code != 1 || errOut != "rb-compound harness: detached HEAD: pmf needs a current branch\n" {
+	if code != 1 || errOut != "rbc harness: detached HEAD: pmf needs a current branch\n" {
 		t.Errorf("detached: %d %q", code, errOut)
 	}
 	if code, _, _ := runHarness(dir, "read"); code != 3 {

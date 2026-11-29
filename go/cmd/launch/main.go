@@ -1,4 +1,4 @@
-// Command launch — the Windows entry rb-compound.exe: starts the target of the declared architecture next to itself.
+// Command launch — the Windows entry rbc.exe: starts the target of the declared architecture next to itself.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23, R-GOFOUNDATION-24, R-GOFOUNDATION-25, R-GOFOUNDATION-26
@@ -20,17 +20,17 @@ import (
 func launch(self, arch string, args []string, in io.Reader, out, errw io.Writer) int {
 	p, err := platform.Select("windows", arch)
 	if err != nil {
-		fmt.Fprintln(errw, "rb-compound:", err)
+		fmt.Fprintln(errw, "rbc:", err)
 		return 127
 	}
 	target := filepath.Join(filepath.Dir(self), p.FileName())
 	info, err := os.Stat(target)
 	if err != nil {
-		fmt.Fprintf(errw, "rb-compound: no executable for windows/%s: %s absent\n", arch, p.FileName())
+		fmt.Fprintf(errw, "rbc: no executable for windows/%s: %s absent\n", arch, p.FileName())
 		return 127
 	}
 	if runtime.GOOS != "windows" && info.Mode()&0o111 == 0 {
-		fmt.Fprintf(errw, "rb-compound: %s: execute permission missing\n", p.FileName())
+		fmt.Fprintf(errw, "rbc: %s: execute permission missing\n", p.FileName())
 		return 126
 	}
 	cmd := exec.Command(target, args...)
@@ -40,7 +40,7 @@ func launch(self, arch string, args []string, in io.Reader, out, errw io.Writer)
 		if errors.As(err, &ee) {
 			return ee.ExitCode()
 		}
-		fmt.Fprintf(errw, "rb-compound: %s: %v\n", p.FileName(), err)
+		fmt.Fprintf(errw, "rbc: %s: %v\n", p.FileName(), err)
 		return 126
 	}
 	return 0
@@ -49,7 +49,7 @@ func launch(self, arch string, args []string, in io.Reader, out, errw io.Writer)
 func main() {
 	self, err := os.Executable()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "rb-compound:", err)
+		fmt.Fprintln(os.Stderr, "rbc:", err)
 		os.Exit(127)
 	}
 	os.Exit(launch(self, os.Getenv("PROCESSOR_ARCHITECTURE"), os.Args[1:], os.Stdin, os.Stdout, os.Stderr))

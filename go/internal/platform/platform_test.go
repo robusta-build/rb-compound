@@ -8,11 +8,11 @@ func TestTargetsListsTheFivePlatformsInBuildOrder(t *testing.T) {
 		names = append(names, p.FileName())
 	}
 	want := []string{
-		"rb-compound-darwin-amd64",
-		"rb-compound-darwin-arm64",
-		"rb-compound-linux-amd64",
-		"rb-compound-windows-amd64.exe",
-		"rb-compound-windows-arm64.exe",
+		"rbc-darwin-amd64",
+		"rbc-darwin-arm64",
+		"rbc-linux-amd64",
+		"rbc-windows-amd64.exe",
+		"rbc-windows-arm64.exe",
 	}
 	if len(names) != len(want) {
 		t.Fatalf("got %v, want %v", names, want)
@@ -26,12 +26,12 @@ func TestTargetsListsTheFivePlatformsInBuildOrder(t *testing.T) {
 
 func TestSelectNormalisesDeclaredSpellings(t *testing.T) {
 	cases := []struct{ os, arch, want string }{
-		{"Darwin", "x86_64", "rb-compound-darwin-amd64"},
-		{"darwin", "arm64", "rb-compound-darwin-arm64"},
-		{"Linux", "x86_64", "rb-compound-linux-amd64"},
-		{"linux", "x86_64", "rb-compound-linux-amd64"},
-		{"windows", "AMD64", "rb-compound-windows-amd64.exe"},
-		{"windows", "ARM64", "rb-compound-windows-arm64.exe"},
+		{"Darwin", "x86_64", "rbc-darwin-amd64"},
+		{"darwin", "arm64", "rbc-darwin-arm64"},
+		{"Linux", "x86_64", "rbc-linux-amd64"},
+		{"linux", "x86_64", "rbc-linux-amd64"},
+		{"windows", "AMD64", "rbc-windows-amd64.exe"},
+		{"windows", "ARM64", "rbc-windows-arm64.exe"},
 	}
 	for _, c := range cases {
 		p, err := Select(c.os, c.arch)
@@ -46,11 +46,11 @@ func TestSelectNormalisesDeclaredSpellings(t *testing.T) {
 
 func TestSelectEveryTargetIsReachable(t *testing.T) {
 	reach := map[string][2]string{
-		"rb-compound-darwin-amd64":      {"Darwin", "x86_64"},
-		"rb-compound-darwin-arm64":      {"Darwin", "arm64"},
-		"rb-compound-linux-amd64":       {"Linux", "x86_64"},
-		"rb-compound-windows-amd64.exe": {"windows", "AMD64"},
-		"rb-compound-windows-arm64.exe": {"windows", "ARM64"},
+		"rbc-darwin-amd64":      {"Darwin", "x86_64"},
+		"rbc-darwin-arm64":      {"Darwin", "arm64"},
+		"rbc-linux-amd64":       {"Linux", "x86_64"},
+		"rbc-windows-amd64.exe": {"windows", "AMD64"},
+		"rbc-windows-arm64.exe": {"windows", "ARM64"},
 	}
 	for _, target := range Targets() {
 		d, ok := reach[target.FileName()]

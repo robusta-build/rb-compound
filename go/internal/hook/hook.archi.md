@@ -14,7 +14,7 @@ The logic of the subcommand `hook` of module `go`. It reads the hook event once 
 ## Diagram
 
 ```
-  cmd/rb-compound ──library──→ internal/hook
+  cmd/rbc ──library──→ internal/hook
                                    │
                   ┌────────────────┼─────────────────┐
                   ↓                ↓                 ↓
@@ -34,7 +34,7 @@ The logic of the subcommand `hook` of module `go`. It reads the hook event once 
 
 ### library API of package `internal/hook`
 
-Client code: `cmd/rb-compound`.
+Client code: `cmd/rbc`.
 
 ```go
 type Env func(key string) (value string, ok bool)
@@ -65,4 +65,4 @@ Internal guards, registered per event, the first block wins:
 ## Dependencies
 
 - Depends on: package `internal/cli` (`Stdio`); package `internal/harness` (`StateStore`, `State.Enforced`, `Stop`, `Bump`, `IsValid`, `ReportStore`, `FieldError`, `ErrNoReport`, `ErrBudgetExhausted`, `RefusalJournal`, `RefusalLine`, `RefusalSource`, `ErrNotRepository`, `ErrAbsent`, `PMF`); `git` (`symbolic-ref`, to read the current branch); `skills/compound-routine/SKILL.md`; `agents/boss.md`, whose Stop list section is named in the reasons it writes.
-- Used by: `cmd/rb-compound`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.
+- Used by: `cmd/rbc`, which passes `harness.Open` as `Deps.Open` and `harness.OpenJournal` as `Deps.Journal`.

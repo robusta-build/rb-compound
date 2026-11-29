@@ -206,8 +206,8 @@ func TestPushGuardDataIsNotACommand(t *testing.T) {
 		{"git commit -m \"release: push develop\"", ""},
 		{"git log --oneline | grep push", ""},
 		{"git pull origin develop --no-push", ""},
-		{"rb-compound harness tidy push", ""},
-		{"/x/go/bin/rb-compound harness tidy push", ""},
+		{"rbc harness tidy push", ""},
+		{"/x/go/bin/rbc harness tidy push", ""},
 		{"git status", ""},
 	})
 }
@@ -595,7 +595,7 @@ func TestHooksJSONWiresThePushGuardAndTheJournal(t *testing.T) {
 	}
 	has := func(event, matcher string) bool {
 		for _, e := range conf.Hooks[event] {
-			if e.Matcher == matcher && len(e.Hooks) == 1 && e.Hooks[0].Command == "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound" &&
+			if e.Matcher == matcher && len(e.Hooks) == 1 && e.Hooks[0].Command == "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" &&
 				len(e.Hooks[0].Args) == 1 && e.Hooks[0].Args[0] == "hook" && e.Hooks[0].Timeout == 10 {
 				return true
 			}

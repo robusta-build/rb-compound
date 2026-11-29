@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const validReport = `{"version":1,"agent":"rb-compound:tddman","story":"run-report","status":"DONE",
+const validReport = `{"version":1,"agent":"rbc:tddman","story":"run-report","status":"DONE",
 "files":["a.go"],"commands":["go test"],"tests":{"passed":3,"failed":0},
 "ruled":[{"decided":"x","why":"y","costIfWrong":"reversible-in-story","origin":"OQ-1"}]}`
 
@@ -154,7 +154,7 @@ func TestCheckFaults(t *testing.T) {
 		"missing story": {strings.Replace(validReport, `"story":"run-report",`, ``, 1), "story"},
 		"missing ruled": {`{"version":1,"agent":"a","story":"s","status":"DONE","files":[],"commands":[],"tests":{"passed":0,"failed":0}}`, "ruled"},
 		"version 2":     {strings.Replace(validReport, `"version":1`, `"version":2`, 1), "version"},
-		"blank agent":   {strings.Replace(validReport, `"rb-compound:tddman"`, `" "`, 1), "agent"},
+		"blank agent":   {strings.Replace(validReport, `"rbc:tddman"`, `" "`, 1), "agent"},
 		"blank story":   {strings.Replace(validReport, `"run-report"`, `""`, 1), "story"},
 		"bad status":    {strings.Replace(validReport, `"DONE"`, `"FINE"`, 1), "status"},
 		"blank decided": {strings.Replace(validReport, `"decided":"x"`, `"decided":""`, 1), "ruled[0].decided"},
@@ -269,11 +269,11 @@ func TestMissingWritesTheStubAndEndsTheRun(t *testing.T) {
 	rs, _ := openReports(t)
 	_, _ = rs.Begin("a1", at0)
 	writeReport(t, rs, "a1", `garbage`)
-	if err := rs.Missing("a1", "rb-compound:tddman", at0.Add(10*time.Second), "no report"); err != nil {
+	if err := rs.Missing("a1", "rbc:tddman", at0.Add(10*time.Second), "no report"); err != nil {
 		t.Fatal(err)
 	}
 	r := readReport(t, rs, "a1")
-	if r["missing"] != true || r["fault"] != "no report" || r["agent"] != "rb-compound:tddman" || r["version"].(float64) != 1 {
+	if r["missing"] != true || r["fault"] != "no report" || r["agent"] != "rbc:tddman" || r["version"].(float64) != 1 {
 		t.Errorf("stub %v", r)
 	}
 	if r["measured"].(map[string]any)["seconds"].(float64) != 10 {

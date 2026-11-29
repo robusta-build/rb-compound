@@ -1,10 +1,10 @@
 ---
 name: frontmatter
-description: "Migrates the bold markers of the Compound documents (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`) into their YAML frontmatter, and checks a project against the schema. Use when the user asks to migrate or check the frontmatter of a project, a feature or an epic. Runs the Go executable `rb-compound frontmatter`."
-allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound frontmatter *), PowerShell(& ${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe frontmatter *)
+description: "Migrates the bold markers of the Compound documents (`.epic`, `.story`, `.design`, `.brainstorm`, `.fix`) into their YAML frontmatter, and checks a project against the schema. Use when the user asks to migrate or check the frontmatter of a project, a feature or an epic. Runs the Go executable `rbc frontmatter`."
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/go/bin/rbc frontmatter *), PowerShell(& ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe frontmatter *)
 ---
 
-The schema is `rb-compound:compound-routine`, `references/frontmatter.md`. No agent: you run the command yourself and read its report.
+The schema is `rbc:compound-routine`, `references/frontmatter.md`. No agent: you run the command yourself and read its report.
 
 ## Launch
 
@@ -13,13 +13,13 @@ The entry file is named directly, no script chooses the binary. `<args>` is `mig
 - macOS and Linux, with the Bash tool:
 
 ```
-"${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound" frontmatter <args>
+"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" frontmatter <args>
 ```
 
 - Windows, with the PowerShell tool:
 
 ```
-& "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound.exe" frontmatter <args>
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" frontmatter <args>
 ```
 
 `${CLAUDE_PLUGIN_ROOT}` unfilled: stop, naming the file you could not reach. Never search outside the plugin root.

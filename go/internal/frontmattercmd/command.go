@@ -17,7 +17,7 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 )
 
-const usage = "usage: rb-compound frontmatter migrate <target> [--dry-run] [--json]\n       rb-compound frontmatter check <target> [--json]\n"
+const usage = "usage: rbc frontmatter migrate <target> [--dry-run] [--json]\n       rbc frontmatter check <target> [--json]\n"
 
 // Command is the subcommand `frontmatter`. Dir is where the project search starts; the working directory when "".
 type Command struct {
@@ -74,7 +74,7 @@ func (c Command) Run(args []string, stdio cli.Stdio) int {
 	}
 	docs, err := walk(scope)
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rb-compound frontmatter: %v\n", err)
+		fmt.Fprintf(stdio.Err, "rbc frontmatter: %v\n", err)
 		return 4
 	}
 	if opts.command == "check" {
@@ -84,7 +84,7 @@ func (c Command) Run(args []string, stdio cli.Stdio) int {
 }
 
 func usageError(w io.Writer, message string) int {
-	fmt.Fprintf(w, "rb-compound frontmatter: %s\n%s", message, usage)
+	fmt.Fprintf(w, "rbc frontmatter: %s\n%s", message, usage)
 	return 1
 }
 
@@ -98,7 +98,7 @@ func (c Command) resolve(target string, errOut io.Writer) (scope, int) {
 	if base == "" {
 		wd, err := os.Getwd()
 		if err != nil {
-			fmt.Fprintf(errOut, "rb-compound frontmatter: %v\n", err)
+			fmt.Fprintf(errOut, "rbc frontmatter: %v\n", err)
 			return scope{}, 2
 		}
 		base = wd
@@ -123,11 +123,11 @@ func (c Command) resolve(target string, errOut io.Writer) (scope, int) {
 		root = findRoot(realBase)
 	}
 	if root == "" {
-		fmt.Fprintf(errOut, "rb-compound frontmatter: no Claude project (CLAUDE.md or .claude) above %s\n", base)
+		fmt.Fprintf(errOut, "rbc frontmatter: no Claude project (CLAUDE.md or .claude) above %s\n", base)
 		return scope{}, 2
 	}
 	if !within(root, realTarget) {
-		fmt.Fprintf(errOut, "rb-compound frontmatter: %s is outside the Claude project %s\n", target, root)
+		fmt.Fprintf(errOut, "rbc frontmatter: %s is outside the Claude project %s\n", target, root)
 		return scope{}, 2
 	}
 	return scope{root: root, target: realTarget}, 0

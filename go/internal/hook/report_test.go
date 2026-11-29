@@ -13,7 +13,7 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
-const goodReport = `{"version":1,"agent":"rb-compound:tddman","story":"s","status":"BLOCKED","files":[],"commands":[],"tests":{"passed":1,"failed":0},"ruled":[]}`
+const goodReport = `{"version":1,"agent":"rbc:tddman","story":"s","status":"BLOCKED","files":[],"commands":[],"tests":{"passed":1,"failed":0},"ruled":[]}`
 
 var clock = time.Date(2026, 11, 29, 10, 0, 0, 0, time.UTC)
 
@@ -213,7 +213,7 @@ func TestBudgetSpentWritesTheStubAndLetsTheHandbackPass(t *testing.T) {
 	raw, _ := os.ReadFile(reportPath(dir))
 	var stub map[string]any
 	_ = json.Unmarshal(raw, &stub)
-	if stub["missing"] != true || stub["fault"] != "no report" || stub["agent"] != "rb-compound:tddman" {
+	if stub["missing"] != true || stub["fault"] != "no report" || stub["agent"] != "rbc:tddman" {
 		t.Errorf("stub %s", raw)
 	}
 	if readMeasured(t, dir)["seconds"].(float64) != 30 {
@@ -322,7 +322,7 @@ func TestUnsafeAgentIDLetsThroughWithOneStderrLine(t *testing.T) {
 	e := start()
 	e["agent_id"] = "../x"
 	code, out, errOut := runAt(t, dir, clock, e)
-	if code != 0 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound hook: ") {
+	if code != 0 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc hook: ") {
 		t.Errorf("code %d out %q err %q", code, out, errOut)
 	}
 }

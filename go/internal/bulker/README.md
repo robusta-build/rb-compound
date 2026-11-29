@@ -6,7 +6,7 @@
 
 ## In rb-compound
 
-`bulker` is the subcommand `bulker` of the executable `go/bin/rb-compound`. The agent `rb-compound:bulkman` runs it from the plugin root, through the entry of the platform. Below, `bulker` stands for that command.
+`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agent `rbc:bulkman` runs it from the plugin root, through the entry of the platform. Below, `bulker` stands for that command.
 
 ## Commands
 

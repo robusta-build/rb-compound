@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	bossType         = "rb-compound:boss"
-	compoundPrefix   = "rb-compound:"
+	bossType         = "rbc:boss"
+	compoundPrefix   = "rbc:"
 	handbackTool     = "SubagentHandback"
 	questionTool     = "AskUserQuestion"
 	budgetStopDetail = "budget de relances épuisé"
@@ -73,7 +73,7 @@ func classify(ev Event) Caller {
 func runGuards(stdio cli.Stdio, deps Deps, ev Event) int {
 	verdict, err := decide(deps, ev)
 	if err != nil {
-		fmt.Fprintf(stdio.Err, "rb-compound hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
+		fmt.Fprintf(stdio.Err, "rbc hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
 		return 0
 	}
 	if verdict.Block || verdict.Context != "" {
@@ -236,7 +236,7 @@ const statusReason = "The report must end with the status block: a last line `St
 
 // stopCommand is the command that writes a stop, in the form of the Boss's allowed-tools.
 func stopCommand(root, goos string) string {
-	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/rb-compound"
+	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/rbc"
 	if goos == "windows" {
 		return "& " + base + ".exe harness stop --motive <n> --detail \"<text>\""
 	}
@@ -250,6 +250,6 @@ func turnEndReason(root string, remaining int) string {
 }
 
 func questionReason(root string) string {
-	return "In ATW the Boss decides and logs the decision in the register (references/atw.md, Decision protocol; references/decision-register.md). " +
+	return "In ATW the Boss decides and logs the decision in the register (agents/boss.md, sections `## ATW instructions` and `## Decision register`). " +
 		"The question tool opens only after a valid stop is written with `" + stopCommand(root, runtime.GOOS) + "`."
 }

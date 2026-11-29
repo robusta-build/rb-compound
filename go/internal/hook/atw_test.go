@@ -62,12 +62,12 @@ func turnEnd(extra ev) ev {
 }
 
 func boss(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a1", "rb-compound:boss"
+	e["agent_id"], e["agent_type"] = "a1", "rbc:boss"
 	return e
 }
 
 func compound(e ev) ev {
-	e["agent_id"], e["agent_type"] = "a2", "rb-compound:tddman"
+	e["agent_id"], e["agent_type"] = "a2", "rbc:tddman"
 	return e
 }
 
@@ -155,7 +155,7 @@ func TestMainSessionTurnEndWithoutStopIsBlockedAndCounted(t *testing.T) {
 		t.Fatalf("code %d err %q", code, errOut)
 	}
 	reason := blocked(t, out)
-	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/rb-compound", "harness stop --motive", "Relaunches left: 2"} {
+	for _, want := range []string{"agents/boss.md", testRoot + "/go/bin/rbc", "harness stop --motive", "Relaunches left: 2"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("reason lacks %q: %q", want, reason)
 		}
@@ -380,7 +380,7 @@ func TestACorruptStateLetsThroughWithOneStderrLine(t *testing.T) {
 	os.WriteFile(path, []byte(bad), 0o644)
 	for _, e := range []ev{turnEnd(nil), tool("AskUserQuestion", ev{})} {
 		code, out, errOut := run(t, dir, e)
-		if code != 0 || out != "" || !strings.HasPrefix(errOut, "rb-compound hook: ") || strings.Count(errOut, "\n") != 1 {
+		if code != 0 || out != "" || !strings.HasPrefix(errOut, "rbc hook: ") || strings.Count(errOut, "\n") != 1 {
 			t.Errorf("code %d out %q err %q", code, out, errOut)
 		}
 	}
@@ -396,7 +396,7 @@ func TestAStoreFailureFailsOpen(t *testing.T) {
 	raw, _ := json.Marshal(turnEnd(ev{"cwd": dir}))
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 	code := Run(cli.Stdio{In: strings.NewReader(string(raw)), Out: out, Err: errOut}, d)
-	if code != 0 || out.Len() != 0 || errOut.String() != "rb-compound hook: boom\n" {
+	if code != 0 || out.Len() != 0 || errOut.String() != "rbc hook: boom\n" {
 		t.Errorf("code %d out %q err %q", code, out, errOut)
 	}
 }
@@ -450,10 +450,22 @@ func TestStatusBlockGrammar(t *testing.T) {
 }
 
 func TestTheCommandFormFollowsTheOperatingSystem(t *testing.T) {
-	if got := stopCommand("/r", "linux"); got != "/r/go/bin/rb-compound harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand("/r", "linux"); got != "/r/go/bin/rbc harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
 	}
-	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/rb-compound.exe harness stop --motive <n> --detail \"<text>\"" {
+	if got := stopCommand(`C:\r`, "windows"); got != "& C:/r/go/bin/rbc.exe harness stop --motive <n> --detail \"<text>\"" {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestQuestionReasonCitesBossSections(t *testing.T) {
+	got := questionReason("/r")
+	for _, want := range []string{"agents/boss.md", "## ATW instructions", "## Decision register"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("questionReason lacks %q: %s", want, got)
+		}
+	}
+	if strings.Contains(got, "references/atw.md") || strings.Contains(got, "references/decision-register.md") {
+		t.Errorf("questionReason cites the old references: %s", got)
 	}
 }

@@ -37,7 +37,7 @@ func newRepo(t *testing.T) (root, goDir string) {
 	goDir = filepath.Join(root, "go")
 	git(t, root, "init", "-q")
 	put(t, filepath.Join(goDir, "go.mod"), "module x\n")
-	put(t, filepath.Join(goDir, "cmd/launch/rb-compound.sh"), "#!/bin/sh\n")
+	put(t, filepath.Join(goDir, "cmd/launch/rbc.sh"), "#!/bin/sh\n")
 	put(t, filepath.Join(goDir, "main.go"), "package main\n")
 	git(t, root, "add", "-A")
 	git(t, root, "commit", "-q", "-m", "sources")
@@ -126,7 +126,7 @@ func TestBuildFailureNamesTheTargetAndNeverWritesTheFingerprint(t *testing.T) {
 		return stubCompile(pkg, goos, goarch, out, ldflags)
 	}
 	err := build(goDir, failing, &bytes.Buffer{})
-	if err == nil || !strings.Contains(err.Error(), "rb-compound-linux-amd64") {
+	if err == nil || !strings.Contains(err.Error(), "rbc-linux-amd64") {
 		t.Fatalf("err %v", err)
 	}
 	if _, statErr := os.Stat(filepath.Join(goDir, "bin", "fingerprint.txt")); statErr == nil {
@@ -195,11 +195,11 @@ func TestCheckBuildNotCommittedExits3EvenWhenTheWorkingTreeIsInSync(t *testing.T
 func TestCheckCommittedBinaryDifferingFromItsRecordExits3(t *testing.T) {
 	root, goDir := newRepo(t)
 	commitBuild(t, root, goDir)
-	put(t, filepath.Join(goDir, "bin", "rb-compound-linux-amd64"), "tampered")
+	put(t, filepath.Join(goDir, "bin", "rbc-linux-amd64"), "tampered")
 	git(t, root, "add", "-A")
 	git(t, root, "commit", "-q", "-m", "tamper")
 	code, out := runCheck(root)
-	if code != 3 || !strings.Contains(out, "rb-compound-linux-amd64: committed ") || !strings.Contains(out, ", recorded ") {
+	if code != 3 || !strings.Contains(out, "rbc-linux-amd64: committed ") || !strings.Contains(out, ", recorded ") {
 		t.Errorf("code %d, %s", code, out)
 	}
 }

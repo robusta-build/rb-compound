@@ -222,7 +222,7 @@ func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error
 		return Replay{}, err
 	}
 	rep.Command = replayCommand(rep, src, in.PluginRoot, id, fence, budget)
-	rep.ReportCommand = "rb-compound harness replay report --dir " + shellQuote(dir)
+	rep.ReportCommand = "rbc harness replay report --dir " + shellQuote(dir)
 	return rep, nil
 }
 
