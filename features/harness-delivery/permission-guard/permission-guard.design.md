@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: permission-guard
 infix: PERMISSIONGUARD
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: 'db5c8be'
 sources: '[story](./permission-guard.story.md), [brainstorm](./permission-guard.brainstorm.md), [epic](../harness-delivery.epic.md), [decisions](../decisions-and-questions.md), [atw-stop-hook design](../../harness-mechanics/atw-stop-hook/atw-stop-hook.design.md), [branch-tidy design](../branch-tidy/branch-tidy.design.md)'
 ---
 # Design: guard against a direct push to a protected branch

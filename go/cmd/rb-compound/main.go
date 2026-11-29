@@ -38,6 +38,9 @@
 //
 // Design: features/harness-delivery/branch-tidy/branch-tidy.design.md
 // Requirements: R-BRANCHTIDY-02, R-BRANCHTIDY-26, R-BRANCHTIDY-43, R-BRANCHTIDY-61
+//
+// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Requirements: R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-65
 package main
 
 import (

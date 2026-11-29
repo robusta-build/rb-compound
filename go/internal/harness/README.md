@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 
-`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, and the review of an epic, see Review.
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the review of an epic, see Review.
 
 ## In rb-compound
 
@@ -22,6 +22,7 @@
 - `harness check verdict` reads `.harness-verdict.json` and compares its head with HEAD. It never writes.
 - `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
 - `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
+- `harness check permissions` compares the allow and deny rules of `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), `.claude/settings.json` and `.claude/settings.local.json` with `hooks/permissions.template.json`. It prints one line per missing rule or extra allow on `git push`, exit 1 when there is one, and writes nothing.
 - `harness tidy run` absorbs the `fixup!` commits of `base..HEAD` into their targets, with one non-interactive `git rebase -i --autosquash` onto the base (develop, else main). It prints the head sha before. A refusal or a rollback prints its reason and the detail lines, and leaves HEAD at its previous sha.
 - `harness tidy push` force-pushes HEAD to the delivery branch with `--force-with-lease`, to its upstream remote or `origin`. It runs only when `delivery.tidy` is true, `delivery.branch` names the current branch, and no fixup remains.
 
@@ -64,7 +65,7 @@
 ## State file
 
 - `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
-- `presets`: `["atw"]` or `["atw", "pmf"]`. Labels only, no hook reads them.
+- `presets`: `["atw"]` or `["atw", "pmf"]`. The push guard of the hook turns off when `pmf` is in the list.
 - `batch`: the batch name, non-empty.
 - `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`.
 - `delivery`: `branch`, `merge`, `tidy`.
@@ -72,7 +73,7 @@
 - `counters`: `fixRounds`, a map of bug key to rounds spent; `hookRelaunches`, the spent relaunches. Non-negative integers.
 - `attempts`: one `{bug, round, model, changed, at}` per accepted `attempt`, `at` in RFC 3339.
 - `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
-- `finished`: end marker.
+- `finished`: end marker. The push guard turns off on it.
 
 The presets `atw` and `pmf` write the same fields with different values.
 
@@ -84,6 +85,10 @@ The presets `atw` and `pmf` write the same fields with different values.
 - Harness part: `measured` `{start, end, seconds}`, written by the harness only; `seconds` is absent when the start was not seen. `missing` and `fault` mark a stub written when the refusal budget is spent.
 - The folder is excluded from git: the line `/.harness-reports/` is added once to `info/exclude` of the common git directory.
 - `ReportStore`, from `OpenReports(dir)`, is the only API on these files.
+
+## Refusal journal
+
+`.harness-denied.jsonl` at the root of the worktree holds one JSON object per line: `{date, source, tool, command, reason}`. `source` is `classifier` (a refusal of the auto mode classifier, through the `PermissionDenied` event) or `guard` (a push refused by the push guard). The file is git-excluded. Nothing is written without a state file at the root.
 
 ## Review
 
@@ -109,4 +114,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun` and `TidyPush`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal` and `CheckPermissions`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

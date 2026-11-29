@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch). It reads text, the state file, stories, brainstorms, epics, run reports, `roadmap.yaml` and git, and rewrites and pushes the branch through git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` and the check of the permission rules against the plugin template. It reads text, the state file, stories, brainstorms, epics, run reports, `roadmap.yaml` and git, and rewrites and pushes the branch through git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -19,6 +19,8 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
                                      ├──→ .harness-state.json (file, lock)
                                      ├──→ .harness-reports/ (files)
                                      ├──→ .harness-verdict.json (file)
+                                     ├──→ .harness-denied.jsonl (file, append)
+                                     ├──→ settings files, permissions template
                                      ├──→ roadmap.yaml, epic files (read)
                                      └──→ git (process: read, rebase, push)
 ```
@@ -121,6 +123,21 @@ CheckDeliveryBranch(branch string) error // *FieldError for an empty name, devel
 CheckTree(dir, before, after string) ([]string, error) // differing paths, empty: same tree; writes nothing
 TidyRun(dir string) (Tidy, error) // absorbs the fixups of base..HEAD
 TidyPush(dir string) (Pushed, error) // force-pushes the delivery branch with lease
+
+const DeniedFile string // ".harness-denied.jsonl"
+type RefusalSource string // SourceClassifier, SourceGuard
+type RefusalLine struct { Date string; Source RefusalSource; Tool, Command, Reason string } // Date: RFC 3339
+type RefusalJournal interface {
+    Append(line RefusalLine) error // nothing written, nil, without a state file at the root
+    Read() ([]RefusalLine, error) // file order; a malformed line: *FieldError
+}
+OpenJournal(dir string) (RefusalJournal, error) // resolves the worktree root with git
+
+type PermissionReason string // MissingAllow, MissingDeny, ExtraPushAllow
+type PermissionFailure struct { Reason PermissionReason; Rule, Source string } // Source: ExtraPushAllow only
+type PermissionsInput struct { Template, ConfigDir, Project string }
+(PermissionFailure) Line() string // stdout line of `check permissions`
+CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pass
 ```
 
 - `Attempt` counts one correction round of a bug in `Counters.FixRounds[bug]` and appends an `Attempt`. It refuses with a `*Refusal`: `BudgetExhausted` when `fixRounds` of the bug, `hookRelaunches` or the minutes without progress reached their budget (every spent counter listed), `SameModelNoChange` when the model repeats the previous round of the bug with an empty or identical `changed`. Minutes without progress run from the earliest attempt not older than the committer date of HEAD. A version 1 file is read with its integer `counters.fixRounds` dropped.
@@ -131,10 +148,12 @@ TidyPush(dir string) (Pushed, error) // force-pushes the delivery branch with le
 - `WriteVerdict` reads the two judgements `conformity` and `quality` as JSON, refuses an unknown field, a missing judgement, a result other than `pass` or `fail`, a `fail` without gap, a `pass` with a gap and a blank `what` or `evidence`. It stamps `Head` and `Written`, writes `.harness-verdict.json` atomically at the worktree root and excludes it from git. `CheckVerdict` reads it: `VerdictMissing` (absent, or out of shape with `Invalid` set), `VerdictStale` (`Head` is not the current HEAD), `VerdictFailed`, else `VerdictPassed`.
 - `Launch` resumes a state with `Delivery.Branch` emptied: a delivery is given per invocation, then set by `Deliver`.
 - `CheckTree` compares the trees of two commits and writes nothing. `TidyRun` reads `State.Delivery.Tidy`, refuses a protected or dirty branch and any `squash!` or `amend!` commit, runs one non-interactive autosquash rebase of `base..HEAD` onto the base (`develop`, else `main`), and rolls HEAD back to `Tidy.Before` on a conflict, a tree that differs or a fixup left. `TidyPush` runs only when `Delivery.Tidy` is true, `Delivery.Branch` names the current branch and no fixup remains; it pushes with `--force-with-lease` to the upstream remote or `origin`. Both return a `*TidyFailure` when they stop.
+- `RefusalJournal` appends one JSON line per refusal to `.harness-denied.jsonl` at the worktree root and reads them back. `SourceClassifier` is a refusal of the auto mode classifier, `SourceGuard` a push refused by the push guard. Without `.harness-state.json` at the root, `Append` writes nothing.
+- `CheckPermissions` compares the union of the allow and deny rules of the settings files (`ConfigDir`, `Project`) with the template. It reports a template rule missing (`MissingAllow`, `MissingDeny`) and an allow rule of the settings that opens `git push` (`ExtraPushAllow`). It writes nothing.
 - The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 
-- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; `skills/boss-method/references/stop-list.md`, read by its test.
-- Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open` and `OpenReports`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RunReport` fields through `FieldError`).
+- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
+- Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).
