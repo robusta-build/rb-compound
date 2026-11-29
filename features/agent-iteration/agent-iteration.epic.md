@@ -56,7 +56,7 @@ Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec
 - [drop-roadmap-prepare](drop-roadmap-prepare/drop-roadmap-prepare.story.md) — supprimer `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` ; la porte boundaries ne lit que `Path :` ; le Boss refuse de démarrer sur un arbre sale (vérification Go) — landed
 - [methods-into-agents](methods-into-agents/methods-into-agents.story.md) — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — landed
 - [rbc-prefix](rbc-prefix/rbc-prefix.story.md) — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — landed
-- boss-reduction — réduire le Boss sous 7 574 mots, guidé par l'audit — à faire
+- [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — en cours
 
 ## Boundaries
 
@@ -70,7 +70,9 @@ Zoom : les packages du plugin `rb-compound`. Les noms de dossiers sont des esqui
   [modified: drop-roadmap-prepare, methods-into-agents, rbc-prefix,
              boss-reduction]
       │ read   (${CLAUDE_PLUGIN_ROOT}/...)
-      ├───────────────→ package `references`  [new: methods-into-agents]
+      ├───────────────→ package `references`
+      │                 [new: methods-into-agents]
+      │                 [modified: boss-reduction]
       │ read
       ├───────────────→ package `skills`
       │                 [modified: drop-roadmap-prepare,
@@ -98,10 +100,11 @@ type Agent = { name: string; model: string; effort: string; tools: string[]; bod
 Mode : modifiable-by-this-epic
 Path : references
 
-Dossier à la racine du plugin, un sous-dossier par agent : modèles de documents, références lues à la demande.
+Dossier à la racine du plugin, un sous-dossier par agent : modèles de documents, références lues à la demande. `references/boss/` s'ajoute avec boss-reduction : `delivery.md`, lu seulement avec `delivery.branch`.
 
 ```ts
 type SideFile = { agent: string; path: string }   // read with Read through ${CLAUDE_PLUGIN_ROOT}
+// references/boss/delivery.md: read only when `harness read` shows delivery.branch
 ```
 
 ### library API of package `skills` — modified
@@ -144,13 +147,12 @@ Path : hooks
 ## À faire
 
 * Batch B5 — débloqué (audit et rbc-prefix livrés)
-    - boss-reduction — story à écrire. Entrée : [audit-boss.report.md](audit-boss/audit-boss.report.md). Sous 7 574 mots, marge estimée de 141 mots seulement ; ce que le Go garantit se réduit à l'appel de la commande ; Review et Delivery ne se lisent qu'avec `deliver`. `rbc harness replay` compare les rejeux avant et après le changement de prose.
+    - boss-reduction — story écrite, pas commencée. Entrée : [audit-boss.report.md](audit-boss/audit-boss.report.md). Sous 7 574 mots, marge estimée de 141 mots seulement ; ce que le Go garantit se réduit à l'appel de la commande ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md`, lu seulement quand `harness read` montre `delivery.branch`. Porte aussi la contradiction `Status:` (AC-BOSSREDUCTION-4). `rbc harness replay` compare les rejeux avant et après le changement de prose.
 
 * Hors batch
     - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
     - Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
     - Par machine, après fusion : réinstaller le plugin (`rbc@robusta-build`) et mettre à jour les `CLAUDE.md` des autres projets qui citent encore `rb-compound:`.
-    - Contradiction `Status:` à trancher dans boss-reduction : la prose de `atw.md` réserve la ligne `Status:` aux agents lancés avec `Mode: atw`, le hook refuse le retour de tout agent `rb-compound:` dès qu'un fichier d'état est actif (audit-boss, §Contradictions). L'autre contradiction (porte boundaries et `roadmap.yaml`) tombe avec drop-roadmap-prepare.
 
 ## Décisions structurantes
 
@@ -166,6 +168,7 @@ Path : hooks
 - 2026-11-29 — Accepté : dépendre du comportement de Claude Code pour la substitution de `${CLAUDE_PLUGIN_ROOT}` d'une mise à jour à l'autre. La sonde a été faite avec `--plugin-dir` ; la première livraison la refait sur le plugin installé (Nicolas).
 - 2026-11-29 — Ordre : audit, suppressions, méthodes dans les agents, préfixe, réduction. Un commit par item mécanique, le déplacement avant le renommage, aucune autre branche ouverte pendant les deux (Nicolas).
 - 2026-11-29 — La réduction du Boss vise moins que l'ancien agent (7 574 mots) ; ce que le Go garantit se réduit à l'appel de la commande ; les sections Review et Delivery ne se lisent qu'avec `deliver` (Nicolas).
+- 2026-11-30 — Review (Phase 7 bis), Delivery avec `tidy run`, Pull request et auto-merge, et Merge gate quittent le corps du Boss pour `references/boss/delivery.md`, lu seulement quand `harness read` montre `delivery.branch`, posé par `deliver`. Un run atw sans `deliver` ne lance ni revue ni `tidy run` ; la revue indépendante hors `deliver` est le coût accepté. Précise la décision du 2026-11-29 sur Review et Delivery (D15, `lgtm (boss atw)`). La contradiction `Status:` est portée par boss-reduction (AC-BOSSREDUCTION-4).
 - 2026-11-29 — Les fichiers annexes lus à la demande vivent dans `references/<agent>/` à la racine du plugin, hors de `agents/` et de `skills/` ; la première livraison vérifie qu'ils ne sont pas chargés comme agents (Nicolas, lgtm).
 - 2026-11-29 — Le Boss ne démarre pas quand le working directory n'est pas propre. Règle déterministe : une vérification Go du harnais, appelée avant la Phase 1, pas de la prose ; un arbre sale est un refus, rien n'est écrit. Remplace ce que faisait `boss prepare` (commiter les documents modifiés à la main) et renverse la phrase actuelle du Boss « a dirty working tree is fine » (Nicolas). Porté par drop-roadmap-prepare.
 - 2026-11-29 — Arbre propre : seuls les fichiers suivis modifiés ou indexés comptent, les fichiers non suivis sont ignorés (lgtm). Le Boss stage par chemin explicite ; un dossier non suivi d'un autre travail ne bloque pas. Contrepartie : un fichier non suivi peut finir dans un run sans avoir été vu. Ancienne OQ-AGENTITERATION-5.
