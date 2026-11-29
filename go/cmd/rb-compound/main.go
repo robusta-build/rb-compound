@@ -41,6 +41,9 @@
 //
 // Design: features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-65
+//
+// Design: features/harness-delivery/merge-gate/merge-gate.design.md
+// Requirements: R-MERGEGATE-41, R-MERGEGATE-42
 package main
 
 import (

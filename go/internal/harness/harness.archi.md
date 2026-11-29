@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` and the check of the permission rules against the plugin template. It reads text, the state file, stories, brainstorms, epics, run reports, `roadmap.yaml` and git, and rewrites and pushes the branch through git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` the check of the permission rules against the plugin template, and the merge gate: one evaluation of the CI, the reviewer verdict, the boundaries and the decision register on HEAD. It reads text, the state file, stories, brainstorms, epics, run reports, decision registers, `roadmap.yaml`, git and the CI of the pull request through `gh`, and rewrites and pushes the branch through git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -22,6 +22,8 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
                                      ├──→ .harness-denied.jsonl (file, append)
                                      ├──→ settings files, permissions template
                                      ├──→ roadmap.yaml, epic files (read)
+                                     ├──→ decisions-and-questions.md (read)
+                                     ├──→ gh (process: read the CI of the pull request)
                                      └──→ git (process: read, rebase, push)
 ```
 
@@ -124,6 +126,22 @@ CheckTree(dir, before, after string) ([]string, error) // differing paths, empty
 TidyRun(dir string) (Tidy, error) // absorbs the fixups of base..HEAD
 TidyPush(dir string) (Pushed, error) // force-pushes the delivery branch with lease
 
+type GateCheck string // GateCI, GateReviewer, GateBoundaries, GateRegistry
+type GateResult string // GatePass, GateFail, GatePending
+type GateLine struct { Check GateCheck; Reason, Detail string }
+type Gate struct { Result GateResult; Lines []GateLine } // Lines in check order, empty for GatePass
+type GateInput struct { Dir, Epic string; CI CIReader; Wait time.Duration } // CI nil: GitHubCI{}; Wait 0: one evaluation
+(GateLine) String() string // stdout line `<check>: <reason>[ <detail>]`
+CheckGate(in GateInput) (Gate, error) // writes nothing, keeps nothing
+
+type CIState string // CIPass, CIFail, CIPending
+type CIJob struct { Name string; State CIState }
+type CIReading struct { Head string; Jobs []CIJob } // Head: the commit the CI ran on; no job: no run on Head
+type CIReader interface {
+    Read(dir, branch string) (CIReading, error) // any error is an unreadable forge; never writes
+}
+type GitHubCI struct { Gh string; Env []string } // Read runs `gh pr view <branch>`; Gh empty: `gh` from PATH
+
 const DeniedFile string // ".harness-denied.jsonl"
 type RefusalSource string // SourceClassifier, SourceGuard
 type RefusalLine struct { Date string; Source RefusalSource; Tool, Command, Reason string } // Date: RFC 3339
@@ -150,10 +168,11 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 - `CheckTree` compares the trees of two commits and writes nothing. `TidyRun` reads `State.Delivery.Tidy`, refuses a protected or dirty branch and any `squash!` or `amend!` commit, runs one non-interactive autosquash rebase of `base..HEAD` onto the base (`develop`, else `main`), and rolls HEAD back to `Tidy.Before` on a conflict, a tree that differs or a fixup left. `TidyPush` runs only when `Delivery.Tidy` is true, `Delivery.Branch` names the current branch and no fixup remains; it pushes with `--force-with-lease` to the upstream remote or `origin`. Both return a `*TidyFailure` when they stop.
 - `RefusalJournal` appends one JSON line per refusal to `.harness-denied.jsonl` at the worktree root and reads them back. `SourceClassifier` is a refusal of the auto mode classifier, `SourceGuard` a push refused by the push guard. Without `.harness-state.json` at the root, `Append` writes nothing.
 - `CheckPermissions` compares the union of the allow and deny rules of the settings files (`ConfigDir`, `Project`) with the template. It reports a template rule missing (`MissingAllow`, `MissingDeny`) and an allow rule of the settings that opens `git push` (`ExtraPushAllow`). It writes nothing.
+- `CheckGate` evaluates `ci`, `reviewer`, `boundaries` and `registry` on HEAD in this order and never stops at the first failure. `ci` reads the open pull request of the current branch through the `CIReader`: `failed`, `pending`, `no run for`, `stale` (the CI ran on another commit than HEAD), `unreadable`; a failure beats a pending CI. `reviewer` is `CheckVerdict`. `boundaries` is `CheckBoundaries`, run only when the epic carries a `Mode :` line. `registry` reads `decisions-and-questions.md` next to the epic with `ReadRegister`: an `atw` ruling of cost `TouchesOutside` without a later `user` ruling of the same key and file, and every problem of the register. The result is `GatePass` without line, `GatePending` when the only line is `ci: pending`, else `GateFail`. With `Wait`, it evaluates again every 30 seconds while the only line is `ci: pending` or `ci: no run for`, up to `Wait`. The epic resolves as in `CheckBoundaries`.
 - The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 
-- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
+- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; the `gh` executable, through `GitHubCI`; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
 - Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).

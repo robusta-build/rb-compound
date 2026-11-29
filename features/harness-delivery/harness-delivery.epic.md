@@ -40,7 +40,7 @@ Attente des épiques voisines : `harness-mechanics` livre le fichier d'état, le
 - [merge-review](merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — landed
 - [branch-tidy](branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — landed
 - [permission-guard](permission-guard/permission-guard.story.md) — refus du push direct sur develop et main, journal des refus, modèle de permissions (B10) — landed
-- [merge-gate](merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — à faire
+- [merge-gate](merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — landed
 - [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) — auto-merge demandé à la forge, réglages vérifiés (B12) — à faire
 
 ## Boundaries
@@ -72,10 +72,10 @@ Package Go `go/internal/harness`, exposé par la sous-commande `rb-compound harn
 rb-compound harness check report|verdict         merge-review [delivered]
 rb-compound harness verdict write                merge-review [delivered]
 rb-compound harness check tree                   branch-tidy
-rb-compound harness check gate                   merge-gate
+rb-compound harness check gate                   merge-gate [delivered]
 rb-compound harness check forge <github|gitlab>  forge-auto-merge
     exit 0 pass, 1 fail; stdout: one line per failed check
-    (gate: exit 2 "en attente" proposé par OQ-MERGEGATE-2, ouverte)
+    (gate: exit 0 pass, 1 fail, 2 en attente, 5 arrêt ; CIReader, port avec adaptateur GitHub sur gh)
 rb-compound harness tidy run|push                branch-tidy
 ```
 
@@ -99,17 +99,16 @@ Livré : agent `reviewman` (`agents/reviewman.md`), méthode dans `skills/review
 - 2026-11-29 — branch-tidy (B10), commit a0e6ab0 : commits fixup, `rebase -i --autosquash`, contrôle d'arbre identique (`rb-compound harness check tree`), `tidy run|push` avec `push --force-with-lease` sur la branche de feature seulement, livraison explicite. Voir [branch-tidy](branch-tidy/branch-tidy.story.md) et son [design](branch-tidy/branch-tidy.design.md).
 - 2026-11-29 — permission-guard (B10), commit db5c8be, validé par l'utilisateur : hook `PreToolUse` qui refuse le push direct sur une branche protégée, journal des refus (`PermissionDenied`), vérification en lecture seule des permissions. Story SUBMITTED, design IMPLEMENTED. AC-PERMISSIONGUARD-6 : le tableau a tourné sur macOS ; le passage sous Windows reste à Nicolas (D23). Voir [permission-guard](permission-guard/permission-guard.story.md) et son [design](permission-guard/permission-guard.design.md).
 
+- 2026-11-29 — merge-gate (B11), commit 44528b4, validé par l'utilisateur : `rb-compound harness check gate` (CI, relecteur, boundaries, registre de décisions ; exit 0/1/2/5), port `CIReader` avec adaptateur GitHub sur `gh`, phase de livraison et liste d'arrêts de `boss-method` mises à jour. Story SUBMITTED, design IMPLEMENTED. Voir [merge-gate](merge-gate/merge-gate.story.md) et son [design](merge-gate/merge-gate.design.md).
+
 ## À faire
 
-Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. B9 (merge-review), branch-tidy et permission-guard (B10) sont livrés, voir Fait.
+Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. B9 (merge-review), branch-tidy et permission-guard (B10) et merge-gate (B11) sont livrés, voir Fait.
 
 * Hors batch
-    - AC-PERMISSIONGUARD-6 sous Windows — à faire par Nicolas (D23) ; le tableau a déjà tourné sur macOS. Ne bloque pas B11.
+    - AC-PERMISSIONGUARD-6 sous Windows — à faire par Nicolas (D23) ; le tableau a déjà tourné sur macOS. Ne bloque pas B12.
 
-* Batch B11 — bloqué par B7 (harness-mechanics) ; B9 et B10 livrés
-    - [merge-gate](merge-gate/merge-gate.story.md) — story écrite. `rb-compound harness check gate` : CI verte, critères validés par le relecteur, boundaries, aucun ruling « touche l'extérieur ». Un échec renvoie à la boucle Fixman de `harness-mechanics`, sauf boundaries (motif 5) et « touche l'extérieur » (arrêt ; Gap-MERGEGATE-1, ouvert, propose le motif 3).
-
-* Batch B12 — bloqué par merge-gate (forge-auto-merge seule)
+* Batch B12 — forge-auto-merge seule, plus bloquée
     - [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) — story écrite. Auto-merge demandé après le dernier push et redemandé après chaque correction ; réglages de la forge vérifiés par `rb-compound harness check forge`. Fini quand une épique ATW arrive dans develop sans action de Nicolas et qu'un push direct sur develop est refusé.
 
 ## Décisions structurantes

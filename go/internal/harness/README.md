@@ -23,6 +23,7 @@
 - `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
 - `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
 - `harness check permissions` compares the allow and deny rules of `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), `.claude/settings.json` and `.claude/settings.local.json` with `hooks/permissions.template.json`. It prints one line per missing rule or extra allow on `git push`, exit 1 when there is one, and writes nothing.
+- `harness check gate [--epic <path>] [--wait <seconds>]` evaluates the merge gate on HEAD, see Merge gate. It writes nothing.
 - `harness tidy run` absorbs the `fixup!` commits of `base..HEAD` into their targets, with one non-interactive `git rebase -i --autosquash` onto the base (develop, else main). It prints the head sha before. A refusal or a rollback prints its reason and the detail lines, and leaves HEAD at its previous sha.
 - `harness tidy push` force-pushes HEAD to the delivery branch with `--force-with-lease`, to its upstream remote or `origin`. It runs only when `delivery.tidy` is true, `delivery.branch` names the current branch, and no fixup remains.
 
@@ -100,6 +101,18 @@ The presets `atw` and `pmf` write the same fields with different values.
 - Input with an unknown field, `head`, `written` or `version` included, is refused.
 - `check verdict` precedence: `missing` (absent or out of shape), then `stale` (head differs from HEAD, even on the same tree), then `fail`.
 
+## Merge gate
+
+`harness check gate` evaluates four conditions on HEAD in a single call, never stopping at the first failure: `ci`, `reviewer`, `boundaries`, `registry`. It prints one line per failed condition, `<check>: <reason>[ <detail>]`, in that order. It writes nothing and keeps nothing between two calls.
+
+- `--epic`: the epic file; empty, the epic of the branch `epic/<name>`.
+- `--wait`: while the only lines are `ci: pending` or `ci: no run for <sha>`, the gate evaluates again every 30 seconds, up to the given seconds, then prints the last result. Default 0.
+- Exit 0: pass, stdout empty. Exit 1: fail, one line per failed condition. Exit 2: pending, the only line is `ci: pending`. Exit 5: invalid use, one line on stderr (no repository, no commit on HEAD, no epic or several epics, `--epic` not an epic, no base, an unreadable epic or register).
+- `ci`: the CI of the open pull request of the branch, read with `gh pr view` on the commit HEAD. Reasons: `failed <job>`, `pending`, `no run for <sha>`, `stale`, `unreadable <detail>`. A failure beats a pending CI. The reader is GitHub only.
+- `reviewer`: `check verdict`. Reasons: `missing`, `stale`, `fail <gap>`.
+- `boundaries`: `check boundaries`, run only when the epic carries a `Mode :` line; without it, no line. Reason: `failed`.
+- `registry`: `decisions-and-questions.md` next to the epic, read by `ReadRegister`; absent passes. Reasons: `touches-outside` (an `atw` ruling, unless a later `user` ruling has the same key and file), `malformed`, `duplicate-number`, `duplicate-key`.
+
 ## Rules
 
 - Writes are atomic: a temporary file, `fsync`, then rename. An interrupted write leaves the previous file.
@@ -114,4 +127,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal` and `CheckPermissions`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions` and `CheckGate`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

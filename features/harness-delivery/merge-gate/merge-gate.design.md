@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: merge-gate
 infix: MERGEGATE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '44528b4'
 sources: '[story](./merge-gate.story.md), [brainstorm](./merge-gate.brainstorm.md), [epic](../harness-delivery.epic.md), [decisions](../decisions-and-questions.md), [merge-review design](../merge-review/merge-review.design.md), [branch-tidy design](../branch-tidy/branch-tidy.design.md)'
 ---
 # Design: merge gate before the auto-merge request

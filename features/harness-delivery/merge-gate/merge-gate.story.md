@@ -2,10 +2,11 @@
 lastUpdate: '2026-11-29'
 feature: merge-gate
 infix: MERGEGATE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '44528b4'
 ---
 # Story : Porte de merge exécutable avant la demande d'auto-merge
-
 
 ## Story
 
@@ -13,18 +14,29 @@ En tant que Nicolas, je veux une commande `rb-compound harness check gate` qui p
 
 ## Contexte & objectif
 
-Épique harness, batch B11, action 9 étape 6 du plan. Les pièces sont livrées, chacune dans sa story : arbre rangé et livraison explicite (branch-tidy), verdicts du relecteur (merge-review), contrôle des boundaries (boundaries-gate), registre de décisions (decision-register). Cette story les assemble en une seule porte qui répond oui, non ou attente, et branche l'échec sur la boucle Fixman de fixman-budgets quand l'épique l'ouvre.
+Épique harness, batch B11 : la porte assemble les pièces livrées (arbre rangé, verdict du relecteur, boundaries, registre de décisions) en une réponse oui, non ou attente. Elle lit et ne fusionne pas ; la demande d'auto-merge est forge-auto-merge (B12). Elle lit la CI par `gh` seulement, le lecteur GitLab arrive avec forge-auto-merge. Réf : D29
 
-La porte ne fusionne pas et ne demande pas l'auto-merge : elle lit, elle répond. La demande d'auto-merge est forge-auto-merge (B12). Cible de forge : GitHub avec auto-merge, GitLab 17.7 ou plus (Gap-HARNESS-3, décidé). La porte lit la CI par GitHub (`gh`) seulement ; le lecteur GitLab arrive avec forge-auto-merge. Réf : D29
+## Livré
 
-Le Boss n'appelle la porte que sous livraison explicite (`deliver`) ; sans elle la porte n'est pas lancée, et sous livraison une CI absente reste un échec. Réf : D28
+### Requirements
 
-## Ce qui est code, ce qui est prompt
+- R-MERGEGATE-01: `CheckGate` evaluates ci, reviewer, boundaries and registry against the current HEAD on every call, all four, in that order, and keeps nothing between calls.
+- R-MERGEGATE-02: The result is pass with no line, pending when the only line is `ci: pending`, fail otherwise; a failed condition beats a pending CI.
+- R-MERGEGATE-03: The reviewer condition is `CheckVerdict`; it passes only on `VerdictPassed`; missing, stale and fail each fail it.
+- R-MERGEGATE-04: The boundaries condition runs `CheckBoundaries` only when the epic carries a `Mode` line, the predicate shared with `CheckReport`; otherwise it prints nothing and does not count.
+- R-MERGEGATE-05: The registry condition reads `decisions-and-questions.md` next to the epic; absent, it passes; it fails on every `Problem` and on every `atw` `touches-outside` ruling no later `user` ruling of the same key and file overrides, whatever its cost, naming each line.
+- R-MERGEGATE-06: The gate writes nothing, pushes nothing, merges nothing: files, refs, index and the forge are unchanged after a call.
+- R-MERGEGATE-07: With `Wait`, the gate evaluates again every 30 s while its lines are only `ci: pending` or only `ci: no run for`, up to `Wait`, and returns the last evaluation.
+- R-MERGEGATE-21: `CIReader.Read(dir, branch)` returns the sha the forge ran the CI on and one job per check with its state pass, fail or pending; any error is an unreadable forge.
+- R-MERGEGATE-22: The ci condition answers, first match: `unreadable` (detached HEAD, reader error), `stale` (CI head differs from HEAD), `no run for <sha>` (no job), `failed <job>[; …]`, `pending`, else pass.
+- R-MERGEGATE-23: `GitHubCI` runs `gh pr view <branch> --json number,state,headRefOid,statusCheckRollup` without shell and without handling a token; a missing `gh`, a failing `gh`, a pull request not open and an undecodable output are errors.
+- R-MERGEGATE-24: `GitHubCI` maps a check run or a status context to pass, fail or pending as the invariants say; an unknown value is fail.
+- R-MERGEGATE-41: `check gate [--epic <path>] [--wait <seconds>]` exits 0 with an empty stdout, 1 or 2 with one `<check>: <reason>[ <detail>]` line per failed condition, 5 on invalid use with one stderr line.
+- R-MERGEGATE-42: `harnessCommand` carries a `CIReader`; nil uses `GitHubCI{}`.
+- R-MERGEGATE-81: In atw with `delivery.branch`, `boss-method` §Delivery runs `check gate --epic <epic> --wait 540` after Phase 7 bis, and maps exit 0, exit 2 and each exit 1 line as the skill block says.
+- R-MERGEGATE-82: `stop-list.md` names the gate's lines under motives 3, 5 and 7.
 
-- Code, `go/internal/harness` : lecture de la CI sur le commit de tête (lecteur de CI remplaçable, GitHub par `gh`) avec le sha sur lequel elle a tourné, du verdict `.harness-verdict.json` (`check verdict`), du contrôle des boundaries (`check boundaries`), du registre (`harness.ReadRegister`) ; code de sortie ; une ligne par condition en échec. Le Boss ne juge aucune de ces conditions.
-- Prompt, phase de livraison de `skills/boss-method/` : lancer la porte après `tidy run`, `tidy push` et la revue, lire les lignes d'échec, ouvrir la boucle Fixman ou s'arrêter, relancer la porte après chaque correction.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-MERGEGATE-1 : Given la CI verte, un verdict `.harness-verdict.json` positif sur la tête, un contrôle des boundaries passé ou non lancé, et aucun ruling `touches-outside` d'origine `atw` au registre, When le Boss lance la porte, Then elle sort en succès et le Boss peut passer à la demande d'auto-merge
 - AC-MERGEGATE-2 : Given une ou plusieurs conditions en échec, When la porte tourne, Then elle sort en échec avec une ligne par condition (CI, relecteur, boundaries, registre), toutes évaluées sans s'arrêter à la première, rien n'étant gardé d'une exécution à l'autre ; un échec l'emporte sur une CI en cours (code 1, avec la ligne `ci: pending`) ; la condition boundaries n'est évaluée que si l'épique porte une ligne `Mode :`, sinon elle est absente et ne bloque pas
@@ -36,7 +48,7 @@ Le Boss n'appelle la porte que sous livraison explicite (`deliver`) ; sans elle 
 
 ## Boundaries
 
-Zoom : une commande du package `harness` du module `rb-compound` (Go, `go/internal/harness`) ; seule la sous-commande `check gate` est ajoutée aux commandes livrées. Noms esquissés, fixés par designman.
+Zoom : une commande du package `harness` du module `rb-compound` (Go, `go/internal/harness`) ; seule la sous-commande `check gate` est ajoutée aux commandes livrées. Noms livrés : `CheckGate`, `CIReader`, `GitHubCI` (package `internal/harness`), `harnessCommand` portant un `CIReader` (nil : `GitHubCI{}`).
 
 ### CLI API of package `harness` — modified
 
@@ -50,15 +62,19 @@ rb-compound harness check gate [--epic <path>] [--wait <seconds>]
     ci reasons: failed <job> | pending | no run for <sha> | stale | unreadable
 ```
 
+## Décisions
+
+- 2026-11-29 — La porte n'est appelée que sous livraison explicite (`deliver`) ; sous livraison, une CI absente reste un échec. Why: une preuve absente ne passe jamais par défaut. Réf : D28
+
 ## Documentation updates
 
-- create la section `check gate` (entrée, codes de sortie, conditions) in `go/internal/harness/README.md` — why: la commande est aussi appelée à la main, hors Boss
-- change la phase de livraison in `skills/boss-method/SKILL.md` §delivery — why: la porte suit `tidy push` et la revue, et précède la demande d'auto-merge
-- change le motif 3 in `skills/boss-method/references/stop-list.md` — why: il nomme le ruling `touches-outside` de la porte
+- created la section `Merge gate` (entrée, codes de sortie, conditions) in `go/internal/harness/README.md`
+- changed la phase de livraison in `skills/boss-method/SKILL.md` §Merge gate
+- changed le motif 3 in `skills/boss-method/references/stop-list.md`
 
 ## Dependencies
 
-- Dep 1: merge-review (B9, SUBMITTED) : `check report`, `verdict write`, `check verdict`, fichier `.harness-verdict.json` estampillé du sha de tête
-- Dep 2: branch-tidy (B10, SUBMITTED) : `check tree`, `tidy run|push`, livraison explicite `deliver` ; la CI et la porte tournent sur l'état rangé
-- Dep 3: boundaries-gate (harness-mechanics, livré) et fixman-budgets (B8) : `check boundaries`, lancé seulement avec une ligne `Mode :` (D38 de harness-mechanics) ; boucle et budgets de correction
-- Dep 4: decision-register (B2, livré) : format `skills/boss-method/references/decision-register.md`, lu par `harness.ReadRegister`
+- Dep 1: merge-review (B9) — lifted
+- Dep 2: branch-tidy (B10) — lifted
+- Dep 3: boundaries-gate et fixman-budgets — lifted
+- Dep 4: decision-register (B2) — lifted
