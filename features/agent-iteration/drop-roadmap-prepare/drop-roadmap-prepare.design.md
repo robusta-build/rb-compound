@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: drop-roadmap-prepare
 infix: DROPROADMAP
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '3815651'
 sources: '[story](./drop-roadmap-prepare.story.md), [brainstorm](./drop-roadmap-prepare.brainstorm.md), [epic](../agent-iteration.epic.md), [audit report](../audit-boss/audit-boss.report.md), [previous gate design](../../harness-mechanics/boundaries-gate/boundaries-gate.design.md)'
 ---
 # Design: drop boss prepare, boss roadmap and the configuration files, require a clean tree

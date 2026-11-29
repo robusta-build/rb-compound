@@ -1,6 +1,6 @@
 # Architecture: frontmatter
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 **Kind:** package
 
 ## Parent
@@ -9,7 +9,7 @@
 
 ## Overview
 
-Reads and writes the YAML frontmatter of a document text, never a file. It holds the 15 known keys, the schema of the five document kinds (`epic`, `story`, `design`, `brainstorm`, `fix`), the migration of the bold header markers into the frontmatter and the check of a text. It imports no package of the module and opens no file: the walk, the file reads and the writes belong to `internal/frontmattercmd`.
+Reads and writes the YAML frontmatter of a document text, never a file. It holds the 14 known keys, the schema of the five document kinds (`epic`, `story`, `design`, `brainstorm`, `fix`), the migration of the bold header markers into the frontmatter and the check of a text. It imports no package of the module and opens no file: the walk, the file reads and the writes belong to `internal/frontmattercmd`.
 
 ## Apps, modules, packages
 

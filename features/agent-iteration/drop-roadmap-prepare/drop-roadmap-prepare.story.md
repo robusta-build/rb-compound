@@ -3,7 +3,9 @@ lastUpdate: '2026-11-29'
 reintegration: '2026-11-29'
 feature: drop-roadmap-prepare
 infix: DROPROADMAP
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '3815651'
 ---
 # Story : Supprimer boss prepare, boss roadmap et les fichiers de configuration, exiger un arbre propre
 
@@ -13,13 +15,46 @@ En tant que Nicolas, je veux que `boss prepare`, `boss roadmap`, les noms `roadm
 
 ## Contexte & objectif
 
-Le rapport [audit-boss.report.md](../audit-boss/audit-boss.report.md) classe 2 894 mots de prose à part (`prepare.md` 1 781, `roadmap.md` 641, sections de `SKILL.md`) et relève une contradiction : `harness check boundaries` échoue sur `roadmap.yaml missing` (exit 1) dès que le fichier est absent, et la boucle de correction lit cet exit comme le motif d'arrêt 5. La porte ne passe sur aucun dépôt. Aucun projet n'a de `roadmap.yaml`.
+Le rapport [audit-boss.report.md](../audit-boss/audit-boss.report.md) relevait 2 894 mots de prose à part (`boss prepare`, `boss roadmap`) et une porte boundaries qui échouait sur `roadmap.yaml missing` sur tout dépôt. Le Boss acceptait un arbre sale ; une vérification Go le refuse désormais.
 
-Le Boss accepte aujourd'hui un arbre sale (« boss stages by explicit path and never stashes »). `boss prepare` commitait les documents modifiés avant le run ; sans lui, une vérification Go refuse le démarrage.
+## Livré
 
-Partie Go (porte, schéma frontmatter, nouvelle vérification) : test d'abord, `rb-compound:tddman`. Partie prose : `rb-compound:codeman`. Les décisions sont dans l'épique et dans le brainstorm.
+### Exigences
 
-## Critères d'acceptation
+- R-DROPROADMAP-01 : `CheckBoundaries` reads the epic and git, never a file of the repository root nor the merge-base's `roadmap.yaml`; `readRoadmap`, `parseRoadmap`, `roadmapModule`, `ownerOf`, `newModuleFailures`, `manifestNames` and the `--diff-filter=A` listing leave.
+- R-DROPROADMAP-02 : every block needs a `Path :` line whatever its kind; a module or app block without one fails `NoPath`, subject its head line. `EpicBoundary.Kind`, `EpicBoundary.Name` and `moduleZoom()` leave.
+- R-DROPROADMAP-03 : conflicting modes across blocks are keyed by cleaned path only.
+- R-DROPROADMAP-04 : a touched file is judged by the longest cleaned path containing it; under no path it is ignored; under a `read-only` path it fails `ReadOnlyTouched`, subject that path.
+- R-DROPROADMAP-05 : the reasons `RoadmapMissing`, `RoadmapUnreadable`, `UnknownModule`, `NewModule` and `UndeclaredTouched` leave, with their tests.
+- R-DROPROADMAP-06 : `internal/harness` imports no YAML package; the import guard of `state_test.go` allows `internal/frontmatter` only.
+- R-DROPROADMAP-07 : the kept tests of `boundaries_test.go`, `review_test.go` and `cmd/rb-compound/harness_test.go` run on fixtures without `roadmap.yaml`, every block with a `Path :` line; the review expectations `boundaries: roadmap.yaml missing` become the line the new gate prints for the same fixture.
+- R-DROPROADMAP-21 : `CheckClean(dir)` returns the tracked paths modified, staged, deleted, renamed (both sides) or unmerged, each once, sorted, relative to the worktree root.
+- R-DROPROADMAP-22 : untracked and ignored files are never listed.
+- R-DROPROADMAP-23 : `CheckClean` writes nothing, the index included.
+- R-DROPROADMAP-24 : outside a repository it returns `ErrNotRepository`.
+- R-DROPROADMAP-25 : `harness check clean` prints the paths, exit 0 or 1; any argument, a non-repository or a git failure is exit 5 with one stderr line; `checkUsage` lists it.
+- R-DROPROADMAP-26 : `harness check tree` keeps its name, arguments and output.
+- R-DROPROADMAP-27 : the binaries of `go/bin/` are rebuilt in the Go commit.
+- R-DROPROADMAP-41 : `module` leaves `keys` (14 keys, the `Keys` comment says so) and the optional keys of an epic; `dependsOn` stays.
+- R-DROPROADMAP-42 : an epic carrying `module:` gets the `unknown-key` warning from `frontmatter check`; no file is rewritten.
+- R-DROPROADMAP-43 : the bold marker `Module` leaves `markerKeys`: `frontmatter migrate` leaves a `**Module :**` line as body text: migrating it would write a key the check flags as unknown.
+- R-DROPROADMAP-44 : the frontmatter tests drop `module` from the expected key list, the epic presence table and the marker table.
+- R-DROPROADMAP-61 : the Boss runs `harness check clean` as the first command of every run in every mode, before `harness write`, Pick and Phase 1, and answers exit 1 and 5 as the `boss-method` block says. One place states it, at the head of Phase 1; the atw and pmf launch lines refer to it.
+- R-DROPROADMAP-62 : Phase 1 step 5, "A dirty working tree is fine: boss stages by explicit path and never stashes.", leaves; the sentence on a switch that fails on a conflict stays. The project root holds `features/` or `CLAUDE.md`.
+- R-DROPROADMAP-63 : `boss prepare` and `boss roadmap` leave §Input (syntax, examples, REJECT lines), the opening exception, §Pipeline Overview, Phase 1 and 2 (read-only pass, refusals, `nothing to prepare`), §References and §pmf; `references/prepare.md` and `references/roadmap.md` are deleted. No replacement command is named.
+- R-DROPROADMAP-64 : `references/atw.md` §Scope drops `boss prepare` and `boss roadmap`; `agents/boss.md` description drops both commands.
+- R-DROPROADMAP-65 : `skills/compound-routine/SKILL.md` §boss launches `boss <target>` and `boss atw <target>` only.
+- R-DROPROADMAP-66 : `skills/fixman-method/references/fix-loop.md` drops "A repository without `roadmap.yaml` fails the gate there too."
+- R-DROPROADMAP-67 : `skills/epicman-method/SKILL.md` and `skills/storyman-method/SKILL.md` each say once, where pending entries are described, that the human answers in the document, commits, then relaunches the Boss, which refuses a dirty tree.
+- R-DROPROADMAP-81 : `skills/epicman-method/SKILL.md`: steps 4 and 6 write `dependsOn` only; §Module and dependencies becomes §Dependencies, without the `module` bullet, the main-module rule and the `roadmap.yaml` guarantees; the report block keeps the two dependency lines under `Dependencies:` (`Dépendances :`); the Boundaries paragraph requires `Path :` on every block, module and app included.
+- R-DROPROADMAP-82 : `skills/epicman-method/assets/epic.template.md` drops the `module` key and its explanation, and requires `Path :` on every block.
+- R-DROPROADMAP-83 : `skills/boundaries/SKILL.md`: the module entry no longer refers to `roadmap.yaml`; `Path :` is required on every block.
+- R-DROPROADMAP-84 : `skills/compound-routine/references/ubiquitous-language.md` deletes the `roadmap.yaml` entry and rewrites the epic and module entries without `roadmap.yaml`, `boss roadmap` or the kinds it listed; the word module stays.
+- R-DROPROADMAP-85 : `skills/compound-routine/references/headers.md` deletes `moduleOmitted` and renames `moduleBlock` to `dependsBlock` (`Dépendances :` | `Dependencies:`); `skills/compound-routine/references/frontmatter.md` drops `module` from the one-line keys, the epic optional keys and the key order.
+- R-DROPROADMAP-86 : `features/harness/harness.epic.md`: the `compound.yaml` item of To do moves to Hors scope with a link to agent-iteration; the Boundaries sentence on the absent `roadmap.yaml` leaves; the dated decisions stay, outside the search of AC-DROPROADMAP-4.
+- R-DROPROADMAP-87 : the search of AC-DROPROADMAP-4 for `boss prepare`, `boss roadmap`, `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` returns nothing over `agents/`, `skills/`, `go/`, `hooks/`, `README.md`, `rb-compound.archi.md` and `features/harness/harness.epic.md` outside its dated decisions; the rest of `features/harness/` stays as it is. Split per the [story §Documentation updates](./drop-roadmap-prepare.story.md#documentation-updates): docman writes `README.md`, `rb-compound.archi.md` and the Go READMEs and archi files after the code; the prose files of R-64 and R-81 to R-86 are codeman's, docman only checks them.
+
+### Critères d'acceptation
 
 - AC-DROPROADMAP-1 : Given un dépôt sans `roadmap.yaml` et une épique dont chaque bloc Boundaries, module et app compris, porte une ligne `Path :`, When la porte boundaries tourne, Then elle ne lit aucun fichier de configuration et son verdict ne dépend que du diff et des lignes `Path :` ; un fichier touché sous aucun `Path :` (un document de `features/`, le README racine) est ignoré, seul un fichier touché sous un `Path :` en lecture seule échoue.
 - AC-DROPROADMAP-2 : Given un bloc Boundaries sans ligne `Path :`, y compris un bloc module ou app d'une épique écrite avant cette story, When la porte tourne, Then elle échoue sur ce bloc, nommé, comme elle le fait aujourd'hui pour un chemin absent.
@@ -65,21 +100,11 @@ La clé `module` quitte le schéma frontmatter (`go/internal/frontmatter`), sans
 
 ## Documentation updates
 
-Docman écrit après le code :
-
-- change la porte boundaries et la liste des vérifications dans `go/internal/harness/README.md` et `harness.archi.md` — why: plus de `roadmap.yaml`, nouvelle vérification d'arbre propre.
-- change `go/go.archi.md` — why: le module ne lit plus `roadmap.yaml`, nouvelle commande `harness check clean`.
-- change `go/cmd/rb-compound/rb-compound.archi.md` — why: l'API CLI gagne `harness check clean`, la porte boundaries ne lit que l'épique et git.
-- change `go/internal/frontmatter/frontmatter.archi.md` — why: la clé `module` quitte le schéma, 14 clés.
-- change `README.md` et `rb-compound.archi.md` — why: `boss prepare` et `boss roadmap` n'existent plus.
-
-Changés par l'implémentation (codeman, partie prose), docman vérifie seulement qu'ils sont à jour :
-
-- `skills/compound-routine/references/ubiquitous-language.md` et `headers.md` — entrées roadmap.yaml, module et moduleOmitted retirées.
-- `skills/boundaries/SKILL.md` — le module ne se localise plus par `roadmap.yaml`.
-- `skills/epicman-method/SKILL.md` et son gabarit `assets/epic.template.md` — `Path :` exigé pour tout bloc, module et app compris.
-- `agents/boss.md` — la description nomme encore les deux commandes.
-- `features/harness/harness.epic.md` — l'item `compound.yaml` passe en Hors scope.
+- modifié la porte boundaries et la liste des vérifications dans `go/internal/harness/README.md` et `harness.archi.md`
+- modifié `go/go.archi.md`, `go/cmd/rb-compound/rb-compound.archi.md` et `go/internal/frontmatter/frontmatter.archi.md` (14 clés)
+- modifié `README.md` et `rb-compound.archi.md` : `boss prepare` et `boss roadmap` n'existent plus
+- modifié `skills/compound-routine/references/frontmatter.md` et `headers.md` : clé `module` et marqueur retirés
+- vérifié à jour : `ubiquitous-language.md`, `skills/boundaries/SKILL.md`, `skills/epicman-method/SKILL.md` et son gabarit, `agents/boss.md`, `features/harness/harness.epic.md`
 
 ## Dependencies
 

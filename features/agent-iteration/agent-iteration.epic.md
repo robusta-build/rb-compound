@@ -53,7 +53,7 @@ Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec
 ## Stories de l'epic
 
 - [audit-boss](audit-boss/audit-boss.story.md) — comparer ce que le Go garantit à ce que la prose du Boss et des agents décrit encore — landed
-- drop-roadmap-prepare — supprimer `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` ; la porte boundaries ne lit que `Path :` ; le Boss refuse de démarrer sur un arbre sale (vérification Go) — à faire
+- [drop-roadmap-prepare](drop-roadmap-prepare/drop-roadmap-prepare.story.md) — supprimer `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` ; la porte boundaries ne lit que `Path :` ; le Boss refuse de démarrer sur un arbre sale (vérification Go) — landed
 - methods-into-agents — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — à faire
 - rbc-prefix — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — à faire
 - boss-reduction — réduire le Boss sous 7 574 mots, guidé par l'audit — à faire
@@ -137,13 +137,11 @@ Path : hooks
 ## Fait
 
 - 2026-11-29 — audit-boss : rapport en lecture seule [audit-boss.report.md](audit-boss/audit-boss.report.md), commit e2cb479. Total de référence 12 737 mots : Go 546, en partie 2 681, prose seule 6 616, à part (prepare, roadmap) 2 894. Estimation après réduction 7 433 mots, soit 141 sous la cible. Deux contradictions prose/Go relevées, liste inverse des commandes Go avec leur appelant.
+- 2026-11-29 — drop-roadmap-prepare : `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` supprimés ; la porte boundaries ne lit que les lignes `Path :` ; vérification Go d'arbre propre ajoutée, le Boss refuse un arbre sale. Validé par Nicolas (boss atw agent-iteration), commit 3815651. Débloque le lot B3.
 
 ## À faire
 
-* Batch B2
-    - drop-roadmap-prepare — story à écrire. Partie Go (porte boundaries sur `Path :` seul, raisons `RoadmapMissing`, `RoadmapUnreadable`, `UnknownModule`, `NewModule` et lecture YAML retirées avec leurs tests, `go/internal/harness/README.md`, `harness.archi.md` ; clé `module` du schéma frontmatter) : test d'abord, tddman. Partie prose : codeman. Suppression de `boss prepare`, `boss roadmap` et leurs références sans renvoi, des noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml`, de la clé `module` (epicman-method, `epic.template.md`, `ubiquitous-language.md`, `headers.md`, `boundaries`) ; retrait de l'item `compound.yaml` de `features/harness/harness.epic.md`. Arbre propre (remplace ce que `boss prepare` commitait) : nouvelle vérification Go, test d'abord (tddman), appelée par le Boss avant la Phase 1 ; un arbre sale est un refus, rien n'est écrit ; la phrase de `skills/boss-method/SKILL.md:179` (« A dirty working tree is fine: boss stages by explicit path and never stashes. ») disparaît. Aucune commande du harnais ne la couvre aujourd'hui (`harness check tree` compare deux commits, `go/internal/harness/README.md:31`). Les fichiers non suivis ne comptent pas (décision du 2026-11-29). L'audit liste `harness check tree` parmi les commandes jamais appelées : le nom de la nouvelle vérification est à distinguer de lui.
-
-* Batch B3 — bloqué par drop-roadmap-prepare (mêmes fichiers)
+* Batch B3
     - methods-into-agents — story à écrire, sans brainstorm ni design, codeman directement. Prérequis : la modification de `skills/boss-method/SKILL.md` commitée. Premier commit de livraison : vérifier sur le plugin installé que `${CLAUDE_PLUGIN_ROOT}` est substitué et qu'un fichier annexe se lit, sous `claude -p --agent` et en sous-agent, et que le dossier des fichiers annexes n'est pas chargé comme agent.
 
 * Batch B4 — bloqué par methods-into-agents (mêmes fichiers)
