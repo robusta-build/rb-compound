@@ -181,3 +181,62 @@ func TestHarnessLockedExitsFour(t *testing.T) {
 		t.Fatalf("%d %q", code, errOut)
 	}
 }
+
+func checkFiles(t *testing.T, dir, storyText string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "x.story.md"), []byte(storyText), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	brainstorm := "---\nlastUpdate: '2026-11-29'\n---\n# B\n"
+	if err := os.WriteFile(filepath.Join(dir, "x.brainstorm.md"), []byte(brainstorm), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHarnessCheckReintegrationPasses(t *testing.T) {
+	dir := t.TempDir()
+	checkFiles(t, dir, "---\nreintegration: '2026-11-29'\n---\n# S\n")
+	if code, out, errOut := runHarness(dir, "check", "reintegration", "x.story.md"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckReintegrationPrintsOneLinePerFailedFactWithTheGivenPath(t *testing.T) {
+	dir := t.TempDir()
+	checkFiles(t, dir, "---\nlastUpdate: '2026-11-28'\n---\n# S\n")
+	code, out, errOut := runHarness(dir, "check", "reintegration", "x.story.md")
+	want := "x.story.md: no reintegration key (brainstorm x.brainstorm.md)\n"
+	if code != 1 || out != want || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckUsageErrorsExitFiveWithOneStderrLine(t *testing.T) {
+	dir := t.TempDir()
+	checkFiles(t, dir, "---\nreintegration: '2026-11-29'\n---\n# S\n")
+	cases := [][]string{
+		{"check"},
+		{"check", "other", "x.story.md"},
+		{"check", "reintegration"},
+		{"check", "reintegration", "x.story.md", "extra"},
+		{"check", "reintegration", "absent.story.md"},
+		{"check", "reintegration", "x.brainstorm.md"},
+	}
+	for _, args := range cases {
+		code, out, errOut := runHarness(dir, args...)
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+}
+
+func TestHarnessUsageListsCheckAndOtherCodesStay(t *testing.T) {
+	dir := t.TempDir()
+	code, _, errOut := runHarness(dir)
+	if code != 1 || !strings.Contains(errOut, "check") {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	if code, _, _ := runHarness(dir, "nope"); code != 1 {
+		t.Fatalf("unknown: %d", code)
+	}
+}

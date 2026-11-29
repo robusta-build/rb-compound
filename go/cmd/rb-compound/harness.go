@@ -2,6 +2,9 @@
 //
 // Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
 // Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
+//
+// Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
+// Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
 package main
 
 import (
@@ -9,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
@@ -20,6 +24,9 @@ const (
 	exitNotRepository = 2
 	exitAbsent        = 3
 	exitWriteFailure  = 4
+
+	exitCheckFailed = 1
+	exitCheckUsage  = 5
 )
 
 // harnessCommand is the subcommand `harness`; an empty Cwd reads the working directory.
@@ -29,7 +36,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|check")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -43,6 +50,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.read(rest, stdio)
 	case "bump":
 		return c.bump(rest, stdio)
+	case "check":
+		return c.check(rest, stdio)
 	}
 	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
 }
@@ -211,5 +220,31 @@ func (c harnessCommand) bump(args []string, stdio cli.Stdio) int {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
 	fmt.Fprintln(stdio.Out, remaining)
+	return 0
+}
+
+func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
+	switch {
+	case len(args) == 0:
+		return harnessFail(stdio, exitCheckUsage, "usage: harness check reintegration <story path>")
+	case args[0] != "reintegration":
+		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
+	case len(args) != 2:
+		return harnessFail(stdio, exitCheckUsage, "usage: harness check reintegration <story path>")
+	}
+	given, path := args[1], args[1]
+	if c.Cwd != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(c.Cwd, path)
+	}
+	failures, err := harness.CheckReintegration(path)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, f := range failures {
+		fmt.Fprintf(stdio.Out, "%s: %s (brainstorm %s)\n", given, f.Reason, harness.BrainstormPath(given))
+	}
+	if len(failures) > 0 {
+		return exitCheckFailed
+	}
 	return 0
 }

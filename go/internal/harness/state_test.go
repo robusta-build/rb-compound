@@ -176,7 +176,7 @@ func TestSpent(t *testing.T) {
 	}
 }
 
-func TestPackageImportsNothingOfTheRepository(t *testing.T) {
+func TestPackageImportsOnlyFrontmatterOfTheRepository(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	for _, f := range files {
 		src, err := os.ReadFile(f)
@@ -188,7 +188,7 @@ func TestPackageImportsNothingOfTheRepository(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, imp := range parsed.Imports {
-			if strings.Contains(imp.Path.Value, ".") {
+			if strings.Contains(imp.Path.Value, ".") && !strings.HasSuffix(imp.Path.Value, `/internal/frontmatter"`) {
 				t.Errorf("%s imports %s", f, imp.Path.Value)
 			}
 		}

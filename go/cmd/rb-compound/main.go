@@ -20,6 +20,9 @@
 //
 // Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
 // Requirements: R-ATWSTOPHOOK-82
+//
+// Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
+// Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
 package main
 
 import (
