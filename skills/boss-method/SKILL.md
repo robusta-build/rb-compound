@@ -413,6 +413,8 @@ RLOQs, most impactful first
 - `boss prepare`: `${CLAUDE_SKILL_DIR}/references/prepare.md`
 - `boss roadmap`: `${CLAUDE_SKILL_DIR}/references/roadmap.md`
 
+A request naming a `*.replay-*.json` report: `${CLAUDE_SKILL_DIR}/references/replay.md`, read with Read.
+
 `${CLAUDE_SKILL_DIR}/references/stop-list.md` is read with Read in an ATW run, before the first stop decision.
 
 `${CLAUDE_SKILL_DIR}/references/atw.md` is read with Read in an ATW run, right after the mode word, before Phase 1.

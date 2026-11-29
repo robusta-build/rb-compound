@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, and the forge: settings check, pull request, auto-merge and the GitLab CI reader.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -38,6 +38,9 @@
 //
 // Design: ./features/harness-tuning/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-01, R-MODESPRESETS-02, R-MODESPRESETS-03, R-MODESPRESETS-04, R-MODESPRESETS-21, R-MODESPRESETS-22, R-MODESPRESETS-23, R-MODESPRESETS-24, R-MODESPRESETS-25
+//
+// Design: ./features/harness-tuning/harness-replay/harness-replay.design.md
+// Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-02, R-HARNESSREPLAY-03, R-HARNESSREPLAY-04, R-HARNESSREPLAY-05, R-HARNESSREPLAY-06, R-HARNESSREPLAY-07, R-HARNESSREPLAY-21, R-HARNESSREPLAY-22, R-HARNESSREPLAY-23, R-HARNESSREPLAY-24, R-HARNESSREPLAY-25, R-HARNESSREPLAY-26, R-HARNESSREPLAY-27, R-HARNESSREPLAY-41, R-HARNESSREPLAY-42, R-HARNESSREPLAY-43, R-HARNESSREPLAY-44, R-HARNESSREPLAY-45, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
 package harness
 
 import (

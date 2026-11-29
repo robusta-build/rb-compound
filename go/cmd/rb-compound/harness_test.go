@@ -1088,3 +1088,157 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 		t.Errorf("a refusal wrote the state file")
 	}
 }
+
+// Scenario of reference: a source repository holds features/demo/demo.epic.md at HEAD; the plugin
+// root is another repository. `replay run` prepares a clone in TMPDIR, `replay report` reads it.
+
+type replayScene struct{ src, plugin string }
+
+func newReplayScene(t *testing.T) replayScene {
+	t.Helper()
+	t.Setenv("TMPDIR", t.TempDir())
+	src := committedHarnessRepo(t)
+	if err := os.MkdirAll(filepath.Join(src, "features", "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, "features", "demo", "demo.epic.md"), []byte("# epic\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"add", "-A"}, {"-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "epic"}} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = src
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
+		}
+	}
+	return replayScene{src: src, plugin: committedHarnessRepo(t)}
+}
+
+func (s replayScene) run(args ...string) (code int, out, errOut string) {
+	o, e := &bytes.Buffer{}, &bytes.Buffer{}
+	code = harnessCommand{Cwd: s.src, PluginRoot: s.plugin}.Run(append([]string{"replay"}, args...), cli.Stdio{Out: o, Err: e})
+	return code, o.String(), e.String()
+}
+
+func (s replayScene) prepare(t *testing.T) map[string]string {
+	t.Helper()
+	code, out, errOut := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD")
+	if code != 0 {
+		t.Fatalf("run exit %d: %s %s", code, out, errOut)
+	}
+	fields := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		label, value, _ := strings.Cut(line, ": ")
+		fields[label] = value
+	}
+	return fields
+}
+
+func TestReplayRunPrintsTheSixLabelsInOrder(t *testing.T) {
+	s := newReplayScene(t)
+	code, out, _ := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "3.5")
+	if code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	var labels []string
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		label, _, _ := strings.Cut(line, ": ")
+		labels = append(labels, label)
+	}
+	if strings.Join(labels, ",") != "replay,clone,transcript,command,report,remove" {
+		t.Fatalf("labels %v\n%s", labels, out)
+	}
+	if !strings.Contains(out, "--max-budget-usd 3.5") || !strings.Contains(out, "remove: rm -rf ") {
+		t.Fatalf("%s", out)
+	}
+}
+
+func TestReplayRunRefusalsAndUsage(t *testing.T) {
+	s := newReplayScene(t)
+	code, out, _ := s.run("run", "--epic", "features/demo/demo.epic.md", "--ref", "nope")
+	if code != 1 || strings.TrimSpace(out) != "refused: unknown-ref nope" {
+		t.Fatalf("%d %q", code, out)
+	}
+	if entries, _ := os.ReadDir(os.TempDir()); len(entries) != 0 {
+		t.Errorf("a refusal created %d entries", len(entries))
+	}
+	for _, args := range [][]string{
+		{"run", "--ref", "HEAD"},
+		{"run", "--epic", "features/demo/demo.epic.md"},
+		{"run", "--epic", "CLAUDE.md", "--ref", "HEAD"},
+		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "0"},
+		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "abc"},
+		{"run", "--epic", "features/demo/demo.epic.md", "--ref", "HEAD", "--budget", "1e3"},
+		{"report"},
+		{"compare", "one.json"},
+		{"bogus"},
+		{},
+	} {
+		if code, _, errOut := s.run(args...); code != 5 || errOut == "" {
+			t.Errorf("%v: exit %d %q", args, code, errOut)
+		}
+	}
+}
+
+func TestReplayReportThenCompare(t *testing.T) {
+	s := newReplayScene(t)
+	fields := s.prepare(t)
+	if code, _, errOut := s.run("report", "--dir", fields["replay"]); code != 5 {
+		t.Fatalf("an absent transcript: exit %d %s", code, errOut)
+	}
+	if code, _, _ := s.run("report", "--dir", t.TempDir()); code != 5 {
+		t.Fatalf("not a replay dir: exit %d", code)
+	}
+	if err := os.WriteFile(fields["transcript"], []byte("{\"type\":\"result\"}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := harness.Open(fields["clone"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Finish(); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := s.run("report", "--dir", fields["replay"])
+	if code != 0 || !strings.HasSuffix(strings.TrimSpace(out), ".json") {
+		t.Fatalf("report: %d %q %s", code, out, errOut)
+	}
+	first := strings.TrimSpace(out)
+	_, out, _ = s.run("report", "--dir", fields["replay"], "--transcript", fields["transcript"])
+	second := strings.TrimSpace(out)
+	if first == second {
+		t.Fatal("a second report must have its own file")
+	}
+	code, out, _ = s.run("compare", first, second)
+	if code != 0 || !strings.Contains(out, "questions: 0 -> 0 (0)") || strings.Contains(out, "fail:") {
+		t.Fatalf("compare: %d %q", code, out)
+	}
+	rose := strings.Replace(readText(t, second), `"outOfList": 0`, `"outOfList": 2`, 1)
+	risen := filepath.Join(t.TempDir(), "rose.json")
+	if err := os.WriteFile(risen, []byte(rose), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ = s.run("compare", first, risen)
+	if code != 1 || !strings.Contains(out, "fail: out-of-list rose 0 -> 2") {
+		t.Fatalf("rise: %d %q", code, out)
+	}
+	other := filepath.Join(t.TempDir(), "other.json")
+	if err := os.WriteFile(other, []byte(strings.Replace(readText(t, second), `"epic": "demo"`, `"epic": "else"`, 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errOut := s.run("compare", first, other); code != 5 || !strings.Contains(errOut, "other epics: demo else") {
+		t.Fatalf("other epics: %d %q", code, errOut)
+	}
+	if code, _, _ := s.run("compare", first, filepath.Join(t.TempDir(), "absent.json")); code != 5 {
+		t.Fatalf("unreadable: %d", code)
+	}
+}
+
+func readText(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}

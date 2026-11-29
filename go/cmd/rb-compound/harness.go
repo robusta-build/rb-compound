@@ -29,6 +29,9 @@
 //
 // Design: features/harness-tuning/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-02, R-MODESPRESETS-04, R-MODESPRESETS-24
+//
+// Design: features/harness-tuning/harness-replay/harness-replay.design.md
+// Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
 package main
 
 import (
@@ -70,7 +73,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy|forge")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy|forge|replay")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -94,6 +97,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.tidy(rest, stdio)
 	case "forge":
 		return c.forge(rest, stdio)
+	case "replay":
+		return c.replay(rest, stdio)
 	}
 	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
 }
