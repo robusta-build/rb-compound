@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal and the permissions check.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check and the merge gate.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -29,6 +29,9 @@
 //
 // Design: ./features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-42, R-PERMISSIONGUARD-43, R-PERMISSIONGUARD-61, R-PERMISSIONGUARD-62, R-PERMISSIONGUARD-63, R-PERMISSIONGUARD-64
+//
+// Design: ./features/harness-delivery/merge-gate/merge-gate.design.md
+// Requirements: R-MERGEGATE-01, R-MERGEGATE-02, R-MERGEGATE-03, R-MERGEGATE-04, R-MERGEGATE-05, R-MERGEGATE-06, R-MERGEGATE-07, R-MERGEGATE-21, R-MERGEGATE-22, R-MERGEGATE-23, R-MERGEGATE-24
 package harness
 
 import (

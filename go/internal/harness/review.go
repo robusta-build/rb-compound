@@ -333,11 +333,7 @@ func boundariesFacts(in ReviewInput, epicFile string) ([]ReviewFailure, error) {
 	if err != nil {
 		return nil, err
 	}
-	carriesMode := false
-	for _, block := range ReadEpicBoundaries(string(text)) {
-		carriesMode = carriesMode || len(block.Modes) > 0
-	}
-	if !carriesMode {
+	if !epicCarriesMode(string(text)) {
 		return nil, nil
 	}
 	failures, err := CheckBoundaries(BoundariesInput{Dir: in.Dir, Epic: in.Epic})

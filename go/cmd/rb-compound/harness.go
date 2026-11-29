@@ -20,6 +20,9 @@
 //
 // Design: features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-65
+//
+// Design: features/harness-delivery/merge-gate/merge-gate.design.md
+// Requirements: R-MERGEGATE-41, R-MERGEGATE-42
 package main
 
 import (
@@ -29,6 +32,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,14 +47,16 @@ const (
 	exitWriteFailure  = 4
 
 	exitCheckFailed = 1
+	exitGatePending = 2
 	exitCheckUsage  = 5
 )
 
 // harnessCommand is the subcommand `harness`; an empty Cwd reads the working directory, an empty PluginRoot or ConfigDir the environment.
 type harnessCommand struct {
 	Cwd        string
-	PluginRoot string // empty: CLAUDE_PLUGIN_ROOT, else three levels above the executable
-	ConfigDir  string // empty: CLAUDE_CONFIG_DIR, else ~/.claude
+	PluginRoot string           // empty: CLAUDE_PLUGIN_ROOT, else three levels above the executable
+	ConfigDir  string           // empty: CLAUDE_CONFIG_DIR, else ~/.claude
+	CI         harness.CIReader // nil: harness.GitHubCI{}
 }
 
 func (harnessCommand) Name() string { return "harness" }
@@ -292,7 +298,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -308,6 +314,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkTree(args[1:], stdio)
 	case args[0] == "permissions":
 		return c.checkPermissions(args[1:], stdio)
+	case args[0] == "gate":
+		return c.checkGate(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -411,6 +419,33 @@ func (c harnessCommand) verdict(args []string, stdio cli.Stdio) int {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
 	fmt.Fprintln(stdio.Out, verdict.Head)
+	return 0
+}
+
+func (c harnessCommand) checkGate(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--epic", "--wait"}, nil)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	seconds := 0
+	if raw, given := f["--wait"]; given {
+		if seconds, err = strconv.Atoi(raw); err != nil || seconds < 0 {
+			return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("--wait must be a non-negative integer, got %q", raw))
+		}
+	}
+	gate, err := harness.CheckGate(harness.GateInput{Dir: c.dir(), Epic: f["--epic"], CI: c.CI, Wait: time.Duration(seconds) * time.Second})
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, line := range gate.Lines {
+		fmt.Fprintln(stdio.Out, line.String())
+	}
+	switch gate.Result {
+	case harness.GateFail:
+		return exitCheckFailed
+	case harness.GatePending:
+		return exitGatePending
+	}
 	return 0
 }
 

@@ -112,3 +112,13 @@ func cleanBoundaryPath(raw string) (string, bool) {
 	}
 	return p, true
 }
+
+// epicCarriesMode is true when a block of the epic's `## Boundaries` carries a `Mode` line; shared by the report check and the gate.
+func epicCarriesMode(epic string) bool {
+	for _, block := range ReadEpicBoundaries(epic) {
+		if len(block.Modes) > 0 {
+			return true
+		}
+	}
+	return false
+}

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
 func harnessRepo(t *testing.T) string {
@@ -717,4 +719,85 @@ func TestHarnessCheckUsageNamesPermissions(t *testing.T) {
 	if !strings.Contains(errOut, "harness check permissions") {
 		t.Errorf("usage: %q", errOut)
 	}
+}
+
+type fakeCIReader struct {
+	reading harness.CIReading
+	err     error
+}
+
+func (f fakeCIReader) Read(dir, branch string) (harness.CIReading, error) { return f.reading, f.err }
+
+func runGate(dir string, ci harness.CIReader, args ...string) (code int, out, errOut string) {
+	o, e := &bytes.Buffer{}, &bytes.Buffer{}
+	code = harnessCommand{Cwd: dir, CI: ci}.Run(append([]string{"check", "gate"}, args...), cli.Stdio{Out: o, Err: e})
+	return code, o.String(), e.String()
+}
+
+func gateRepo(t *testing.T) (dir, head string) {
+	t.Helper()
+	dir = reviewRepo(t)
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	head = strings.TrimSpace(string(out))
+	pass := `{"result":"pass","gaps":[]}`
+	if code, _, errOut := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 0 {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	return dir, head
+}
+
+func TestHarnessCheckGateExitCodes(t *testing.T) {
+	dir, head := gateRepo(t)
+	job := func(state harness.CIState) harness.CIReading {
+		return harness.CIReading{Head: head, Jobs: []harness.CIJob{{Name: "ci / test", State: state}}}
+	}
+	if code, out, errOut := runGate(dir, fakeCIReader{reading: job(harness.CIPass)}); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("pass: %d %q %q", code, out, errOut)
+	}
+	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIPending)}, "--epic", "features/x/x.epic.md"); code != 2 || out != "ci: pending\n" {
+		t.Fatalf("pending: %d %q", code, out)
+	}
+	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIFail)}, "--wait", "0"); code != 1 || out != "ci: failed ci / test\n" {
+		t.Fatalf("fail: %d %q", code, out)
+	}
+	if code, out, _ := runGate(dir, fakeCIReader{err: errors.New("no pull requests found")}); code != 1 || out != "ci: unreadable no pull requests found\n" {
+		t.Fatalf("unreadable: %d %q", code, out)
+	}
+}
+
+func TestHarnessCheckGateInvalidUses(t *testing.T) {
+	dir, head := gateRepo(t)
+	ci := fakeCIReader{reading: harness.CIReading{Head: head}}
+	for _, args := range [][]string{{"--wait", "abc"}, {"--wait", "-1"}, {"--wait"}, {"--bogus"}, {"extra"}, {"--epic", "features/x/none.epic.md"}} {
+		if code, out, errOut := runGate(dir, ci, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, _, errOut := runGate(t.TempDir(), ci); code != 5 || !strings.Contains(errOut, "not a git repository") {
+		t.Fatalf("%d %q", code, errOut)
+	}
+}
+
+func TestHarnessCheckGateWithoutReaderUsesGitHubCI(t *testing.T) {
+	dir, _ := gateRepo(t)
+	bin := t.TempDir()
+	if err := os.Symlink(mustLookPath(t, "git"), filepath.Join(bin, "git")); err != nil {
+		t.Skip("no symlink to git: ", err)
+	}
+	t.Setenv("PATH", bin)
+	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable gh not found\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func mustLookPath(t *testing.T, name string) string {
+	t.Helper()
+	path, err := exec.LookPath(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return path
 }

@@ -327,6 +327,19 @@ Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTID
 - A correction after a rejection is a fixup, then back to `tidy run` and a full Phase 7 bis.
 - Boss pushes only through `harness tidy push`, never `git push`. The `deliver` request word makes the launch `harness write --preset atw --batch <batch> --deliver <expected branch>`.
 
+### Merge gate
+
+Design: features/harness-delivery/merge-gate/merge-gate.design.md (R-MERGEGATE-81). After Phase 7 bis, when the state file carries `delivery.branch`: `harness check gate --epic <epic path> --wait 540`, Bash timeout 600000 ms. Without `delivery.branch` there is no gate: Phase 8. The gate writes nothing; its lines are `<check>: <reason>[ <detail>]`, keyed on the prefix up to the reason word.
+
+- Exit 0: the delivery goes on to the auto-merge request (forge-auto-merge); until it exists, Phase 8.
+- Exit 2 (only `ci: pending`): relaunch the gate, at most 3 relaunches, then `harness stop --motive 7 --detail "ci: pending"`. Never Fixman.
+- Exit 1, the first rule that applies:
+  1. A stop line stops the run, with every gate line in the detail and the smallest motive when several apply: `registry: touches-outside` motive 3; `boundaries:` motive 5; `registry: malformed`, `registry: duplicate-number`, `registry: duplicate-key`, `ci: unreadable` and `ci: no run for` motive 7. A `ci: no run for` line comes out of a call that already waited: never relaunched. Until forge-auto-merge opens the pull request, the first delivery stops on `ci: unreadable`, and Nicolas opens the pull request by hand.
+  2. `ci: failed` or `reviewer: fail`: with a `Mode :` line in the epic, the fix loop of `fixman-method` `references/fix-loop.md`, one fix entry per job or gap; each correction is a fixup, then back to `tidy run`, `tidy push`, a full Phase 7 bis and the gate on the new head; the budget exhausted is motive 7. Without a `Mode :` line: motive 7 with the lines.
+  3. `reviewer: missing` or `reviewer: stale`: back to Phase 7 bis step 1.
+  4. `ci: stale` alone: `harness tidy push`, then relaunch the gate.
+- Boss never edits `decisions-and-questions.md` to pass the gate: a written line is never edited (`references/decision-register.md`). A `user` line of the same key and file, written by Nicolas, arbitrates a `touches-outside` stop.
+
 ## Phase 8: Report
 
 The last message, read by the caller, nothing else:
