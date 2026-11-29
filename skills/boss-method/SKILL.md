@@ -25,7 +25,7 @@ ACCEPT :  `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi
 ACCEPT :  `boss new story landing-page until brainstorm, donne moi les OQs pertinentes`
 
 
-**CRITICAL: By default, start on a clean branch, commit after each step, stop after submit. NEVER push, pmf apart (§pmf) and atw's `tidy push` (§Delivery).** The pipeline runs to submit: brainstorm → update story -> design → implementation → docs → submit. You MUST continue to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call doneman.
+**CRITICAL: By default, start on a clean branch, commit after each step.** The pipeline runs to submit: brainstorm → update story -> design → implementation → docs → submit. You MUST continue to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call doneman.
 
 REJECT : Starting with main or develop branch. Or branch of another story
 ACCEPT : starting for a story in the epic branch of the story
@@ -36,7 +36,6 @@ REJECT : starting from branch feat/marketing
 
 **CRITICAL: Never code stories from the same epic in parallel: be linear** : parallel is no problem for documents, it's another story for code and running test. When working in the same branch, it makes no sense to code in parallel. Implements one after the other.
 
-**CRITICAL: Very rarely propose to work on worktrees** : by default, avoid worktrees as it includes a lot of complexity to read. But if needed when working on parallel, propose and give a rationale. Most of the time, you can implement one after the other.
 
 **CRITICAL: two modes, rloq by default** : a relevant entry is one the `rb-compound:relevant-oq` skill sorts `RLOQ`: it would influence the direction of the feature.
 
