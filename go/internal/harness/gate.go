@@ -40,7 +40,7 @@ type Gate struct {
 type GateInput struct {
 	Dir  string        // any directory of the worktree
 	Epic string        // epic file path; empty: the epic of the branch
-	CI   CIReader      // nil: GitHubCI{}
+	CI   CIReader      // nil: the reader of DetectForge(Dir)
 	Wait time.Duration // 0: one evaluation
 }
 
@@ -63,9 +63,6 @@ func (l GateLine) String() string {
 
 // CheckGate evaluates ci, reviewer, boundaries and registry on HEAD; writes nothing, keeps nothing.
 func CheckGate(in GateInput) (Gate, error) {
-	if in.CI == nil {
-		in.CI = GitHubCI{}
-	}
 	for elapsed := time.Duration(0); ; elapsed += gateInterval {
 		gate, err := evaluateGate(in)
 		if err != nil || !gateWaits(gate) || elapsed+gateInterval > in.Wait {
@@ -137,6 +134,13 @@ func ciLines(reader CIReader, top, head string) []GateLine {
 	branch, err := runGit(top, "symbolic-ref", "--short", "-q", "HEAD")
 	if err != nil || branch == "" {
 		return unreadable("detached HEAD")
+	}
+	if reader == nil {
+		kind, err := DetectForge(top)
+		if err != nil {
+			return unreadable(err.Error())
+		}
+		reader = ciReaderOf(kind)
 	}
 	reading, err := reader.Read(top, branch)
 	switch {
@@ -217,4 +221,11 @@ func arbitrated(rulings []Ruling, atw Ruling) bool {
 		}
 	}
 	return false
+}
+
+func ciReaderOf(kind ForgeKind) CIReader {
+	if kind == ForgeGitLab {
+		return GitLabCI{}
+	}
+	return GitHubCI{}
 }

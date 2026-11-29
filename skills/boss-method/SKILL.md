@@ -320,24 +320,37 @@ Boss never runs `harness verdict write`, never edits or deletes `.harness-verdic
 
 ## Delivery (atw only)
 
-Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-82 to R-BRANCHTIDY-84). Order, once every story is SUBMITTED and committed: `harness tidy run`, then `harness tidy push` when the state file carries `delivery.branch`, then Phase 7 bis.
+Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-82 to R-BRANCHTIDY-84), features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md (R-FORGEAUTOMERGE-101). Order, once every story is SUBMITTED and committed, when the state file carries `delivery.branch`: `harness tidy run`, `harness tidy push`, `harness check forge` (once per delivery), `harness forge open-pr --epic <epic path>`, Phase 7 bis, `harness check gate --epic <epic path> --wait 540`, `harness forge auto-merge`. Without `delivery.branch`: `harness tidy run`, then Phase 7 bis, no push, no pull request, no gate.
 
 - `harness tidy run` absorbs the fixups and proves the tree unchanged. Exit 1 (refused or rolled back): `harness stop --motive 7 --detail "<stdout lines>"`.
 - `harness tidy push` exit 1 (refused): the same stop. Without `delivery.branch`, skip it.
 - A correction after a rejection is a fixup, then back to `tidy run` and a full Phase 7 bis.
 - Boss pushes only through `harness tidy push`, never `git push`. The `deliver` request word makes the launch `harness write --preset atw --batch <batch> --deliver <expected branch>`.
 
+### Pull request and auto-merge
+
+Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md (R-FORGEAUTOMERGE-101).
+
+- `harness check forge` exit 1 or 5: `harness stop --motive 3 --detail "<stdout lines>"`; no pull request opened, no request.
+- `harness forge open-pr --epic <epic path>` runs after every `tidy push`; the second time it answers `reused`. Exit 1: `harness stop --motive 7 --detail "<line>"`.
+- Gate exit 0 or exit 2: `harness forge auto-merge`. Exit 0 of the request after a gate exit 0: the delivery ends, Phase 8 names the request line, the Boss never merges. After a gate exit 2: relaunch the gate as the merge gate says; the budget spent stops on motive 7 with the request armed.
+- A request `refused: mergeable now` stops on motive 7, detail `mergeable now`. Any other refusal stops on motive 7 with the line.
+- Gate exit 1 with the line `ci: unreadable no open pull request (MERGED #<n>)` after a request: the forge merged; the delivery ends, Phase 8 says `merged by the forge #<n>`. Any other exit 1 follows the mapping of the merge gate.
+- Before every correction push (`tidy push` after a fixup): `harness forge auto-merge --cancel`; exit 1 stops on motive 7 with the line. The gate on the new head then requests again by the rules above.
+- A forge command refused by the auto mode classifier: `harness stop --motive 2 --detail "classifier refused: <command>"`; the `PermissionDenied` hook of permission-guard has journaled it.
+- The Boss never calls `gh` or `glab` itself, never `gh pr merge` without `--auto`, never `glab mr merge`.
+
 ### Merge gate
 
 Design: features/harness-delivery/merge-gate/merge-gate.design.md (R-MERGEGATE-81). After Phase 7 bis, when the state file carries `delivery.branch`: `harness check gate --epic <epic path> --wait 540`, Bash timeout 600000 ms. Without `delivery.branch` there is no gate: Phase 8. The gate writes nothing; its lines are `<check>: <reason>[ <detail>]`, keyed on the prefix up to the reason word.
 
-- Exit 0: the delivery goes on to the auto-merge request (forge-auto-merge); until it exists, Phase 8.
-- Exit 2 (only `ci: pending`): relaunch the gate, at most 3 relaunches, then `harness stop --motive 7 --detail "ci: pending"`. Never Fixman.
+- Exit 0: `harness forge auto-merge` (§Pull request and auto-merge), then Phase 8.
+- Exit 2 (only `ci: pending`): `harness forge auto-merge`, then relaunch the gate, at most 3 relaunches, then `harness stop --motive 7 --detail "ci: pending"`. Never Fixman.
 - Exit 1, the first rule that applies:
-  1. A stop line stops the run, with every gate line in the detail and the smallest motive when several apply: `registry: touches-outside` motive 3; `boundaries:` motive 5; `registry: malformed`, `registry: duplicate-number`, `registry: duplicate-key`, `ci: unreadable` and `ci: no run for` motive 7. A `ci: no run for` line comes out of a call that already waited: never relaunched. Until forge-auto-merge opens the pull request, the first delivery stops on `ci: unreadable`, and Nicolas opens the pull request by hand.
-  2. `ci: failed` or `reviewer: fail`: with a `Mode :` line in the epic, the fix loop of `fixman-method` `references/fix-loop.md`, one fix entry per job or gap; each correction is a fixup, then back to `tidy run`, `tidy push`, a full Phase 7 bis and the gate on the new head; the budget exhausted is motive 7. Without a `Mode :` line: motive 7 with the lines.
+  1. A stop line stops the run, with every gate line in the detail and the smallest motive when several apply: `registry: touches-outside` motive 3; `boundaries:` motive 5; `registry: malformed`, `registry: duplicate-number`, `registry: duplicate-key`, `ci: unreadable` and `ci: no run for` motive 7. A `ci: no run for` line comes out of a call that already waited: never relaunched.
+  2. `ci: failed` or `reviewer: fail`: with a `Mode :` line in the epic, the fix loop of `fixman-method` `references/fix-loop.md`, one fix entry per job or gap; each correction is a fixup, then `harness forge auto-merge --cancel`, back to `tidy run`, `tidy push`, a full Phase 7 bis and the gate on the new head; the budget exhausted is motive 7. Without a `Mode :` line: motive 7 with the lines.
   3. `reviewer: missing` or `reviewer: stale`: back to Phase 7 bis step 1.
-  4. `ci: stale` alone: `harness tidy push`, then relaunch the gate.
+  4. `ci: stale` alone: `harness forge auto-merge --cancel`, `harness tidy push`, then relaunch the gate.
 - Boss never edits `decisions-and-questions.md` to pass the gate: a written line is never edited (`references/decision-register.md`). A `user` line of the same key and file, written by Nicolas, arbitrates a `touches-outside` stop.
 
 ## Phase 8: Report

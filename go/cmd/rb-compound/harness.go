@@ -23,6 +23,9 @@
 //
 // Design: features/harness-delivery/merge-gate/merge-gate.design.md
 // Requirements: R-MERGEGATE-41, R-MERGEGATE-42
+//
+// Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
+// Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
 package main
 
 import (
@@ -56,14 +59,15 @@ type harnessCommand struct {
 	Cwd        string
 	PluginRoot string           // empty: CLAUDE_PLUGIN_ROOT, else three levels above the executable
 	ConfigDir  string           // empty: CLAUDE_CONFIG_DIR, else ~/.claude
-	CI         harness.CIReader // nil: harness.GitHubCI{}
+	CI         harness.CIReader // nil: the reader of the forge of origin
+	Forge      harness.Forge    // nil: the adapter of the forge of origin
 }
 
 func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy|forge")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -85,6 +89,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.verdict(rest, stdio)
 	case "tidy":
 		return c.tidy(rest, stdio)
+	case "forge":
+		return c.forge(rest, stdio)
 	}
 	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
 }
@@ -298,7 +304,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -316,6 +322,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkPermissions(args[1:], stdio)
 	case args[0] == "gate":
 		return c.checkGate(args[1:], stdio)
+	case args[0] == "forge":
+		return c.checkForge(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -554,5 +562,62 @@ func (c harnessCommand) tidy(args []string, stdio cli.Stdio) int {
 		return harnessFail(stdio, exitCheckUsage, err.Error())
 	}
 	fmt.Fprintln(stdio.Out, line)
+	return 0
+}
+
+func (c harnessCommand) checkForge(args []string, stdio cli.Stdio) int {
+	in := harness.ForgeInput{Dir: c.dir(), Forge: c.Forge}
+	switch {
+	case len(args) == 1 && (args[0] == string(harness.ForgeGitHub) || args[0] == string(harness.ForgeGitLab)):
+		in.Kind = harness.ForgeKind(args[0])
+	case len(args) > 0:
+		return harnessFail(stdio, exitCheckUsage, "usage: harness check forge [github|gitlab]")
+	}
+	settings, err := harness.CheckForge(in)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, setting := range settings {
+		fmt.Fprintln(stdio.Out, setting.Line())
+	}
+	if len(settings) > 0 {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+const forgeUsage = "usage: harness forge open-pr [--epic <path>] | harness forge auto-merge [--cancel]"
+
+func (c harnessCommand) forge(args []string, stdio cli.Stdio) int {
+	if len(args) == 0 || (args[0] != "open-pr" && args[0] != "auto-merge") {
+		return harnessFail(stdio, exitCheckUsage, forgeUsage)
+	}
+	in := harness.ForgeInput{Dir: c.dir(), Forge: c.Forge}
+	run := harness.RequestAutoMerge
+	if args[0] == "open-pr" {
+		f, err := flags(args[1:], []string{"--epic"}, nil)
+		if err != nil {
+			return harnessFail(stdio, exitCheckUsage, err.Error())
+		}
+		in.Epic, run = f["--epic"], harness.OpenPullRequest
+	} else {
+		f, err := flags(args[1:], nil, []string{"--cancel"})
+		if err != nil {
+			return harnessFail(stdio, exitCheckUsage, err.Error())
+		}
+		if f["--cancel"] == "true" {
+			run = harness.CancelAutoMerge
+		}
+	}
+	result, err := run(in)
+	var failure *harness.ForgeFailure
+	if errors.As(err, &failure) {
+		fmt.Fprintln(stdio.Out, failure.Error())
+		return exitCheckFailed
+	}
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	fmt.Fprintln(stdio.Out, result.Line())
 	return 0
 }

@@ -3,6 +3,7 @@ package harness
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -340,5 +341,35 @@ func TestGateLineStringHasNoNewline(t *testing.T) {
 	}
 	if got := (GateLine{Check: GateCI, Reason: "pending"}).String(); got != "ci: pending" {
 		t.Fatalf("%q", got)
+	}
+}
+
+func TestGateWithoutReaderUsesTheReaderOfTheDetectedForge(t *testing.T) {
+	g := newGateScene(t, noMode())
+	bin := t.TempDir()
+	gitPath, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(gitPath, filepath.Join(bin, "git")); err != nil {
+		t.Skip("no symlink to git: ", err)
+	}
+	t.Setenv("PATH", bin)
+	for _, tc := range []struct{ origin, want string }{
+		{"", "ci: unreadable no remote origin"},
+		{"https://git.example.com/o/r.git", "ci: unreadable unknown forge host git.example.com"},
+		{"https://github.com/o/r.git", "ci: unreadable gh not found"},
+		{"https://gitlab.com/o/r.git", "ci: unreadable glab not found"},
+	} {
+		if tc.origin != "" {
+			if git(t, g.dir, "remote") == "" {
+				git(t, g.dir, "remote", "add", "origin", tc.origin)
+			}
+			git(t, g.dir, "remote", "set-url", "origin", tc.origin)
+		}
+		gate, err := CheckGate(GateInput{Dir: g.dir, Epic: g.epic})
+		if err != nil || len(gate.Lines) != 1 || gate.Lines[0].String() != tc.want {
+			t.Errorf("%q: %+v %v, want %q", tc.origin, gate, err, tc.want)
+		}
 	}
 }

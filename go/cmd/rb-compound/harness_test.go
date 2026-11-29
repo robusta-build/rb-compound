@@ -783,6 +783,7 @@ func TestHarnessCheckGateInvalidUses(t *testing.T) {
 
 func TestHarnessCheckGateWithoutReaderUsesGitHubCI(t *testing.T) {
 	dir, _ := gateRepo(t)
+	gitIn(t, dir, "remote", "add", "origin", "https://github.com/o/r.git")
 	bin := t.TempDir()
 	if err := os.Symlink(mustLookPath(t, "git"), filepath.Join(bin, "git")); err != nil {
 		t.Skip("no symlink to git: ", err)
@@ -800,4 +801,220 @@ func mustLookPath(t *testing.T, name string) string {
 		t.Fatal(err)
 	}
 	return path
+}
+
+func gitIn(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v %s", args, err, out)
+	}
+}
+
+func TestHarnessCheckGateWithoutReaderUsesTheReaderOfTheForgeOfOrigin(t *testing.T) {
+	dir, _ := gateRepo(t)
+	bin := t.TempDir()
+	if err := os.Symlink(mustLookPath(t, "git"), filepath.Join(bin, "git")); err != nil {
+		t.Skip("no symlink to git: ", err)
+	}
+	t.Setenv("PATH", bin)
+	gitIn(t, dir, "remote", "add", "origin", "https://gitlab.com/o/r.git")
+	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable glab not found\n" {
+		t.Fatalf("gitlab: %d %q", code, out)
+	}
+	gitIn(t, dir, "remote", "set-url", "origin", "https://git.example.com/o/r.git")
+	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable unknown forge host git.example.com\n" {
+		t.Fatalf("unknown: %d %q", code, out)
+	}
+}
+
+type fakeForge struct {
+	settings []harness.ForgeSetting
+	open     []harness.PullRequest
+	created  harness.PullRequest
+	calls    []string
+}
+
+func (f *fakeForge) Settings(dir string) []harness.ForgeSetting { return f.settings }
+func (f *fakeForge) OpenPullRequests(dir, branch string) ([]harness.PullRequest, error) {
+	f.calls = append(f.calls, "list")
+	return f.open, nil
+}
+func (f *fakeForge) CreatePullRequest(dir, branch, title, body string) (harness.PullRequest, error) {
+	f.calls = append(f.calls, "create")
+	return f.created, nil
+}
+func (f *fakeForge) EnableAutoMerge(dir string, number int, head string) error {
+	f.calls = append(f.calls, "enable")
+	return nil
+}
+func (f *fakeForge) DisableAutoMerge(dir string, number int) error {
+	f.calls = append(f.calls, "disable")
+	return nil
+}
+
+func runForgeCmd(dir string, forge harness.Forge, args ...string) (code int, out, errOut string) {
+	o, e := &bytes.Buffer{}, &bytes.Buffer{}
+	code = harnessCommand{Cwd: dir, Forge: forge}.Run(args, cli.Stdio{Out: o, Err: e})
+	return code, o.String(), e.String()
+}
+
+func deliveryRepo(t *testing.T) (dir, head string) {
+	t.Helper()
+	dir = reviewRepo(t)
+	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "epic/x"); code != 0 {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir, strings.TrimSpace(string(out))
+}
+
+func TestHarnessCheckForgeExitCodes(t *testing.T) {
+	dir := harnessRepo(t)
+	if code, out, errOut := runForgeCmd(dir, &fakeForge{}, "check", "forge"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("all in place: %d %q %q", code, out, errOut)
+	}
+	f := &fakeForge{settings: []harness.ForgeSetting{{Name: "auto-merge", State: "missing"}, {Name: "admins", State: "unreadable", Detail: "HTTP 403"}}}
+	if code, out, _ := runForgeCmd(dir, f, "check", "forge", "github"); code != 1 || out != "auto-merge: missing\nadmins: unreadable HTTP 403\n" {
+		t.Fatalf("missing: %d %q", code, out)
+	}
+}
+
+func TestHarnessCheckForgeInvalidUses(t *testing.T) {
+	dir := harnessRepo(t)
+	for _, args := range [][]string{{"check", "forge", "bitbucket"}, {"check", "forge", "github", "gitlab"}, {"check", "forge", "--x"}} {
+		if code, out, errOut := runForgeCmd(dir, &fakeForge{}, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, _, errOut := runForgeCmd(t.TempDir(), &fakeForge{}, "check", "forge"); code != 5 || !strings.Contains(errOut, "not a git repository") {
+		t.Errorf("not a repository: %d %q", code, errOut)
+	}
+	if code, _, errOut := runForgeCmd(dir, nil, "check", "forge"); code != 5 || !strings.Contains(errOut, "no remote origin") {
+		t.Errorf("no origin: %d %q", code, errOut)
+	}
+	gitIn(t, dir, "remote", "add", "origin", "https://git.example.com/o/r.git")
+	if code, _, errOut := runForgeCmd(dir, nil, "check", "forge"); code != 5 || !strings.Contains(errOut, "unknown forge host git.example.com") {
+		t.Errorf("unknown host: %d %q", code, errOut)
+	}
+}
+
+func TestHarnessCheckForgeWithKindRunsOnAnUnknownHost(t *testing.T) {
+	dir := harnessRepo(t)
+	gitIn(t, dir, "remote", "add", "origin", "https://git.example.com/o/r.git")
+	bin := t.TempDir()
+	if err := os.Symlink(mustLookPath(t, "git"), filepath.Join(bin, "git")); err != nil {
+		t.Skip("no symlink to git: ", err)
+	}
+	t.Setenv("PATH", bin)
+	code, out, _ := runForgeCmd(dir, nil, "check", "forge", "gitlab")
+	if code != 1 || strings.Count(out, "unreadable glab not found") != 4 {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessForgeOpenPrLines(t *testing.T) {
+	dir, head := deliveryRepo(t)
+	f := &fakeForge{created: harness.PullRequest{Number: 12, URL: "https://forge/pull/12"}}
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr"); code != 0 || out != "opened #12 https://forge/pull/12\n" {
+		t.Fatalf("opened: %d %q %q", code, out, errOut)
+	}
+	f.open = []harness.PullRequest{{Number: 12, Base: "develop", Head: head, URL: "https://forge/pull/12"}}
+	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 0 || out != "reused #12 https://forge/pull/12\n" {
+		t.Fatalf("reused: %d %q", code, out)
+	}
+	f.open[0].Base = "main"
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr"); code != 1 || out != "refused: other base main #12\n" || errOut != "" {
+		t.Fatalf("other base: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessForgeAutoMergeLines(t *testing.T) {
+	dir, head := deliveryRepo(t)
+	pr := harness.PullRequest{Number: 5, Base: "develop", Head: head, Mergeable: "blocked", URL: "u"}
+	f := &fakeForge{open: []harness.PullRequest{pr}}
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "auto-merge"); code != 0 || out != "requested #5 blocked\n" {
+		t.Fatalf("requested: %d %q %q", code, out, errOut)
+	}
+	f.open[0].AutoMerge = true
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge"); code != 0 || out != "armed #5 blocked\n" {
+		t.Fatalf("armed: %d %q", code, out)
+	}
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge", "--cancel"); code != 0 || out != "cancelled #5 blocked\n" {
+		t.Fatalf("cancelled: %d %q", code, out)
+	}
+	f.open[0].AutoMerge = false
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge", "--cancel"); code != 0 || out != "not armed #5 blocked\n" {
+		t.Fatalf("not armed: %d %q", code, out)
+	}
+	f.open[0].Mergeable = "clean"
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge"); code != 1 || out != "refused: mergeable now #5\n" {
+		t.Fatalf("mergeable now: %d %q", code, out)
+	}
+	f.open[0].Head = "old"
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge"); code != 1 || out != "refused: head differs old, head "+head+"\n" {
+		t.Fatalf("head differs: %d %q", code, out)
+	}
+}
+
+func TestHarnessForgeInvalidUses(t *testing.T) {
+	dir, _ := deliveryRepo(t)
+	f := &fakeForge{}
+	for _, args := range [][]string{
+		{"forge"}, {"forge", "nope"}, {"forge", "open-pr", "extra"}, {"forge", "open-pr", "--cancel"}, {"forge", "open-pr", "--epic"},
+		{"forge", "auto-merge", "extra"}, {"forge", "auto-merge", "--epic", "x"}, {"forge", "open-pr", "--epic", "features/x/none.epic.md"},
+	} {
+		if code, out, errOut := runForgeCmd(dir, f, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, _, errOut := runForgeCmd(t.TempDir(), f, "forge", "auto-merge"); code != 5 || !strings.Contains(errOut, "not a git repository") {
+		t.Errorf("not a repository: %d %q", code, errOut)
+	}
+	bare := reviewRepo(t)
+	if code, _, errOut := runForgeCmd(bare, f, "forge", "auto-merge"); code != 5 || !strings.Contains(errOut, "no state file") {
+		t.Errorf("no state file: %d %q", code, errOut)
+	}
+	if code, _, errOut := runForgeCmd(dir, nil, "forge", "auto-merge"); code != 5 || !strings.Contains(errOut, "no remote origin") {
+		t.Errorf("no origin: %d %q", code, errOut)
+	}
+	if len(f.calls) != 0 {
+		t.Errorf("forge called on an invalid use: %v", f.calls)
+	}
+}
+
+func TestHarnessForgeRefusalsBeforeAnyForgeCall(t *testing.T) {
+	dir := reviewRepo(t)
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	f := &fakeForge{}
+	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge"); code != 1 || out != "refused: no explicit delivery\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+	gitIn(t, dir, "checkout", "-q", "main")
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "epic/x")
+	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr"); code != 1 || out != "refused: protected branch main\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+	if len(f.calls) != 0 {
+		t.Errorf("forge called: %v", f.calls)
+	}
+}
+
+func TestHarnessUsageNamesForge(t *testing.T) {
+	_, _, errOut := runHarness(harnessRepo(t), "check")
+	if !strings.Contains(errOut, "harness check forge") {
+		t.Errorf("check usage: %q", errOut)
+	}
+	_, _, errOut = runHarness(harnessRepo(t))
+	if !strings.Contains(errOut, "forge") {
+		t.Errorf("usage: %q", errOut)
+	}
+	_, _, errOut = runHarness(harnessRepo(t), "forge")
+	if !strings.Contains(errOut, "harness forge open-pr") || !strings.Contains(errOut, "harness forge auto-merge") {
+		t.Errorf("forge usage: %q", errOut)
+	}
 }

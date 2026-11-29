@@ -13,6 +13,9 @@ import (
 
 func TestMain(m *testing.M) {
 	if os.Getenv("GO_WANT_HELPER_PROCESS") == "1" {
+		if os.Getenv("FAKE_SCRIPT") != "" {
+			os.Exit(fakeScripted())
+		}
 		os.Exit(fakeGh())
 	}
 	os.Exit(m.Run())
