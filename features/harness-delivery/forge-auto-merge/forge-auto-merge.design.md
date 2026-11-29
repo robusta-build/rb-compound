@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: forge-auto-merge
 infix: FORGEAUTOMERGE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '4d34987'
 sources: '[story](./forge-auto-merge.story.md), [brainstorm](./forge-auto-merge.brainstorm.md), [epic](../harness-delivery.epic.md), [decisions](../decisions-and-questions.md), [merge-gate design](../merge-gate/merge-gate.design.md), [branch-tidy design](../branch-tidy/branch-tidy.design.md)'
 ---
 # Design: the Boss opens the pull request, requests the auto-merge, the forge merges

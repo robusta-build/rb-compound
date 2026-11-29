@@ -26,6 +26,11 @@
 - `harness check gate [--epic <path>] [--wait <seconds>]` evaluates the merge gate on HEAD, see Merge gate. It writes nothing.
 - `harness tidy run` absorbs the `fixup!` commits of `base..HEAD` into their targets, with one non-interactive `git rebase -i --autosquash` onto the base (develop, else main). It prints the head sha before. A refusal or a rollback prints its reason and the detail lines, and leaves HEAD at its previous sha.
 - `harness tidy push` force-pushes HEAD to the delivery branch with `--force-with-lease`, to its upstream remote or `origin`. It runs only when `delivery.tidy` is true, `delivery.branch` names the current branch, and no fixup remains.
+- `harness check forge [github|gitlab]` reads the settings of develop on the forge, see Forge. It prints one line per missing or unreadable setting, `<setting>: missing[ <detail>]` or `<setting>: unreadable <detail>`. It writes nothing. The argument wins over the host of `origin`.
+- `harness forge open-pr --epic <path>` opens the pull request of `delivery.branch` to develop, or reuses the open one. It prints `opened #<n> <url>` or `reused #<n> <url>`.
+- `harness forge auto-merge [--cancel]` requests the auto-merge of the open pull request for HEAD, or cancels it. It never merges. It prints `requested #<n> <mergeable state>`, `armed #<n> <mergeable state>`, `merged #<n> …` when the forge merged at once, `cancelled #<n> …` or `not armed #<n> …`.
+
+Every `forge` command runs only with `delivery.branch` set, on that branch, never on develop, main, master or a detached HEAD.
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
@@ -62,6 +67,10 @@
 `tidy run` and `tidy push` exit 0 on success, 1 on a refusal or a rollback (line 1 of stdout: `refused: <reason>` or `rolled back: <reason>`, then the detail lines), 5 on invalid use, including a missing state file.
 
 `verdict write` exits 0 on write, 1 on an invalid shape or use (stderr: `verdict.<judgement>.<field>: <rule>`), 2 outside a repository or with no commit on HEAD, 4 on a write failure.
+
+`check forge` exits 0 when every setting is in place, 1 with one line per missing or unreadable setting, 5 on invalid use, an unknown forge host or a call that cannot run.
+
+`forge open-pr` and `forge auto-merge` exit 0 with the result line, 1 with `refused: <reason>[ <value>]` on stdout (`mergeable now`, `other-base`, `head-differs`…), 5 on invalid use or a forge error (`gh not found`, `glab not found`, the last stderr line).
 
 ## State file
 
@@ -108,7 +117,7 @@ The presets `atw` and `pmf` write the same fields with different values.
 - `--epic`: the epic file; empty, the epic of the branch `epic/<name>`.
 - `--wait`: while the only lines are `ci: pending` or `ci: no run for <sha>`, the gate evaluates again every 30 seconds, up to the given seconds, then prints the last result. Default 0.
 - Exit 0: pass, stdout empty. Exit 1: fail, one line per failed condition. Exit 2: pending, the only line is `ci: pending`. Exit 5: invalid use, one line on stderr (no repository, no commit on HEAD, no epic or several epics, `--epic` not an epic, no base, an unreadable epic or register).
-- `ci`: the CI of the open pull request of the branch, read with `gh pr view` on the commit HEAD. Reasons: `failed <job>`, `pending`, `no run for <sha>`, `stale`, `unreadable <detail>`. A failure beats a pending CI. The reader is GitHub only.
+- `ci`: the CI of the open pull request of the branch, on the commit HEAD. Reasons: `failed <job>`, `pending`, `no run for <sha>`, `stale`, `unreadable <detail>`. A failure beats a pending CI. The reader follows the forge of `origin`: `gh pr view` on GitHub, the jobs of the head pipeline of the merge request on GitLab.
 - `reviewer`: `check verdict`. Reasons: `missing`, `stale`, `fail <gap>`.
 - `boundaries`: `check boundaries`, run only when the epic carries a `Mode :` line; without it, no line. Reason: `failed`.
 - `registry`: `decisions-and-questions.md` next to the epic, read by `ReadRegister`; absent passes. Reasons: `touches-outside` (an `atw` ruling, unless a later `user` ruling has the same key and file), `malformed`, `duplicate-number`, `duplicate-key`.
@@ -125,6 +134,17 @@ The presets `atw` and `pmf` write the same fields with different values.
 - `attempt` refuses a round on the same model when its `changed` is empty or equal, after trim, to the previous round's; the first round of a bug and a round on another model pass.
 - `bump` refuses `fixRounds` and `minutes`: only `attempt` counts rounds.
 
+## Forge
+
+The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host containing `gitlab` is GitLab (`glab`), any other host is an invalid use. No token is read: the CLI's own login is used.
+
+- GitHub settings on develop: `auto-merge` (the repository), `protected-branch` (a pull request required), `required-checks` (a non-empty list), `admins` (`enforce_admins`). Only the classic branch protection is read: a develop protected by rulesets alone reads as missing on all three branch lines. The README at the root of the plugin lists what to set by hand.
+- GitLab settings: `version` (17.7 or later), `protected-branch`, `pipelines-must-succeed`, `admins` (push access `No one`).
+- A read error is `unreadable <detail>` on its setting, never a pass.
+- `forge open-pr` opens the pull request with the title of the epic's `# ` line and the body `Epic: <path>` and `Head: <sha>`. A closed or merged pull request is never reused.
+- `forge auto-merge` on GitHub is refused as `mergeable now` when the pull request is already mergeable, with no merge call. On GitLab the forge merges at once when every check already passes, and no such refusal exists.
+- The request is bound to HEAD: `--match-head-commit` on GitHub, `sha` on GitLab.
+
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions` and `CheckGate`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI` and `GitLabCI`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

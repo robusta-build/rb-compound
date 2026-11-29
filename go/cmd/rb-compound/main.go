@@ -44,6 +44,9 @@
 //
 // Design: features/harness-delivery/merge-gate/merge-gate.design.md
 // Requirements: R-MERGEGATE-41, R-MERGEGATE-42
+//
+// Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
+// Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
 package main
 
 import (

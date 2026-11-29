@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` the check of the permission rules against the plugin template, and the merge gate: one evaluation of the CI, the reviewer verdict, the boundaries and the decision register on HEAD. It reads text, the state file, stories, brainstorms, epics, run reports, decision registers, `roadmap.yaml`, git and the CI of the pull request through `gh`, and rewrites and pushes the branch through git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic, the run reports of the sub-agents in the folder `.harness-reports/`, the report check of the independent review of an epic, the verdict file `.harness-verdict.json`, and the tidy of the feature branch (tree comparison, absorption of the `fixup!` commits, force-push of the delivery branch), the refusal journal `.harness-denied.jsonl` the check of the permission rules against the plugin template, the merge gate: one evaluation of the CI, the reviewer verdict, the boundaries and the decision register on HEAD, and the forge: the check of the settings of `develop`, the opening of the pull request and the arming of its auto-merge, on GitHub through `gh` and on GitLab through `glab`. It reads text, the state file, stories, brainstorms, epics, run reports, decision registers, `roadmap.yaml`, git and the CI of the pull request through `gh` or `glab`, rewrites and pushes the branch through git, and opens a pull request or arms its auto-merge through the forge CLI; it never merges and never pushes through the forge; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -23,7 +23,7 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
                                      ├──→ settings files, permissions template
                                      ├──→ roadmap.yaml, epic files (read)
                                      ├──→ decisions-and-questions.md (read)
-                                     ├──→ gh (process: read the CI of the pull request)
+                                     ├──→ gh, glab (process: CI, pull request, auto-merge, settings)
                                      └──→ git (process: read, rebase, push)
 ```
 
@@ -130,7 +130,7 @@ type GateCheck string // GateCI, GateReviewer, GateBoundaries, GateRegistry
 type GateResult string // GatePass, GateFail, GatePending
 type GateLine struct { Check GateCheck; Reason, Detail string }
 type Gate struct { Result GateResult; Lines []GateLine } // Lines in check order, empty for GatePass
-type GateInput struct { Dir, Epic string; CI CIReader; Wait time.Duration } // CI nil: GitHubCI{}; Wait 0: one evaluation
+type GateInput struct { Dir, Epic string; CI CIReader; Wait time.Duration } // CI nil: the reader of DetectForge(Dir); Wait 0: one evaluation
 (GateLine) String() string // stdout line `<check>: <reason>[ <detail>]`
 CheckGate(in GateInput) (Gate, error) // writes nothing, keeps nothing
 
@@ -141,6 +141,34 @@ type CIReader interface {
     Read(dir, branch string) (CIReading, error) // any error is an unreadable forge; never writes
 }
 type GitHubCI struct { Gh string; Env []string } // Read runs `gh pr view <branch>`; Gh empty: `gh` from PATH
+type GitLabCI struct { Glab string; Env []string } // Read maps the jobs of the head pipeline of the merge request of the branch; Glab empty: `glab` from PATH
+
+type ForgeKind string // ForgeGitHub, ForgeGitLab
+type ForgeSetting struct { Name, State, Detail string } // State: missing | unreadable
+type PullRequest struct { Number int; Base, Head, Mergeable string; AutoMerge bool; URL string } // GitLab: the merge request, Number its iid
+type ForgeOutcome string // Opened, Reused, Requested, Armed, Cancelled, NotArmed
+type ForgeResult struct { Outcome ForgeOutcome; PR PullRequest }
+type ForgeReason string // ForgeNoDelivery, ForgeProtectedBranch, ForgeNotDeliveryBranch, ForgeOtherBase, ForgeNoOpenPullRequest, ForgeHeadDiffers, ForgeMergeableNow, ForgeError
+type ForgeFailure struct { Reason ForgeReason; Value string } // error of OpenPullRequest, RequestAutoMerge, CancelAutoMerge
+type ForgeInput struct { Dir string; Kind ForgeKind; Epic string; Forge Forge } // Kind empty: DetectForge(Dir); Forge nil: the adapter of Kind
+var ErrNoOrigin, ErrUnknownForge error
+type Forge interface {
+    Settings(dir string) []ForgeSetting // never writes, never fails
+    OpenPullRequests(dir, branch string) ([]PullRequest, error) // head is branch, any base
+    CreatePullRequest(dir, branch, title, body string) (PullRequest, error)
+    EnableAutoMerge(dir string, number int, head string) error // accepted only while the forge head is head
+    DisableAutoMerge(dir string, number int) error
+}
+type GitHubForge struct { Gh string; Env []string } // Gh empty: `gh` from PATH
+type GitLabForge struct { Glab string; Env []string } // Glab empty: `glab` from PATH; GitLab 17.7 or later
+(ForgeSetting) Line() string // stdout line of `check forge`
+(ForgeResult) Line() string // stdout line of `forge open-pr` and `forge auto-merge`
+(*ForgeFailure) Error() string // `refused: <reason>[ <value>]`
+DetectForge(dir string) (ForgeKind, error) // host of the remote origin: github.com, or a host containing gitlab
+CheckForge(in ForgeInput) ([]ForgeSetting, error) // empty: pass; writes nothing
+OpenPullRequest(in ForgeInput) (ForgeResult, error) // Reused or Opened, to develop, titled with the epic
+RequestAutoMerge(in ForgeInput) (ForgeResult, error) // Armed or Requested for HEAD; never merges
+CancelAutoMerge(in ForgeInput) (ForgeResult, error) // Cancelled or NotArmed, whatever the head
 
 const DeniedFile string // ".harness-denied.jsonl"
 type RefusalSource string // SourceClassifier, SourceGuard
@@ -168,11 +196,13 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 - `CheckTree` compares the trees of two commits and writes nothing. `TidyRun` reads `State.Delivery.Tidy`, refuses a protected or dirty branch and any `squash!` or `amend!` commit, runs one non-interactive autosquash rebase of `base..HEAD` onto the base (`develop`, else `main`), and rolls HEAD back to `Tidy.Before` on a conflict, a tree that differs or a fixup left. `TidyPush` runs only when `Delivery.Tidy` is true, `Delivery.Branch` names the current branch and no fixup remains; it pushes with `--force-with-lease` to the upstream remote or `origin`. Both return a `*TidyFailure` when they stop.
 - `RefusalJournal` appends one JSON line per refusal to `.harness-denied.jsonl` at the worktree root and reads them back. `SourceClassifier` is a refusal of the auto mode classifier, `SourceGuard` a push refused by the push guard. Without `.harness-state.json` at the root, `Append` writes nothing.
 - `CheckPermissions` compares the union of the allow and deny rules of the settings files (`ConfigDir`, `Project`) with the template. It reports a template rule missing (`MissingAllow`, `MissingDeny`) and an allow rule of the settings that opens `git push` (`ExtraPushAllow`). It writes nothing.
-- `CheckGate` evaluates `ci`, `reviewer`, `boundaries` and `registry` on HEAD in this order and never stops at the first failure. `ci` reads the open pull request of the current branch through the `CIReader`: `failed`, `pending`, `no run for`, `stale` (the CI ran on another commit than HEAD), `unreadable`; a failure beats a pending CI. `reviewer` is `CheckVerdict`. `boundaries` is `CheckBoundaries`, run only when the epic carries a `Mode :` line. `registry` reads `decisions-and-questions.md` next to the epic with `ReadRegister`: an `atw` ruling of cost `TouchesOutside` without a later `user` ruling of the same key and file, and every problem of the register. The result is `GatePass` without line, `GatePending` when the only line is `ci: pending`, else `GateFail`. With `Wait`, it evaluates again every 30 seconds while the only line is `ci: pending` or `ci: no run for`, up to `Wait`. The epic resolves as in `CheckBoundaries`.
+- `CheckGate` evaluates `ci`, `reviewer`, `boundaries` and `registry` on HEAD in this order and never stops at the first failure. `ci` reads the open pull request of the current branch through the `CIReader`, `GitHubCI` or `GitLabCI` after `DetectForge` when `GateInput.CI` is nil: `failed`, `pending`, `no run for`, `stale` (the CI ran on another commit than HEAD), `unreadable`; a failure beats a pending CI. `reviewer` is `CheckVerdict`. `boundaries` is `CheckBoundaries`, run only when the epic carries a `Mode :` line. `registry` reads `decisions-and-questions.md` next to the epic with `ReadRegister`: an `atw` ruling of cost `TouchesOutside` without a later `user` ruling of the same key and file, and every problem of the register. The result is `GatePass` without line, `GatePending` when the only line is `ci: pending`, else `GateFail`. With `Wait`, it evaluates again every 30 seconds while the only line is `ci: pending` or `ci: no run for`, up to `Wait`. The epic resolves as in `CheckBoundaries`.
+- `CheckForge` lists each missing or unreadable setting of `develop` for `ForgeInput.Kind`, else the detected forge: auto-merge, protected branch, required checks and admins on GitHub (the rulesets are never read), version, pipelines must succeed, protected branch and admins on GitLab. No forge call writes.
+- `OpenPullRequest`, `RequestAutoMerge` and `CancelAutoMerge` refuse with a `*ForgeFailure` before any forge call unless `Delivery.Branch` is explicit, HEAD is on it and it is not protected. `OpenPullRequest` reuses the open pull request of the branch to `develop`, else opens one titled with the epic, whose body carries the epic path and HEAD; an open pull request to another base is `ForgeOtherBase`. `RequestAutoMerge` arms a merge commit only while the forge head is HEAD (`ForgeHeadDiffers`), refuses a pull request mergeable now (`ForgeMergeableNow`) and re-reads it. `CancelAutoMerge` disarms whatever the head. A process or decode error of the CLI is `ForgeError`, never a pass. No method pushes or merges.
 - The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 
-- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; the `gh` executable, through `GitHubCI`; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
+- Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; the `gh` executable, through `GitHubCI` and `GitHubForge`; the `glab` executable, through `GitLabCI` and `GitLabForge`; `hooks/permissions.template.json`, passed by the caller; `skills/boss-method/references/stop-list.md`, read by its test.
 - Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`, `OpenReports` and `OpenJournal`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RefusalJournal`, `RefusalLine`, `RunReport` fields through `FieldError`).

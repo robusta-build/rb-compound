@@ -117,6 +117,20 @@ The rules Nicolas copies into his settings are in `hooks/README.md`.
 
 Run report: a Compound sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktree before it hands back. It holds its agent, story, status, files, commands, tests and rulings. The harness adds `measured`: the start at `SubagentStart`, the end at the accepted hand-back or at `SubagentStop`, and the seconds between them. Times are measured, never declared: the agent writes no time field, and a run whose start was not seen has no seconds. Refusals are counted per run against `budgets.hookRelaunches`; once spent, the harness writes a stub marked `missing` and lets the sub-agent end. The folder is excluded from git. The format is detailed in `go/internal/harness/README.md`.
 
+## Forge settings
+
+The Boss only checks these settings, Nicolas sets them by hand on the forge of the repository. `rb-compound harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
+
+GitHub:
+
+- auto-merge enabled on the repository (`auto-merge`);
+- classic branch protection on `develop`, not rulesets alone: a pull request required (`protected-branch`), a non-empty list of required status checks (`required-checks`), rules applied to administrators (`admins`).
+
+GitLab 17.7 or later:
+
+- `develop` protected, with push access set to No one, administrators included (`protected-branch`, `admins`);
+- "Pipelines must succeed" set in the merge request settings (`pipelines-must-succeed`).
+
 ## Compatibility
 
 The hook needs neither Node nor a shell: it is the Go executable itself, run in exec form. With hooks disabled, the session starts without the routine, and `compound-routine` loads by its description on a call to Compound.
