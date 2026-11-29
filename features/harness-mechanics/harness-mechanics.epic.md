@@ -38,7 +38,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 - [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` qui renvoient le Boss au travail sans motif de la liste — landed
 - [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, le Boss ne passe pas au design file sans réintégration — landed
 - [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — landed
-- [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — à faire
+- [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — landed
 - [boundaries-gate](boundaries-gate/boundaries-gate.story.md) — `rb-compound harness check boundaries` compare le diff aux boundaries déclarées — landed
 
 ## Boundaries
@@ -117,7 +117,7 @@ type HarnessState = {
 
 ### CLI API of package `hooks` — modified
 
-Événements ajoutés à `hooks/hooks.json` : `Stop`, `SubagentStop` et `PreToolUse` sur `AskUserQuestion|SubagentHandback` (atw-stop-hook, livré en Go : sous-commande `rb-compound hook`, package `go/internal/hook`, qui aiguille sur `hook_event_name`), `SubagentStart` et `SubagentStop` (run-report, `hooks/run-report.mjs`). Les deux stories partagent l'événement `SubagentStop`. Entrée JSON sur stdin, sortie `{ "decision": "block", "reason": "…" }` pour renvoyer le Boss au travail ou refuser la fin d'un sous-agent, rien et exit 0 sinon, y compris sans fichier d'état. `PermissionDenied` et le `PreToolUse` de push appartiennent à permission-guard (épique `harness-delivery`).
+Événements ajoutés à `hooks/hooks.json` : `Stop`, `SubagentStop` et `PreToolUse` sur `AskUserQuestion|SubagentHandback` (atw-stop-hook, livré en Go : sous-commande `rb-compound hook`, package `go/internal/hook`, qui aiguille sur `hook_event_name`), `SubagentStart` et `SubagentStop` (run-report, livré en Go dans la même sous-commande `rb-compound hook`, sans `hooks/run-report.mjs`). Les deux stories partagent l'événement `SubagentStop`. Entrée JSON sur stdin, sortie `{ "decision": "block", "reason": "…" }` pour renvoyer le Boss au travail ou refuser la fin d'un sous-agent, rien et exit 0 sinon, y compris sans fichier d'état. `PermissionDenied` et le `PreToolUse` de push appartiennent à permission-guard (épique `harness-delivery`).
 
 ### library API of skill `boss-method` — modified
 
@@ -148,14 +148,14 @@ Chaque boundary d'épique porte un mode, `read-only` ou `modifiable-by-this-epic
 
 - 2026-11-29 — [fixman-budgets](fixman-budgets/fixman-budgets.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 103ee84 : sous-commande Go `rb-compound harness attempt --bug <key> --model <id> --changed <text>` (exit 0 compté, 1 refus `same-model-no-change` ou `budget-exhausted`, 3 sans fichier d'état) ; fichier d'état en version 2 (`counters.fixRounds` par bug, `attempts`) ; boucle de correction ATW dans `skills/fixman-method` (`references/fix-loop.md`) et `skills/boss-method` ; agent `fixman` ajouté à `agents/boss.md` (clôt Gap-FIXMANBUDGETS-1). Documenté dans `README.md`, `go/internal/harness/README.md` et `harness.archi.md`. Design IMPLEMENTED, story SUBMITTED. AC-FIXMANBUDGETS-1, -4, -6 et -7 dans leurs parties prompt restent à un rejeu (D41 de `decisions-and-questions.md`).
 
+- 2026-11-29 — [run-report](run-report/run-report.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 5e75ce3 : les hooks Go `SubagentStart` (ajoute le chemin du rapport en `additionalContext`), `SubagentStop` et `PreToolUse` sur `SubagentHandback` vérifient `.harness-reports/<agent_id>.json` ; le harnais mesure début, fin et durée ; les refus sont décomptés par run dans `budgets.hookRelaunches`, et le rapport est marqué manquant (stub) quand le budget est épuisé. Section `## Run report` ajoutée aux skills `*-method` des sous-agents. `ReportStore` dans `go/internal/harness`, `Verdict.Context` dans `go/internal/hook`. Documenté dans `README.md`, `go/internal/harness/README.md` et les fichiers archi. Design IMPLEMENTED, story SUBMITTED. Reste à vérifier au rejeu : Gap-RUNREPORT-20 (timing `SubagentStart`/`SubagentStop` des agents en arrière-plan, `agent_id` conservé à la reprise, cwd d'un sous-agent isolé en worktree).
+
 ## À faire
 
-Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B6 et B7 sont livrés, B8 en partie : restent run-report et le rejeu de fixman-budgets (voir Fait). Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
+Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B6 et B7 sont livrés, ainsi que toutes les stories de B8. Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
 
-La story restante de B8 écrit encore `harness/state.mjs` : à reprendre en Go (`internal/harness`, sous-commande `harness`) à son prochain passage par storyman ou designman.
-
-* Batch B8 — B7 livré ; fixman-budgets livré ; reste bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
-    - [run-report](run-report/run-report.story.md) — story écrite, pas commencée. Action 8, rapport factuel. Chaque agent écrit un rapport à la fin (fichiers, commandes, tests, rulings, statut) ; le harnais ajoute début, fin et durée par `SubagentStart` et `SubagentStop`, qui refuse la fin d'un sous-agent sans rapport. Touche `hooks/hooks.json`, `hooks/run-report.mjs`, les méthodes des sous-agents. Consommé par merge-review (B9, épique `harness-delivery`).
+* Batch B8 — stories livrées ; reste le rejeu, bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
+    - Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec HARNESSMECH-1 et HARNESSMECH-2. Run-report est consommé par merge-review (B9, épique `harness-delivery`).
 
 ## Décisions structurantes
 
@@ -169,6 +169,7 @@ La story restante de B8 écrit encore `harness/state.mjs` : à reprendre en Go (
 - 2026-11-29 — Le contrôle de réintégration est du Go, pas `check.mjs` : `rb-compound harness check reintegration <story>`, lancé par le Boss avant le design file (reintegration-check, commit 081c43a).
 - 2026-11-29 — La porte des boundaries est du Go, pas `check.mjs` : `rb-compound harness check boundaries`, qui lit l'épique, `roadmap.yaml` et git, jamais le fichier d'état ; un fait du diff, `roadmap.yaml` absent compris, est un échec (code 1), un appel impossible est le code 5 (boundaries-gate, commit 60cb16a).
 - 2026-11-29 — Le compteur de budget de correction est tenu par `rb-compound harness attempt`, en Go, par bug : le fichier d'état passe en version 2 et refuse deux tentatives du même modèle sans changement (fixman-budgets, commit 103ee84).
+- 2026-11-29 — Le rapport de sous-agent est du Go : `ReportStore` (`go/internal/harness`) et `Verdict.Context` (`go/internal/hook`), sans `hooks/run-report.mjs` ; un refus de fin sans rapport compte dans `budgets.hookRelaunches` par run, puis le rapport est marqué manquant (run-report, commit 5e75ce3).
 - 2026-11-28 — Les valeurs de budget par défaut sont 5 tours de correction, 3 relances du hook et 15 minutes sans avancée réelle, réglées dans le fichier d'état et ajustables après harness-baseline (OQ-HARNESS-9, résolue `lgtm (epicman)` ; copié de `harness`).
 
 ## Open Questions & Gaps

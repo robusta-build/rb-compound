@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 
-`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives and the decision register reader.
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader and the run reports of the sub-agents, see Run reports.
 
 ## In rb-compound
 
@@ -60,6 +60,15 @@
 
 The presets `atw` and `pmf` write the same fields with different values.
 
+## Run reports
+
+- One file per sub-agent run: `.harness-reports/<agent_id>.json`, at the root of the worktree.
+- An ended run followed by a new run of the same agent keeps its file as `<agent_id>.<n>.json`.
+- `version`: 1. Fields: `agent`, `story`, `status` (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`), `files`, `commands`, `tests`, `ruled`.
+- Harness part: `measured` `{start, end, seconds}`, written by the harness only; `seconds` is absent when the start was not seen. `missing` and `fault` mark a stub written when the refusal budget is spent.
+- The folder is excluded from git: the line `/.harness-reports/` is added once to `info/exclude` of the common git directory.
+- `ReportStore`, from `OpenReports(dir)`, is the only API on these files.
+
 ## Rules
 
 - Writes are atomic: a temporary file, `fsync`, then rename. An interrupted write leaves the previous file.
@@ -74,4 +83,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

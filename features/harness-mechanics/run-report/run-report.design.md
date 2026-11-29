@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: run-report
 infix: RUNREPORT
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '5e75ce3'
 sources: '[story](./run-report.story.md), [brainstorm](./run-report.brainstorm.md), [epic](../harness-mechanics.epic.md), [atw-stop-hook design](../atw-stop-hook/atw-stop-hook.design.md)'
 ---
 # Design: the run report of a sub-agent, timed by the harness

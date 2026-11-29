@@ -9,7 +9,7 @@
 
 ## Overview
 
-The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `Stop`, `SubagentStop` and `PreToolUse`. It holds no code: the four entries run the same subcommand `hook` of the executable of module `go`, which dispatches on the event. `SessionStart` injects the body of `compound-routine` into the session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards. It is not the hook logic.
+The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop` and `PreToolUse`. It holds no code: the five entries run the same subcommand `hook` of the executable of module `go`, which dispatches on the event. `SessionStart` injects the body of `compound-routine` into the session context and draws the free-version reminder; `Stop`, `SubagentStop` and `PreToolUse` run the ATW guards; `SubagentStart`, `SubagentStop` and `PreToolUse` run the run report guards. It is not the hook logic.
 
 ## Diagram
 
@@ -18,8 +18,9 @@ The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `
       │
       ├─SessionStart───────┐
       ├─Stop───────────────┤
-      ├─SubagentStop───────┤  hooks/hooks.json
-      └─PreToolUse─────────┘  (4 entries, same handler)
+      ├─SubagentStart──────┤  hooks/hooks.json
+      ├─SubagentStop───────┤  (5 entries, same handler)
+      └─PreToolUse─────────┘
                 │
                 │ exec, args ["hook"], event on stdin
                 ↓
@@ -28,10 +29,10 @@ The registration of the plugin's hooks, in `hooks/hooks.json`: `SessionStart`, `
                 │
        ┌────────┴─────────┐
        ↓                  ↓
-  SessionStart       ATW guards
+  SessionStart       ATW and report guards
        │                  │
        ↓                  ↓
-  skills/compound-   state file
+  skills/compound-   state file, run reports
   routine/SKILL.md   (internal/harness)
 ```
 
@@ -44,18 +45,20 @@ Client code: Claude Code.
 ```
 SessionStart, matcher startup|clear|compact, timeout 10 s
 Stop, no matcher, timeout 10 s
+SubagentStart, no matcher, timeout 10 s
 SubagentStop, no matcher, timeout 10 s
 PreToolUse, matcher AskUserQuestion|SubagentHandback, timeout 10 s
 ${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound hook
 ```
 
-- Four entries, one handler, exec form: no `node`, no shell.
+- Five entries, one handler, exec form: no `node`, no shell.
 - Output of the hook, by event:
   - `SessionStart`: one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, or exit 1 with one stderr line.
+  - `SubagentStart`: stdout empty, or `hookSpecificOutput` with `additionalContext`, the path and fields of the run report the sub-agent writes.
   - `Stop`, `SubagentStop`: stdout empty to let through, `{decision: "block", reason}` to send the agent back to work.
   - `PreToolUse`: stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse the tool.
-- The ATW guards let through when no harness state file is enforced.
-- Stdout, exit codes and the reminder belong to the subcommand `hook` of module `go`, see the designs `frontmatter-hook` and `atw-stop-hook`.
+- The ATW guards and the run report guards let through when no harness state file is enforced.
+- Stdout, exit codes and the reminder belong to the subcommand `hook` of module `go`, see the designs `frontmatter-hook`, `atw-stop-hook` and `run-report`.
 
 ## Dependencies
 

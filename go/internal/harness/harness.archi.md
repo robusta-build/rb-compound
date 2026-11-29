@@ -9,7 +9,7 @@
 
 ## Overview
 
-The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story and the boundaries gate of an epic. It reads text, the state file, stories, brainstorms, epics, `roadmap.yaml` and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
+The mechanics of the ATW harness for module `go`: the closed list of stop motives, the decision register reader, the state file `.harness-state.json` of a worktree with its fix attempts, the reintegration check of a story, the boundaries gate of an epic and the run reports of the sub-agents in the folder `.harness-reports/`. It reads text, the state file, stories, brainstorms, epics, `roadmap.yaml` and git; it parses no command line (package `cmd/rb-compound` does) and registers no hook (package `internal/hook` does).
 
 ## Diagram
 
@@ -17,6 +17,7 @@ The mechanics of the ATW harness for module `go`: the closed list of stop motive
   cmd/rb-compound ──library──→ internal/harness ──library──→ internal/frontmatter
   internal/hook   ──library──→       │
                                      ├──→ .harness-state.json (file, lock)
+                                     ├──→ .harness-reports/ (files)
                                      ├──→ roadmap.yaml, epic files (read)
                                      └──→ git (process)
 ```
@@ -72,14 +73,34 @@ type BoundariesInput struct { Dir, Epic, Base string }
 var ErrNoEpic, ErrSeveralEpics, ErrNotEpic, ErrNoBase error
 (BoundaryFailure) Line() string
 CheckBoundaries(in BoundariesInput) ([]BoundaryFailure, error) // empty: pass
+
+type Status string // DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED
+type ReportRuling struct { Decided, Why string; CostIfWrong Cost; Origin string }
+type ReportTests struct { Passed, Failed int }
+type Measured struct { Start, End string; Seconds *int } // RFC 3339, written by the harness
+type RunReport struct { Version int; Agent, Story string; Status Status; Files, Commands []string; Tests ReportTests; Ruled []ReportRuling; Measured *Measured; Missing bool; Fault string }
+const ReportsDir string // ".harness-reports"
+var ErrNoReport, ErrInvalidAgentID error
+type ReportStore interface {
+    Path(agentID string) (string, error) // ErrInvalidAgentID for an unsafe id
+    Begin(agentID string, now time.Time) (path string, err error) // start of a run
+    Check(agentID string) error // nil, ErrNoReport, a *FieldError, or an I/O error
+    Refuse(agentID string, budget int) (left int, err error) // ErrBudgetExhausted at budget
+    Complete(agentID string, now time.Time) error // writes Measured into the valid report, ends the run
+    Missing(agentID, agentType string, now time.Time, fault string) error // writes the stub, ends the run
+    Ended(agentID string) (bool, error)
+}
+OpenReports(dir string) (ReportStore, error) // resolves the worktree root with git
 ```
 
 - `Attempt` counts one correction round of a bug in `Counters.FixRounds[bug]` and appends an `Attempt`. It refuses with a `*Refusal`: `BudgetExhausted` when `fixRounds` of the bug, `hookRelaunches` or the minutes without progress reached their budget (every spent counter listed), `SameModelNoChange` when the model repeats the previous round of the bug with an empty or identical `changed`. Minutes without progress run from the earliest attempt not older than the committer date of HEAD. A version 1 file is read with its integer `counters.fixRounds` dropped.
 - `CheckReintegration` reads the story, its brainstorm in the same directory (`<name>.brainstorm.md`) and git; never the state file. No brainstorm: pass. The key `reintegration` is read from the story frontmatter; the brainstorm date is its `lastUpdate`. `StoryUnchanged` is reported on git proof only, every git doubt abstains.
 - `CheckBoundaries` compares the diff of HEAD against the merge-base with `Base` (default `develop`, else `main`) with the `Mode` and `Path` lines of the epic `## Boundaries` section and the modules of `roadmap.yaml`. The epic is `Epic`, else the one of the branch `epic/<name>` under `features/`, `__done` excluded. Data facts (mode, path, module, roadmap) are reported first and hide the diff facts `ReadOnlyTouched`, `UndeclaredTouched`, `NewModule`. It writes nothing and never reads the state file. The failures are sorted; a missing or ambiguous epic, an unknown base or a non-repository is an error.
+- `ReportStore` keeps one current run per agent id. `Begin` stores the start time in `.harness-reports/.runs/<agentID>.json`: a run not ended is kept, a run ended is archived as `<agentID>.<n>.json` and a new one starts. The report of the sub-agent is `.harness-reports/<agentID>.json`. `Check` validates the file the sub-agent wrote; `Complete` adds `Measured` (start, end, seconds); `Missing` replaces the file with a stub `{version, agent, missing, fault, measured}`. `Refuse` counts the refusals of the run against the `hookRelaunches` budget. An agent id that is empty, starts with a dot or holds `/`, `\` or `..` is refused.
+- The first write creates `.harness-reports/` and adds `/.harness-reports/` to `info/exclude` of the git directory, as `Launch` does for the state file.
 - The remaining types and constants (`Cost`, `Confidence`, `Reason`, `Ruling`, `Problem`, `Preset`, `Counter`, `Minutes`, `Stop`, `Settings`, `Delivery`, `Budgets`, `Launch`, `FieldError`, the errors of the state file) are listed in [go](../../go.archi.md).
 
 ## Dependencies
 
 - Depends on: package `internal/frontmatter` (`Parse`, `Meta.Get`, `ReadMarker`, `Validate`), used by the reintegration check and the epic lookup of the boundaries gate; `go.yaml.in/yaml/v3`, to read `roadmap.yaml`; the Go standard library; the `git` executable; `skills/boss-method/references/stop-list.md`, read by its test.
-- Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`).
+- Used by: `cmd/rb-compound` (subcommand `harness`, `hook` passing `Open` and `OpenReports`), `internal/hook` (`StateStore`, `State.Enforced`, `Stop`, `IsValid`, `ReportStore`, `RunReport` fields through `FieldError`).

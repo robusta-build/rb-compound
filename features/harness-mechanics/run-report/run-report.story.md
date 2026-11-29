@@ -2,31 +2,50 @@
 lastUpdate: '2026-11-29'
 feature: run-report
 infix: RUNREPORT
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '5e75ce3'
 ---
 # Story : Rapport factuel de chaque sous-agent, durées mesurées par le harnais
-
 
 ## Story
 
 En tant que Nicolas, je veux que chaque sous-agent laisse un rapport factuel de son travail, dont le harnais mesure lui-même le début, la fin et la durée, afin que le relecteur et la porte de merge s'appuient sur des pièces et non sur le récit de l'auteur.
 
-## Contexte & objectif
+## Context & goal
 
-Action 8 du plan, partie rapport factuel, épique `harness-mechanics` (batch B8). Aujourd'hui un sous-agent rend un récit : rien ne dit quels fichiers il a touchés, quelles commandes il a lancées, ni combien de temps il a pris. Un agent n'a pas d'horloge fiable, il invente ses durées.
+Action 8 du plan, épique `harness-mechanics` (B8). Les agents écrivent la part déclarée du rapport (fichiers, commandes, tests, rulings, statut) ; le harnais mesure début, fin et durée par `SubagentStart` et `SubagentStop` et refuse la fin d'un sous-agent sans rapport valable. Juger si le rapport dit vrai revient à `merge-review`.
 
-Partage jugement / exactitude. Les agents (prompt) écrivent la part déclarée : fichiers modifiés, commandes lancées, tests, rulings, statut. Le harnais (code Go) mesure le début, la fin et la durée par les hooks `SubagentStart` et `SubagentStop`, et refuse la fin d'un sous-agent dont le rapport manque ou est mal formé. Juger si le rapport dit vrai n'est pas ici : c'est `merge-review`, qui compare le rapport au diff.
+## Delivered
 
-Règles retenues :
+### Requirements
 
-- Fichier : `.harness-reports/<agent_id>.json` à la racine du worktree, exclu de git comme le fichier d'état, instants en RFC 3339 UTC, champ `version` à 1.
-- Qui doit un rapport : les agents dont le `agent_type` commence par `rb-compound:`, Boss excepté (même liaison que `atwStatus`, D14). Les hooks n'agissent que si `State.Enforced()` est vrai.
-- Le chemin est donné à l'agent par le `additionalContext` de `SubagentStart`, répété dans la raison de chaque refus.
-- Le rapport est contrôlé au `PreToolUse` sur `SubagentHandback` (la plateforme redemande l'appel jusqu'à trois fois), et au `SubagentStop` pour un agent sans cet outil ; même raison de refus dans les deux cas.
-- Les refus sont comptés par exécution de sous-agent, dans la limite de `budgets.hookRelaunches`, sans toucher au compteur du Boss.
-- Le harnais ne tranche pas entre le rapport et le `Status:` du message final : merge-review compare.
+- R-RUNREPORT-01 : `hooks/hooks.json` declares `SubagentStart`, no matcher, with the command, args and timeout of the other entries.
+- R-RUNREPORT-02 : `guards` gains `SubagentStart: {runReportStart}`; `runReportEnd` is appended last to `SubagentStop` and `PreToolUse`; the ATW guards and their order are unchanged (R-ATWSTOPHOOK-83).
+- R-RUNREPORT-03 : `Verdict` gains `Context`; at `SubagentStart` a non-empty `Context` prints `hookSpecificOutput {hookEventName: "SubagentStart", additionalContext}`; the first verdict with `Block` or `Context` ends the dispatch.
+- R-RUNREPORT-04 : the run-report guards act only when `State.Enforced()` is true and the caller is `CompoundAgent`; otherwise they return the zero `Verdict` without opening the report store.
+- R-RUNREPORT-05 : `Deps` gains `Reports` and `Now`; `cmd/rb-compound/hook.go` passes `harness.OpenReports` and `time.Now`; a nil `Reports` lets through.
+- R-RUNREPORT-06 : `runReportEnd` acts at `PreToolUse` only on `SubagentHandback`; it reads the report on disk, never `tool_input`, `Status:` of the message, nor `background_tasks`.
+- R-RUNREPORT-21 : the report of the current run is `<worktree root>/.harness-reports/<agent_id>.json`; `Path` returns it absolute, `ErrInvalidAgentID` for an unsafe id.
+- R-RUNREPORT-22 : the report file follows §Report file: declared keys required, `files`, `commands`, `ruled` possibly empty, `version` 1, `story` non-blank for every agent (epic slug or prompt target when there is no story).
+- R-RUNREPORT-23 : `Check` returns `ErrNoReport` for an absent file and a `*FieldError` naming the JSON path for every other fault of §Contracts; a status among the four passes whatever its value.
+- R-RUNREPORT-24 : `measured` and `missing` written by the agent are replaced by the harness.
+- R-RUNREPORT-41 : `runReportStart` calls `Begin` and returns the context of §Reasons with the returned path.
+- R-RUNREPORT-42 : `Begin` keeps the start of a run not ended, and after an ended run archives the report as `<agent_id>.<n>.json` and starts a new run.
+- R-RUNREPORT-43 : `Complete` writes `measured` from the recorded start and `now`; without a recorded start, only `end` is written.
+- R-RUNREPORT-44 : the end of a run is written once: at the accepted hand-back, or at `SubagentStop` when the run is not ended; an end event on an ended run writes nothing.
+- R-RUNREPORT-45 : times come from `Deps.Now` only, RFC 3339 UTC, whole seconds, `seconds` never negative.
+- R-RUNREPORT-46 : one record and one report per `agent_id`, atomic writes, no lock.
+- R-RUNREPORT-61 : a fault at `PreToolUse` on `SubagentHandback` calls `Refuse` with `State.Budgets.HookRelaunches`: a count left → deny with the refusal reason; `ErrBudgetExhausted` → `Missing`, let through.
+- R-RUNREPORT-62 : at `SubagentStop` on a run not ended, a transcript holding a `SubagentHandback` call is a final end: valid → `Complete`, fault → `Missing`, never a block. Without that call: valid → `Complete`; fault → `Refuse`, block while a count is left, `Missing` and let through once spent.
+- R-RUNREPORT-63 : the refusal reason is the same at both events and names the absolute path, the fault, the expected fields, the four statuses and the refusals left.
+- R-RUNREPORT-64 : the refusal count lives in the run's record; the run-report guards never write the state file and never touch `counters.hookRelaunches`.
+- R-RUNREPORT-65 : the stub carries `version`, `agent` (the event's `agent_type`), `missing: true`, `fault` and `measured`, and replaces the agent's file.
+- R-RUNREPORT-81 : `Begin` creates `.harness-reports/` and adds `/.harness-reports/` once to `info/exclude`; `excludeFromGit` takes the line to add, the state file keeps its line.
+- R-RUNREPORT-82 : the record of a run lives in `.harness-reports/.runs/<agent_id>.json`, read and written by the store only.
+- R-RUNREPORT-83 : every `skills/*-method/SKILL.md` except `boss-method` carries the end-of-mission paragraph of §Prose.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-RUNREPORT-1 : Given une épique ATW en cours, When un sous-agent Compound (hors Boss) termine son travail, Then un rapport existe avec son agent, sa story, son statut parmi les quatre (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, `BLOCKED`), ses fichiers modifiés, ses commandes, ses tests et ses rulings.
 - AC-RUNREPORT-2 : Given un sous-agent qui s'est lancé et terminé, When on lit son rapport, Then début, fin et durée y figurent, écrits par le harnais, et toute valeur de temps fournie par l'agent est écrasée. Si le harnais n'a pas vu le début, seule la fin figure : le relecteur lit « durée inconnue », aucune durée n'est inventée.
@@ -34,13 +53,6 @@ Règles retenues :
 - AC-RUNREPORT-4 : Given un refus répété, When le budget de refus de cette exécution est épuisé, Then le sous-agent est laissé finir, le harnais écrit dans le fichier de rapport de l'exécution une pièce marquée « rapport manquant » avec sa part mesurée, visible du relecteur ; le hook ne boucle pas, le fichier d'état n'est pas touché et le compteur du Boss n'est pas consommé.
 - AC-RUNREPORT-5 : Given aucun fichier d'état, un état `finished`, un état qui ne lie pas le Boss, le Boss lui-même, un agent hors Compound ou un agent interne de Claude Code (suggestion de prompt, `/btw`), When un sous-agent démarre ou termine, Then les hooks ne font rien : ni rapport exigé, ni horodatage, ni refus.
 - AC-RUNREPORT-6 : Given les cas limites, When ils sont rejoués, Then :
-  - un sous-agent qui rend `BLOCKED` ou `NEEDS_CONTEXT` écrit quand même son rapport et termine sans refus : le statut n'est pas un échec du rapport ;
-  - un sous-agent lancé en arrière-plan n'est pas jugé fini avant sa vraie fin ;
-  - deux sous-agents en parallèle sur la même story ont chacun leur rapport ;
-  - un sous-agent relancé après refus garde son début d'origine ;
-  - un sous-agent terminé puis repris commence une nouvelle exécution : le rapport précédent reste lisible sous un nom numéroté par le harnais, le nouveau a un début neuf ;
-  - un rapport qui dit `DONE` face à un message final `Status: BLOCKED` (ou l'inverse) n'est pas refusé ;
-  - le rapport n'apparaît pas dans le diff du run et `boundaries-gate` ne le compte pas comme un module touché.
 
 ## Boundaries
 
@@ -94,11 +106,25 @@ type RunReport struct {
 }
 ```
 
+
+## Decisions
+
+- 2026-11-29 — Le rapport est contrôlé au `PreToolUse` sur `SubagentHandback` et au `SubagentStop` pour un agent sans cet outil, avec la même raison de refus. Why: la plateforme redemande l'appel jusqu'à trois fois.
+- 2026-11-29 — Les refus sont comptés dans le registre de l'exécution, dans la limite de `budgets.hookRelaunches`, sans écrire le fichier d'état. Why: le compteur du Boss reste intact.
+
+## Open Questions & Gaps
+
+- Gap-RUNREPORT-20 : le rejeu de bout en bout repose sur trois faits non vérifiés : instants `SubagentStart` / `SubagentStop` d'un sous-agent en arrière-plan, `agent_id` conservé à la reprise, `cwd` d'un sous-agent isolé en worktree.
+- Proposition: rejouer les trois cas dans une vraie session ATW avant B9 (`merge-review`).
+- Rloq: false
+- Resolution: lgtm (storyman)
+
 ## Documentation updates
 
-- create le format du rapport (`.harness-reports/<agent_id>.json`, JSON, version 1, exclu de git) et la règle « durées mesurées, jamais déclarées » in `README.md` §Hook — why: le rapport est lu par des hooks et par merge-review
-- change la branche `SubagentStart` / `SubagentStop` / `PreToolUse` in `go/internal/hook/hook.archi.md` — why: nouvelles gardes après `atwTurnEnd` et `atwStatus`
-- change la fin de mission de chaque sous-agent in `skills/*-method/SKILL.md` — why: écrire le rapport au chemin reçu avant de rendre la main
+- changed le format du rapport, le dossier `.harness-reports/` et la règle « durées mesurées, jamais déclarées » in `README.md` §Hook
+- changed `go/internal/harness/README.md` (§Run reports, `ReportStore`)
+- changed la branche `SubagentStart` / `SubagentStop` / `PreToolUse` in `go/internal/hook/hook.archi.md`, `hooks/hooks.archi.md`, `go/internal/harness/harness.archi.md`, `go/go.archi.md`, `go/cmd/rb-compound/rb-compound.archi.md`
+- changed la fin de mission de chaque sous-agent in `skills/*-method/SKILL.md` (section Run report)
 
 ## Dependencies
 

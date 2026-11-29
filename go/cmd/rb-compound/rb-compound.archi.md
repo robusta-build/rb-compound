@@ -9,7 +9,7 @@
 
 ## Overview
 
-The executable of the plugin, package `main` of module `go`. It registers the subcommands `version`, `frontmatter`, `hook`, `bulker` and `harness` on `internal/cli`. `version` and `harness` live here (`main.go`, `harness.go`); `hook.go` adapts package `internal/hook`. It is not a library: nothing imports it.
+The executable of the plugin, package `main` of module `go`. It registers the subcommands `version`, `frontmatter`, `hook`, `bulker` and `harness` on `internal/cli`. `version` and `harness` live here (`main.go`, `harness.go`); `hook.go` adapts package `internal/hook`, passing `harness.Open`, `harness.OpenReports` and `time.Now`. It is not a library: nothing imports it.
 
 ## Diagram
 

@@ -1,6 +1,6 @@
 # rb-compound
 
-Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rb-compound:start` command and hooks on `SessionStart`, `Stop`, `SubagentStop` and `PreToolUse`. The repository is both the plugin `rb-compound` and the marketplace `robusta-build`. The plugin is source-available, see License.
+Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rb-compound:start` command and hooks on `SessionStart`, `Stop`, `SubagentStart`, `SubagentStop` and `PreToolUse`. The repository is both the plugin `rb-compound` and the marketplace `robusta-build`. The plugin is source-available, see License.
 
 The plugin is written in English. Stories and epics follow the project language, French or English; designs are always English. `skills/compound-routine/references/headers.md` maps the two marker series.
 
@@ -101,13 +101,16 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 
 ## Hook
 
-`hooks/hooks.json` runs `go/bin/rb-compound hook` on four events:
+`hooks/hooks.json` runs `go/bin/rb-compound hook` on five events:
 
 - `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License.
-- `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once.
-- `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block is refused.
+- `SubagentStart`: a Compound sub-agent (the Boss excepted) gets the path of its run report in its context, and the harness records the start of the run.
+- `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once. A Compound sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
+- `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report that is missing or malformed, is refused.
 
-Without a state file, or with a state that is not enforced, these events let through silently. The hook writes the ATW state file only through its state store, and no other file; it exports no variable and makes no network call.
+Without a state file, or with a state that is not enforced, these events let through silently. The hook writes the ATW state file through its state store, the run reports in `.harness-reports/`, and no other file; it exports no variable and makes no network call.
+
+Run report: a Compound sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktree before it hands back. It holds its agent, story, status, files, commands, tests and rulings. The harness adds `measured`: the start at `SubagentStart`, the end at the accepted hand-back or at `SubagentStop`, and the seconds between them. Times are measured, never declared: the agent writes no time field, and a run whose start was not seen has no seconds. Refusals are counted per run against `budgets.hookRelaunches`; once spent, the harness writes a stub marked `missing` and lets the sub-agent end. The folder is excluded from git. The format is detailed in `go/internal/harness/README.md`.
 
 ## Compatibility
 
