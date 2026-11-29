@@ -2,10 +2,11 @@
 lastUpdate: '2026-11-29'
 feature: fixman-budgets
 infix: FIXMANBUDGETS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '103ee84'
 ---
 # Story : Un bug dans le périmètre se corrige en boucle, dans un budget
-
 
 ## Story
 
@@ -13,25 +14,43 @@ En tant que Nicolas, je veux qu'en mode ATW un bug du périmètre de l'épique s
 
 ## Context & goal
 
-Aujourd'hui le Boss s'arrête sur des bugs qu'il pourrait corriger lui-même, et rien ne limite ses tentatives. Action 6 du plan : périmètre déclaré, échelle d'escalade, budgets.
+Action 6 du plan. Un bug du périmètre déclaré par l'épique (lignes `Mode : modifiable-by-this-epic`) est répertorié par Fixman et corrigé en boucle par le Boss ; le harnais compte les tours, refuse une tentative sans changement sur le même modèle et signale le budget épuisé, qui arrête la course sur le motif 7. Le jugement reste aux agents, l'exactitude au harnais.
 
-Le jugement reste aux agents : ce qui est dans le périmètre, quoi changer entre deux tentatives, quel modèle essayer. L'exactitude va au harnais : les compteurs, le refus d'une tentative identique à la précédente, l'épuisement du budget.
+## Delivered
 
-## Jugement et exactitude
+### Requirements
 
-- Prompt (`skills/fixman-method/`, chemin ATW de `skills/boss-method/`) : décider qu'un bug est dans le périmètre, le répertorier, choisir ce qui change à chaque tentative (contexte ajouté, tâche découpée, plan corrigé), choisir l'échelon suivant de l'échelle.
-- Code (package Go `go/internal/harness`, schéma d'état) : compter les tours de correction et les relances, refuser une tentative sans changement sur le même modèle, signaler le budget épuisé, mesurer le temps sans avancée. L'agent ne déclare jamais un compteur.
-- Échelle : réessayer avec un changement, Fixman, modèle plus capable, Nicolas (arrêt motif 7). Le harnais n'enregistre pas l'échelon : l'ordre vit dans le prompt, et AC-FIXMANBUDGETS-4 se vérifie par un essai, pas par du code. « Plus capable » : le Boss choisit un modèle d'un palier supérieur à celui de la tentative précédente, lu dans le `model:` du frontmatter des agents tant que `compound.yaml` n'existe pas ; le harnais compare des identifiants, sans ordre.
-- Valeurs de départ, réglables dans le fichier d'état : 5 tours de correction par bug, 3 relances et 15 minutes sans avancée pour toute l'épique (OQ-HARNESS-9 de l'épique, réf : OQ-HARNESS-9). Le budget de tours est un seul nombre, appliqué à chaque bug ; aucun plafond de tours pour toute la course : le temps sans avancée et le rapport de course signalent une dérive, un plafond s'ajoute si une course en montre le besoin. Seul Nicolas relève un budget, dans le fichier d'état ; le Boss n'édite ni budget ni compteur.
-- Avancée : un commit sur le worktree. Le temps se mesure depuis la date de HEAD, ou depuis la première tentative de la boucle si elle est plus récente, à chaque appel de `attempt`.
-- Sans changement déclaré : un texte vide, ou égal après trim à celui de la tentative précédente du bug. Un autre modèle sans texte est accepté : le modèle est le changement. La première tentative d'un bug est toujours acceptée. Le texte est déclaré : le harnais le compare, il ne vérifie pas qu'il est vrai.
-- Qui fait quoi : Fixman répertorie et enrichit le document fix (l'échelon Fixman est « réécrire l'entrée avec plus de contexte ») ; tddman ou codeman applique la correction ; le Boss tient la boucle. `rb-compound:fixman` rejoint les outils de `agents/boss.md`, en ATW seulement.
-- Périmètre : les boundaries que l'épique déclare `Mode : modifiable-by-this-epic`, déclaration lue aussi par la porte de boundaries (boundaries-gate, codée avant cette story). Le contrôle mécanique du diff est celui de la porte : après chaque tentative, le Boss lance `harness check boundaries`, la sortie 1 est un arrêt motif 5. La boucle et cet appel ne sont actifs que si l'épique porte au moins une ligne `Mode :` ; sans elle, aucun périmètre n'est déclaré et la boucle est éteinte (réf : D40).
-- Les tests restés rouges après les deux relances de la phase 6 en ATW sont un bug du périmètre et entrent dans la boucle, quand l'épique déclare un périmètre ; sans ligne `Mode :`, ils restent motif 7, comme aujourd'hui. Un agent BLOCKED, un contrôle de design en échec et un submit arrêté restent motif 7.
-- Deux captures du même défaut sous deux clés par Fixman ont chacune leur budget : accepté.
-- Les programmes du harnais sont en Go (décision structurante de l'épique `harness`, 2026-11-28) : aucun `state.mjs`.
+- R-FIXMANBUDGETS-01 : `harness attempt --bug <key> --model <id> [--changed <text>]` calls `StateStore.Attempt` and, counted, exits 0 with the rounds left for the bug on stdout.
+- R-FIXMANBUDGETS-02 : A refusal exits 1 with one stdout line, `same-model-no-change` or `budget-exhausted` followed by every spent counter as `<counter> <n>/<max>`, comma-separated, order fixRounds, hookRelaunches, minutes; stderr empty.
+- R-FIXMANBUDGETS-03 : A missing or blank `--bug` or `--model`, or an unknown argument, exits 1 with one stderr line and counts nothing; `--changed` absent reads as empty.
+- R-FIXMANBUDGETS-04 : No state file exits 3, outside a repository 2, a write failure or a held lock 4; nothing is counted.
+- R-FIXMANBUDGETS-05 : `bump` keeps refusing every counter but `hookRelaunches`; the `harness` usage line lists `attempt`.
+- R-FIXMANBUDGETS-21 : The schema is version 2: `counters.fixRounds` is an object of round counts keyed by bug, and `attempts`, a list of `{bug, round, model, changed, at}`, follows `counters`.
+- R-FIXMANBUDGETS-22 : A version 1 file is read with `counters.fixRounds` dropped and version 2 in memory, rewritten as version 2 at the next write only; a version above 2 is refused.
+- R-FIXMANBUDGETS-23 : The file always writes `fixRounds` as an object and `attempts` as a list, never `null`.
+- R-FIXMANBUDGETS-24 : A non-object `counters.fixRounds`, a negative round count, an attempt with a blank `bug` or `model`, a `round` below 1 or an `at` outside RFC 3339 is refused with a `FieldError` named by its path.
+- R-FIXMANBUDGETS-25 : `Attempt` runs its read, checks and write under the lock of `Update`; a refusal or an error leaves the file unchanged.
+- R-FIXMANBUDGETS-26 : `Attempt` refuses with `BudgetExhausted` when the bug's rounds, `hookRelaunches` or the minutes without progress reach their budget, listing every spent counter; this check comes before the change check.
+- R-FIXMANBUDGETS-27 : Minutes without progress run from the earliest attempt not older than the committer date of HEAD; with none, the call opens the loop at 0 minutes.
+- R-FIXMANBUDGETS-28 : `Attempt` refuses with `SameModelNoChange` when the bug's previous attempt used the same model and the trimmed `changed` is empty or equal to the previous one; the first attempt of a bug and an attempt on another model pass.
+- R-FIXMANBUDGETS-29 : An accepted attempt adds one to the bug's round count, appends an `Attempt` stamped with its round and the current UTC time, and returns the bug's budget minus its round.
+- R-FIXMANBUDGETS-30 : `Spent()` and the resume check of `Launch` read `hookRelaunches` only; `Bump` refuses `fixRounds` and `minutes` with a `FieldError` on `counter`.
+- R-FIXMANBUDGETS-31 : `Launch` on the same batch keeps the round counts and the attempts; `--reset` and another batch start them empty.
+- R-FIXMANBUDGETS-41 : `agents/boss.md` lists `rb-compound:fixman` among its agents, and `boss-method` launches it in an ATW run only.
+- R-FIXMANBUDGETS-42 : `fixman-method` gains `references/fix-loop.md`, the ladder `retry-with-change`, `fixman`, `stronger-model`, `nicolas` and the loop contract, read by the Boss with Read in ATW.
+- R-FIXMANBUDGETS-43 : In ATW, in an epic carrying at least one `Mode :` line, a bug whose correction touches only boundaries the epic declares `Mode : modifiable-by-this-epic`, and tests still red after the two relaunches of Phase 6, are captured by Fixman in the epic's fix document before any attempt; the entry key is the `--bug`.
+- R-FIXMANBUDGETS-44 : The Boss runs `harness attempt` before each correction and launches tddman on the fix entry only on exit 0, with the attempt's model.
+- R-FIXMANBUDGETS-45 : Each failed attempt climbs one rung, never back and never skipped by choice; the stronger-model rung repeats with a new declared change while `attempt` accepts.
+- R-FIXMANBUDGETS-46 : A `budget-exhausted` refusal, or no tier above the previous model, ends the loop on motive 7 with a detail naming the bug key and its counters; no other question about that bug reaches Nicolas.
+- R-FIXMANBUDGETS-47 : After each attempt the Boss runs `harness check boundaries`; exit 1 stops the run on motive 5 with the gate's lines, without a further attempt.
+- R-FIXMANBUDGETS-48 : A bug outside the declared scope becomes a Fixman ticket with no attempt; the independent stories go on, motive 5 when the rest depends on it (OQ-HARNESS-7).
+- R-FIXMANBUDGETS-49 : A bug without reproduction is captured and gets no attempt.
+- R-FIXMANBUDGETS-50 : `fixman-method` gains an ATW mode ending its report with the `Status:` line, and `references/atw.md` puts `Mode: atw` on line 1 of each fixman launch.
+- R-FIXMANBUDGETS-51 : `stop-list.md` hands red tests after the Phase 6 relaunches to the fix loop when the epic carries a `Mode :` line; motive 7 keeps the nicolas rung, an agent BLOCKED, the failing design check, a stopped submit, and red tests in an epic without a `Mode :` line.
+- R-FIXMANBUDGETS-52 : The Boss never edits `.harness-state.json` nor states a counter; on exit 3 it runs each rung once, uncounted.
+- R-FIXMANBUDGETS-53 : In an epic without a `Mode :` line the loop is off: no fix entry, no `harness attempt`, no gate call from the loop; red tests after the two relaunches of Phase 6 stop on motive 7.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-FIXMANBUDGETS-1 : Given un bug dans le périmètre déclaré de l'épique, When le Boss le rencontre en ATW, Then il est répertorié dans le document fix de l'épique et corrigé en boucle, sans question à Nicolas.
 - AC-FIXMANBUDGETS-2 : Given une tentative de correction, When le Boss la lance, Then le harnais l'enregistre avec son modèle et le changement déclaré depuis la précédente, et le compteur de tours du bug monte sans que l'agent le déclare ; les compteurs de deux bugs restent séparés.
@@ -89,10 +108,16 @@ Le Boss lit l'échelle et le contrat de la boucle ; Fixman répertorie, il ne co
 Rung = retry-with-change | fixman | stronger-model | nicolas
 ```
 
+## Decisions
+
+- 2026-11-29 — Implémentation validée par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 103ee84. Why: commande `harness attempt`, schéma d'état version 2 et boucle de correction livrés en Go et en prompt, vérifications vertes (go vet, gofmt, go test, `go run ./cmd/build check`).
+- 2026-11-29 — AC-FIXMANBUDGETS-1, -4, -6 et -7, dans leurs parties de prompt, restent à un rejeu : worktree jetable, test en échec posé, `budgets.fixRounds` à 2, course finie sur le motif 7 nommant le bug (D41 de `features/harness-mechanics/decisions-and-questions.md`). Why: ces AC décrivent le comportement du Boss dans une course ATW réelle, que seule une session Claude sans surveillance mesure ; la lancer est le choix de Nicolas.
+
 ## Documentation updates
 
-- change la section ATW de `README.md` — why: les budgets et leur réglage dans le fichier d'état
-- change `go/internal/harness/README.md` — why: sous-commande `attempt`, tentatives, compteurs par bug, `version` 2
+- changed la section ATW de `README.md` : la boucle de correction, les budgets et leur réglage dans le fichier d'état
+- changed `go/internal/harness/README.md` : sous-commande `attempt`, tentatives, compteurs par bug, `version` 2
+- changed `go/internal/harness/harness.archi.md`, `go/go.archi.md` et `go/cmd/rb-compound/rb-compound.archi.md` : struct `State` en version 2, `attempt`
 
 ## Dependencies
 

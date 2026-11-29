@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: fixman-budgets
 infix: FIXMANBUDGETS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '103ee84'
 sources: '[story](./fixman-budgets.story.md), [brainstorm](./fixman-budgets.brainstorm.md), [epic](../harness-mechanics.epic.md), [atw-state-file design](../atw-state-file/atw-state-file.design.md), [boundaries-gate story](../boundaries-gate/boundaries-gate.story.md), [decision log](../decisions-and-questions.md)'
 ---
 # Design: the ATW fix loop and its budgets

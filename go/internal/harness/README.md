@@ -15,6 +15,7 @@
 - `harness finish` sets the end marker of a run that delivered its batch.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
+- `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
 - `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
 - `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by module then file. It reads the epic, `roadmap.yaml` and git, never the state file.
 
@@ -34,17 +35,26 @@
 - 1: a fact failed, one line per fact on stdout.
 - 5: invalid use, one line on stderr: no path, unknown check, story not found.
 
+`attempt` has its own codes:
+
+- 0: counted, stdout the rounds left.
+- 1: refused, stdout one line, `same-model-no-change` or `budget-exhausted <counter> <n>/<max>` listing every spent counter; or invalid use, stderr one line.
+- 2: not in a git repository.
+- 3: no state file, nothing counted.
+- 4: write failure, or the file is locked.
+
 `check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff, including a missing `roadmap.yaml`, is code 1.
 
 ## State file
 
-- `version`: 1. A newer version is refused; a missing field takes its default.
+- `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
 - `presets`: `["atw"]` or `["atw", "pmf"]`. Labels only, no hook reads them.
 - `batch`: the batch name, non-empty.
 - `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`.
 - `delivery`: `branch`, `merge`, `tidy`.
-- `budgets`: `fixRounds` (5), `hookRelaunches` (3), `minutes` (15). Non-negative integers.
-- `counters`: `fixRounds`, `hookRelaunches`. Spent values, non-negative integers.
+- `budgets`: `fixRounds` (5, per bug), `hookRelaunches` (3), `minutes` (15, without progress). Non-negative integers, set by hand in the file.
+- `counters`: `fixRounds`, a map of bug key to rounds spent; `hookRelaunches`, the spent relaunches. Non-negative integers.
+- `attempts`: one `{bug, round, model, changed, at}` per accepted `attempt`, `at` in RFC 3339.
 - `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
 - `finished`: end marker.
 
@@ -58,7 +68,10 @@ The presets `atw` and `pmf` write the same fields with different values.
 - The state file is per worktree. Its name is ignored in every worktree of the repository.
 - `detail` is stored as written: no secret in it.
 - A missing file is `ErrAbsent`, never a silent default; an unreadable or out-of-schema file is an error naming the field.
+- Minutes without progress run from the earliest attempt not older than the committer date of HEAD; with no such attempt, they start at 0. Without a commit on HEAD, from the earliest attempt of the file.
+- `attempt` refuses a round on the same model when its `changed` is empty or equal, after trim, to the previous round's; the first round of a bug and a round on another model pass.
+- `bump` refuses `fixRounds` and `minutes`: only `attempt` counts rounds.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration` and `CheckBoundaries`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish`, `Bump` and `Attempt`.

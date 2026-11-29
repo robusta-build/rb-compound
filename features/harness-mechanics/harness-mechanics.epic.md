@@ -37,7 +37,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 - [atw-state-file](atw-state-file/atw-state-file.story.md) — le fichier d'état écrit par `boss atw <batch>`, package Go `internal/harness` — landed
 - [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` qui renvoient le Boss au travail sans motif de la liste — landed
 - [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, le Boss ne passe pas au design file sans réintégration — landed
-- [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — à faire
+- [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — landed
 - [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — à faire
 - [boundaries-gate](boundaries-gate/boundaries-gate.story.md) — `rb-compound harness check boundaries` compare le diff aux boundaries déclarées — landed
 
@@ -45,7 +45,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 
 Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Les autres commandes du package `harness` (`tidy`, `replay`, `check.mjs tree|gate|report|verdict|forge`) viennent des épiques `harness-delivery` et `harness-tuning`.
 
-Le package `harness` est livré par atw-state-file (B6) en Go : `go/internal/harness`, exposé par la sous-commande `harness` de l'exécutable `rb-compound`. La commande `attempt` ci-dessous reste une esquisse de node, à reprendre en Go par sa story.
+Le package `harness` est livré par atw-state-file (B6) en Go : `go/internal/harness`, exposé par la sous-commande `harness` de l'exécutable `rb-compound`. La commande `attempt` est livrée en Go par fixman-budgets.
 
 ```
   Arrow = depends on, from client code to the API it uses.
@@ -66,7 +66,7 @@ Le package `harness` est livré par atw-state-file (B6) en Go : `go/internal/har
 
 ### CLI API of package `harness` — new
 
-Livré : `write`, `stop`, `finish`, `read`, `bump`, `check reintegration`, `check boundaries`. Esquisse : `attempt` (fixman-budgets).
+Livré : `write`, `stop`, `finish`, `read`, `bump`, `attempt`, `check reintegration`, `check boundaries`.
 
 Client code: `boss-method` (le Boss lance les commandes), `go/internal/hook`, `hooks/*.mjs`.
 
@@ -80,10 +80,11 @@ rb-compound harness read                            exit 0 prints JSON,
                                                     3 absent, 1 invalid
 rb-compound harness bump hookRelaunches             exit 0 counts a relaunch,
                                                     1 budget spent
-node harness/state.mjs attempt --bug <key> --model <id> --changed "<what differs>"
+rb-compound harness attempt --bug <key> --model <id> --changed "<what differs>"
                                                     exit 0 attempt counted,
                                                     1 same-model-no-change |
-                                                    budget-exhausted
+                                                    budget-exhausted,
+                                                    3 no state file
 rb-compound harness check reintegration <story>     exit 0 pass, 1 fail,
                                                     5 usage
 rb-compound harness check boundaries [--epic <path>] [--base <ref>]
@@ -112,7 +113,7 @@ type HarnessState = {
 }
 ```
 
-`presets` n'est qu'une étiquette : atw-state-file porte des réglages indépendants (OQ-HARNESS-4, épique `harness`). Livré : `counters` (`fixRounds`, `hookRelaunches`), `settings` et `finished`. fixman-budgets ajoute `attempts`.
+`presets` n'est qu'une étiquette : atw-state-file porte des réglages indépendants (OQ-HARNESS-4, épique `harness`). Livré : `counters` (`fixRounds`, `hookRelaunches`), `settings` et `finished`. fixman-budgets ajoute `attempts` et passe le fichier en version 2 (`counters.fixRounds` devient une map par bug).
 
 ### CLI API of package `hooks` — modified
 
@@ -145,14 +146,15 @@ Chaque boundary d'épique porte un mode, `read-only` ou `modifiable-by-this-epic
 
 - 2026-11-29 — [boundaries-gate](boundaries-gate/boundaries-gate.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 60cb16a : sous-commande Go `rb-compound harness check boundaries [--epic <path>] [--base <ref>]` dans `go/internal/harness` (exit 0 passe, 1 échec, 5 appel impossible). Notation du mode par boundary d'épique (`read-only`, `modifiable-by-this-epic`) ajoutée à `skills/boundaries/` et `skills/epicman-method/`. Documenté dans `go/internal/harness/README.md`, `skills/boss-method/SKILL.md`, `go/go.archi.md`, `go/internal/harness/harness.archi.md` et `go/cmd/rb-compound/rb-compound.archi.md`. Design IMPLEMENTED, story SUBMITTED.
 
+- 2026-11-29 — [fixman-budgets](fixman-budgets/fixman-budgets.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 103ee84 : sous-commande Go `rb-compound harness attempt --bug <key> --model <id> --changed <text>` (exit 0 compté, 1 refus `same-model-no-change` ou `budget-exhausted`, 3 sans fichier d'état) ; fichier d'état en version 2 (`counters.fixRounds` par bug, `attempts`) ; boucle de correction ATW dans `skills/fixman-method` (`references/fix-loop.md`) et `skills/boss-method` ; agent `fixman` ajouté à `agents/boss.md` (clôt Gap-FIXMANBUDGETS-1). Documenté dans `README.md`, `go/internal/harness/README.md` et `harness.archi.md`. Design IMPLEMENTED, story SUBMITTED. AC-FIXMANBUDGETS-1, -4, -6 et -7 dans leurs parties prompt restent à un rejeu (D41 de `decisions-and-questions.md`).
+
 ## À faire
 
-Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B6 et B7 sont livrés, B8 en partie (voir Fait). Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
+Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B6 et B7 sont livrés, B8 en partie : restent run-report et le rejeu de fixman-budgets (voir Fait). Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
 
-Les stories restantes de B8 écrivent encore `harness/state.mjs` : à reprendre en Go (`internal/harness`, sous-commande `harness`) à leur prochain passage par storyman ou designman.
+La story restante de B8 écrit encore `harness/state.mjs` : à reprendre en Go (`internal/harness`, sous-commande `harness`) à son prochain passage par storyman ou designman.
 
-* Batch B8 — B7 livré ; reste bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
-    - [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — story écrite, pas commencée. Action 6. Périmètre déclaré d'une épique : un bug dedans est répertorié et corrigé en boucle par Fixman, dans un budget ; compteurs de tours et de relances dans le fichier d'état ; échelle réessayer, Fixman, modèle plus capable, Nicolas ; jamais deux fois le même modèle sans rien changer ; budget épuisé donne l'arrêt motif 7. Touche `skills/fixman-method/`, le schéma d'état, le chemin ATW de `skills/boss-method/`. Dépend de boundaries-gate (livré) pour le périmètre (OQ-FIXMANBUDGETS-3). Gap-FIXMANBUDGETS-1 (ouvert) : Fixman n'est pas dans la liste `Agent(...)` de `agents/boss.md`.
+* Batch B8 — B7 livré ; fixman-budgets livré ; reste bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
     - [run-report](run-report/run-report.story.md) — story écrite, pas commencée. Action 8, rapport factuel. Chaque agent écrit un rapport à la fin (fichiers, commandes, tests, rulings, statut) ; le harnais ajoute début, fin et durée par `SubagentStart` et `SubagentStop`, qui refuse la fin d'un sous-agent sans rapport. Touche `hooks/hooks.json`, `hooks/run-report.mjs`, les méthodes des sous-agents. Consommé par merge-review (B9, épique `harness-delivery`).
 
 ## Décisions structurantes
@@ -166,6 +168,7 @@ Les stories restantes de B8 écrivent encore `harness/state.mjs` : à reprendre 
 - 2026-11-29 — Les hooks du harnais sont aussi du Go : une seule sous-commande `rb-compound hook` aiguille sur `hook_event_name` (`Stop`, `SubagentStop`, `PreToolUse` sur `AskUserQuestion|SubagentHandback`), sans `hooks/atw-stop.mjs` ; les relances sont décomptées par `StateStore.Bump` (atw-stop-hook, commit 6f6c07f ; clôt Gap-ATWSTOPHOOK-1).
 - 2026-11-29 — Le contrôle de réintégration est du Go, pas `check.mjs` : `rb-compound harness check reintegration <story>`, lancé par le Boss avant le design file (reintegration-check, commit 081c43a).
 - 2026-11-29 — La porte des boundaries est du Go, pas `check.mjs` : `rb-compound harness check boundaries`, qui lit l'épique, `roadmap.yaml` et git, jamais le fichier d'état ; un fait du diff, `roadmap.yaml` absent compris, est un échec (code 1), un appel impossible est le code 5 (boundaries-gate, commit 60cb16a).
+- 2026-11-29 — Le compteur de budget de correction est tenu par `rb-compound harness attempt`, en Go, par bug : le fichier d'état passe en version 2 et refuse deux tentatives du même modèle sans changement (fixman-budgets, commit 103ee84).
 - 2026-11-28 — Les valeurs de budget par défaut sont 5 tours de correction, 3 relances du hook et 15 minutes sans avancée réelle, réglées dans le fichier d'état et ajustables après harness-baseline (OQ-HARNESS-9, résolue `lgtm (epicman)` ; copié de `harness`).
 
 ## Open Questions & Gaps
