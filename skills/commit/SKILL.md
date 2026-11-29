@@ -32,6 +32,7 @@ the files related to your task you have done in your context.
 2. NEVER add emojis to commit messages
 3. Use this exact format: `type(scope): description`
 4. If code is mostly in french, commit in french
+5. Exception: the `fixup! <subject>` subject of `git commit --fixup` is exempt from `type(scope): description`; every other commit keeps it
 
 
 ## Commit Format

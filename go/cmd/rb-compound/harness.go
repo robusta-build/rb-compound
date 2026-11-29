@@ -14,6 +14,9 @@
 //
 // Design: features/harness-delivery/merge-review/merge-review.design.md
 // Requirements: R-MERGEREVIEW-01, R-MERGEREVIEW-07, R-MERGEREVIEW-21, R-MERGEREVIEW-22, R-MERGEREVIEW-23
+//
+// Design: features/harness-delivery/branch-tidy/branch-tidy.design.md
+// Requirements: R-BRANCHTIDY-02, R-BRANCHTIDY-26, R-BRANCHTIDY-43, R-BRANCHTIDY-61
 package main
 
 import (
@@ -46,7 +49,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -66,6 +69,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.check(rest, stdio)
 	case "verdict":
 		return c.verdict(rest, stdio)
+	case "tidy":
+		return c.tidy(rest, stdio)
 	}
 	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
 }
@@ -136,7 +141,7 @@ func contains(list []string, v string) bool {
 }
 
 func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--preset", "--batch"}, []string{"--reset"})
+	f, err := flags(args, []string{"--preset", "--batch", "--deliver"}, []string{"--reset"})
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
@@ -149,6 +154,15 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	case strings.TrimSpace(f["--batch"]) == "":
 		return harnessFail(stdio, exitUsage, "missing --batch <batch>")
 	}
+	deliver, delivering := f["--deliver"]
+	if delivering {
+		if err := harness.CheckDeliveryBranch(deliver); err != nil {
+			return harnessFail(stdio, exitUsage, err.Error())
+		}
+		if preset == harness.PMF {
+			return harnessFail(stdio, exitUsage, "delivery.branch: refused with --preset pmf")
+		}
+	}
 	store, code := c.open(stdio, exitNotRepository)
 	if store == nil {
 		return code
@@ -156,6 +170,11 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	launch, err := store.Launch(preset, f["--batch"], f["--reset"] == "true")
 	if err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	if delivering {
+		if err := store.Deliver(deliver); err != nil {
+			return harnessFailure(stdio, err, exitNotRepository)
+		}
 	}
 	line := string(launch.Outcome) + " " + f["--batch"]
 	if launch.Outcome == harness.Replaced {
@@ -265,7 +284,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit>"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -277,6 +296,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkReport(args[1:], stdio)
 	case args[0] == "verdict":
 		return c.checkVerdict(args[1:], stdio)
+	case args[0] == "tree":
+		return c.checkTree(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -380,5 +401,58 @@ func (c harnessCommand) verdict(args []string, stdio cli.Stdio) int {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
 	fmt.Fprintln(stdio.Out, verdict.Head)
+	return 0
+}
+
+func (c harnessCommand) checkTree(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--before", "--after"}, nil)
+	switch {
+	case err != nil:
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	case f["--before"] == "":
+		return harnessFail(stdio, exitCheckUsage, "missing --before <commit>")
+	case f["--after"] == "":
+		return harnessFail(stdio, exitCheckUsage, "missing --after <commit>")
+	}
+	paths, err := harness.CheckTree(c.dir(), f["--before"], f["--after"])
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, path := range paths {
+		fmt.Fprintln(stdio.Out, path)
+	}
+	if len(paths) > 0 {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+func (c harnessCommand) tidy(args []string, stdio cli.Stdio) int {
+	const usage = "usage: harness tidy run | harness tidy push"
+	if len(args) != 1 || (args[0] != "run" && args[0] != "push") {
+		return harnessFail(stdio, exitCheckUsage, usage)
+	}
+	var line string
+	var err error
+	if args[0] == "run" {
+		var tidy harness.Tidy
+		tidy, err = harness.TidyRun(c.dir())
+		line = tidy.Before
+	} else {
+		var pushed harness.Pushed
+		pushed, err = harness.TidyPush(c.dir())
+		line = fmt.Sprintf("pushed %s %s %s", pushed.Remote, pushed.Branch, pushed.Head)
+	}
+	var failure *harness.TidyFailure
+	if errors.As(err, &failure) {
+		for _, l := range failure.Lines() {
+			fmt.Fprintln(stdio.Out, l)
+		}
+		return exitCheckFailed
+	}
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	fmt.Fprintln(stdio.Out, line)
 	return 0
 }

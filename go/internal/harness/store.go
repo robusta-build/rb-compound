@@ -33,6 +33,8 @@ type StateStore interface {
 	Read() (State, error)
 	// Launch creates, resumes or replaces the state and adds the git exclusion.
 	Launch(preset Preset, batch string, reset bool) (Launch, error)
+	// Deliver sets delivery.branch; a *FieldError for an empty name, develop or main.
+	Deliver(branch string) error
 	// Stop records a stop; a *FieldError for motive or detail leaves the file unchanged.
 	Stop(stop Stop) error
 	// Finish sets the end marker.
@@ -129,6 +131,7 @@ func (s *store) Launch(preset Preset, batch string, reset bool) (Launch, error) 
 			return s.write(newState(preset, batch))
 		}
 		old.Stop, old.Finished = nil, false
+		old.Delivery.Branch = ""
 		if list := spentList(old); list != "" {
 			spent = fmt.Errorf("%w: %s; relaunch with --reset", ErrBudgetExhausted, list)
 			old.Stop = &Stop{Motive: EscalationBudgetExhausted, Detail: spent.Error()}
@@ -148,6 +151,21 @@ func spentList(st State) string {
 		parts = append(parts, fmt.Sprintf("%s %d/%d", c, n, b))
 	}
 	return strings.Join(parts, ", ")
+}
+
+func (s *store) Deliver(branch string) error {
+	if err := CheckDeliveryBranch(branch); err != nil {
+		return err
+	}
+	return s.Update(func(st *State) error { st.Delivery.Branch = branch; return nil })
+}
+
+// CheckDeliveryBranch is the rule of delivery.branch: a feature branch, never empty, develop or main.
+func CheckDeliveryBranch(branch string) error {
+	if b := strings.TrimSpace(branch); b == "" || b == "develop" || b == "main" {
+		return &FieldError{"delivery.branch", "must be a feature branch, not empty, develop or main"}
+	}
+	return nil
 }
 
 func (s *store) Stop(stop Stop) error {

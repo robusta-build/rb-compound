@@ -509,3 +509,126 @@ func TestHarnessCheckVerdictInvalidUses(t *testing.T) {
 		t.Fatalf("%d", code)
 	}
 }
+
+func tidyRepo(t *testing.T) string {
+	t.Helper()
+	dir := harnessRepo(t)
+	run := func(args ...string) string {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	run("symbolic-ref", "HEAD", "refs/heads/develop")
+	run("config", "user.name", "t")
+	run("config", "user.email", "t@t")
+	_ = os.WriteFile(filepath.Join(dir, "a.txt"), []byte("a\n"), 0o644)
+	run("add", ".")
+	run("commit", "-q", "-m", "chore: base")
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	run("checkout", "-q", "-b", "feat/x")
+	_ = os.WriteFile(filepath.Join(dir, "b.txt"), []byte("b\n"), 0o644)
+	run("add", ".")
+	run("commit", "-q", "-m", "feat(x): b")
+	return dir
+}
+
+func TestHarnessCheckTree(t *testing.T) {
+	dir := tidyRepo(t)
+	if code, out, _ := runHarness(dir, "check", "tree", "--before", "HEAD", "--after", "HEAD"); code != 0 || out != "" {
+		t.Errorf("same: %d %q", code, out)
+	}
+	if code, out, _ := runHarness(dir, "check", "tree", "--before", "develop", "--after", "HEAD"); code != 1 || out != "b.txt\n" {
+		t.Errorf("differs: %d %q", code, out)
+	}
+	for _, args := range [][]string{
+		{"check", "tree"}, {"check", "tree", "--before", "HEAD"}, {"check", "tree", "--before", "nope", "--after", "HEAD"},
+	} {
+		if code, _, errOut := runHarness(dir, args...); code != 5 || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q", args, code, errOut)
+		}
+	}
+}
+
+func TestHarnessTidyRunPrintsTheHeadBefore(t *testing.T) {
+	dir := tidyRepo(t)
+	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if code, out, _ := runHarness(dir, "tidy", "run"); code != 0 || out != string(head) {
+		t.Errorf("%d %q want %q", code, out, head)
+	}
+}
+
+func TestHarnessTidyRefusalExitsOneWithItsLines(t *testing.T) {
+	dir := tidyRepo(t)
+	cmd := exec.Command("git", "checkout", "-q", "develop")
+	cmd.Dir = dir
+	_ = cmd.Run()
+	if code, out, _ := runHarness(dir, "tidy", "run"); code != 1 || out != "refused: protected branch develop\n" {
+		t.Errorf("run: %d %q", code, out)
+	}
+	if code, out, _ := runHarness(dir, "tidy", "push"); code != 1 || out != "refused: no explicit delivery\n" {
+		t.Errorf("push: %d %q", code, out)
+	}
+}
+
+func TestHarnessTidyUsageErrorsExitFive(t *testing.T) {
+	dir := tidyRepo(t)
+	for _, args := range [][]string{{"tidy"}, {"tidy", "nope"}, {"tidy", "run", "extra"}, {"tidy", "push", "extra"}} {
+		if code, _, errOut := runHarness(dir, args...); code != 5 || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q", args, code, errOut)
+		}
+	}
+	empty := harnessRepo(t)
+	if code, _, errOut := runHarness(empty, "tidy", "run"); code != 5 || !strings.Contains(errOut, "no state file") {
+		t.Errorf("absent: %d %q", code, errOut)
+	}
+}
+
+func TestHarnessTidyPushPushesTheDeliveryBranch(t *testing.T) {
+	dir := tidyRepo(t)
+	remote, _ := filepath.EvalSymlinks(t.TempDir())
+	for _, c := range [][]string{{"-C", remote, "init", "-q", "--bare"}, {"-C", dir, "remote", "add", "origin", remote}} {
+		if out, err := exec.Command("git", c...).CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
+		}
+	}
+	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "feat/x"); code != 0 {
+		t.Fatalf("%d %s", code, errOut)
+	}
+	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	want := "pushed origin feat/x " + strings.TrimSpace(string(head)) + "\n"
+	if code, out, errOut := runHarness(dir, "tidy", "push"); code != 0 || out != want {
+		t.Errorf("%d %q %q want %q", code, out, errOut, want)
+	}
+}
+
+func TestHarnessWriteDeliver(t *testing.T) {
+	dir := harnessRepo(t)
+	if code, _, _ := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "feat/x"); code != 0 {
+		t.Fatalf("code %d", code)
+	}
+	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
+		t.Errorf("not set: %s", out)
+	}
+	for _, args := range [][]string{
+		{"write", "--preset", "pmf", "--batch", "B1", "--deliver", "feat/x"},
+		{"write", "--preset", "atw", "--batch", "B1", "--deliver", ""},
+		{"write", "--preset", "atw", "--batch", "B1", "--deliver", "develop"},
+		{"write", "--preset", "atw", "--batch", "B1", "--deliver", "main"},
+	} {
+		code, _, errOut := runHarness(dir, args...)
+		if code != 1 || !strings.Contains(errOut, "delivery.branch: ") || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q", args, code, errOut)
+		}
+	}
+	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
+		t.Errorf("a refused write changed the file: %s", out)
+	}
+	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": ""`) {
+		t.Errorf("a resume must clear the delivery: %s", out)
+	}
+}

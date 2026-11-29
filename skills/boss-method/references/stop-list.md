@@ -18,7 +18,7 @@ Governs ATW, and the RLOQ stops of pmf (`references/atw.md` §Decision protocol)
 - A motive that touches one story stops the whole run.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
 - The list is closed: an eighth number does not exist.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop (`fixman-method` `references/fix-loop.md`), an agent BLOCKED, the design check still failing after its one update, a submit that stops, and, in an epic without a `Mode :` line, red tests after the two retries of Phase 6, a failed `check report` (outside its `boundaries:` lines) and a `fail` verdict of the review. Each of them stops the run. In an epic carrying a `Mode :` line, red tests after those retries, a failed `check report` and a `fail` verdict enter the fix loop, and stop on motive 7 only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop (`fixman-method` `references/fix-loop.md`), an agent BLOCKED, the design check still failing after its one update, a submit that stops, and, in an epic without a `Mode :` line, red tests after the two retries of Phase 6, a failed `check report` (outside its `boundaries:` lines) and a `fail` verdict of the review, and a refused or rolled-back `harness tidy run`, a refused `harness tidy push`. Each of them stops the run. In an epic carrying a `Mode :` line, red tests after those retries, a failed `check report` and a `fail` verdict enter the fix loop, and stop on motive 7 only once its budget is exhausted.
 
 ## Not a stop
 

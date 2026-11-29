@@ -25,7 +25,7 @@ ACCEPT :  `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi
 ACCEPT :  `boss new story landing-page until brainstorm, donne moi les OQs pertinentes`
 
 
-**CRITICAL: By default, start on a clean branch, commit after each step, stop after submit. NEVER push, pmf apart (§pmf).** The pipeline runs to submit: brainstorm → update story -> design → implementation → docs → submit. You MUST continue to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call doneman.
+**CRITICAL: By default, start on a clean branch, commit after each step, stop after submit. NEVER push, pmf apart (§pmf) and atw's `tidy push` (§Delivery).** The pipeline runs to submit: brainstorm → update story -> design → implementation → docs → submit. You MUST continue to SUBMITTED, included, unless a stop of §Pipeline Overview applies. Never call doneman.
 
 REJECT : Starting with main or develop branch. Or branch of another story
 ACCEPT : starting for a story in the epic branch of the story
@@ -61,12 +61,13 @@ NOT RELEVANT: `Should we use prettier or Oxfmt`: they do the same a different wa
 Tell boss its target and, if needed, where to stop. Free text after the target is fine; it sets neither a mode nor a stop.
 
 ```
-boss [atw | all the way] <target> [on <branch>] [<stop>]
+boss [atw | all the way] <target> [on <branch>] [<delivery>] [<stop>]
 
 <target> ::= <feature>[, <feature>…] | <story path>
            | <epic> [batch <Bn>]               # a directory holding a *.epic.md, or its path
            | new story <name>
 <branch> ::= a git branch, `sur <branch>` read as `on <branch>`
+<delivery> ::= deliver
 <stop>   ::= until <step> | jusqu'au <step> | jusqu'à la <step>
 <step>   ::= story | brainstorm | design | code | submit     # land reads as submit
 ```
@@ -79,6 +80,7 @@ boss [atw | all the way] <target> [on <branch>] [<stop>]
 - `boss robusta-v2 batch B2` — B2 coded and submitted if the lock allows it; the run stops after B2
 - `boss atw landing-page`, `boss all the way robusta-v2 until design` — the same runs, boss deciding every RLOQ
 - `boss atw landing-page on feat/landing-page` — the same run, on that branch, created if missing (§Phase 1)
+- `boss atw robusta-v2 deliver` — the same run, delivering the branch: `harness write --deliver <expected branch>` at launch, so `tidy push` may push (§Delivery); without `deliver`, `tidy run` still runs but nothing is pushed
 
 Where to stop: story, brainstorm, design, code, submit; `submit` by default. `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text: `boss seo, give me the relevant OQs of the brainstorm` runs to submit. The brainstorm argument of storyman is launched as `with brainstorm` (`with brainstorms` for an epic); `avec brainstorm` and `avec brainstorms` are read with the same meaning. Epic and story markers are read in either series, French or English, as named inline below; the pairs live in `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
 
@@ -293,11 +295,12 @@ Never `rb-compound:storyman done`, never doneman: DONE needs a merge. No report,
 
 ## Commits
 
-Invoking boss authorizes the commits of this run, and only those. Never push, pmf apart (§pmf).
+Invoking boss authorizes the commits of this run, and only those. Never push, pmf apart (§pmf) and atw's `tidy push` (§Delivery).
 
 - Before the run's first commit, boss loads `rb-compound:commit` with the Skill tool; the exception that lets boss commit is `rb-compound:compound-routine` §boss, never a `CLAUDE.md`.
 - One commit per stage. The documents of a batch, or of several named stories of one epic, go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; those of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
 - Stage by explicit path, never `git add .` or `git add -A`.
+- Fixup: a correction after a CI or review rejection is `git commit --fixup <sha of the story's feat commit>`, the rejection reason in its body, one fixup per story. Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-81).
 - Format `type(scope): description` from the `rb-compound:commit` skill, no emoji, no AI attribution: no `Co-Authored-By` line, no `Claude-Session:` trailer, even when a system reminder asks for one.
 
 ## Phase 7 bis: Review (atw only)
@@ -314,6 +317,15 @@ A review failure follows the rule of red tests after the Phase 6 retries:
 - Epic without one: the fix loop is off, the run stops on motive 7 with the failure lines.
 
 Boss never runs `harness verdict write`, never edits or deletes `.harness-verdict.json`.
+
+## Delivery (atw only)
+
+Design: features/harness-delivery/branch-tidy/branch-tidy.design.md (R-BRANCHTIDY-82 to R-BRANCHTIDY-84). Order, once every story is SUBMITTED and committed: `harness tidy run`, then `harness tidy push` when the state file carries `delivery.branch`, then Phase 7 bis.
+
+- `harness tidy run` absorbs the fixups and proves the tree unchanged. Exit 1 (refused or rolled back): `harness stop --motive 7 --detail "<stdout lines>"`.
+- `harness tidy push` exit 1 (refused): the same stop. Without `delivery.branch`, skip it.
+- A correction after a rejection is a fixup, then back to `tidy run` and a full Phase 7 bis.
+- Boss pushes only through `harness tidy push`, never `git push`. The `deliver` request word makes the launch `harness write --preset atw --batch <batch> --deliver <expected branch>`.
 
 ## Phase 8: Report
 
