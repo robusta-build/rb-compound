@@ -11,6 +11,9 @@
 //
 // Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
 // Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05
+//
+// Design: features/harness-delivery/merge-review/merge-review.design.md
+// Requirements: R-MERGEREVIEW-01, R-MERGEREVIEW-07, R-MERGEREVIEW-21, R-MERGEREVIEW-22, R-MERGEREVIEW-23
 package main
 
 import (
@@ -20,6 +23,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
@@ -42,7 +46,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -60,6 +64,8 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.attempt(rest, stdio)
 	case "check":
 		return c.check(rest, stdio)
+	case "verdict":
+		return c.verdict(rest, stdio)
 	}
 	return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown command %q", args[0]))
 }
@@ -259,7 +265,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -267,6 +273,10 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return harnessFail(stdio, exitCheckUsage, checkUsage)
 	case args[0] == "boundaries":
 		return c.checkBoundaries(args[1:], stdio)
+	case args[0] == "report":
+		return c.checkReport(args[1:], stdio)
+	case args[0] == "verdict":
+		return c.checkVerdict(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -308,5 +318,67 @@ func (c harnessCommand) checkBoundaries(args []string, stdio cli.Stdio) int {
 	if len(failures) > 0 {
 		return exitCheckFailed
 	}
+	return 0
+}
+
+func (c harnessCommand) dir() string {
+	if c.Cwd != "" {
+		return c.Cwd
+	}
+	dir, _ := os.Getwd()
+	return dir
+}
+
+func (c harnessCommand) checkReport(args []string, stdio cli.Stdio) int {
+	f, err := flags(args, []string{"--epic"}, nil)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	failures, err := harness.CheckReport(harness.ReviewInput{Dir: c.dir(), Epic: f["--epic"]})
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, failure := range failures {
+		fmt.Fprintln(stdio.Out, failure.Line())
+	}
+	if len(failures) > 0 {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+func (c harnessCommand) checkVerdict(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 {
+		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	}
+	check, err := harness.CheckVerdict(c.dir())
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, line := range check.Lines() {
+		fmt.Fprintln(stdio.Out, line)
+	}
+	if check.State != harness.VerdictPassed {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+func (c harnessCommand) verdict(args []string, stdio cli.Stdio) int {
+	switch {
+	case len(args) == 0 || args[0] != "write":
+		return harnessFail(stdio, exitUsage, "usage: harness verdict write (judgements on stdin)")
+	case len(args) > 1:
+		return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown argument %q", args[1]))
+	}
+	input := stdio.In
+	if input == nil {
+		input = strings.NewReader("")
+	}
+	verdict, err := harness.WriteVerdict(c.dir(), input, time.Now())
+	if err != nil {
+		return harnessFailure(stdio, err, exitNotRepository)
+	}
+	fmt.Fprintln(stdio.Out, verdict.Head)
 	return 0
 }

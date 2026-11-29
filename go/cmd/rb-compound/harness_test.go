@@ -413,3 +413,99 @@ func TestHarnessUsageListsAttemptAndBumpStillRefusesFixRounds(t *testing.T) {
 		t.Errorf("bump minutes: %d", code)
 	}
 }
+
+func runHarnessIn(dir, stdin string, args ...string) (code int, out, errOut string) {
+	o, e := &bytes.Buffer{}, &bytes.Buffer{}
+	code = harnessCommand{Cwd: dir}.Run(args, cli.Stdio{In: strings.NewReader(stdin), Out: o, Err: e})
+	return code, o.String(), e.String()
+}
+
+func reviewRepo(t *testing.T) string {
+	t.Helper()
+	dir := harnessRepo(t)
+	git := func(args ...string) {
+		t.Helper()
+		full := append([]string{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"}, args...)
+		cmd := exec.Command("git", full...)
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, out)
+		}
+	}
+	write := func(name, text string) {
+		t.Helper()
+		_ = os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755)
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("checkout", "-q", "-b", "main")
+	write("features/x/x.epic.md", "---\nepic: x\n---\n# Epic\n")
+	write("features/x/s/s.story.md", "---\ninfix: X\n---\n# S\n\n- AC-X-1 : first\n")
+	git("add", "-A")
+	git("commit", "-q", "-m", "base")
+	git("checkout", "-q", "-b", "epic/x")
+	return dir
+}
+
+func TestHarnessCheckReportExitCodes(t *testing.T) {
+	dir := reviewRepo(t)
+	if code, out, _ := runHarness(dir, "check", "report", "--epic", "features/x/x.epic.md"); code != 1 || !strings.HasPrefix(out, "empty review: no committed change since ") {
+		t.Fatalf("%d %q", code, out)
+	}
+	if code, out, errOut := runHarness(dir, "check", "report", "--bogus"); code != 5 || out != "" || !strings.Contains(errOut, "unknown argument") {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if code, _, errOut := runHarness(t.TempDir(), "check", "report"); code != 5 || !strings.Contains(errOut, "not a git repository") {
+		t.Fatalf("%d %q", code, errOut)
+	}
+}
+
+func TestHarnessVerdictWriteThenCheckVerdict(t *testing.T) {
+	dir := reviewRepo(t)
+	if code, out, _ := runHarness(dir, "check", "verdict"); code != 1 || out != "missing\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+	pass := `{"result":"pass","gaps":[]}`
+	code, out, errOut := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":{"result":"fail","gaps":[{"what":"w","evidence":"e"}]}}`, "verdict", "write")
+	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if code != 0 || out != strings.TrimSpace(string(head))+"\n" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if code, out, _ := runHarness(dir, "check", "verdict"); code != 1 || out != "fail\nquality: w (e)\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+	if code, _, _ := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 0 {
+		t.Fatalf("%d", code)
+	}
+	if code, out, _ := runHarness(dir, "check", "verdict"); code != 0 || out != "" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessVerdictWriteRefusals(t *testing.T) {
+	dir := reviewRepo(t)
+	code, out, errOut := runHarnessIn(dir, `{"conformity":{"result":"fail","gaps":[]},"quality":{"result":"pass","gaps":[]}}`, "verdict", "write")
+	if code != 1 || out != "" || !strings.HasPrefix(errOut, "rb-compound harness: verdict.conformity.gaps: ") {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	if code, _, errOut := runHarnessIn(dir, "{}", "verdict", "write", "extra"); code != 1 || !strings.Contains(errOut, "unknown argument") {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	pass := `{"result":"pass","gaps":[]}`
+	if code, _, _ := runHarnessIn(t.TempDir(), `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 2 {
+		t.Fatalf("%d", code)
+	}
+	if code, _, _ := runHarness(dir, "verdict"); code != 1 {
+		t.Fatalf("%d", code)
+	}
+}
+
+func TestHarnessCheckVerdictInvalidUses(t *testing.T) {
+	if code, _, errOut := runHarness(reviewRepo(t), "check", "verdict", "extra"); code != 5 || !strings.Contains(errOut, "unknown argument") {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	if code, _, _ := runHarness(t.TempDir(), "check", "verdict"); code != 5 {
+		t.Fatalf("%d", code)
+	}
+}
