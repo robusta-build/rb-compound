@@ -71,6 +71,8 @@ rb-compound harness tidy push
 
 - change la section commits en ATW de `skills/boss-method/SKILL.md` — why: fixup pendant le travail, ordre `tidy run`, `tidy push`, revue ; la règle « jamais de push » devient : push par `tidy push` seulement, ou en PMF
 - change la convention de `skills/commit/SKILL.md` — why: les commits fixup font exception, les commits propres restent soumis à la convention
+- change la grammaire d'entrée de `skills/boss-method/SKILL.md` — why: le mot de requête `deliver` (`boss atw <epic> deliver`) fait écrire `delivery.branch` par `harness write --deliver` ; sans lui, le rangement tourne mais rien n'est poussé. Réf : D20
+- change `skills/boss-method/references/stop-list.md` — why: un `tidy run` refusé ou annulé, ou un `tidy push` refusé, arrête le run sur le motif 7 (ligne du motif 7). Réf : D21
 - create la référence des commandes `tidy` et `check tree` dans la documentation du package `harness/` — why: le Boss et les hooks les appellent
 
 ## Dependencies
