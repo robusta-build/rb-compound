@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-11-28'
+lastUpdate: '2026-11-29'
 epic: harness-tuning
 infix: HARNESSTUNING
 version: MVP
@@ -18,10 +18,10 @@ Dernière épique de la famille `harness`, issue du découpage décidé par Nico
 
 Cette épique couvre la généralisation du plan, actions 10 et 11 :
 
-- Action 10, préréglages. Code : le fichier d'état porte les réglages ; `boss atw` et `boss pmf` les écrivent ; contrôle « branche protégée » et étiquette Git avant une épique PMF. Prompt : le Boss, les sous-agents et les hooks lisent ce seul fichier, sans consigne par mode ; `skills/boss-method/SKILL.md` §pmf se réduit à un préréglage. ATW règle l'autonomie, PMF la livraison, les deux se cumulent (OQ-HARNESS-4) ; PMF est refusé sur une branche protégée (OQ-HARNESS-5).
+- Action 10, préréglages. Code : le fichier d'état porte les réglages ; `boss atw` et `boss pmf` les écrivent ; étiquette Git avant une épique PMF. Prompt : le Boss, les sous-agents et les hooks lisent ce seul fichier, sans consigne par mode ; `skills/boss-method/SKILL.md` §pmf se réduit à un préréglage. PMF implique ATW : `boss pmf` active aussi l'autonomie d'ATW, ce ne sont pas deux réglages indépendants (OQ-HARNESS-4). PMF reste possible sur develop, sans contrôle de Compound : sur une branche protégée le push échoue et l'erreur remonte (OQ-HARNESS-5).
 - Action 11, boucle d'amélioration. Code : rejeu d'une épique dans un worktree jetable, classement des arrêts par motif, trois mesures (questions par épique, part hors liste d'arrêts, rulings annulés après coup), comparaison de deux rapports, lecture du journal `PermissionDenied`. Prompt : le Boss transforme chaque arrêt hors liste en règle ou en contrôle proposé, Nicolas relit.
 
-Les deux stories attendent la fin du déploiement (B12, epic `harness-delivery`) ; harness-replay lit aussi les arrêts, le registre, le journal des refus et les rapports de `harness-mechanics` et `harness`.
+B12 (`harness-delivery`) est soumis (5bdec6b) : B13 n'est plus bloqué. harness-replay lit aussi les arrêts, le registre, le journal des refus et les rapports de `harness-mechanics` et `harness`.
 
 ## Stories de l'epic
 
@@ -30,7 +30,7 @@ Les deux stories attendent la fin du déploiement (B12, epic `harness-delivery`)
 
 ## Boundaries
 
-Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Le package `harness/` existe déjà, créé par atw-state-file (epic `harness-mechanics`).
+Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Le harnais est écrit en Go (D3 de `harness-mechanics`) : le package `go/internal/harness` existe déjà, avec la sous-commande `rb-compound harness` (voir son README), et `harness write --preset atw|pmf` existe.
 
 ```
   Arrow = depends on, from client code to the API it uses.
@@ -41,9 +41,9 @@ Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine :
       │
       │ CLI
       ↓
-  package `harness`
-  [modified: modes-presets (state.mjs)]
-  [new: harness-replay (replay.mjs)]
+  package `harness` (go/internal/harness)
+  [modified: modes-presets (write --preset)]
+  [new: harness-replay (replay)]
       │ reads
       ↓
   state file, PermissionDenied journal   (written by other epics)
@@ -54,10 +54,10 @@ Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine :
 Client code: `boss-method` (le Boss et Nicolas lancent les commandes).
 
 ```
-node harness/state.mjs write --preset atw|pmf [--batch <Bn>]   exit 0, writes the settings of the preset
-    refused (protected branch, unknown preset, detached HEAD, existing tag)   exit 1, stdout: the reason
-node harness/replay.mjs run --epic <path> --ref <git ref>      exit 0 report written, 1 replay failed
-node harness/replay.mjs compare <before.json> <after.json>     exit 0 no rise, 1 rise of out-of-list questions
+rb-compound harness write --preset atw|pmf [--batch <Bn>]   exit 0, writes the settings of the preset (pmf implies atw)
+    refused (unknown preset, detached HEAD, existing tag)   exit 1, the reason
+rb-compound harness replay run --epic <path> --ref <git ref>   exit 0 report written, 1 replay failed
+rb-compound harness replay compare <before.json> <after.json>  exit 0 no rise, 1 rise of out-of-list questions
 ```
 
 ### library API of skill `boss-method` — modified
@@ -77,15 +77,18 @@ Rien n'est livré.
 
 ## À faire
 
-* Batch B13 — bloqué par B12 (epic harness-delivery)
-    - [modes-presets](modes-presets/modes-presets.story.md) — story écrite, pas commencée. Action 10. ATW règle l'autonomie, PMF règle la livraison, tous deux écrits dans le fichier d'état par `boss atw` et `boss pmf` ; le Boss, les sous-agents et les hooks lisent ce seul fichier, et la prose de `skills/boss-method/SKILL.md` §pmf se réduit à un préréglage. Garde-fous PMF : étiquette Git avant chaque épique, refus sur une branche protégée. Passer d'un mode à l'autre ne modifie que le fichier d'état.
+* Batch B13 — B12 (epic harness-delivery) soumis, plus bloqué
+    - [modes-presets](modes-presets/modes-presets.story.md) — story écrite, pas commencée. Action 10. PMF implique ATW (autonomie plus livraison), les deux préréglages écrits dans le fichier d'état par `boss atw` et `boss pmf` ; le Boss, les sous-agents et les hooks lisent ce seul fichier, et la prose de `skills/boss-method/SKILL.md` §pmf se réduit à un préréglage. Garde-fou PMF : étiquette Git avant chaque épique ; aucun contrôle de branche protégée, le push échoue et l'erreur remonte. Passer d'un mode à l'autre ne modifie que le fichier d'état.
     - [harness-replay](harness-replay/harness-replay.story.md) — story écrite, pas commencée. Action 11, boucle continue. Rejouer une épique passée après chaque changement du Boss et compter les arrêts ; trois mesures (questions par épique, part hors liste d'arrêts, rulings annulés après coup) ; les refus journalisés par `PermissionDenied` alimentent la même boucle. Fini quand le nombre de questions par épique ATW égale celui des seuls motifs d'arrêt. Touche `harness/` et `skills/boss-method/references/`. Dépend de harness-baseline, atw-stop-hook, decision-register, permission-guard, run-report et modes-presets (même lot B13).
 
 ## Décisions structurantes
 
-- 2026-11-28 — L'épique `harness` (21 stories en 13 lots) est découpée en quatre épiques séquentielles le long des lots existants : `harness` (B1 à B5), `harness-mechanics` (B6 à B8), `harness-delivery` (B9 à B12) et `harness-tuning` (B13). La numérotation des lots reste globale : le lot est B13, jamais renuméroté, car les stories le citent. B13 est bloqué par B12 (epic `harness-delivery`). Décision de Nicolas.
+- 2026-11-28 — L'épique `harness` (21 stories en 13 lots) est découpée en quatre épiques séquentielles le long des lots existants : `harness` (B1 à B5), `harness-mechanics` (B6 à B8), `harness-delivery` (B9 à B12) et `harness-tuning` (B13). La numérotation des lots reste globale : le lot est B13, jamais renuméroté, car les stories le citent. B13 est bloqué par B12 (epic `harness-delivery`), levé le 2026-11-29. Décision de Nicolas.
 - 2026-11-28 — La liste d'arrêts est fermée à sept motifs : opération irréversible, action sensible côté sécurité, effet de bord hors du worktree non délégué, plan cassé, boundary d'épique non prévue qui casse, dépendance non levée vers une autre épique, budget d'escalade épuisé. Tout le reste, le Boss le tranche et le consigne (plan, action 1, par Nicolas). Le rejeu classe chaque arrêt « motif 1 à 7 » ou « hors liste » d'après cette liste.
 - 2026-11-28 — Le coût d'un ruling se choisit parmi trois niveaux imposés, sans champ libre : réversible dans la story, réversible dans l'épique, touche l'extérieur (plan, action 2). Le registre se lit par regex : la mesure des rulings annulés s'appuie dessus.
 - 2026-11-28 — Durées et compteurs sont mesurés par le harnais, jamais déclarés par l'agent (plan, action 8).
 - 2026-11-28 — Chaque hook du harnais ne fait rien sans fichier d'état, car les hooks d'un plugin tournent dans toutes les sessions. Fichier d'état absent : valeurs normales et hooks inactifs.
 - 2026-11-28 — La réponse du Boss à une RLOQ garde la forme existante `lgtm (boss atw)[ : <option>]`. Les rulings s'écrivent dans `decisions-and-questions.md` de l'épique.
+- 2026-11-29 — PMF implique ATW : `boss pmf` active aussi l'autonomie d'ATW, les deux ne sont pas des réglages indépendants (OQ-HARNESS-4, Nicolas, 2026-11-28).
+- 2026-11-29 — PMF reste possible sur develop, sans contrôle de Compound : une branche protégée fait échouer le push et l'erreur remonte. Le refus « branche protégée » quitte la CLI de `harness write` (OQ-HARNESS-5, Nicolas, 2026-11-28).
+- 2026-11-29 — Le harnais est en Go (D3 de `harness-mechanics`) : les esquisses `node harness/*.mjs` deviennent des sous-commandes `rb-compound harness …` dans `go/internal/harness`. Les noms restent des esquisses fixées par designman.
