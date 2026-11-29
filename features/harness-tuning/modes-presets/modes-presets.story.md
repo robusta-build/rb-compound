@@ -21,7 +21,7 @@ Aujourd'hui ATW est un paragraphe et PMF une section entière de `skills/boss-me
 - PMF garde les tests verts et le registre de décisions ; il retire la revue adversariale et la porte de merge.
 - PMF reste possible sur develop, sans contrôle de Compound : une branche protégée fait échouer le push et l'erreur remonte. Réf : OQ-HARNESS-5
 - Étiquette Git locale `pmf/<epic>/avant`, jamais poussée, posée par `write` sur le HEAD courant avant le premier commit PMF, dans la même opération que l'écriture du fichier : un refus n'écrit rien. Sur une épique déjà lancée sous ATW, elle est posée au HEAD du passage, et le retour arrière n'annule que la partie PMF. Réf : OQ-MODESPRESETS-3, OQ-MODESPRESETS-4
-- Lecture : le Boss, les sous-agents et les hooks lisent ce seul fichier ; `skills/boss-method/SKILL.md` §pmf se réduit à ce que le préréglage ne peut pas dire (choix de l'épique, boucle du To do, push de la branche courante, rapport) et perd la phrase « aucun fichier ne l'active ». Le garde de push des hooks teste le nom `pmf` dans `presets` : c'est le seul endroit où le code se branche sur un nom de préréglage, documenté, sans nouveau champ. Réf : OQ-MODESPRESETS-5
+- Lecture : le Boss et les hooks lisent ce seul fichier ; le Boss écrit `Mode: atw` dans le prompt de chaque sous-agent d'après `settings.rloqAnswer`, aucun sous-agent n'ouvre `.harness-state.json` ; `skills/boss-method/SKILL.md` §pmf se réduit à ce que le préréglage ne peut pas dire (choix de l'épique, boucle du To do, push de la branche courante, rapport) et perd la phrase « aucun fichier ne l'active ». Le garde de push des hooks teste le nom `pmf` dans `presets` : c'est le seul endroit où le code se branche sur un nom de préréglage, documenté, sans nouveau champ. Réf : OQ-MODESPRESETS-5, Gap-MODESPRESETS-2
 
 Ce qui ne change dans aucun mode : les arrêts sur l'irréversible et la sécurité, les tests verts avant chaque commit, le registre de décisions.
 
@@ -59,13 +59,13 @@ rb-compound harness write --preset atw|pmf --batch <Bn> [--epic <epic>] [--reset
     (a resume with another preset rewrites the preset-owned fields only);
     pmf writes presets ["atw","pmf"], sets the local tag on HEAD before the first
     commit (skipped on a resume whose tag exists) and prints the one-line rollback
-    exit 1, stdout: the reason (detached HEAD, existing tag named, unknown preset);
-    nothing is written
+    exit 1, stderr: one line `rb-compound harness: <reason>` (detached HEAD, existing
+    tag named, unknown preset); nothing is written
 ```
 
 ### library API of skill `boss-method` — modified
 
-Le Boss lit les réglages du fichier d'état à chaque étape ; `§pmf` ne décrit plus que le préréglage.
+Le Boss lit les réglages du fichier d'état à chaque étape et les transmet aux sous-agents par la ligne `Mode: atw` de leur prompt ; `§pmf` ne décrit plus que le préréglage.
 
 ```ts
 type Preset = "atw" | "pmf"   // PMF implies ATW
