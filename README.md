@@ -79,6 +79,7 @@ pmf:
 - compound-routine: the Compound routine, `nxt`, pmf mode, the boss launch and its exception for commits, and the words `nxt`, `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
+  - `references/fix-loop.md`: the correction loop, read by fixman and boss.
   - `references/headers.md`: the French and English marker series, and how the language of a project is read. The bold markers of the series are read in fallback, on a document without a block.
 - Agent side files: `references/<agent>/`, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: the templates of designman, epicman and storyman, and the bulk contract of designman.
 - brainstorm: the interactive product brainstorm, launched by the user as `/rb-compound:brainstorm`. `rb-compound:bsman` is its autonomous variant.
