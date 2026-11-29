@@ -26,7 +26,7 @@ B12 (`harness-delivery`) est soumis (5bdec6b) : B13 n'est plus bloqué. harness-
 ## Stories de l'epic
 
 - [modes-presets](modes-presets/modes-presets.story.md) — ATW et PMF deviennent deux préréglages du fichier d'état — soumise
-- [harness-replay](harness-replay/harness-replay.story.md) — rejouer une épique pour compter les arrêts du Boss — à faire
+- [harness-replay](harness-replay/harness-replay.story.md) — rejouer une épique pour compter les arrêts du Boss — soumise
 
 ## Boundaries
 
@@ -43,7 +43,7 @@ Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine :
       ↓
   package `harness` (go/internal/harness)
   [modified: modes-presets (write --preset, delivered)]
-  [new: harness-replay (replay)]
+  [new: harness-replay (replay.go)]
       │ reads
       ↓
   state file, PermissionDenied journal   (written by other epics)
@@ -57,8 +57,9 @@ Client code: `boss-method` (le Boss et Nicolas lancent les commandes).
 rb-compound harness write --preset atw|pmf --batch <Bn> [--epic <epic>]   exit 0, writes the settings of the preset (pmf implies atw)
     --epic required with pmf, names the tag pmf/<epic>/avant
     refused (unknown preset, detached HEAD, existing tag)   exit 1, stderr: one line, the reason
-rb-compound harness replay run --epic <path> --ref <git ref>   exit 0 report written, 1 replay failed
-rb-compound harness replay compare <before.json> <after.json>  exit 0 no rise, 1 rise of out-of-list questions
+rb-compound harness replay run --epic <path> --ref <git ref> [--budget <usd>]   exit 0 clone prepared, prints the command to launch; 1 refused (unknown ref, epic absent at ref); 5 invalid use
+rb-compound harness replay report --dir <replay dir> [--transcript <file>]       exit 0 report written (incomplete replay included); 5 invalid use
+rb-compound harness replay compare <before.json> <after.json>                  exit 0 no fail line, 1 rise of out-of-list questions or incomplete report; 5 invalid use
 ```
 
 ### library API of skill `boss-method` — modified
@@ -75,11 +76,11 @@ type ReplayReport = { epic: string; complete: boolean; asked: Asked[]
 ## Fait
 
 * 2026-11-29 — [modes-presets](modes-presets/modes-presets.story.md), lot B13, commit 6f8d973, validée par Nicolas. `harness write --preset atw|pmf` écrit seul les réglages d'un mode ; une reprise avec un autre préréglage ne réécrit que `presets`, `settings` et `delivery.tidy` ; un lancement PMF pose l'étiquette locale `pmf/<epic>/avant` (`--epic` requis) et affiche le retour arrière ; le Boss et les hooks lisent chaque comportement à son réglage, `boss-method` §pmf est réduit au préréglage.
+* 2026-11-29 — [harness-replay](harness-replay/harness-replay.story.md), lot B13, commit 45cdd0d, validée par Nicolas. `harness replay run` prépare un clone jetable au ref donné et affiche la commande à lancer, sans jamais exécuter `claude` ; `replay report` classe les arrêts de la transcription par motif 1 à 7 ou hors liste et écrit le rapport (questions, part hors liste, rulings annulés, refus du journal `PermissionDenied`) ; `replay compare` échoue si les arrêts hors liste augmentent ou si un rapport est incomplet. Dernière story de l'épique.
 
 ## À faire
 
-* Batch B13 — B12 (epic harness-delivery) soumis, plus bloqué
-    - [harness-replay](harness-replay/harness-replay.story.md) — story écrite, pas commencée. Action 11, boucle continue. Rejouer une épique passée après chaque changement du Boss et compter les arrêts ; trois mesures (questions par épique, part hors liste d'arrêts, rulings annulés après coup) ; les refus journalisés par `PermissionDenied` alimentent la même boucle. Fini quand le nombre de questions par épique ATW égale celui des seuls motifs d'arrêt. Touche `harness/` et `skills/boss-method/references/`. Dépend de harness-baseline, atw-stop-hook, decision-register, permission-guard, run-report et modes-presets (soumise, 6f8d973) : seule story restante du lot B13.
+Rien : les deux stories de l'épique sont soumises.
 
 ## Décisions structurantes
 
@@ -95,3 +96,5 @@ type ReplayReport = { epic: string; complete: boolean; asked: Asked[]
 - 2026-11-29 — Le garde de push teste la présence de `pmf` dans `presets`, seul endroit où le code branche sur un nom de préréglage ; aucun champ nouveau dans le fichier d'état (D8 de `decisions-and-questions.md`). Livré avec modes-presets, 6f8d973.
 - 2026-11-29 — `pmf on` et `pmf off` restent des mots de session qui n'écrivent rien ; un run du Boss écrit `harness write --preset …` avant son premier commit, et le `write` suivant bascule le préréglage (D6). Livré avec modes-presets, 6f8d973.
 - 2026-11-29 — L'étiquette `pmf/<epic>/avant` n'est jamais déplacée : posée sur le HEAD courant au premier lancement PMF, conservée par un `--reset` ou un retour à ATW, et le Boss ne force jamais un push (D7, D14). Livré avec modes-presets, 6f8d973.
+- 2026-11-29 — Le rejeu est en deux temps : `replay run` ne lance que `git` et affiche la commande `claude` ; Nicolas la lance, puis `replay report` lit la transcription stream-json. Le harnais n'exécute jamais `claude` (45cdd0d).
+- 2026-11-29 — `replay compare` sort 0 sans ligne `fail`, 1 sur une hausse des questions hors liste ou un rapport incomplet, 5 sur usage invalide (version de rapport autre que 1, épiques différentes). Un rejeu incomplet s'écrit quand même (45cdd0d).

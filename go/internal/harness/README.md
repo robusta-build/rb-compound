@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 
-`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the review of an epic, see Review.
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, the review of an epic, see Review, and the replay of an epic, see Replay.
 
 ## In rb-compound
 
@@ -41,6 +41,10 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
+- `harness replay run --epic <path> --ref <git ref> [--budget <usd>]` prepares a disposable clone at the ref, with the ATW preset in `fence.settings.json`, and prints `replay`, `clone`, `transcript`, `command`, `report` and `remove` lines. It launches nothing and never pushes. The budget defaults to 25 USD.
+- `harness replay report --dir <replay dir> [--transcript <file>]` writes the report next to the real epic and prints its path. An incomplete replay is written too.
+- `harness replay compare <before.json> <after.json>` prints one line per measure, then `fail: <reason>` lines. Two reports of two epics are invalid use.
+
 ## Exit codes
 
 - 0: done.
@@ -76,6 +80,8 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 `verdict write` exits 0 on write, 1 on an invalid shape or use (stderr: `verdict.<judgement>.<field>: <rule>`), 2 outside a repository or with no commit on HEAD, 4 on a write failure.
 
 `check forge` exits 0 when every setting is in place, 1 with one line per missing or unreadable setting, 5 on invalid use, an unknown forge host or a call that cannot run.
+
+`replay run` exits 0 prepared, 1 refused, 5 invalid use. `replay report` exits 0 written, 5 invalid use. `replay compare` exits 0 when no measure rose and the reports are complete, 1 otherwise, 5 invalid use.
 
 `forge open-pr` and `forge auto-merge` exit 0 with the result line, 1 with `refused: <reason>[ <value>]` on stdout (`mergeable now`, `other-base`, `head-differs`…), 5 on invalid use or a forge error (`gh not found`, `glab not found`, the last stderr line).
 
@@ -158,6 +164,15 @@ The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host contain
 - `forge auto-merge` on GitHub is refused as `mergeable now` when the pull request is already mergeable, with no merge call. On GitLab the forge merges at once when every check already passes, and no such refusal exists.
 - The request is bound to HEAD: `--match-head-commit` on GitHub, `sha` on GitLab.
 
+## Replay
+
+- Replay dir: `rb-replay-<epic>-*` in the OS temp dir, holding `repo/` (the clone), `transcript.jsonl`, `replay.json` and `fence.settings.json`.
+- `replay.json`: `{version, epic, epicPath, repo, ref, refCommit, bossCommit, sessionId, budget, created}`. Its absence makes `report` refuse.
+- Report: `<epic>.replay-<date>.json` next to the real epic, `<date>` the day of the report; a same-day report gets `.<n>` from 2. Never overwritten.
+- Report fields: `version`, `epic`, `epicPath`, `ref`, `refCommit`, `bossCommit`, `date`, `complete`, `measures` `{questions, outOfList, outOfListShare, overturnedRulings}`, `asked` `[{at, motive}]` (motive 0 is outside the list), `refusals` `[{command, source, count}]`, `limits`.
+- `refusals` are grouped by command and read from `.harness-denied.jsonl` of the replay dir.
+- `overturnedRulings` counts `atw` rulings of the replay that a later `user` line of the real epic register, same key and file, overturns.
+
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI` and `GitLabCI`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

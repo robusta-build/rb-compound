@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: harness-replay
 infix: HARNESSREPLAY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '45cdd0d'
 sources: './harness-replay.story.md, ./harness-replay.brainstorm.md, ../harness-tuning.epic.md, ../decisions-and-questions.md'
 ---
 
