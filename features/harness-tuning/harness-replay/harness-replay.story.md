@@ -19,6 +19,8 @@ Fini quand le nombre de questions par épique ATW égale celui des seuls motifs 
 
 Cadence : à la main, une fois par changement du Boss, sur l'épique choisie par harness-baseline. Pas de CI. Un rejeu réel dépense des sessions de modèle et lance un `claude -p` sans surveillance : chaque lancement est celui de Nicolas (D22 de `features/harness/decisions-and-questions.md`). Réf : OQ-HARNESSREPLAY-1.
 
+Le « worktree jetable » désigne un clone local du dépôt : `origin` retiré, une seule branche locale au ref rejoué. Rien n'y part vers le dépôt réel. Réf : Gap-HARNESSREPLAY-11.
+
 Partage code et prompt :
 
 - Code (harnais Go) : préparer le worktree jetable et la commande du rejeu, écrire le rapport depuis les fichiers du worktree et le transcript, classer par le motif écrit dans le fichier d'état, calculer les trois mesures, comparer deux rapports, lire le journal des refus. Tout, sauf la préparation, travaille sur les fichiers qu'un rejeu laisse, donc se teste sans lancer de session. `replay run` ne lance jamais le rejeu : il affiche la commande.
@@ -48,7 +50,7 @@ Zoom : packages du module `rb-compound` (Go). Noms esquissés, fixés par design
   package `internal/harness` [modified: harness-replay]
       │ reads
       ↓
-  .harness-state.json, .harness-denied.jsonl, .harness-reports/,
+  .harness-state.json, .harness-denied.jsonl,
   decisions-and-questions.md   (written by other stories)
 ```
 
@@ -58,9 +60,10 @@ Client code: skill `boss-method` (Nicolas et le Boss lancent les commandes). Sou
 
 ```
 rb-compound harness replay run --epic <path> --ref <git ref> [--budget <usd>]
-    prepares the disposable worktree at <ref> and prints the command to launch;
+    prepares the disposable clone (local clone, origin removed, one local
+    branch at <ref>) and prints the command to launch;
     launches nothing, never pushes; budget cap default 25
-    exit 0 prepared, 1 refused, 5 invalid use; stdout: worktree path, command
+    exit 0 prepared, 1 refused, 5 invalid use; stdout: clone path, command
 rb-compound harness replay report --epic <path> --dir <worktree> --transcript <file>
     writes <epic>.replay-<date>.json next to the real epic, prints its path
     exit 0 written (an incomplete replay is written too), 5 invalid use
@@ -96,12 +99,12 @@ func BuildReplayReport(dir, epic, transcript string) (ReplayReport, error)
 func CompareReplay(before, after ReplayReport) []string
 ```
 
-Entrées existantes : `StateStore.Read` (champs `stop`, `finished`), `OpenJournal` (refus), `ReadRegister` (rulings), `.harness-reports/` (durées et compteurs).
+Entrées existantes : `StateStore.Read` (champs `stop`, `finished`), `OpenJournal` (refus), `ReadRegister` (rulings).
 
 ## Documentation updates
 
 - create the replay procedure, its three measures, the noise of a model run and the limits of a headless replay (an end-of-turn question ends the session, keys and numbers are not reproduced) in `skills/boss-method/references/` — why: le Boss lit le rapport et propose des règles
-- change `go/internal/harness/README.md` (§Commands, §Library) — why: `replay run`, `replay report` et `replay compare` rejoignent la liste des commandes
+- change `go/internal/harness/README.md` (§Commands, §Library, formats de fichiers) — why: `replay run`, `replay report` et `replay compare` rejoignent la liste des commandes, et le README documente les formats du rejeu : `replay.json`, `fence.settings.json`, le rapport `<epic>.replay-<date>[.<n>].json`
 
 ## Dependencies
 
