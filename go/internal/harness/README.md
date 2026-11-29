@@ -1,6 +1,6 @@
 # harness
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 
 `harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives and the decision register reader.
 
@@ -15,6 +15,7 @@
 - `harness finish` sets the end marker of a run that delivered its batch.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
+- `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
 
 `write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
 
@@ -25,6 +26,12 @@
 - 2: not in a git repository, for `write`, `stop`, `finish` and `bump`.
 - 3: no state file, for `read`.
 - 4: write failure, or the file is locked by another writer.
+
+`check reintegration` has its own codes:
+
+- 0: pass, stdout empty.
+- 1: a fact failed, one line per fact on stdout.
+- 5: invalid use, one line on stderr: no path, unknown check, story not found.
 
 ## State file
 
@@ -51,4 +58,4 @@ The presets `atw` and `pmf` write the same fields with different values.
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid` and the register reader `ReadRegister`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister` and `CheckReintegration`. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch`, `Read`, `Stop`, `Finish` and `Bump`.

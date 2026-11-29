@@ -1,8 +1,10 @@
 ---
-lastUpdate: '2026-11-28'
+lastUpdate: '2026-11-29'
 feature: reintegration-check
 infix: REINTCHECK
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '081c43a'
 ---
 # Story : Contrôle mécanique de la réintégration d'un brainstorm
 
@@ -13,17 +15,28 @@ En tant que Nicolas, je veux que le Boss ne passe pas au design file tant que la
 
 ## Contexte & objectif
 
-Epique `harness`, batch B7, action 5 du plan, partie contrôle. La partie texte (`reintegration-steps`, livrée) dit au Boss et à storyman de réécrire le raisonnement de la story et de poser la clé de frontmatter `reintegration`. Un texte ne garantit pas qu'il est suivi : sur une longue session, le Boss saute l'étape.
+Epique `harness`, batch B7. Le harnais constate, avant le design file, que la clé `reintegration` est à jour et que git ne prouve pas la story inchangée depuis son brainstorm. Il ne juge pas la qualité de la réécriture. Le passage vers l'épique reste une consigne texte, sans contrôle (Réf : OQ-REINTCHECK-1).
 
-Le harnais ajoute un contrôle exact, lancé par le Boss avant le design file. Il ne juge pas la qualité de la réécriture : il constate qu'elle a eu lieu. Il couvre la story seule ; le passage vers l'épique reste une consigne texte de `reintegration-steps`, sans contrôle (Réf : OQ-REINTCHECK-1).
+## Livré
 
-Répartition :
+### Requirements
 
-- Harnais (code Go) : la sous-commande `harness check reintegration <story>` de l'exécutable `rb-compound`, dans le package `go/internal/harness`. Elle constate deux faits. La clé `reintegration` au sens de `reintegration-steps` : présente, lisible, et égale ou postérieure au `lastUpdate` du brainstorm (comparaison au jour, en texte ; brainstorm sans date lisible : la présence suffit). Le mouvement de la story depuis son brainstorm, lu dans l'historique git (Réf : OQ-REINTCHECK-2). Le fait git ne vaut que comme preuve : il échoue quand git montre la story commitée avant la dernière modification du brainstorm et propre dans l'arbre de travail, et s'abstient quand il ne peut pas ordonner les deux fichiers (même commit, rien de commité, pas de dépôt). La clé et sa date s'appliquent toujours (Réf : OQ-REINTCHECK-4). Le choix final du mécanisme git revient à designman.
-- Sortie : une ligne par fait en échec, `<chemin story> : <raison> (brainstorm <chemin brainstorm>)`, avec une raison en mots simples (`no reintegration key`, `reintegration older than brainstorm`, `story unchanged since brainstorm`). Exit 0 réussite, 1 contrôle en échec, 5 usage invalide (chemin absent, nom de contrôle inconnu, story introuvable) : le Boss corrige la story sur 1, sa propre commande sur 5 (Réf : OQ-REINTCHECK-3).
-- Agents (prompt) : réécrire le raisonnement de la story avec les réponses, poser la clé, lancer le contrôle et corriger sur un échec. Cela relève de `reintegration-steps` et de la consigne du Boss, pas de cette story.
+- R-REINTCHECK-01: `rb-compound harness check reintegration <story path>` exits 0 when no fact fails, 1 when at least one fails.
+- R-REINTCHECK-02: exit 5 with one stderr line and an empty stdout for: no check name, unknown check name, no story path, an extra argument, a path that is not an existing `*.story.md` file, a story or brainstorm that cannot be read.
+- R-REINTCHECK-03: stdout carries one line per failed fact, `<story path>: <reason> (brainstorm <brainstorm path>)`, key fact before git fact.
+- R-REINTCHECK-04: the other subcommands and their exit codes are unchanged; the top-level usage line lists `check`.
+- R-REINTCHECK-21: the brainstorm is `<name>.brainstorm.md` in the story's directory; absent, the check passes with no requirement.
+- R-REINTCHECK-22: the key is read from the story's frontmatter only; absent → `no reintegration key`; not a valid date, or an unparsable block → `unreadable reintegration key`.
+- R-REINTCHECK-23: the brainstorm date is its valid `lastUpdate` key, else its valid header-zone date marker read by `frontmatter.ReadMarker`; neither, the key's presence is enough.
+- R-REINTCHECK-24: a key earlier than the brainstorm date, compared as text, fails with `reintegration older than brainstorm`; the same day passes.
+- R-REINTCHECK-41: the git fact abstains, never fails, without a repository, without `git`, on any git error, or when the brainstorm has neither a working-tree change nor a commit.
+- R-REINTCHECK-42: the brainstorm's last change is the working tree when git status lists it, else its last commit.
+- R-REINTCHECK-43: the story's reference text is its `HEAD` version for a working-tree change, its version in the brainstorm's last commit otherwise; the fact abstains when that commit also touched the story or when the story is absent from the revision.
+- R-REINTCHECK-44: the fact fails with `story unchanged since brainstorm` when the working-tree story equals its reference text with the `reintegration` entry removed from both, line ends read as LF.
+- R-REINTCHECK-61: the check reads the story, the brainstorm and git only; no state file, no write, nothing kept between calls.
+- R-REINTCHECK-62: `internal/harness` depends on `internal/frontmatter`, whose API is unchanged; the reverse import never exists.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-REINTCHECK-1 : Given un brainstorm écrit pour une story qui n'a pas bougé depuis (git la montre commitée avant le brainstorm et propre), When le Boss lance le contrôle avant le design file, Then il échoue et une ligne nomme la story et le brainstorm.
 - AC-REINTCHECK-2 : Given une story modifiée après son brainstorm et portant la clé `reintegration` à jour, When le contrôle est lancé, Then il réussit ; une clé datée du même jour que le brainstorm est à jour.
@@ -34,6 +47,7 @@ Répartition :
 - AC-REINTCHECK-7 : Given les cas limites, When ils sont rejoués, Then story introuvable : usage invalide, exit 5, chemin sur stderr, pas un échec de réintégration ; brainstorm sans réponse remplie : même exigence de réintégration ; story modifiée avant la dernière version du brainstorm : échec ; Boss qui relance le contrôle après correction : résultat recalculé, pas mémorisé.
 
 ## Boundaries
+
 
 Le contrôle est une sous-commande de l'exécutable `go/bin/rb-compound`, dans le package `go/internal/harness` créé par `stop-list` et étendu par `atw-state-file` (commande `harness`). Aucun type du fichier d'état n'est touché. La clé `reintegration` et son gate sont définis par `reintegration-steps` : cette story les lit, ne les définit pas ; le paquet `go/internal/frontmatter` la connaît déjà.
 
@@ -50,12 +64,21 @@ rb-compound harness check reintegration <story path>
 
 Les autres sous-commandes et leurs codes de sortie ne changent pas.
 
+### library API of package `internal/harness` — modified
+
+Client code: `cmd/rb-compound`, `harness.go`. Livré : `CheckReintegration(storyPath string) ([]ReintegrationFailure, error)`, `ReintegrationFailure`, `ReintegrationReason` et ses quatre constantes, `ErrNotStory`, et l'aide `BrainstormPath(story string) string` (le CLI en tire le chemin du brainstorm). Le package dépend désormais de `internal/frontmatter`, dont l'API ne change pas.
+
+## Décisions
+
+- 2026-11-29 — Aide exportée `harness.BrainstormPath`, absente des Boundaries du design. Why: le CLI dérive le chemin du brainstorm du chemin de la story.
+
 ## Documentation updates
 
-- change `go/internal/harness/README.md` — why: ajouter `check reintegration` à la liste des commandes avec ses codes de sortie 0, 1 et 5.
-- change the design phase in `skills/boss-method/SKILL.md` — why: le Boss lance le contrôle avant le design file (texte porté par `reintegration-steps`, ce bullet ne couvre que l'appel).
+- changed `go/internal/harness/README.md` — commande `check reintegration` et codes de sortie 0, 1 et 5
+- changed the design phase in `skills/boss-method/SKILL.md` — le Boss lance le contrôle avant le design file
+- changed `go/go.archi.md` — flèche `internal/harness` vers `internal/frontmatter`
 
 ## Dependencies
 
-- Dep 1: `reintegration-steps` (batch B4), lifted — définit la clé `reintegration` et son gate (`features/harness/reintegration-steps/`).
-- Dep 2: `atw-state-file` (batch B6), lifted — crée la sous-commande `harness` de `rb-compound` (commit 3d2483d).
+- Dep 1: `reintegration-steps` (batch B4), lifted
+- Dep 2: `atw-state-file` (batch B6), lifted (commit 3d2483d)

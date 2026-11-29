@@ -9,7 +9,9 @@
 
 ## Children
 
+- [cmd/rb-compound](cmd/rb-compound/rb-compound.archi.md)
 - [internal/hook](internal/hook/hook.archi.md)
+- [internal/harness](internal/harness/harness.archi.md)
 - [internal/frontmatter](internal/frontmatter/frontmatter.archi.md)
 
 ## Overview
@@ -26,7 +28,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
-- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), and the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`
+- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads `skills/boss-method/references/stop-list.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`, and the reintegration check of a story, `CheckReintegration`, which reads the story frontmatter through package `internal/frontmatter`, the brainstorm and git
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rb-compound.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rb-compound`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -51,7 +53,8 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
         │             │
         │             └──→ internal/frontmatter ──→ go.yaml.in/yaml/v3
         │
-        └──→ internal/harness ──→ git (process)
+        └──→ internal/harness ──→ internal/frontmatter
+                  └──→ git (process)
 ```
 
 ## Boundaries
@@ -74,6 +77,7 @@ rb-compound harness write --preset atw|pmf --batch <batch> [--reset]
 rb-compound harness stop --motive <1-7> --detail <text>
 rb-compound harness finish
 rb-compound harness read
+rb-compound harness check reintegration <story path>
 rb-compound harness bump hookRelaunches
 cd go && go run ./cmd/build build | check
 ```
@@ -82,7 +86,7 @@ cd go && go run ./cmd/build build | check
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `hook` is the hook of `hooks/hooks.json`: stdin is the hook event, dispatched on `hook_event_name`; any other value, a missing field or a stdin that is not JSON runs `SessionStart`. `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout; the context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`. `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back. `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse. A guard that cannot read the state lets through, exit 0, one stderr line.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
-- `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`.
+- `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found).
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
 
 ### library API of package `internal/cli`
@@ -160,6 +164,12 @@ type StateStore interface {
     Update(change func(*State) error) error
 }
 Open(dir string) (StateStore, error) // resolves the worktree root with git
+
+type ReintegrationReason string // NoReintegrationKey, UnreadableReintegrationKey, ReintegrationOlder, StoryUnchanged
+type ReintegrationFailure struct { Story, Brainstorm string; Reason ReintegrationReason }
+var ErrNotStory error
+BrainstormPath(storyPath string) string
+CheckReintegration(storyPath string) ([]ReintegrationFailure, error) // empty: pass
 ```
 
 ### library API of package `internal/frontmattercmd`

@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: reintegration-check
 infix: REINTCHECK
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '081c43a'
 sources: '[story](./reintegration-check.story.md), [brainstorm](./reintegration-check.brainstorm.md), [epic](../harness-mechanics.epic.md), [reintegration-steps design](../../harness/reintegration-steps/reintegration-steps.design.md), [decision log](../decisions-and-questions.md)'
 ---
 # Design: the reintegration check

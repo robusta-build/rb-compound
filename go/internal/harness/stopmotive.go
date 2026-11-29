@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader and the state file `.harness-state.json`.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json` and the reintegration check of a story.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
