@@ -15,6 +15,7 @@ type Event struct {
 	AgentTranscriptPath  string
 	ToolName             string
 	ToolInput            json.RawMessage
+	Reason               string
 }
 
 func parseEvent(stdin string) Event {
@@ -37,6 +38,7 @@ func parseEvent(stdin string) Event {
 		AgentTranscriptPath:  text("agent_transcript_path"),
 		ToolName:             text("tool_name"),
 		ToolInput:            fields["tool_input"],
+		Reason:               text("reason"),
 	}
 	_ = json.Unmarshal(fields["stop_hook_active"], &ev.StopHookActive)
 	_ = json.Unmarshal(fields["background_tasks"], &ev.BackgroundTasks)

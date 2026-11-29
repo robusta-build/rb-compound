@@ -632,3 +632,89 @@ func TestHarnessWriteDeliver(t *testing.T) {
 		t.Errorf("a resume must clear the delivery: %s", out)
 	}
 }
+
+func permissionsSetup(t *testing.T, template, user string) (project string, c harnessCommand) {
+	t.Helper()
+	root := t.TempDir()
+	plugin := filepath.Join(root, "plugin")
+	config := filepath.Join(root, "config")
+	if template != "" {
+		_ = os.MkdirAll(filepath.Join(plugin, "hooks"), 0o755)
+		_ = os.WriteFile(filepath.Join(plugin, "hooks", "permissions.template.json"), []byte(template), 0o644)
+	}
+	if user != "" {
+		_ = os.MkdirAll(config, 0o755)
+		_ = os.WriteFile(filepath.Join(config, "settings.json"), []byte(user), 0o644)
+	}
+	project = harnessRepo(t)
+	return project, harnessCommand{Cwd: project, PluginRoot: plugin, ConfigDir: config}
+}
+
+func runPermissions(c harnessCommand, args ...string) (code int, out, errOut string) {
+	o, e := &bytes.Buffer{}, &bytes.Buffer{}
+	code = c.Run(append([]string{"check", "permissions"}, args...), cli.Stdio{Out: o, Err: e})
+	return code, o.String(), e.String()
+}
+
+const cmdTemplate = `{"permissions":{"allow":["Bash(git status *)"],"deny":["Bash(git push * develop)"]}}`
+
+func TestHarnessCheckPermissionsConformingIsSilent(t *testing.T) {
+	_, c := permissionsSetup(t, cmdTemplate, `{"permissions":{"allow":["Bash(git status *)"],"deny":["Bash(git push * develop)"]}}`)
+	if code, out, errOut := runPermissions(c); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckPermissionsPrintsOneLinePerFailureAndExitsOne(t *testing.T) {
+	project, c := permissionsSetup(t, cmdTemplate, "")
+	_ = os.MkdirAll(filepath.Join(project, ".claude"), 0o755)
+	local := filepath.Join(project, ".claude", "settings.local.json")
+	_ = os.WriteFile(local, []byte(`{"permissions":{"allow":["Bash(git push *)"]}}`), 0o644)
+	code, out, errOut := runPermissions(c)
+	want := "missing allow Bash(git status *)\nmissing deny Bash(git push * develop)\nextra allow Bash(git push *) (" + local + ")\n"
+	if code != 1 || out != want || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckPermissionsInvalidUsesExitFive(t *testing.T) {
+	_, c := permissionsSetup(t, cmdTemplate, "")
+	_, noTemplate := permissionsSetup(t, "", "")
+	_, brokenTemplate := permissionsSetup(t, "{", "")
+	_, brokenSettings := permissionsSetup(t, cmdTemplate, "{broken")
+	cases := []struct {
+		c    harnessCommand
+		args []string
+	}{{c, []string{"--x"}}, {c, []string{"extra"}}, {noTemplate, nil}, {brokenTemplate, nil}, {brokenSettings, nil}}
+	for _, tc := range cases {
+		code, out, errOut := runPermissions(tc.c, tc.args...)
+		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rb-compound harness: ") {
+			t.Errorf("%v: %d %q %q", tc.args, code, out, errOut)
+		}
+	}
+}
+
+func TestHarnessCheckPermissionsReadsNoRealSettings(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	_ = os.MkdirAll(filepath.Join(home, ".claude"), 0o755)
+	_ = os.WriteFile(filepath.Join(home, ".claude", "settings.json"), []byte(`{"permissions":{"allow":["Bash(git status *)"],"deny":["Bash(git push * develop)"]}}`), 0o644)
+	_, c := permissionsSetup(t, cmdTemplate, "")
+	c.ConfigDir = ""
+	if code, out, _ := runPermissions(c); code != 0 || out != "" {
+		t.Errorf("the default config directory is $HOME/.claude: %d %q", code, out)
+	}
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, "elsewhere"))
+	if code, _, _ := runPermissions(c); code != 1 {
+		t.Errorf("CLAUDE_CONFIG_DIR ignored: %d", code)
+	}
+}
+
+func TestHarnessCheckUsageNamesPermissions(t *testing.T) {
+	_, _, errOut := runHarness(harnessRepo(t), "check")
+	if !strings.Contains(errOut, "harness check permissions") {
+		t.Errorf("usage: %q", errOut)
+	}
+}

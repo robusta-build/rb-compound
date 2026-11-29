@@ -60,6 +60,29 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound",
+            "args": ["hook"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/go/bin/rb-compound",
+            "args": ["hook"],
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

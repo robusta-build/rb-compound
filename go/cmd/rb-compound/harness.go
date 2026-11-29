@@ -17,6 +17,9 @@
 //
 // Design: features/harness-delivery/branch-tidy/branch-tidy.design.md
 // Requirements: R-BRANCHTIDY-02, R-BRANCHTIDY-26, R-BRANCHTIDY-43, R-BRANCHTIDY-61
+//
+// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Requirements: R-PERMISSIONGUARD-65
 package main
 
 import (
@@ -24,6 +27,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -42,8 +46,12 @@ const (
 	exitCheckUsage  = 5
 )
 
-// harnessCommand is the subcommand `harness`; an empty Cwd reads the working directory.
-type harnessCommand struct{ Cwd string }
+// harnessCommand is the subcommand `harness`; an empty Cwd reads the working directory, an empty PluginRoot or ConfigDir the environment.
+type harnessCommand struct {
+	Cwd        string
+	PluginRoot string // empty: CLAUDE_PLUGIN_ROOT, else three levels above the executable
+	ConfigDir  string // empty: CLAUDE_CONFIG_DIR, else ~/.claude
+}
 
 func (harnessCommand) Name() string { return "harness" }
 
@@ -284,7 +292,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit>"
+const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check tree --before <commit> --after <commit> | harness check permissions"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -298,6 +306,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkVerdict(args[1:], stdio)
 	case args[0] == "tree":
 		return c.checkTree(args[1:], stdio)
+	case args[0] == "permissions":
+		return c.checkPermissions(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -425,6 +435,61 @@ func (c harnessCommand) checkTree(args []string, stdio cli.Stdio) int {
 		return exitCheckFailed
 	}
 	return 0
+}
+
+func (c harnessCommand) checkPermissions(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 {
+		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	}
+	root := c.PluginRoot
+	if root == "" {
+		var err error
+		if root, err = pluginRootOf(); err != nil {
+			return harnessFail(stdio, exitCheckUsage, err.Error())
+		}
+	}
+	config := c.ConfigDir
+	if config == "" {
+		config = os.Getenv("CLAUDE_CONFIG_DIR")
+	}
+	if config == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return harnessFail(stdio, exitCheckUsage, err.Error())
+		}
+		config = filepath.Join(home, ".claude")
+	}
+	project := c.dir()
+	if top, err := exec.Command("git", "-C", project, "rev-parse", "--show-toplevel").Output(); err == nil {
+		project = filepath.FromSlash(strings.TrimRight(string(top), "\r\n"))
+	}
+	failures, err := harness.CheckPermissions(harness.PermissionsInput{
+		Template: filepath.Join(root, "hooks", "permissions.template.json"), ConfigDir: config, Project: project})
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, f := range failures {
+		fmt.Fprintln(stdio.Out, f.Line())
+	}
+	if len(failures) > 0 {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+// pluginRootOf is CLAUDE_PLUGIN_ROOT, else three levels above the executable, as `hook` finds skills/.
+func pluginRootOf() (string, error) {
+	if v := os.Getenv("CLAUDE_PLUGIN_ROOT"); v != "" {
+		return v, nil
+	}
+	path, err := os.Executable()
+	if err == nil {
+		path, err = filepath.EvalSymlinks(path)
+	}
+	if err != nil {
+		return "", fmt.Errorf("cannot locate the plugin folder: %w", err)
+	}
+	return filepath.Dir(filepath.Dir(filepath.Dir(path))), nil
 }
 
 func (c harnessCommand) tidy(args []string, stdio cli.Stdio) int {
