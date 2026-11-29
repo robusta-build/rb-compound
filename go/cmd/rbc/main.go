@@ -50,6 +50,12 @@
 //
 // Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
 // Requirements: R-DROPROADMAP-25, R-DROPROADMAP-26
+//
+// Design: features/harness-tuning/modes-presets/modes-presets.design.md
+// Requirements: R-MODESPRESETS-02, R-MODESPRESETS-04, R-MODESPRESETS-24
+//
+// Design: features/harness-tuning/harness-replay/harness-replay.design.md
+// Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
 package main
 
 import (

@@ -113,13 +113,13 @@ Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in t
 
 Without a state file, or with a state that is not enforced, these events let through silently; a state file that cannot be read applies the push guard. The hook writes the ATW state file through its state store, the run reports in `.harness-reports/`, the refusal journal `.harness-denied.jsonl`, and no other file; it exports no variable and makes no network call.
 
-The rules Nicolas copies into his settings are in `hooks/README.md`.
+The rules to copy into the user settings are in `hooks/README.md`.
 
 Run report: a Compound sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktree before it hands back. It holds its agent, story, status, files, commands, tests and rulings. The harness adds `measured`: the start at `SubagentStart`, the end at the accepted hand-back or at `SubagentStop`, and the seconds between them. Times are measured, never declared: the agent writes no time field, and a run whose start was not seen has no seconds. Refusals are counted per run against `budgets.hookRelaunches`; once spent, the harness writes a stub marked `missing` and lets the sub-agent end. The folder is excluded from git. The format is detailed in `go/internal/harness/README.md`.
 
 ## Forge settings
 
-The Boss only checks these settings, Nicolas sets them by hand on the forge of the repository. `rbc harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
+The Boss only checks these settings; the owner sets them by hand on the forge of the repository. `rbc harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
 
 GitHub:
 

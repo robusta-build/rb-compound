@@ -2,7 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: rbc-prefix
 infix: RBCPREFIX
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-30'
+commit: 'eaedeb0'
 ---
 # Story : Le préfixe `rb-compound` devient `rbc`, l'exécutable Go aussi
 
@@ -12,18 +14,11 @@ En tant que Nicolas, je veux que le plugin et son exécutable s'appellent `rbc`,
 
 ## Contexte & objectif
 
-Décision de l'épique [agent-iteration](../agent-iteration.epic.md), lot B4 : sans brainstorm ni design, codeman directement, un commit pour le renommage, après le déplacement des méthodes (376945e). Le nom du dépôt et la marketplace `robusta-build` restent ; le plugin s'installe sous `rbc@robusta-build`.
+Décision de l'épique [agent-iteration](../agent-iteration.epic.md), lot B4, livrée en un commit (eaedeb0) sans brainstorm ni design. Le nom du dépôt et la marketplace `robusta-build` restent ; le plugin s'installe sous `rbc@robusta-build`. Aucune lecture double de l'ancien préfixe.
 
-Aucune lecture double du préfixe : les anciennes transcriptions, l'historique de runs et les baselines sous l'ancien préfixe ne sont pas conservés. Les documents `__done` restent tels quels.
+## Livré
 
-## Reports portés par le commit Go
-
-Le commit Go reconstruit `go/bin/` ; deux correctifs en attente y entrent.
-
-- Messages du hook : `questionReason` (`go/internal/hook/atw.go`) cite encore `references/atw.md` et `references/decision-register.md` ; ce sont désormais les sections `## ATW instructions` et `## Decision register` de `agents/boss.md` (décision D12).
-- En-tête de design : `go/cmd/rbc/main.go` reçoit l'en-tête `Design:` / `Requirements:` de drop-roadmap-prepare, R-DROPROADMAP-25 et -26 (décision D10).
-
-## Acceptance Criteria
+### Critères d'acceptation
 
 - AC-RBCPREFIX-1 : Given le dépôt vivant (hors `__done`), When on cherche `rb-compound:`, Then il ne reste aucune occurrence du préfixe d'agent, de skill ou de commande (agents, skills, références, messages et tests Go, fixtures, README, CLAUDE.md), et `.claude-plugin/plugin.json` nomme le plugin `rbc`.
 - AC-RBCPREFIX-2 : Given le dossier `go`, When on le lit, Then `go/cmd/rb-compound` est devenu `go/cmd/rbc`, les binaires de `go/bin/` s'appellent `rbc-*` (et `rbc`, `rbc.exe`), les scripts et tests de `go/cmd/build` et `go/cmd/launch` suivent, les tests Go et le checker passent.
@@ -84,16 +79,25 @@ Path : hooks
 // hooks/hooks.json command = ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc, args ["hook"]
 ```
 
+## Décisions
+
+- 2026-11-30 — Tout `features/` reste tel qu'écrit (autres épiques, brainstorms, rapports, bulks, épique agent-iteration), pas seulement `__done/` : ces documents consignent des décisions passées (D13). Pourquoi : les renommer réécrirait l'historique.
+- 2026-11-30 — Deux correctifs portés par le commit Go : `questionReason` cite les sections `## ATW instructions` et `## Decision register` de `agents/boss.md`, gardé par `TestQuestionReasonCitesBossSections` ; l'en-tête `Design:` / `Requirements:` de drop-roadmap-prepare est dans `go/cmd/rbc/main.go`. Pourquoi : ils attendaient le rebuild de `go/bin/`.
+
 ## Documentation updates
 
-- change `README.md` — le préfixe `rbc:`, la commande `rbc`, l'installation `rbc@robusta-build`
-- change `rb-compound.archi.md` et les `*.archi.md` de `go/` — noms de l'exécutable et des binaires, dates
-- change `CLAUDE.md` du dépôt et `skills/compound-routine/` — le préfixe dans les exemples et les commandes
-- note dans le rapport de run, pas dans un fichier commité : réinstaller `rbc@robusta-build` sur chaque machine ; mettre à jour les réglages de permission de Nicolas qui nomment l'ancien chemin du binaire (motifs `Bash(.../rb-compound harness *)`, `bulker *`, à surveiller selon l'épique) ; lister les `CLAUDE.md` d'autres projets qui citent `rb-compound:`
+- changé `README.md` — le préfixe `rbc:`, la commande `rbc`, l'installation `rbc@robusta-build`
+- changé `rb-compound.archi.md` et les `*.archi.md` de `go/` — noms de l'exécutable et des binaires, dates ; en-têtes de `go/cmd/rbc/main.go` et `go/internal/hook/hook.go` complétés
+- changé `skills/compound-routine/` — le préfixe dans les exemples et les commandes
+- `CLAUDE.md` du dépôt : absent du worktree, rien à changer
 
 ## Dependencies
 
 - Dep 1 : methods-into-agents livrée (376945e), lifted
-- Dep 2 : aucune autre branche ouverte pendant ce lot (mêmes fichiers que le lot précédent)
-- Dep 3 : actions de Nicolas hors du worktree, après fusion : réinstallation `rbc@robusta-build` sur chaque machine ; réglages de permission mis à jour ; `CLAUDE.md` d'autres projets mis à jour d'après la liste du rapport de run. L'implémentation donne cette liste par chemins relatifs à `~/`, sans nommer les projets dans un fichier commité (dépôt public)
-- Dep 4 : le lot B5 (boss-reduction) attend cette story
+- Dep 2 : aucune autre branche ouverte pendant ce lot, lifted
+- Dep 3 : reprises de Nicolas, hors du worktree, après fusion :
+  - réinstaller `rbc@robusta-build` sur chaque machine, et remplacer l'entrée `rb-compound@robusta-build` de ses réglages
+  - ses réglages globaux citent `rb-compound:*` dans le texte d'une règle : à mettre à jour
+  - aucun `CLAUDE.md` d'autre projet sous `~/code` ne cite `rb-compound:`
+  - surveiller les motifs de permission `Bash(.../rb-compound harness *)` et `bulker *` (voir l'épique)
+- Dep 4 : le lot B5 (boss-reduction) attend cette story, lifted
