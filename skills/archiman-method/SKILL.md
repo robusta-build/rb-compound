@@ -107,3 +107,7 @@ One section per file: what is stale, the change that caused it, the suggested fi
 ## Report
 
 End with a short report: archi files and package headers created or refreshed, what changed in each, drift found (check mode, or noticed while refreshing), and the proposed commit message. The caller decides the commit.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

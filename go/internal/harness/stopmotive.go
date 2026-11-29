@@ -1,0 +1,76 @@
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
+//
+// Design: ./features/harness/stop-list/stop-list.design.md
+// Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
+//
+// Design: ./features/harness/decision-register/decision-register.design.md
+// Requirements: R-DECISIONREG-41, R-DECISIONREG-42, R-DECISIONREG-43, R-DECISIONREG-44, R-DECISIONREG-45, R-DECISIONREG-46, R-DECISIONREG-63
+//
+// Design: ./features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Requirements: R-ATWSTATEFILE-01, R-ATWSTATEFILE-02, R-ATWSTATEFILE-03, R-ATWSTATEFILE-04, R-ATWSTATEFILE-05, R-ATWSTATEFILE-06, R-ATWSTATEFILE-07, R-ATWSTATEFILE-21, R-ATWSTATEFILE-22, R-ATWSTATEFILE-23, R-ATWSTATEFILE-24, R-ATWSTATEFILE-25, R-ATWSTATEFILE-26, R-ATWSTATEFILE-27, R-ATWSTATEFILE-41, R-ATWSTATEFILE-42, R-ATWSTATEFILE-43, R-ATWSTATEFILE-44, R-ATWSTATEFILE-45, R-ATWSTATEFILE-46
+//
+// Design: ./features/harness-mechanics/reintegration-check/reintegration-check.design.md
+// Requirements: R-REINTCHECK-21, R-REINTCHECK-22, R-REINTCHECK-23, R-REINTCHECK-24, R-REINTCHECK-41, R-REINTCHECK-42, R-REINTCHECK-43, R-REINTCHECK-44, R-REINTCHECK-61, R-REINTCHECK-62
+//
+// Design: ./features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
+// Requirements: R-BOUNDARIESGATE-01, R-BOUNDARIESGATE-02, R-BOUNDARIESGATE-03, R-BOUNDARIESGATE-04, R-BOUNDARIESGATE-21, R-BOUNDARIESGATE-22, R-BOUNDARIESGATE-23, R-BOUNDARIESGATE-24, R-BOUNDARIESGATE-41, R-BOUNDARIESGATE-42, R-BOUNDARIESGATE-43, R-BOUNDARIESGATE-44, R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+//
+// Design: ./features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
+// Requirements: R-FIXMANBUDGETS-21, R-FIXMANBUDGETS-22, R-FIXMANBUDGETS-23, R-FIXMANBUDGETS-24, R-FIXMANBUDGETS-25, R-FIXMANBUDGETS-26, R-FIXMANBUDGETS-27, R-FIXMANBUDGETS-28, R-FIXMANBUDGETS-29, R-FIXMANBUDGETS-30, R-FIXMANBUDGETS-31
+//
+// Design: ./features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-21, R-RUNREPORT-22, R-RUNREPORT-23, R-RUNREPORT-24, R-RUNREPORT-42, R-RUNREPORT-43, R-RUNREPORT-44, R-RUNREPORT-45, R-RUNREPORT-46, R-RUNREPORT-65, R-RUNREPORT-81, R-RUNREPORT-82
+//
+// Design: ./features/harness-delivery/merge-review/merge-review.design.md
+// Requirements: R-MERGEREVIEW-01, R-MERGEREVIEW-02, R-MERGEREVIEW-03, R-MERGEREVIEW-04, R-MERGEREVIEW-05, R-MERGEREVIEW-06, R-MERGEREVIEW-07, R-MERGEREVIEW-21, R-MERGEREVIEW-22, R-MERGEREVIEW-23
+//
+// Design: ./features/harness-delivery/branch-tidy/branch-tidy.design.md
+// Requirements: R-BRANCHTIDY-01, R-BRANCHTIDY-21, R-BRANCHTIDY-22, R-BRANCHTIDY-23, R-BRANCHTIDY-24, R-BRANCHTIDY-25, R-BRANCHTIDY-41, R-BRANCHTIDY-42, R-BRANCHTIDY-43, R-BRANCHTIDY-61, R-BRANCHTIDY-62
+//
+// Design: ./features/harness-delivery/permission-guard/permission-guard.design.md
+// Requirements: R-PERMISSIONGUARD-42, R-PERMISSIONGUARD-43, R-PERMISSIONGUARD-61, R-PERMISSIONGUARD-62, R-PERMISSIONGUARD-63, R-PERMISSIONGUARD-64
+//
+// Design: ./features/harness-delivery/merge-gate/merge-gate.design.md
+// Requirements: R-MERGEGATE-01, R-MERGEGATE-02, R-MERGEGATE-03, R-MERGEGATE-04, R-MERGEGATE-05, R-MERGEGATE-06, R-MERGEGATE-07, R-MERGEGATE-21, R-MERGEGATE-22, R-MERGEGATE-23, R-MERGEGATE-24
+//
+// Design: ./features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
+// Requirements: R-FORGEAUTOMERGE-01, R-FORGEAUTOMERGE-02, R-FORGEAUTOMERGE-03, R-FORGEAUTOMERGE-21, R-FORGEAUTOMERGE-22, R-FORGEAUTOMERGE-23, R-FORGEAUTOMERGE-41, R-FORGEAUTOMERGE-42, R-FORGEAUTOMERGE-43, R-FORGEAUTOMERGE-44, R-FORGEAUTOMERGE-45, R-FORGEAUTOMERGE-61, R-FORGEAUTOMERGE-62, R-FORGEAUTOMERGE-63
+//
+// Design: ./features/harness-tuning/modes-presets/modes-presets.design.md
+// Requirements: R-MODESPRESETS-01, R-MODESPRESETS-02, R-MODESPRESETS-03, R-MODESPRESETS-04, R-MODESPRESETS-21, R-MODESPRESETS-22, R-MODESPRESETS-23, R-MODESPRESETS-24, R-MODESPRESETS-25
+//
+// Design: ./features/harness-tuning/harness-replay/harness-replay.design.md
+// Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-02, R-HARNESSREPLAY-03, R-HARNESSREPLAY-04, R-HARNESSREPLAY-05, R-HARNESSREPLAY-06, R-HARNESSREPLAY-07, R-HARNESSREPLAY-21, R-HARNESSREPLAY-22, R-HARNESSREPLAY-23, R-HARNESSREPLAY-24, R-HARNESSREPLAY-25, R-HARNESSREPLAY-26, R-HARNESSREPLAY-27, R-HARNESSREPLAY-41, R-HARNESSREPLAY-42, R-HARNESSREPLAY-43, R-HARNESSREPLAY-44, R-HARNESSREPLAY-45, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
+package harness
+
+import (
+	"errors"
+	"fmt"
+)
+
+type StopMotive int
+
+const (
+	IrreversibleOperation     StopMotive = 1
+	SecuritySensitiveAction   StopMotive = 2
+	UndelegatedOutsideEffect  StopMotive = 3
+	BrokenPlan                StopMotive = 4
+	BrokenEpicBoundary        StopMotive = 5
+	UnmetEpicDependency       StopMotive = 6
+	EscalationBudgetExhausted StopMotive = 7
+)
+
+var ErrInvalidMotive = errors.New("invalid stop motive")
+
+// IsValid is true for 1..7 only.
+func IsValid(motive StopMotive) bool {
+	return motive >= IrreversibleOperation && motive <= EscalationBudgetExhausted
+}
+
+// Parse accepts exactly one ASCII digit from 1 to 7, nothing around it.
+func Parse(text string) (StopMotive, error) {
+	if len(text) == 1 && text[0] >= '1' && text[0] <= '7' {
+		return StopMotive(text[0] - '0'), nil
+	}
+	return 0, fmt.Errorf("%w: %q", ErrInvalidMotive, text)
+}

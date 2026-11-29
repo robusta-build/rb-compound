@@ -35,7 +35,9 @@ Called by `rb-compound:storyman submit` (step 4) or by the user, **after human v
 5. Sweep the Open Questions & Gaps of the `.epic.md`: any entry whose `Resolution:` is filled migrates to a dated structuring decision, then disappears. Entries with an empty Resolution stay — they block nothing.
 6. Set `lastUpdate`. Write or update the `module` and `dependsOn` keys when the Structuring decisions name the module or the dependencies and the header does not carry them, or when the event changes them (§Module and dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
 
-If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated. Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rb-compound:storyman submit` matches it word for word).
+Reintegration event, `rb-compound:epicman update <epic> : reintegration <story>: <key>, <key>` (called by the Boss, Phase 4 step 3): per key, one dated structuring decision ending `Réf : <key>` / `Ref: <key>`; update the `## Boundaries` sketch when the epic draws the boundary the answer moved. Nothing moves between To do and Done; write `lastUpdate`, nothing else.
+
+If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated (a reintegration event carries a decision, not an implementation, and is never refused). Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rb-compound:storyman submit` matches it word for word).
 
 ### Mode 3 — `rb-compound:epicman done <epic>`
 
@@ -63,7 +65,9 @@ A batch groups 1 to 4 stories that can be coded in parallel without conflict. Yo
 2. Write only the `.epic.md`  and the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
-5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `ask`, `decide` or `nothing`, and only `ask` and `decide` become an entry. The `Resolution:` of an `ask` entry is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
+5. Before writing the Open Questions & Gaps section of the epic, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rb-compound:open-question`).
+
+Boundaries blocks of the epic carry a `Mode : read-only` or `Mode : modifiable-by-this-epic` line, and a `Path : <folder or file>` line unless their kind is `module` or `app` (resolved by id in `roadmap.yaml`). `— unchanged` is allowed on a `read-only` block. Notation: `rb-compound:boundaries`. `rb-compound harness check boundaries` reads these lines.
 
 ## The Infix of the epic
 
@@ -78,7 +82,7 @@ The two following keys follow `version` in the block; `${CLAUDE_SKILL_DIR}/../co
 - `module`: an id read under `modules` of `<git root>/roadmap.yaml`. Without a module, no key, never an empty value.
 - `dependsOn`: the `epic` values of the epics this one waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. Without a dependency, no key.
 - Source of both values: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
-- Several modules: the main one the epic names; failing a named main one, the module modified by most of the Boundaries blocks of its stories (those of the epic when it has no story yet; tie: the first in the order of `roadmap.yaml`), with an `ask` entry on that choice in the epic. The Boundaries of the epic keep the full list.
+- Several modules: the main one the epic names; failing a named main one, the module modified by most of the Boundaries blocks of its stories (those of the epic when it has no story yet; tie: the first in the order of `roadmap.yaml`), with an RLOQ on that choice in the epic. The Boundaries of the epic keep the full list.
 - Looking up a dependency: `features/**/<id>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed, read per the rule. Found under `__done/`: declared, satisfied. Not found: declared, the epic reads blocked.
 
 Guarantees:
@@ -112,3 +116,7 @@ Modules and dependencies:
 - dependency on an archived epic, satisfied: <id>
 - external dependency outside Depends on, to declare in roadmap.yaml: <name>
 ```
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

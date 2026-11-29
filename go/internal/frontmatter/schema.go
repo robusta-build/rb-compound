@@ -61,6 +61,7 @@ var requiredKeys = map[DocKind][]string{
 var optionalKeys = map[DocKind][]string{
 	"epic":       {"module", "dependsOn"},
 	"brainstorm": {"feature"},
+	"story":      {"reintegration"},
 }
 
 // carriedBy lists, per kind and status-carried key, the statuses that carry it.
@@ -127,7 +128,7 @@ var (
 // Validate is ok when value fits the key's grammar; otherwise the reason.
 func Validate(kind DocKind, key, value string) (reason Reason, ok bool) {
 	switch key {
-	case "lastUpdate", "statusDate":
+	case "lastUpdate", "statusDate", "reintegration":
 		if !datePattern.MatchString(value) {
 			return BadValue, false
 		}

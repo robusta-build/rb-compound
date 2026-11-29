@@ -1,7 +1,16 @@
-// Package hook — the SessionStart hook: the body of compound-routine as session context, and the free-version reminder.
+// Package hook — the hook command: SessionStart context and reminder, the ATW guards of Stop, SubagentStop and PreToolUse, the run report guards of SubagentStart, SubagentStop and PreToolUse, the push guard of PreToolUse on Bash and PowerShell, and the refusal journal of PermissionDenied.
 //
 // Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02, R-FRONTHOOK-21, R-FRONTHOOK-22, R-FRONTHOOK-23, R-FRONTHOOK-24, R-FRONTHOOK-41, R-FRONTHOOK-42, R-FRONTHOOK-43, R-FRONTHOOK-44, R-FRONTHOOK-45, R-FRONTHOOK-46, R-FRONTHOOK-61
+//
+// Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
+// Requirements: R-ATWSTOPHOOK-01, R-ATWSTOPHOOK-02, R-ATWSTOPHOOK-03, R-ATWSTOPHOOK-04, R-ATWSTOPHOOK-05, R-ATWSTOPHOOK-06, R-ATWSTOPHOOK-21, R-ATWSTOPHOOK-22, R-ATWSTOPHOOK-23, R-ATWSTOPHOOK-24, R-ATWSTOPHOOK-25, R-ATWSTOPHOOK-26, R-ATWSTOPHOOK-41, R-ATWSTOPHOOK-42, R-ATWSTOPHOOK-61, R-ATWSTOPHOOK-62, R-ATWSTOPHOOK-63, R-ATWSTOPHOOK-82, R-ATWSTOPHOOK-83
+//
+// Design: features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-01, R-RUNREPORT-02, R-RUNREPORT-03, R-RUNREPORT-04, R-RUNREPORT-05, R-RUNREPORT-06, R-RUNREPORT-41, R-RUNREPORT-44, R-RUNREPORT-61, R-RUNREPORT-62, R-RUNREPORT-63, R-RUNREPORT-64
+//
+// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Requirements: R-PERMISSIONGUARD-01, R-PERMISSIONGUARD-02, R-PERMISSIONGUARD-03, R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-21, R-PERMISSIONGUARD-22, R-PERMISSIONGUARD-23, R-PERMISSIONGUARD-24, R-PERMISSIONGUARD-25, R-PERMISSIONGUARD-26, R-PERMISSIONGUARD-27, R-PERMISSIONGUARD-28, R-PERMISSIONGUARD-29, R-PERMISSIONGUARD-30, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-81
 package hook
 
 import (
@@ -13,9 +22,11 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
 const (
@@ -42,14 +53,41 @@ type hookSpecificOutput struct {
 	AdditionalContext string `json:"additionalContext"`
 }
 
-// Run is the SessionStart hook: the JSON on stdio.Out and 0, or one line on stdio.Err, nothing on stdio.Out, and 1.
-func Run(stdio cli.Stdio, env Env, executable func() (string, error), draw Draw) int {
-	root, err := pluginRoot(env, executable)
+// Deps are the outside effects of Run; production values in cmd/rb-compound.
+type Deps struct {
+	Env        Env
+	Executable func() (string, error)
+	Draw       Draw
+	Open       func(dir string) (harness.StateStore, error)
+	Reports    func(dir string) (harness.ReportStore, error)
+	Journal    func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
+	Now        func() time.Time
+}
+
+// Run reads stdin once and dispatches on hook_event_name: the push guard, the refusal journal, the ATW guards, else the SessionStart hook.
+func Run(stdio cli.Stdio, deps Deps) int {
+	ev := parseEvent(readStdin(stdio.In))
+	switch {
+	case ev.HookEventName == "PreToolUse" && (ev.ToolName == "Bash" || ev.ToolName == "PowerShell"):
+		return runPushGuard(stdio, deps, ev)
+	case ev.HookEventName == "PermissionDenied":
+		return runPermissionDenied(stdio, deps, ev)
+	}
+	if _, ok := guards[ev.HookEventName]; ok {
+		return runGuards(stdio, deps, ev)
+	}
+	return sessionStart(stdio, deps, ev.Source)
+}
+
+// sessionStart prints the JSON on stdio.Out and returns 0, or writes one line on stdio.Err, nothing on stdio.Out, and returns 1.
+func sessionStart(stdio cli.Stdio, deps Deps, source string) int {
+	env := deps.Env
+	root, err := pluginRoot(env, deps.Executable)
 	if err == nil {
 		var context string
 		if context, err = sessionContext(root); err == nil {
 			out := output{
-				SystemMessage:      reminderOf(stdio.In, env, draw),
+				SystemMessage:      reminderOf(source, env, deps.Draw),
 				HookSpecificOutput: hookSpecificOutput{"SessionStart", context},
 			}
 			enc := json.NewEncoder(stdio.Out)
@@ -125,13 +163,13 @@ func bodyOf(text string) (string, error) {
 }
 
 // reminderOf is the systemMessage of this start, or empty; it never fails and never panics.
-func reminderOf(in io.Reader, env Env, draw Draw) (message string) {
+func reminderOf(source string, env Env, draw Draw) (message string) {
 	defer func() {
 		if recover() != nil {
 			message = ""
 		}
 	}()
-	if sourceOf(readStdin(in)) != "startup" || !interactive(env) {
+	if source != "startup" || !interactive(env) {
 		return ""
 	}
 	raw, _ := env("CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER")
@@ -156,13 +194,4 @@ func readStdin(in io.Reader) string {
 		return ""
 	}
 	return string(b)
-}
-
-func sourceOf(stdin string) string {
-	var input map[string]any
-	if json.Unmarshal([]byte(stdin), &input) != nil {
-		return ""
-	}
-	source, _ := input["source"].(string)
-	return source
 }

@@ -38,8 +38,8 @@ func values(m Meta) map[string]string {
 	return out
 }
 
-func TestKeysAreTheFourteenInWritingOrder(t *testing.T) {
-	want := []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "version", "module", "dependsOn", "owner", "grain", "sources"}
+func TestKeysAreTheFifteenInWritingOrder(t *testing.T) {
+	want := []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "module", "dependsOn", "owner", "grain", "sources"}
 	if !reflect.DeepEqual(Keys(), want) {
 		t.Errorf("got %v", Keys())
 	}
@@ -384,5 +384,17 @@ func TestMetaGetSetDelete(t *testing.T) {
 	m = m.Set("a", "1").Set("b", "2").Delete("status", "missing", "a")
 	if len(m) != 1 || m[0].Key != "b" {
 		t.Errorf("%v", m)
+	}
+}
+
+func TestStringifyQuotesReintegrationAfterBranch(t *testing.T) {
+	doc, _ := mustParse(t, "---\nreintegration: 2026-11-28\nbranch: main\nstatus: DONE\nlastUpdate: 2026-11-28\n---\nb\n")
+	got, err := Stringify(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "---\nlastUpdate: '2026-11-28'\nstatus: DONE\nbranch: 'main'\nreintegration: '2026-11-28'\n---\nb\n"
+	if got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 }

@@ -11,6 +11,10 @@ Paths: `${CLAUDE_SKILL_DIR}` is the folder of this skill. A file of the skill `r
 
 You write exactly one file per run, a `*.fix.md`, created or updated. Nothing else, ever.
 
+## ATW mode
+
+Applied when line 1 of the prompt is `Mode: atw`: the final message starts with the `Status:` line of the sub-agent contract (`rb-compound:boss-method` `references/atw.md`). A capture or an enrichment written is DONE; a stop for an unresolved owner or a missing infix is BLOCKED, naming the repair. No question. The loop that launches you is in `${CLAUDE_SKILL_DIR}/references/fix-loop.md`.
+
 ## The two modes
 
 `rb-compound:fixman [capture] <bug description | path | feature | epic>` — the default. Resolve the owner, create the fix document if it is absent, otherwise open a new entry or enrich an existing one. The material comes from the conversation you were called in, not from a repo-wide investigation: read the owner header, read the fix document if it exists, write once. No `git log` archaeology.
@@ -126,3 +130,7 @@ The story is not touched: the fix document is the record, and an open entry neve
 ## Report
 
 End with a short report: the owner you resolved and the path you wrote, the entries opened or enriched with their keys and priorities, the entries reopened and the resulting document Status, and the follow-ups to route — a `rb-compound:storyman update` when a contract moved, the repair to run when you stopped without writing.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

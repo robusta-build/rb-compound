@@ -1,0 +1,381 @@
+package harness
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+)
+
+const excludeLine = "/" + StateFile + "*"
+
+type LaunchOutcome string
+
+const (
+	Fresh    LaunchOutcome = "fresh"
+	Resumed  LaunchOutcome = "resumed"
+	Reset    LaunchOutcome = "reset"
+	Replaced LaunchOutcome = "replaced"
+)
+
+// LaunchRequest is one `harness write`: Epic is required with PMF and empty with ATW.
+type LaunchRequest struct {
+	Preset Preset
+	Batch  string
+	Epic   string
+	Reset  bool
+}
+
+// Launch is the result of a launch; Switched, Rollback and Dirty are empty or false in the plain cases.
+type Launch struct {
+	Outcome  LaunchOutcome
+	OldBatch string // set for Replaced
+	Switched Preset // the preset the file held before a switching resume
+	Rollback string // the tag of a state that ends in PMF, set or kept
+	Dirty    bool   // this call set the tag with uncommitted tracked changes
+}
+
+// StateStore reads and writes the state file of one worktree.
+type StateStore interface {
+	// Read returns the state with defaults filled; ErrAbsent, or a *FieldError for an invalid file.
+	Read() (State, error)
+	// Launch creates, resumes, resets or replaces the state, sets the rollback tag of a PMF state
+	// and adds the git exclusion. A *FieldError (preset, epic) or a *LaunchRefusal leaves the
+	// state file, the tags and info/exclude unchanged.
+	Launch(req LaunchRequest) (Launch, error)
+	// Deliver sets delivery.branch; a *FieldError for an empty name, develop or main.
+	Deliver(branch string) error
+	// Stop records a stop; a *FieldError for motive or detail leaves the file unchanged.
+	Stop(stop Stop) error
+	// Finish sets the end marker.
+	Finish() error
+	// Bump counts one more use of a counter and returns the remaining count; ErrBudgetExhausted leaves it unchanged.
+	Bump(counter Counter) (remaining int, err error)
+	// Attempt counts one correction round of bug and returns the rounds left for it;
+	// a *Refusal, a *FieldError or ErrAbsent leaves the file unchanged.
+	Attempt(bug, model, changed string) (remaining int, err error)
+	// Update is the locked read-modify-write the other methods use.
+	Update(change func(*State) error) error
+}
+
+type store struct {
+	root         string
+	lockWait     time.Duration
+	lockStale    time.Duration
+	beforeRename func() error
+	now          func() time.Time
+}
+
+// Open resolves the worktree root of dir with git; ErrNotRepository outside a repository.
+func Open(dir string) (StateStore, error) {
+	out, err := runGit(dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
+	}
+	return &store{root: filepath.FromSlash(out), lockWait: 2 * time.Second, lockStale: 10 * time.Second, now: time.Now}, nil
+}
+
+func runGit(dir string, args ...string) (string, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	return strings.TrimRight(string(out), "\r\n"), err
+}
+
+func (s *store) path() string { return filepath.Join(s.root, StateFile) }
+
+func (s *store) Read() (State, error) {
+	data, err := os.ReadFile(s.path())
+	if errors.Is(err, os.ErrNotExist) {
+		return State{}, ErrAbsent
+	}
+	if err != nil {
+		return State{}, err
+	}
+	return decodeState(data)
+}
+
+func (s *store) Update(change func(*State) error) error {
+	return s.locked(func() error {
+		st, err := s.Read()
+		if err != nil {
+			return err
+		}
+		return s.apply(st, change)
+	})
+}
+
+func (s *store) apply(st State, change func(*State) error) error {
+	if err := change(&st); err != nil {
+		return err
+	}
+	if err := validate(st); err != nil {
+		return err
+	}
+	return s.write(st)
+}
+
+// Launch writes the state of a run and, for PMF, sets or keeps its rollback tag.
+func (s *store) Launch(req LaunchRequest) (Launch, error) {
+	if err := checkLaunchRequest(s.root, req); err != nil {
+		return Launch{}, err
+	}
+	var result Launch
+	var spent error
+	err := s.locked(func() error {
+		old, readErr := s.Read()
+		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !req.Reset {
+			return readErr
+		}
+		absent := readErr != nil
+		next, outcome := s.nextState(req, old, absent)
+		result = Launch{Outcome: outcome.Outcome, OldBatch: outcome.OldBatch}
+		if outcome.Outcome == Resumed {
+			if presetOf(old) != req.Preset {
+				result.Switched = presetOf(old)
+			}
+			if list := spentList(next); list != "" {
+				spent = fmt.Errorf("%w: %s; relaunch with --reset", ErrBudgetExhausted, list)
+				next.Stop = &Stop{Motive: EscalationBudgetExhausted, Detail: spent.Error()}
+			}
+		}
+		created, err := s.prepareTag(req, old, absent, outcome.Outcome, spent == nil, &result)
+		if err != nil {
+			return err
+		}
+		if err := s.writeLaunched(next); err != nil {
+			if created != "" {
+				deleteTag(s.root, created)
+			}
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		return Launch{}, err
+	}
+	return result, spent
+}
+
+func (s *store) nextState(req LaunchRequest, old State, absent bool) (State, Launch) {
+	switch {
+	case req.Reset:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Reset}
+	case absent:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Fresh}
+	case old.Batch != req.Batch:
+		return newState(req.Preset, req.Batch), Launch{Outcome: Replaced, OldBatch: old.Batch}
+	}
+	old.Stop, old.Finished = nil, false
+	old.Delivery.Branch = ""
+	if presetOf(old) != req.Preset {
+		applyPreset(&old, req.Preset)
+	}
+	return old, Launch{Outcome: Resumed}
+}
+
+// prepareTag decides the rollback tag of a state that ends in PMF and sets it when absent; it returns the tag this call created.
+func (s *store) prepareTag(req LaunchRequest, old State, absent bool, outcome LaunchOutcome, noSpentBudget bool, result *Launch) (string, error) {
+	if req.Preset != PMF {
+		return "", nil
+	}
+	tag := RollbackTag(req.Epic)
+	if tagExists(s.root, tag) {
+		kept := outcome == Resumed || (!absent && presetOf(old) == PMF)
+		if !kept {
+			return "", &LaunchRefusal{Reason: TagExists, Tag: tag}
+		}
+		result.Rollback = tag
+		return "", nil
+	}
+	if !noSpentBudget {
+		return "", nil
+	}
+	dirty := trackedChanges(s.root)
+	if err := setTag(s.root, tag); err != nil {
+		return "", err
+	}
+	result.Rollback, result.Dirty = tag, dirty
+	return tag, nil
+}
+
+func (s *store) writeLaunched(next State) error {
+	if err := excludeFromGit(s.root, excludeLine); err != nil {
+		return err
+	}
+	return s.write(next)
+}
+
+func spentList(st State) string {
+	var parts []string
+	for _, c := range st.Spent() {
+		n, b, _ := st.counter(c)
+		parts = append(parts, fmt.Sprintf("%s %d/%d", c, n, b))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func (s *store) Deliver(branch string) error {
+	if err := CheckDeliveryBranch(branch); err != nil {
+		return err
+	}
+	return s.Update(func(st *State) error { st.Delivery.Branch = branch; return nil })
+}
+
+// CheckDeliveryBranch is the rule of delivery.branch: a feature branch, never empty, develop or main.
+func CheckDeliveryBranch(branch string) error {
+	if b := strings.TrimSpace(branch); b == "" || b == "develop" || b == "main" {
+		return &FieldError{"delivery.branch", "must be a feature branch, not empty, develop or main"}
+	}
+	return nil
+}
+
+func (s *store) Stop(stop Stop) error {
+	return s.Update(func(st *State) error { st.Stop = &stop; return nil })
+}
+
+func (s *store) Finish() error {
+	return s.Update(func(st *State) error { st.Finished = true; return nil })
+}
+
+func (s *store) Bump(counter Counter) (int, error) {
+	remaining := 0
+	err := s.Update(func(st *State) error {
+		n, budget, ok := st.counter(counter)
+		if !ok {
+			return &FieldError{"counter", fmt.Sprintf("unknown counter %q", counter)}
+		}
+		if n >= budget {
+			return fmt.Errorf("%w: %s %d/%d", ErrBudgetExhausted, counter, n, budget)
+		}
+		st.setCounter(n + 1)
+		remaining = budget - n - 1
+		return nil
+	})
+	return remaining, err
+}
+
+func (s *store) locked(fn func() error) error {
+	lock := s.path() + ".lock"
+	if err := s.acquire(lock); err != nil {
+		return err
+	}
+	defer os.Remove(lock)
+	return fn()
+}
+
+func (s *store) acquire(lock string) error {
+	deadline := time.Now().Add(s.lockWait)
+	for {
+		f, err := os.OpenFile(lock, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		if err == nil {
+			fmt.Fprintf(f, "%d %s\n", os.Getpid(), time.Now().UTC().Format(time.RFC3339))
+			return f.Close()
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		if info, statErr := os.Stat(lock); statErr == nil && time.Since(info.ModTime()) > s.lockStale {
+			_ = os.Remove(lock)
+			continue
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("%w: %s", ErrLocked, lock)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+func (s *store) write(st State) error {
+	tmp := s.path() + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(encodeState(st))
+	if err == nil {
+		err = f.Sync()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil && s.beforeRename != nil {
+		err = s.beforeRename()
+	}
+	if err == nil {
+		err = s.rename(tmp)
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	syncDir(s.root)
+	return nil
+}
+
+// rename retries on Windows, where a reader holding the target open makes it fail.
+func (s *store) rename(tmp string) error {
+	attempts := 1
+	if runtime.GOOS == "windows" {
+		attempts = 20
+	}
+	var err error
+	for i := 0; i < attempts; i++ {
+		if err = os.Rename(tmp, s.path()); err == nil {
+			return nil
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	return err
+}
+
+func syncDir(dir string) {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		_ = d.Close()
+	}
+}
+
+// excludeFromGit adds line once to info/exclude of the common git directory of the worktree at root.
+func excludeFromGit(root, line string) error {
+	out, err := runGit(root, "rev-parse", "--git-path", "info/exclude")
+	if err != nil {
+		return fmt.Errorf("exclude file: %w", err)
+	}
+	path := filepath.FromSlash(out)
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(root, path)
+	}
+	existing, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	for _, l := range strings.Split(string(existing), "\n") {
+		if strings.TrimSpace(l) == line {
+			return nil
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	text := line + "\n"
+	if len(existing) > 0 && !strings.HasSuffix(string(existing), "\n") {
+		text = "\n" + text
+	}
+	_, err = f.WriteString(text)
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	return err
+}

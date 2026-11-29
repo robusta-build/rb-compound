@@ -41,7 +41,7 @@ First-level agents: `rb-compound:boss`, `rb-compound:epicman`, `rb-compound:stor
 
 `boss <target>`, `boss atw <target>` and `boss prepare <target>` launch `rb-compound:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>`, plus `on <branch>` when the branch changes; never a command line.
 
-rloq is the default of `rb-compound:boss`; `atw` makes it decide the `ask` entries itself, signed `lgtm (boss atw)`.
+rloq is the default of `rb-compound:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 
 Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. Whoever launches `rb-compound:boss` forwards this authorization and never tells it not to commit.
 
@@ -93,7 +93,7 @@ Never implicit, each acts only when typed:
 
 Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
 
-Acronyms: OQ (Open Question, Gaps included), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement), `B-<INFIX>-n` (batch).
+Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement), `B-<INFIX>-n` (batch).
 
 The glossary's terms win over this skill.
 

@@ -29,7 +29,7 @@ Stopped before any write, in this order, no branch switched, nothing committed:
 
 Steps, in this order: fold, then fix.
 
-1. Sort: boss loads `rb-compound:relevant-oq` and sorts every empty entry of the scope's stories, brainstorms, designs and epic, as §Sorting Open Questions does in rloq. `decide` or `nothing` gets `Resolution: lgtm (boss)` before the owner's update, which folds it in the same run. An `ask` entry stays empty and goes into the report: prepare never fills an `ask` Resolution.
+1. Sort: boss loads `rb-compound:relevant-oq` and sorts every empty entry of the scope's stories, brainstorms, designs and epic, as §Sorting Open Questions does in rloq. `decide` or `nothing` gets `Resolution: lgtm (boss)` before the owner's update, which folds it in the same run. An RLOQ stays empty and goes into the report: prepare never fills an RLOQ Resolution.
 2. Fold: every filled Resolution goes to its owner, APIs unchanged, in this order:
    ```
    rb-compound:storyman update <story> with brainstorm          # story with a brainstorm and no design
@@ -57,7 +57,7 @@ Writes, and only these:
 
 A prepare commit is `git add -- <paths>`, then `git commit -m <message> -- <paths>`. Its paths are the tree at that moment less the `Not committed` set; a path of that set is never committed, even when already staged, and stays staged. A `decisions-and-questions.md` that git ignores stays out of the commit.
 
-Never written: a story, a brainstorm, a design body, the bulk, a human answer, an `ask` Resolution. A run whose calls write nothing, such as a brainstorm fold bringing nothing new, and that found no document already modified, ends with `nothing to prepare` and no commit.
+Never written: a story, a brainstorm, a design body, the bulk, a human answer, an RLOQ Resolution. A run whose calls write nothing, such as a brainstorm fold bringing nothing new, and that found no document already modified, ends with `nothing to prepare` and no commit.
 
 Branch at the end of the run:
 
@@ -72,7 +72,7 @@ Report, the last message of the run, here started from `main`:
 boss prepare compound-plugins-epic — batch B2 — epic/compound-plugins-epic
     - seo: folded OQ-SEO-2, Gap-SEO-4; design DRAFT
     - landing-page: folded OQ-LANDING-1; design APPROVED
-    - deploy: committed as found: deploy.story.md; design DRAFT, 1 ask
+    - deploy: committed as found: deploy.story.md; design DRAFT, 1 RLOQ
     - pricing: no design, written by boss compound-plugins-epic batch B2
     - billing: story to write, written by boss compound-plugins-epic batch B2
     - FIX-COMPOUNDPLUGIN-12: fixed, commit 7c1d0e2
@@ -95,7 +95,7 @@ Not committed
     - agents/foo.md
     - features/compound-plugins-epic/compound-plugins.bulk.md
 
-Ask entries, most impactful first
+RLOQs, most impactful first
     - OQ-DEPLOY-3 — deploy.design.md — <head line>
       Proposition: <one line>
 
@@ -107,4 +107,4 @@ Next: wk epic/compound-plugins-epic, then boss compound-plugins-epic batch B2
 - `Next:` is `boss <feature>` for a story target, `boss <epic> batch <Bn>` for an epic target, preceded by `wk <expected branch>, then` after a return. A fix still red takes its place: `Blocking: FIX-<INFIX>-n, tests red after two retries, wip <sha>`.
 - `Back on <start branch>, <expected branch> free for a worktree.` appears after a return only; a failed switch back replaces it with `Still on <expected branch>: <git's reason>`.
 - A run that switched and wrote nothing replies `nothing to prepare`, then its `Not committed` block, `Back on` and `Next:`. A stop or a refusal carries none of them.
-- Against the story, Hand-offs and Ask entries follow §Sorting Open Questions and §Phase 8. Each block is omitted when empty.
+- Against the story, Hand-offs and RLOQs follow §Sorting Open Questions and §Phase 8. Each block is omitted when empty.

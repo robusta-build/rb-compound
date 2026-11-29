@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var alwaysQuoted = map[string]bool{"lastUpdate": true, "statusDate": true, "commit": true, "branch": true, "sources": true}
+var alwaysQuoted = map[string]bool{"lastUpdate": true, "statusDate": true, "commit": true, "branch": true, "reintegration": true, "sources": true}
 
 // Stringify fails on a Meta it cannot write as one block: a key outside the key grammar,
 // a repeated key, a value holding a line break.

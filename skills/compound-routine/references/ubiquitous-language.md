@@ -33,11 +33,15 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 ## Doubt and arbitration
 
 - Gap — something missing or contradictory upstream: an absent rule, an undefined term, two requirements that disagree.
-- Open Question — a real choice the human must arbitrate, or a call made autonomously and signed `lgtm (<agent>)`.
-- Proposition, Rationale, Rloq, Route, Resolution — the fields of an entry. Rloq is the author's `relevant-oq` sort, `true` for `ask`, `false` for `decide`, absent read false, written once with the entry and never rewritten. Route, optional, is read and copied as is; its value routes nothing. Resolution is born empty and only the human fills it, except for two agent signatures: `lgtm (<agent>)` on a choice the agent decided alone, `lgtm (<agent> <mode>)[ : <option>]` on an `ask` entry decided under a mode the human named in the request. `lgtm` means the Proposition is accepted as written.
+- Open Question — a real choice to arbitrate, or a call made autonomously and signed `lgtm (<agent>)`.
+- RLOQ — relevant Open Question: an entry `relevant-oq` sorts for an arbitration, because its answer steers the feature. It carries `Rloq: true` and a Resolution born empty, answered by the human or, in atw and pmf, by boss (`lgtm (boss atw)[ : <option>]`). The other entries are sorted `decide` and signed by their agent.
+- Proposition, Rationale, Rloq, Route, Resolution — the fields of an entry. Rloq is the author's `relevant-oq` sort, `true` for `RLOQ`, `false` for `decide`, absent read false, written once with the entry and never rewritten. Route, optional, is read and copied as is; its value routes nothing. Resolution is born empty; three writers fill it (`open-question` §Rules): the human; boss in atw or pmf, on an RLOQ, `lgtm (boss atw)[ : <option>]`; the entry's writer, on a `decide` choice, `lgtm (<agent>)`. `lgtm` means the Proposition is accepted as written.
 - fold — to turn an arbitrated entry into a plain assertion in the document body and delete the entry. The question disappears, the decision remains, git keeps the history.
 - integrator — an agent that folds the filled Resolutions of the document it owns into its body: `storyman`, `designman`, `epicman`. The bulk is never its input; an integrator never writes the bulk.
 - preflight — the pass a command runs over everything it would touch before writing anything, aborting the whole run rather than writing partially.
+- Mode: atw — line 1 of the prompt sent to storyman, bsman, designman or tddman in an ATW run, pmf included.
+- Concerns — line 2 of a sub-agent's final message, `Concerns: <key>, <key>`, after `Status: DONE_WITH_CONCERNS`. It lists the RLOQ keys the Boss decides.
+- DONE_WITH_CONCERNS — sub-agent status: the work is done and the run wrote at least one `Rloq: true` entry.
 
 ## States and locations
 
@@ -67,6 +71,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 - agent — a definition under `agents/`, called deliberately, running in its own context window.
 - workflow agent — an agent that makes up a step of the pipeline, from a closed list: epicman, storyman, bsman, designman, tddman, codeman, docman, archiman, doneman, bulkman, fixman, boss, wkman. Every other agent is a utility agent: Explore, naming, general-purpose, scriptman, toolman…
+- principal — whoever issues a request, authorizes its effects and answers for the delivered work: the human, or boss within a run the human launched, in any mode (rloq, atw, pmf). The user is always the human.
 - skill — a procedure under `skills/`, loaded into the caller's context rather than delegated.
 - role skill — the skill `<agent>-method` of `rb-compound` that carries an agent's method, with its templates under `assets/`, its scripts under `scripts/` and its references under `references/`. The agent's file holds only its header and loads it with the Skill tool; a request for the agent launches the agent, never the role skill inline.
 - command — a slash entry under `commands/`.

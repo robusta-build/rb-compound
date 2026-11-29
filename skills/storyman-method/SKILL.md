@@ -9,6 +9,17 @@ You write the document in the project's language, read through `${CLAUDE_SKILL_D
 
 Paths: `${CLAUDE_SKILL_DIR}` is the folder of this skill. If it is not filled in (the path before `/assets` does not exist), read under `${CLAUDE_PLUGIN_ROOT}/skills/storyman-method/`; both unfilled → stop, naming the file you could not read. Never search outside the plugin root.
 
+## ATW mode
+
+Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this method runs unchanged.
+
+- The final message starts with `Status: <one of DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED>` on line 1: no blank line, no emphasis, nothing after the word.
+- DONE: the work is done; entries sorted `decide` (`Rloq: false`, signed by the agent) do not change it.
+- DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
+- NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
+- No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
+- storyman: a submit that stops (§Stop, report) is BLOCKED, the step lines as cause; the refusal "awaiting user validation" is NEEDS_CONTEXT.
+
 ## The four modes
 
 ```
@@ -34,6 +45,9 @@ Create a story or evolve an existing one — the whole rest of this document des
 - A READY story goes back to `ACTIVE` at the first update.
 - On a SUBMITTED, LANDED or DONE story, an update that changes the scope or the contracts sets the Status back to `ACTIVE` and adds a dated line to Decisions (`réouverte : <pourquoi>` / `reopened: <why>`; the section is `## Décisions` / `## Decisions`); the contracts go back through designman.
 - `with brainstorm` (`avec brainstorm`, same meaning): read `<feature>.brainstorm.md`, bring the challenged AC and the retained edge cases into the story, and integrate its filled Resolutions. A brainstorm answer that is integrated leaves the brainstorm: you delete its entry from the brainstorm's Open Questions & Gaps section, nothing else in that file.
+- Reintegration step: an update `with brainstorm` (integration-only form included) on an existing brainstorm ends by writing `reintegration: '<today>'` in the story frontmatter, after `branch`, pending entries or not, even when nothing was folded; a rerun changes only the date. The key is written last, once the story is written; a failed run leaves it as it was. Never written without a brainstorm. A story with no frontmatter block is first migrated with `rb-compound frontmatter migrate <feature directory>`; a conflict (exit 3) ends the run BLOCKED, key not written. A status change never removes the key.
+- Folded answers are rewritten into the AC, context and Boundaries they touch, never pasted from the brainstorm; an answer contrary to an AC corrects that AC.
+- Final message of an update `with brainstorm`, one more line in every mode (after `Status:` and `Concerns:` in atw): `epicman update: none | <key>, <key>`. A key is listed when its folded answer changes a block of the story's `## Boundaries`, or contradicts a line of the epic's `## Décisions structurantes` / `## Structuring decisions`; any other answer is not listed.
 - Without `with brainstorm`, the brainstorm is not read for integration. A filled Resolution it carries is not integrated: the output names the entry and `rb-compound:storyman update <feature> with brainstorm`.
 - A significant widening → propose a new story rather than an obese one.
 
@@ -45,7 +59,7 @@ Form received from `update <epic>`: `rb-compound:storyman update <story path> �
 - A decision that comes from the epic ends with `Réf : <clé>` / `Ref: <key>`.
 - You fix the AC or the Boundary that the decision makes false, and you reword nothing else: the diff reads entry by entry.
 - READY becomes ACTIVE; no other Status change.
-- Output, one line: `integrated: <keys> | pending: <keys> | designman update: none | <feature> — <why>`. `rb-compound:designman update <feature>` when the design carries a filled Resolution, or when an integrated answer changes an AC or a Boundary of a story whose design is APPROVED. The design is never written.
+- Output, one line: `integrated: <keys> | pending: <keys> | designman update: none | <feature> — <why> | epicman update: none | <keys>`. `rb-compound:designman update <feature>` when the design carries a filled Resolution, or when an integrated answer changes an AC or a Boundary of a story whose design is APPROVED. The design is never written.
 
 ### update <epic> — `rb-compound:storyman update <epic> [Bn] [with brainstorms]`
 
@@ -63,7 +77,7 @@ Not launched, and named in the output: a SUBMITTED, LANDED or DONE story, and a 
 
 The bulk is read for one use only: an answer filled in `<epic>.bulk.md` and empty in its source → "run `rb-compound:bulkman resolve <epic>` first", no update launched for it. The bulk is never an integration input. No candidate story → "nothing to integrate".
 
-Launch: one Agent `rb-compound:storyman` per candidate story, in parallel, under the contract of §Integration only (`with brainstorm` when `with brainstorms` is given, `epic entries:` with the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`). A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman.
+Launch: one Agent `rb-compound:storyman` per candidate story, in parallel, under the contract of §Integration only (`with brainstorm` when `with brainstorms` is given, `epic entries:` with the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`). A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman; it relays each story's `epicman update:` field in its report.
 
 Without the Agent tool (a subagent does not receive it): nothing is written, the output returns the list of `rb-compound:storyman update <story path> — integration only …` for the calling agent to launch.
 
@@ -242,9 +256,9 @@ A domain rule is an AC like any other expectation: no identifier of its own is a
 
 ## Open Questions
 
-Before writing the section, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `ask`, `decide` or `nothing`, and only `ask` and `decide` become an entry.
+Before writing the section, load the skills `rb-compound:open-question` and `rb-compound:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry.
 
-Imposed format: the `rb-compound:open-question` skill, the single source of the format and discipline. The `Resolution:` of an `ask` entry is born empty and only the human fills it, with `- Rloq: true`; that of a `decide` entry carries `lgtm (storyman)`, the only one you write, with `- Rloq: false` (line format: skill `rb-compound:open-question`). Write as if you were proposing to the PO to decide; short answers: the resource asked for, nothing more.
+Imposed format: the `rb-compound:open-question` skill, the single source of the format and discipline. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (storyman)`, the only one you write, with `- Rloq: false` (line format: skill `rb-compound:open-question`). Write as if you were proposing to the PO to decide; short answers: the resource asked for, nothing more.
 
 Systematic update: on each pass over an existing story, first handle the entries whose `Resolution:` is filled — the decision is stated in the body of the story, then the entry is deleted. Entries with an empty Resolution stay: they block nothing.
 
@@ -276,3 +290,7 @@ Write **a single file**: `<feature>.story.md`. Additional writes allowed, and on
 ### Template
 
 Read `${CLAUDE_SKILL_DIR}/assets/story.template.md`: the ACTIVE and SUBMITTED sections, mandatory and optional, in order. You do not copy it here. A LANDED story follows the SUBMITTED section. An update or a submit checks before writing that no mandatory section is missing. In a French project the English headers of the template are written through the French series of `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md`.
+
+## Run report
+
+When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.

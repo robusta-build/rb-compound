@@ -3,8 +3,14 @@
 // Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
 // Requirements: R-FRONTPARSER-01, R-FRONTPARSER-02, R-FRONTPARSER-03, R-FRONTPARSER-04, R-FRONTPARSER-05, R-FRONTPARSER-06, R-FRONTPARSER-07, R-FRONTPARSER-08, R-FRONTPARSER-21, R-FRONTPARSER-22, R-FRONTPARSER-23, R-FRONTPARSER-24, R-FRONTPARSER-25, R-FRONTPARSER-26, R-FRONTPARSER-41, R-FRONTPARSER-42, R-FRONTPARSER-43, R-FRONTPARSER-44, R-FRONTPARSER-45, R-FRONTPARSER-61, R-FRONTPARSER-62, R-FRONTPARSER-63, R-FRONTPARSER-83
 //
+// Design: features/frontmatter/frontmatter-schema/frontmatter-schema.design.md
+// Requirements: R-FRONTSCHEMA-01, R-FRONTSCHEMA-02, R-FRONTSCHEMA-03, R-FRONTSCHEMA-21, R-FRONTSCHEMA-22, R-FRONTSCHEMA-41, R-FRONTSCHEMA-42, R-FRONTSCHEMA-43, R-FRONTSCHEMA-61
+//
 // Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-01, R-FRONTMIGRATE-02, R-FRONTMIGRATE-03, R-FRONTMIGRATE-04, R-FRONTMIGRATE-05, R-FRONTMIGRATE-21, R-FRONTMIGRATE-22, R-FRONTMIGRATE-23, R-FRONTMIGRATE-24, R-FRONTMIGRATE-25, R-FRONTMIGRATE-26, R-FRONTMIGRATE-27, R-FRONTMIGRATE-41, R-FRONTMIGRATE-42
+//
+// Design: features/harness/reintegration-steps/reintegration-steps.design.md
+// Requirements: R-REINTEGRATION-21, R-REINTEGRATION-22, R-REINTEGRATION-23, R-REINTEGRATION-24
 package frontmatter
 
 import (
@@ -72,9 +78,9 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "version", "module", "dependsOn", "owner", "grain", "sources"}
+var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "module", "dependsOn", "owner", "grain", "sources"}
 
-// Keys returns the 14 known keys in writing order.
+// Keys returns the 15 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }
 
 func isKnown(key string) bool {
