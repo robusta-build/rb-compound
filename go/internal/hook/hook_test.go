@@ -61,6 +61,10 @@ func envOf(m map[string]string) Env {
 
 func fixedDraw(v float64) Draw { return func() float64 { return v } }
 
+func deps(env Env, executable func() (string, error), draw Draw) Deps {
+	return Deps{Env: env, Executable: executable, Draw: draw}
+}
+
 func noExecutable() (string, error) { return "", errors.New("unknown") }
 
 func runHook(root, stdin string, env map[string]string, draw Draw) (int, string, string) {
@@ -69,7 +73,7 @@ func runHook(root, stdin string, env map[string]string, draw Draw) (int, string,
 		e[k] = v
 	}
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
-	code := Run(cli.Stdio{In: strings.NewReader(stdin), Out: out, Err: errOut}, envOf(e), noExecutable, draw)
+	code := Run(cli.Stdio{In: strings.NewReader(stdin), Out: out, Err: errOut}, deps(envOf(e), noExecutable, draw))
 	return code, out.String(), errOut.String()
 }
 
@@ -188,7 +192,7 @@ func TestRootComesFromTheVariableElseFromTheExecutable(t *testing.T) {
 		}
 		out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
 		resolved, _ := filepath.EvalSymlinks(real)
-		code := Run(cli.Stdio{In: strings.NewReader(""), Out: out, Err: errOut}, envOf(env), func() (string, error) { return link, nil }, fixedDraw(0.5))
+		code := Run(cli.Stdio{In: strings.NewReader(""), Out: out, Err: errOut}, deps(envOf(env), func() (string, error) { return link, nil }, fixedDraw(0.5)))
 		if code != 0 || !strings.Contains(out.String(), "FROM EXE "+resolved) {
 			t.Errorf("%q: code %d, out %q, err %q", value, code, out, errOut)
 		}
@@ -197,7 +201,7 @@ func TestRootComesFromTheVariableElseFromTheExecutable(t *testing.T) {
 
 func TestUnknownPluginFolderFails(t *testing.T) {
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
-	code := Run(cli.Stdio{In: strings.NewReader(""), Out: out, Err: errOut}, envOf(nil), noExecutable, fixedDraw(0))
+	code := Run(cli.Stdio{In: strings.NewReader(""), Out: out, Err: errOut}, deps(envOf(nil), noExecutable, fixedDraw(0)))
 	if code != 1 || out.Len() != 0 || errOut.String() != "rb-compound hook: cannot locate the plugin folder: unknown\n" {
 		t.Errorf("code %d, out %q, err %q", code, out, errOut)
 	}
@@ -217,7 +221,7 @@ func TestTerminalStdinIsNeverRead(t *testing.T) {
 	}
 	defer dev.Close()
 	out := &bytes.Buffer{}
-	Run(cli.Stdio{In: dev, Out: out, Err: &bytes.Buffer{}}, envOf(map[string]string{"CLAUDE_PLUGIN_ROOT": pluginWith(t, []byte("x\n"))}), noExecutable, fixedDraw(0))
+	Run(cli.Stdio{In: dev, Out: out, Err: &bytes.Buffer{}}, deps(envOf(map[string]string{"CLAUDE_PLUGIN_ROOT": pluginWith(t, []byte("x\n"))}), noExecutable, fixedDraw(0)))
 	if strings.Contains(out.String(), "systemMessage") {
 		t.Errorf("got %q", out)
 	}
@@ -231,7 +235,7 @@ func TestAPipedStdinIsRead(t *testing.T) {
 	w.WriteString(`{"source":"startup"}`)
 	w.Close()
 	out := &bytes.Buffer{}
-	Run(cli.Stdio{In: r, Out: out, Err: &bytes.Buffer{}}, envOf(map[string]string{"CLAUDE_PLUGIN_ROOT": pluginWith(t, []byte("x\n"))}), noExecutable, fixedDraw(0))
+	Run(cli.Stdio{In: r, Out: out, Err: &bytes.Buffer{}}, deps(envOf(map[string]string{"CLAUDE_PLUGIN_ROOT": pluginWith(t, []byte("x\n"))}), noExecutable, fixedDraw(0)))
 	if !strings.Contains(out.String(), absentMsg) {
 		t.Errorf("got %q", out)
 	}

@@ -17,6 +17,9 @@
 //
 // Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
 // Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
+//
+// Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
+// Requirements: R-ATWSTOPHOOK-82
 package main
 
 import (
