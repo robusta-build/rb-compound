@@ -1,6 +1,6 @@
 # rb-compound
 
-Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rb-compound:start` command and a `SessionStart` hook. The repository is both the plugin `rb-compound` and the marketplace `robusta-build`. The plugin is source-available, see License.
+Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin: its agents, its skills, the `/rb-compound:start` command and hooks on `SessionStart`, `Stop`, `SubagentStop` and `PreToolUse`. The repository is both the plugin `rb-compound` and the marketplace `robusta-build`. The plugin is source-available, see License.
 
 The plugin is written in English. Stories and epics follow the project language, French or English; designs are always English. `skills/compound-routine/references/headers.md` maps the two marker series.
 
@@ -101,7 +101,13 @@ Agents and role skills name every skill `rb-compound:<skill>`. An agent or a ski
 
 ## Hook
 
-`hooks/hooks.json` runs `go/bin/rb-compound hook` on `SessionStart` at startup, `/clear` and compaction: it prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License. The hook writes no file, exports no variable and makes no network call.
+`hooks/hooks.json` runs `go/bin/rb-compound hook` on four events:
+
+- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rb-compound:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License.
+- `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once.
+- `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block is refused.
+
+Without a state file, or with a state that is not enforced, these events let through silently. The hook writes the ATW state file only through its state store, and no other file; it exports no variable and makes no network call.
 
 ## Compatibility
 

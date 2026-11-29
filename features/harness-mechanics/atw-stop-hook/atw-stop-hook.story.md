@@ -3,10 +3,11 @@ lastUpdate: '2026-11-29'
 feature: atw-stop-hook
 epic: '[harness-mechanics](../harness-mechanics.epic.md)'
 infix: ATWSTOPHOOK
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-11-29'
+commit: '6f6c07f'
 ---
 # Story : Un hook d'arrêt renvoie le Boss au travail tant qu'il n'a pas de motif de la liste
-
 
 ## Story
 
@@ -14,16 +15,34 @@ En tant que Nicolas, je veux que le harnais empêche le Boss et ses sous-agents 
 
 ## Contexte & objectif
 
-Action 3, pièce 4 du plan. Aujourd'hui rien n'empêche le Boss de finir son tour par une question ou un « je continue ? ». Le fichier d'état (atw-state-file) porte l'arrêt éventuel ; ce hook le lit par le package Go `internal/harness` et décide.
+Le sous-commande Go `rb-compound hook` lit le fichier d'état par `internal/harness` et, sur `Stop`, `SubagentStop` et `PreToolUse`, renvoie le Boss au travail tant qu'aucun arrêt valide n'est écrit. Il refuse l'outil de question et le rapport d'un sous-agent sans statut. Sans fichier d'état, il ne fait rien. La liste de sept motifs et les consignes restent au prompt, hors story.
 
-Répartition de l'épique :
+## Livré
 
-- Code (cette story) : les hooks `Stop`, `SubagentStop` et `PreToolUse` dans `hooks/hooks.json`, qui lancent le sous-commande `hook` du binaire `go/bin/rb-compound`, la validation du numéro 1 à 7, le décompte des relances, la sortie sur budget épuisé. Du Go déterministe, pas un modèle ni du Node (décision de structure de l'épique harness, 2026-11-28).
-- Prompt (hors story) : la liste de sept motifs et son usage par le Boss (stop-list, atw-instructions), les statuts rendus par les sous-agents (atw-instructions). Cette story ne réécrit aucune consigne.
+### Requirements
 
-## Critères d'acceptation
+- R-ATWSTOPHOOK-01: `Run` reads stdin once and dispatches on `hook_event_name`; `Stop`, `SubagentStop` and `PreToolUse` go to their guards, any other value, a missing field or a non-JSON stdin to the SessionStart branch, whose outputs and exit codes are unchanged.
+- R-ATWSTOPHOOK-02: no state file or a `cwd` outside a git repository lets through, exit 0, nothing on stdout or stderr, no file and no lock written.
+- R-ATWSTOPHOOK-03: an unreadable state, a stop with a motive outside 1 to 7 included, or any write error of `internal/harness` lets through, exit 0, one line on stderr.
+- R-ATWSTOPHOOK-04: every ATW guard lets through when `State.Enforced()` is false; no guard reads `Presets`.
+- R-ATWSTOPHOOK-05: the caller is classified from `agent_id` and `agent_type`: main session, Boss, Compound sub-agent, other; other always passes.
+- R-ATWSTOPHOOK-06: the hook writes the state only through `StateStore.Update`, `Bump` and `Stop`.
+- R-ATWSTOPHOOK-21: at a turn end of the main session or the Boss with `stop_hook_active` false, a non-zero `counters.hookRelaunches` is reset to 0 by `StateStore.Update` before the decision.
+- R-ATWSTOPHOOK-22: a non-empty `background_tasks` lets through without counting.
+- R-ATWSTOPHOOK-23: a stop with motive 1 to 7 and a non-blank detail lets through.
+- R-ATWSTOPHOOK-24: otherwise `Bump(HookRelaunches)` counts one relaunch and the hook blocks with the turn-end reason, which names the closed list, the full command path and the relaunches left.
+- R-ATWSTOPHOOK-25: `ErrBudgetExhausted` from `Bump` writes the stop motive 7 with the detail `budget de relances épuisé`, then lets through.
+- R-ATWSTOPHOOK-26: `PreToolUse` on `SubagentHandback` from the Boss applies R-ATWSTOPHOOK-22 to -25 without the reset, a block written as a deny.
+- R-ATWSTOPHOOK-41: `PreToolUse` on `AskUserQuestion` from the main session or the Boss is denied with the question reason while no valid stop exists, and allowed once one exists; nothing is counted.
+- R-ATWSTOPHOOK-42: a deny uses `hookSpecificOutput` with `permissionDecision: "deny"` and `permissionDecisionReason`.
+- R-ATWSTOPHOOK-61: `PreToolUse` on `SubagentHandback` from a Compound sub-agent is denied with the status reason when `tool_input.message` has no valid status block; nothing is counted.
+- R-ATWSTOPHOOK-62: `SubagentStop` of a Compound sub-agent reads the report from the last `SubagentHandback` of its transcript, else `last_assistant_message`, blocks once without a valid status block, and lets through when `stop_hook_active` is true; nothing is counted.
+- R-ATWSTOPHOOK-63: the status block grammar is the one of §Boundaries, aligned on `atw.md` §Sub-agent contract.
+- R-ATWSTOPHOOK-81: `hooks/hooks.json` declares `Stop`, `SubagentStop` and `PreToolUse` (matcher `AskUserQuestion|SubagentHandback`) with the command, args and timeout of `SessionStart`.
+- R-ATWSTOPHOOK-82: `Run` takes `Deps`; `cmd/rb-compound/hook.go` passes `harness.Open`.
+- R-ATWSTOPHOOK-83: guards are registered per event in order, the first block wins; run-report adds its `SubagentStop` guard without touching the ATW guards.
 
-Qui est lié, par `agent_type` : le Boss (`rb-compound:boss`) doit avoir un arrêt valide écrit ; les autres agents `rb-compound:*` doivent rendre un statut ; tout autre agent passe. La session principale (`Stop`) suit la règle du Boss ; le Boss, sous-agent, finit par `SubagentStop`.
+### Acceptance Criteria
 
 - AC-ATWSTOPHOOK-1 : Given aucun fichier d'état dans le worktree de la session, When `Stop`, `SubagentStop` ou `PreToolUse` se déclenche, Then le hook ne dit rien, sort avec le code 0 et n'écrit aucun fichier ; un état illisible ne bloque rien et écrit une ligne sur stderr (exit 0) ; le hook tourne sans shell sur Windows, macOS et Linux.
 - AC-ATWSTOPHOOK-2 : Given un état ATW qui lie le Boss (`Enforced`) sans arrêt écrit, When le Boss ou la session principale tente de finir son tour, Then le hook le renvoie au travail avec une raison qui rappelle la liste fermée et la commande, chemin complet, pour écrire un motif, et compte une relance par `Bump`.
@@ -71,14 +90,20 @@ store.Update(...)                 // reset of hookRelaunches; no new CLI command
 
 Le hook ne lit ni n'écrit jamais le JSON à la main ; il n'écrit que par `StateStore`.
 
+## Décisions
+
+- 2026-11-29 — Les gardes sont enregistrés par événement dans une table, le premier blocage gagne ; run-report y ajoute son garde `SubagentStop` sans toucher aux gardes ATW. Why: les deux stories partagent `SubagentStop`.
+- 2026-11-29 — Le hook échoue ouvert : tout état illisible laisse passer avec une ligne sur stderr. Why: un hook de plugin tourne dans toutes les sessions.
+
 ## Documentation updates
 
-- change la section Hook et la liste des événements dans `README.md` — why: trois événements ajoutés, ne rien faire sans fichier d'état
-- create la description des branches `Stop`, `SubagentStop` et `PreToolUse` et de leurs sorties dans l'archi du package `go/internal/hook` — why: archiman suit le contrat du hook
+- changed la section Hook et la liste des événements dans `README.md`
+- created la description des branches `Stop`, `SubagentStop` et `PreToolUse` dans `go/internal/hook/hook.archi.md`
+- changed `go/go.archi.md` et `hooks/hooks.archi.md` pour les trois événements et la signature de `Run`
 
 ## Dependencies
 
-- Dep 1: atw-state-file (B6, SUBMITTED), package Go `internal/harness` : `Open`, `Read`, `Stop`, `Bump`, `Update` (remise à zéro du décompte), `Enforced`.
-- Dep 2: stop-list (B2), constantes des motifs 1 à 7 que le hook valide.
-- Dep 3: atw-instructions (B3), statuts des sous-agents et la consigne qui nomme la commande d'écriture d'un arrêt ; sans elle le hook renvoie le Boss sans lui dire comment sortir.
-- Dep 4: goal-trial (B5), qui dit si `allowManagedHooksOnly` bloque les hooks d'un plugin et si le Boss pose ses questions avec un outil que `Stop` ne voit pas.
+- Dep 1: atw-state-file (B6, SUBMITTED), package Go `internal/harness` — lifted
+- Dep 2: stop-list (B2), constantes des motifs 1 à 7
+- Dep 3: atw-instructions (B3), statuts des sous-agents et commande d'écriture d'un arrêt
+- Dep 4: goal-trial (B5), hook `command` choisi

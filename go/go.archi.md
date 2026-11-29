@@ -1,15 +1,20 @@
 # Architecture: go
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 **Kind:** module
 
 ## Parent
 
 - [rb-compound](../rb-compound.archi.md)
 
+## Children
+
+- [internal/hook](internal/hook/hook.archi.md)
+- [internal/frontmatter](internal/frontmatter/frontmatter.archi.md)
+
 ## Overview
 
-The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version`, `frontmatter` (`migrate`, `check`), `hook`, `bulker` and `harness`. The skill `frontmatter` calls `frontmatter`; the `SessionStart` registration of package `hooks` calls `hook`; the skill `bulkman-method`, preloaded by the agent `bulkman`, calls `bulker`; the skill `boss-method` calls `harness`. It is not a library: nothing imports it.
+The Go sources of the plugin executable `rb-compound` (module `github.com/robusta-build/rb-compound/go`, Go 1.23, no cgo), its build tooling and its committed binaries for five platforms. It registers the subcommands `version`, `frontmatter` (`migrate`, `check`), `hook`, `bulker` and `harness`. The skill `frontmatter` calls `frontmatter`; the registrations of package `hooks` (`SessionStart`, `Stop`, `SubagentStop`, `PreToolUse`) call `hook`; the skill `bulkman-method`, preloaded by the agent `bulkman`, calls `bulker`; the skill `boss-method` calls `harness`. It is not a library: nothing imports it.
 
 ## Apps, modules, packages
 
@@ -17,7 +22,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
 - package `cmd/launch` — the Windows entry `rb-compound.exe`; starts the executable of the declared architecture next to itself
 - package `cmd/build` — maintainer tooling, `build` and `check`; nothing calls it at run time
 - package `internal/cli` — subcommand dispatch
-- package `internal/hook` — the `SessionStart` hook: the body of `compound-routine` as session context, the free-version reminder, one JSON line on stdout
+- package `internal/hook` — the hook command, dispatched on `hook_event_name`: on `SessionStart`, the body of `compound-routine` as session context and the free-version reminder, one JSON line on stdout; on `Stop`, `SubagentStop` and `PreToolUse`, the ATW guards, which read the state file through package `internal/harness`
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
@@ -35,6 +40,7 @@ The Go sources of the plugin executable `rb-compound` (module `github.com/robust
   cmd/rb-compound ──→ internal/cli
         │
         ├──→ internal/hook ──→ internal/cli
+        │         └──→ internal/harness
         │
         ├──→ internal/bulker ──→ internal/cli
         │          │
@@ -74,7 +80,7 @@ cd go && go run ./cmd/build build | check
 
 - `version` prints one line and exits 0. `frontmatter` exits 0 done (for `check`, no error finding); 1 usage error; 2 no Claude project (nearest ancestor holding `CLAUDE.md` or `.claude`) or target outside it; 3 `migrate` conflict or unreadable document (nothing written), `check` error finding; 4 write failure. `migrate` moves the bold markers of the header zone into the frontmatter and writes; `--dry-run` writes nothing; `--json` prints one object on stdout. A missing or unknown subcommand prints the usage on stderr, exit 1.
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
-- `hook` is the `SessionStart` hook of `hooks/hooks.json`: stdin is the hook input, exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout. The context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`.
+- `hook` is the hook of `hooks/hooks.json`: stdin is the hook event, dispatched on `hook_event_name`; any other value, a missing field or a stdin that is not JSON runs `SessionStart`. `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rb-compound hook: <reason>` on stderr and nothing on stdout; the context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`. `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back. `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse. A guard that cannot read the state lets through, exit 0, one stderr line.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
 - `harness` keeps `.harness-state.json` at the root of the worktree. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rb-compound harness: <reason>`.
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
@@ -107,7 +113,8 @@ Client code: `cmd/rb-compound`.
 ```go
 type Env func(key string) (value string, ok bool)
 type Draw func() float64
-Run(stdio cli.Stdio, env Env, executable func() (string, error), draw Draw) int
+type Deps struct { Env Env; Executable func() (string, error); Draw Draw; Open func(dir string) (harness.StateStore, error) }
+Run(stdio cli.Stdio, deps Deps) int
 ```
 
 ### library API of package `internal/harness`
@@ -211,4 +218,4 @@ Statuses(kind DocKind) (written, legacy []string)
 ## Dependencies
 
 - Depends on: the Go standard library and `go.yaml.in/yaml/v3` v3.0.6, imported by `internal/frontmatter` only, and `golang.org/x/text` v0.21.0, imported by `internal/bulker` only; Go 1.23.2 toolchain to build.
-- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`; the skill `bulkman-method`, which runs `rb-compound bulker`; the skill `boss-method`, which runs `rb-compound harness`.
+- Used by: the skill `frontmatter` of app `rb-compound`; package `hooks`, which runs `rb-compound hook` at `SessionStart`, `Stop`, `SubagentStop` and `PreToolUse`; the skill `bulkman-method`, which runs `rb-compound bulker`; the skill `boss-method`, which runs `rb-compound harness`.

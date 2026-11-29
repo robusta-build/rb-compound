@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-29'
 feature: atw-stop-hook
 infix: ATWSTOPHOOK
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-29'
+commit: '6f6c07f'
 sources: '[story](./atw-stop-hook.story.md), [brainstorm](./atw-stop-hook.brainstorm.md), [epic](../harness-mechanics.epic.md), [root epic](../../harness/harness.epic.md)'
 ---
 # Design: the ATW stop hook
