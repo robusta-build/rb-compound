@@ -3,6 +3,7 @@ lastUpdate: '2026-11-30'
 feature: remove-boundaries-gate
 infix: REMOVEGATE
 status: ACTIVE
+reintegration: '2026-11-30'
 ---
 # Story : Retirer la porte des boundaries et les modes d'epic
 
@@ -25,18 +26,19 @@ Sans ligne `Mode :`, la boucle de correction tourne toujours en atw ; un bug est
 - Boss : `agents/boss.md` Phase 6 étapes 4 et 5, §Stop list motifs 5 et 7 ;
 - boucle de correction : `skills/compound-routine/references/fix-loop.md` (condition d'entrée sur `Mode :`, périmètre par les blocs `modifiable-by-this-epic`, `check boundaries` après chaque tentative) ;
 - livraison : `references/boss/delivery.md` (lignes `boundaries:`, conditions sur `Mode :`) ;
-- `harness-mechanics.epic.md` : la ligne « Les hooks lancent `node` sans shell… » devient l'exécutable Go (`hooks/hooks.json` → `rbc hook`) ; les deux `//TODO:` partent une fois traités ; la modification non commitée de Nicolas est gardée.
+- recherche de l'epic : `resolveEpic`, `epicsNamed` et `relativeTo`, que `review.go` et `gate.go` appellent, passent de `boundaries.go` à un fichier `epic.go` avant sa suppression ;
+- `harness-mechanics.epic.md` (simple tâche, sans AC propre) : la ligne « Les hooks lancent `node` sans shell… » devient l'exécutable Go (`hooks/hooks.json` → `rbc hook`) ; les deux `//TODO:` partent une fois traités ; la modification non commitée de Nicolas est gardée.
 
 Hors périmètre : la ligne `Mode: atw` des prompts, le « read-only » de docman, d'archiman et des agents en lecture seule, `__done/`, `__future/`, les bulks, et les autres documents de features/ qui décrivent la porte ou les modes : ils ne sont pas réécrits, un problème de migration sera traité quand il se présentera.
 
 ## Acceptance Criteria
 
-- AC-REMOVEGATE-1 : Given l'exécutable `rbc`, When on lance `rbc harness check boundaries`, Then la sous-commande n'existe plus ; `harness check report` et `harness check gate` n'écrivent plus de ligne `boundaries:` et trouvent toujours l'epic de la branche.
+- AC-REMOVEGATE-1 : Given l'exécutable `rbc`, When on lance `rbc harness check boundaries`, Then la sous-commande n'existe plus ; `harness check report` et `harness check gate` n'écrivent plus de ligne `boundaries:` et trouvent toujours l'epic de la branche, y compris une epic qui porte encore des lignes `Mode : read-only`, sans erreur.
 - AC-REMOVEGATE-2 : Given une epic écrite ou mise à jour par epicman, When on lit sa section `## Boundaries`, Then ses blocs ont la forme de ceux d'une story : ni `Mode :`, ni `Path :`, ni `— unchanged`, et la figure d'ensemble reste.
 - AC-REMOVEGATE-3 : Given un run du Boss sur une epic, When le code d'une story est terminé, Then aucune porte boundaries ne tourne et le rapport ne mentionne plus de porte sautée faute de ligne `Mode :`.
-- AC-REMOVEGATE-4 : Given un run atw aux tests rouges après les relances, à la revue ou à la CI en échec, When le Boss choisit entre la boucle de correction et l'arrêt, Then la boucle de correction tourne toujours, sans condition sur une ligne `Mode :` ; elle s'arrête au motif 5 quand la correction exige de changer le code d'une autre epic.
-- AC-REMOVEGATE-5 : Given le plugin vivant, When on cherche `modifiable-by-this-epic`, `Mode : read-only`, `check boundaries` ou une condition sur une ligne `Mode :` dans `agents/`, `skills/`, `references/`, `go/`, `README.md` et les fichiers archi, Then rien ne reste, et `go run ./cmd/build check` est vert.
-- AC-REMOVEGATE-6 : Given les cas limites, When ils sont rejoués, Then une epic qui porte encore des lignes `Mode :` ou `Path :` se lit sans erreur, ces lignes étant de la prose ; `Mode: atw` et le « read-only » des agents sont inchangés ; `__done/`, `__future/boundaries-gate/`, les bulks et les documents de features/ hors `harness-mechanics.epic.md` ne bougent pas.
+- AC-REMOVEGATE-4 : Given un run atw aux tests rouges après les relances, à la revue ou à la CI en échec, When le Boss choisit entre la boucle de correction et l'arrêt, Then la boucle de correction tourne toujours, sans condition sur une ligne `Mode :` ; elle s'arrête au motif 5 quand la correction exige de changer le code d'une autre epic, pas quand elle ne fait que le lire.
+- AC-REMOVEGATE-5 : Given le plugin vivant, When on cherche `modifiable-by-this-epic`, `Mode : read-only`, `Path :`, `— unchanged`, `check boundaries` ou une condition sur une ligne `Mode :` dans `agents/`, `skills/`, `references/`, `go/`, `README.md` et les fichiers archi, Then rien ne reste, et `go run ./cmd/build check` est vert.
+- AC-REMOVEGATE-6 : Given les cas limites, When ils sont rejoués, Then une epic qui porte encore des lignes `Mode :` ou `Path :` se lit sans erreur, ces lignes étant de la prose ; un run commencé avant le retrait reprend sans erreur avec son registre de décisions, la numérotation des motifs ne bougeant pas ; `Mode: atw` et le « read-only » des agents sont inchangés ; `__done/`, `__future/boundaries-gate/`, les bulks et les documents de features/ hors `harness-mechanics.epic.md` ne bougent pas.
 
 ## Boundaries
 
