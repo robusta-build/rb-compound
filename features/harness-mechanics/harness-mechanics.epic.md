@@ -24,12 +24,9 @@ Cette épique couvre la mécanique, lots B6 à B8 :
 
 - Action 7, rapport factuel : début, fin et durée mesurés par les hooks `SubagentStart` et `SubagentStop`.
 
-//TODO: supprimer dans le code l'attribut `boundaries` dans `check.mjs boundaries`
-
 Contraintes qui pèsent sur ces six stories (détail dans `harness.epic.md` §Contexte) :
 
-//TODO: on avait prévu go plutot que node
-- Les hooks lancent `node` sans shell, sans dépendance, sur Windows, macOS et Linux ; un script lit du JSON.
+- Les hooks lancent l'exécutable Go `rbc hook` (`hooks/hooks.json`), sans shell et sans dépendance, sur Windows, macOS et Linux.
 - Chaque hook ne fait rien sans fichier d'état.
 - Les hooks `SubagentStart`, `SubagentStop` et `PreToolUse` vivent dans `hooks/hooks.json`, pas dans les agents.
 

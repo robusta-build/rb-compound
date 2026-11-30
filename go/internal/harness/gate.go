@@ -12,10 +12,9 @@ import (
 type GateCheck string
 
 const (
-	GateCI         GateCheck = "ci"
-	GateReviewer   GateCheck = "reviewer"
-	GateBoundaries GateCheck = "boundaries"
-	GateRegistry   GateCheck = "registry"
+	GateCI       GateCheck = "ci"
+	GateReviewer GateCheck = "reviewer"
+	GateRegistry GateCheck = "registry"
 )
 
 type GateResult string
@@ -61,7 +60,7 @@ func (l GateLine) String() string {
 	return strings.NewReplacer("\r", " ", "\n", " ").Replace(line)
 }
 
-// CheckGate evaluates ci, reviewer, boundaries and registry on HEAD; writes nothing, keeps nothing.
+// CheckGate evaluates ci, reviewer and registry on HEAD; writes nothing, keeps nothing.
 func CheckGate(in GateInput) (Gate, error) {
 	for elapsed := time.Duration(0); ; elapsed += gateInterval {
 		gate, err := evaluateGate(in)
@@ -84,11 +83,7 @@ func evaluateGate(in GateInput) (Gate, error) {
 	if err != nil {
 		return Gate{}, err
 	}
-	epicFile, _, err := resolveEpic(BoundariesInput{Dir: in.Dir, Epic: in.Epic}, top)
-	if err != nil {
-		return Gate{}, err
-	}
-	epicText, err := os.ReadFile(epicFile)
+	epicFile, _, err := resolveEpic(in.Dir, in.Epic, top)
 	if err != nil {
 		return Gate{}, err
 	}
@@ -99,19 +94,6 @@ func evaluateGate(in GateInput) (Gate, error) {
 		return Gate{}, err
 	}
 	lines = append(lines, reviewer...)
-	if epicCarriesMode(string(epicText)) {
-		failures, err := CheckBoundaries(BoundariesInput{Dir: in.Dir, Epic: in.Epic})
-		if err != nil {
-			return Gate{}, err
-		}
-		var items []string
-		for _, failure := range failures {
-			items = append(items, failure.Line())
-		}
-		if len(items) > 0 {
-			lines = append(lines, GateLine{GateBoundaries, "failed", strings.Join(items, "; ")})
-		}
-	}
 	registry, err := registryLines(filepath.Join(filepath.Dir(epicFile), registerFile))
 	if err != nil {
 		return Gate{}, err

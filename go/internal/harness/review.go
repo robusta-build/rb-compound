@@ -2,7 +2,6 @@ package harness
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -26,19 +25,18 @@ const (
 	StoryNoInfix      ReviewReason = "no infix"
 	StoryNoAC         ReviewReason = "no AC"
 	ACNotCited        ReviewReason = "cited by no test and no report"
-	BoundariesFailed  ReviewReason = "boundaries"
 )
 
 // reviewOrder is the order of the groups of lines printed by `check report`.
 var reviewOrder = []ReviewReason{
 	EmptyReview, ReportMissing, ReportInvalid, ReportedUnchanged, Unreported,
-	StoryNoInfix, StoryNoAC, ACNotCited, BoundariesFailed,
+	StoryNoInfix, StoryNoAC, ACNotCited,
 }
 
 type ReviewFailure struct {
 	Subject string // agent id, file, story path, AC id, or "" for EmptyReview
 	Reason  ReviewReason
-	Value   string // file, field rule, story path or boundaries line, per reason
+	Value   string // file, field rule, or story path, per reason
 }
 
 type ReviewInput struct {
@@ -64,7 +62,7 @@ func (f ReviewFailure) Line() string {
 	case ACNotCited:
 		return "AC " + f.Subject + " (" + f.Value + "): cited by no test and no report"
 	}
-	return "boundaries: " + f.Value
+	return ""
 }
 
 // exemptFromReports are the path prefixes of the files no run report lists.
@@ -82,7 +80,7 @@ func CheckReport(in ReviewInput) ([]ReviewFailure, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrNotRepository, in.Dir)
 	}
-	epicFile, epicName, err := resolveEpic(BoundariesInput{Dir: in.Dir, Epic: in.Epic}, top)
+	epicFile, epicName, err := resolveEpic(in.Dir, in.Epic, top)
 	if err != nil {
 		return nil, err
 	}
@@ -110,11 +108,6 @@ func CheckReport(in ReviewInput) ([]ReviewFailure, error) {
 		return nil, err
 	}
 	failures = append(failures, storyFailures...)
-	boundaryFailures, err := boundariesFacts(in, epicFile)
-	if err != nil {
-		return nil, err
-	}
-	failures = append(failures, boundaryFailures...)
 	sortReview(failures)
 	return failures, nil
 }
@@ -326,23 +319,4 @@ func isTestFile(file string) bool {
 		}
 	}
 	return false
-}
-
-func boundariesFacts(in ReviewInput, epicFile string) ([]ReviewFailure, error) {
-	text, err := os.ReadFile(epicFile)
-	if err != nil {
-		return nil, err
-	}
-	if !epicCarriesMode(string(text)) {
-		return nil, nil
-	}
-	failures, err := CheckBoundaries(BoundariesInput{Dir: in.Dir, Epic: in.Epic})
-	if err != nil && !errors.Is(err, ErrNotRepository) {
-		return nil, err
-	}
-	var out []ReviewFailure
-	for _, failure := range failures {
-		out = append(out, ReviewFailure{Reason: BoundariesFailed, Value: failure.Line()})
-	}
-	return out, err
 }

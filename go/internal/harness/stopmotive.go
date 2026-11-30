@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story and the boundaries gate of an epic, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story, the run reports of the sub-agents, the independent review of an epic, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -12,8 +12,8 @@
 // Design: ./features/harness-mechanics/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-21, R-REINTCHECK-22, R-REINTCHECK-23, R-REINTCHECK-24, R-REINTCHECK-41, R-REINTCHECK-42, R-REINTCHECK-43, R-REINTCHECK-44, R-REINTCHECK-61, R-REINTCHECK-62
 //
-// Design: ./features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
-// Requirements: R-BOUNDARIESGATE-01, R-BOUNDARIESGATE-02, R-BOUNDARIESGATE-03, R-BOUNDARIESGATE-04, R-BOUNDARIESGATE-21, R-BOUNDARIESGATE-22, R-BOUNDARIESGATE-23, R-BOUNDARIESGATE-24, R-BOUNDARIESGATE-41, R-BOUNDARIESGATE-42, R-BOUNDARIESGATE-43, R-BOUNDARIESGATE-44, R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+// Design: features/agent-iteration/remove-boundaries-gate/remove-boundaries-gate.design.md
+// Requirements: R-REMOVEGATE-03, R-REMOVEGATE-04, R-REMOVEGATE-05, R-REMOVEGATE-07, R-REMOVEGATE-08
 //
 // Design: ./features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
 // Requirements: R-DROPROADMAP-01, R-DROPROADMAP-02, R-DROPROADMAP-03, R-DROPROADMAP-04, R-DROPROADMAP-05, R-DROPROADMAP-06, R-DROPROADMAP-07, R-DROPROADMAP-21, R-DROPROADMAP-22, R-DROPROADMAP-23, R-DROPROADMAP-24

@@ -239,7 +239,7 @@ func OpenPullRequest(in ForgeInput) (ForgeResult, error) {
 	if err != nil {
 		return ForgeResult{}, err
 	}
-	epicFile, display, err := resolveEpic(BoundariesInput{Dir: in.Dir, Epic: in.Epic}, ctx.top)
+	epicFile, display, err := resolveEpic(in.Dir, in.Epic, ctx.top)
 	if err != nil {
 		return ForgeResult{}, err
 	}

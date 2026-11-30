@@ -24,8 +24,8 @@
 // Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
 //
-// Design: features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
-// Requirements: R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+// Design: features/agent-iteration/remove-boundaries-gate/remove-boundaries-gate.design.md
+// Requirements: R-REMOVEGATE-01, R-REMOVEGATE-02, R-REMOVEGATE-07
 //
 // Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
 // Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05

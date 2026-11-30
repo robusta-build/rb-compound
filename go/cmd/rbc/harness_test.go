@@ -293,56 +293,38 @@ func gitCmd(t *testing.T, dir string, args ...string) {
 
 const boundariesEpic = "### library API of module `go` — modified\n\nMode : modifiable-by-this-epic\nPath : go\n\n### library API of app `web` — unchanged\n\nMode : read-only\nPath : web\n\n"
 
-func TestHarnessCheckBoundariesPassesWithEmptyStdout(t *testing.T) {
+func TestHarnessCheckBoundariesIsAnUnknownCheck(t *testing.T) {
 	dir := boundariesRepo(t, boundariesEpic)
-	if err := os.WriteFile(filepath.Join(dir, "go/a.go"), []byte("changed\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
 	for _, args := range [][]string{
 		{"check", "boundaries"},
 		{"check", "boundaries", "--epic", "features/x/x.epic.md", "--base", "main"},
-		{"check", "boundaries", "--epic=features/x/x.epic.md"},
+		{"check", "boundaries", "extra"},
 	} {
-		if code, out, errOut := runHarness(dir, args...); code != 0 || out != "" || errOut != "" {
+		code, out, errOut := runHarness(dir, args...)
+		if code != 5 || out != "" || errOut != "rbc harness: unknown check \"boundaries\"\n" {
 			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
 		}
 	}
 }
 
-func TestHarnessCheckBoundariesPrintsOneLinePerFailedFact(t *testing.T) {
+func TestHarnessCheckGateAndReportReadNoModeLineOfTheEpic(t *testing.T) {
 	dir := boundariesRepo(t, boundariesEpic)
 	if err := os.WriteFile(filepath.Join(dir, "web/w.ts"), []byte("changed\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	code, out, errOut := runHarness(dir, "check", "boundaries", "--epic", "features/x/x.epic.md")
-	if code != 1 || out != "web read-only touched: web/w.ts\n" || errOut != "" {
-		t.Fatalf("%d %q %q", code, out, errOut)
-	}
-}
-
-func TestHarnessCheckBoundariesInvalidUsesExitFive(t *testing.T) {
-	dir := boundariesRepo(t, boundariesEpic)
-	cases := [][]string{
-		{"check", "boundaries", "extra"},
-		{"check", "boundaries", "--epic"},
-		{"check", "boundaries", "--epic", "features/x/absent.epic.md"},
-		{"check", "boundaries", "--base", "nope"},
-		{"check", "boundaries", "--bogus", "1"},
-	}
-	for _, args := range cases {
-		code, out, errOut := runHarness(dir, args...)
-		if code != 5 || out != "" || strings.Count(errOut, "\n") != 1 || !strings.HasPrefix(errOut, "rbc harness: ") {
-			t.Fatalf("%v: %d %q %q", args, code, out, errOut)
+	gitCmd(t, dir, "add", "-A")
+	gitCmd(t, dir, "commit", "-q", "-m", "c")
+	for _, check := range []string{"report", "gate"} {
+		_, out, errOut := runHarness(dir, "check", check, "--epic", "features/x/x.epic.md")
+		if strings.Contains(out, "boundaries:") || strings.Contains(errOut, "epic") {
+			t.Fatalf("%s: %q %q", check, out, errOut)
 		}
 	}
-	if code, out, errOut := runHarness(t.TempDir(), "check", "boundaries"); code != 5 || out != "" || !strings.Contains(errOut, "rbc harness: ") {
-		t.Fatalf("outside repo: %d %q %q", code, out, errOut)
-	}
 }
 
-func TestHarnessCheckUsageNamesBothChecks(t *testing.T) {
+func TestHarnessCheckUsageNamesNoBoundariesCheck(t *testing.T) {
 	_, _, errOut := runHarness(t.TempDir(), "check")
-	if !strings.Contains(errOut, "reintegration") || !strings.Contains(errOut, "boundaries") {
+	if !strings.Contains(errOut, "reintegration") || strings.Contains(errOut, "boundaries") {
 		t.Fatalf("%q", errOut)
 	}
 }

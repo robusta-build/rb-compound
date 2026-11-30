@@ -208,8 +208,8 @@ One story after the other, in the order of the request or of the epic's "To do",
    ```
 2. When Phase 7 does not follow in this run (`until code`, a `wip` stop), write the design doc's `## Progress` block from the counts it returns (grammar: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`); otherwise skip it. Boss is the main agent here; tddman and codeman never touch the design doc.
 3. A decision of the coding agent that changes the direction of the feature goes into the report with the RLOQs; a hand-off it reports goes into Hand-offs.
-4. The boundaries gate, after the story's code and before its commit, only when the `## Boundaries` section of the epic carries at least one `Mode :` line; otherwise skip it and say so in the report. `harness check boundaries --epic <epic path>`, the path always passed. Exit 1: with a state file, `harness stop --motive 5 --detail "<stdout as printed>"` and end the turn; without one, the lines go in the report. Boss never judges a failure line. A story or design boundary that changes while the epic's boundaries still hold: boss decides alone, one register line with its cost, `rbc:designman update`, no question.
-5. Checker green: commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. In rloq, the batch moves on unless the next story depends on this one; in atw, an epic carrying a `Mode :` line enters the fix loop of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/fix-loop.md` instead of stopping, and an epic without one stops on motive 7.
+4. A story or design boundary that changes while the epic's boundaries still hold: boss decides alone, one register line with its cost, `rbc:designman update`, no question.
+5. Checker green: commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. In rloq, the batch moves on unless the next story depends on this one; in atw, the fix loop of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/fix-loop.md` runs instead of stopping.
 
 Stop here on `until code`.
 
@@ -396,7 +396,7 @@ Governs ATW, and the RLOQ stops of pmf (§Decision protocol). rloq keeps the sto
 2. Security-sensitive action — a secret, a permission, authentication; a `harness forge` command refused by the auto mode classifier
 3. Side effect outside the worktree, not delegated — publishing a package or a release; in a delivery, a failed `harness check forge`, the gate's `registry: touches-outside` line (arbitrated by a later `user` line of the same key and file)
 4. Plan so broken that any next step is a guess — a story that contradicts its epic
-5. Unplanned epic boundary that breaks — a fix that requires changing another epic's code; in a delivery, the gate's `boundaries:` line
+5. Unplanned epic boundary that breaks — a fix that requires changing another epic's code, not one that only reads it
 6. Unmet dependency on another epic — the expected epic is not delivered yet
 7. Escalation budget exhausted — the retries are used up and the story is still red
 
@@ -404,7 +404,7 @@ Governs ATW, and the RLOQ stops of pmf (§Decision protocol). rloq keeps the sto
 
 - One number per stop; a situation that fits two motives carries the smallest. A motive that touches one story stops the whole run.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop, an agent BLOCKED, the design check still failing after its one update, a submit that stops, and, in an epic without a `Mode :` line, red tests after the two retries of Phase 6 and a failed delivery step (delivery.md names them). Each stops the run. In an epic carrying a `Mode :` line, red tests and a failed review enter the fix loop, and stop on motive 7 only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the run. Red tests and a failed review enter the fix loop, and stop on motive 7 only once its budget is exhausted.
 
 ### Not a stop
 

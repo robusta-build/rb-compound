@@ -48,23 +48,6 @@ Each boundary is one block, opened by its head line:
 - Client code is named on the next line when it matters: `Client code: module orders`.
 - Only what is new or modified. An unchanged API is not listed.
 
-In an epic only, each block carries a mode, and a path outside module zoom (read by `rbc harness check boundaries`):
-
-```md
-### CLI API of package `harness` — modified
-
-Mode : modifiable-by-this-epic
-Path : go/internal/harness
-
-### library API of module `billing` — unchanged
-
-Mode : read-only
-```
-
-- `Mode : read-only` or `Mode : modifiable-by-this-epic`, one line under the head line. Story and design blocks carry none.
-- `Path : <repository-relative folder or file>` on every block, module and app included.
-- `— unchanged` joins `— new | modified`, on a `read-only` block only: the one exception to "only what is new or modified".
-
 ## Two zooms
 
 Each block picks its zoom. An overview tends to sketch, a spec to full. This is a default, not a rule.

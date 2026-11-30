@@ -38,7 +38,7 @@ dependsOn: <epic ids>
 
 ## Boundaries
 
-<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rbc:schematic` skill, pattern I). Each block carries `Mode : read-only` or `Mode : modifiable-by-this-epic`, and `Path : <folder or file>`, module and app blocks included. No mapping imposed between the epic and a module.>
+<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rbc:schematic` skill, pattern I). No mapping imposed between the epic and a module.>
 
 
 ## Done

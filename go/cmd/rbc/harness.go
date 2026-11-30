@@ -9,8 +9,8 @@
 // Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
 // Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
 //
-// Design: features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
-// Requirements: R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+// Design: features/agent-iteration/remove-boundaries-gate/remove-boundaries-gate.design.md
+// Requirements: R-REMOVEGATE-01, R-REMOVEGATE-02, R-REMOVEGATE-07
 //
 // Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
 // Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05
@@ -325,14 +325,12 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check boundaries [--epic <path>] [--base <ref>] | harness check report [--epic <path>] | harness check verdict | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check report [--epic <path>] | harness check verdict | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
 	case len(args) == 0:
 		return harnessFail(stdio, exitCheckUsage, checkUsage)
-	case args[0] == "boundaries":
-		return c.checkBoundaries(args[1:], stdio)
 	case args[0] == "report":
 		return c.checkReport(args[1:], stdio)
 	case args[0] == "verdict":
@@ -362,28 +360,6 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	}
 	for _, f := range failures {
 		fmt.Fprintf(stdio.Out, "%s: %s (brainstorm %s)\n", given, f.Reason, harness.BrainstormPath(given))
-	}
-	if len(failures) > 0 {
-		return exitCheckFailed
-	}
-	return 0
-}
-
-func (c harnessCommand) checkBoundaries(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--epic", "--base"}, nil)
-	if err != nil {
-		return harnessFail(stdio, exitCheckUsage, err.Error())
-	}
-	dir := c.Cwd
-	if dir == "" {
-		dir, _ = os.Getwd()
-	}
-	failures, err := harness.CheckBoundaries(harness.BoundariesInput{Dir: dir, Epic: f["--epic"], Base: f["--base"]})
-	if err != nil {
-		return harnessFail(stdio, exitCheckUsage, err.Error())
-	}
-	for _, failure := range failures {
-		fmt.Fprintln(stdio.Out, failure.Line())
 	}
 	if len(failures) > 0 {
 		return exitCheckFailed

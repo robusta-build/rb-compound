@@ -52,7 +52,7 @@ func userLine(n int, key, file, cost string) string {
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-// newGateScene is a branch epic/x with a passing verdict and a green CI on HEAD; boundaries are `goMod`, with no Mode line when none.
+// newGateScene is a branch epic/x with a passing verdict and a green CI on HEAD.
 func newGateScene(t *testing.T, boundaries string) gateScene {
 	t.Helper()
 	s := newScene(t, boundaries)
@@ -106,17 +106,17 @@ func TestGateAllConditionsGreenPasses(t *testing.T) {
 	}
 }
 
-func TestGateEvaluatesAllFourWithoutStoppingAtTheFirstFailure(t *testing.T) {
+func TestGateEvaluatesAllThreeWithoutStoppingAtTheFirstFailure(t *testing.T) {
 	g := newGateScene(t, goRO)
 	mkdirPut(t, g.dir, "go/a.go", "changed\n")
 	commitAll(t, g.dir)
 	g.register(t, atwLine(4, "K1", "f.md", "touches-outside"))
 	g.ci.readings = []CIReading{{Head: headOf(t, g.dir), Jobs: []CIJob{{"ci / test", CIFail}, {"ci / build", CIFail}, {"lint", CIPending}}}}
 	result, lines := g.strings(t)
-	if result != GateFail || len(lines) != 4 {
+	if result != GateFail || len(lines) != 3 {
 		t.Fatalf("%s %v", result, lines)
 	}
-	wantPrefix := []string{"ci: failed ci / build; ci / test", "reviewer: stale reviewed ", "boundaries: failed go read-only touched: go/a.go", "registry: touches-outside D4 line 3"}
+	wantPrefix := []string{"ci: failed ci / build; ci / test", "reviewer: stale reviewed ", "registry: touches-outside D4 line 3"}
 	for i, want := range wantPrefix {
 		if !strings.HasPrefix(lines[i], want) {
 			t.Fatalf("line %d: %q, want prefix %q", i, lines[i], want)
@@ -204,21 +204,13 @@ func TestGateReviewerConditions(t *testing.T) {
 	}
 }
 
-func TestGateBoundariesRunsOnlyWithAModeLine(t *testing.T) {
-	g := newGateScene(t, noMode())
-	mkdirPut(t, g.dir, "docs/d.md", "changed\n")
+func TestGateReadsNoModeLineOfTheEpic(t *testing.T) {
+	g := newGateScene(t, goRO)
+	mkdirPut(t, g.dir, "go/a.go", "changed\n")
 	commitAll(t, g.dir)
 	g.verdict(t, passJudgement, passJudgement)
 	g.ci.readings = []CIReading{green(headOf(t, g.dir))}
 	if result, lines := g.strings(t); result != GatePass || len(lines) != 0 {
-		t.Fatalf("no Mode line: %s %q", result, lines)
-	}
-	ro := newGateScene(t, goRO)
-	mkdirPut(t, ro.dir, "go/a.go", "changed\n")
-	commitAll(t, ro.dir)
-	ro.verdict(t, passJudgement, passJudgement)
-	ro.ci.readings = []CIReading{green(headOf(t, ro.dir))}
-	if result, lines := ro.strings(t); result != GateFail || len(lines) != 1 || lines[0] != "boundaries: failed go read-only touched: go/a.go" {
 		t.Fatalf("%s %q", result, lines)
 	}
 }
