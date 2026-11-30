@@ -22,8 +22,7 @@ const atwFile = `{
     "rloqAnswer": "boss",
     "stopRight": "stop-list",
     "workBranch": "feature",
-    "pullRequest": true,
-    "review": "full"
+    "pullRequest": true
   },
   "delivery": {
     "branch": "",
@@ -83,7 +82,7 @@ func TestPmfAndAtwShareFieldsAndDifferByValues(t *testing.T) {
 	if strings.Join(pmf.Presets, ",") != "atw,pmf" {
 		t.Errorf("presets %v", pmf.Presets)
 	}
-	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "current", PullRequest: false, Review: "light"}
+	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "current", PullRequest: false}
 	if pmf.Settings != want || pmf.Delivery.Tidy || pmf.Delivery.Merge != "none" || pmf.Delivery.Branch != "" {
 		t.Errorf("pmf %+v %+v", pmf.Settings, pmf.Delivery)
 	}
@@ -120,7 +119,6 @@ func TestRefusals(t *testing.T) {
 		"missing presets":   {`{"version":1,"batch":"B1"}`, "presets"},
 		"missing batch":     {`{"version":1,"presets":["atw"]}`, "batch"},
 		"empty batch":       {`{"version":1,"presets":["atw"],"batch":""}`, "batch"},
-		"closed set review": {head + `"settings":{"review":"deep"}}`, "settings.review"},
 		"closed set merge":  {head + `"delivery":{"merge":"force"}}`, "delivery.merge"},
 		"closed set right":  {head + `"settings":{"stopRight":"never"}}`, "settings.stopRight"},
 		"motive 9":          {head + `"stop":{"motive":9,"detail":"x"}}`, "stop.motive"},
@@ -236,5 +234,18 @@ func TestNullFixRoundsAndAttemptsReadAsEmptyAndWriteAsObjectAndList(t *testing.T
 	out := string(encodeState(s))
 	if !strings.Contains(out, `"fixRounds": {}`) || !strings.Contains(out, `"attempts": []`) || strings.Contains(out, `"fixRounds": null`) || strings.Contains(out, `"attempts": null`) {
 		t.Fatalf("got %s", out)
+	}
+}
+
+func TestLegacyReviewSettingDecodesAndIsDropped(t *testing.T) {
+	for _, value := range []string{`"full"`, `"light"`, `"deep"`, `3`, `null`} {
+		text := `{"version":2,"presets":["atw"],"batch":"B1","settings":{"review":` + value + `,"workBranch":"current"}}`
+		s, err := decodeFor(t, text)
+		if err != nil {
+			t.Fatalf("review %s: %v", value, err)
+		}
+		if s.Settings.WorkBranch != "current" || strings.Contains(string(encodeState(s)), "review") {
+			t.Errorf("review %s: %+v", value, s.Settings)
+		}
 	}
 }

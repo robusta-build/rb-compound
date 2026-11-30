@@ -443,65 +443,21 @@ func reviewRepo(t *testing.T) string {
 	return dir
 }
 
-func TestHarnessCheckReportExitCodes(t *testing.T) {
+func TestHarnessRemovedReviewCommandsAreUnknown(t *testing.T) {
 	dir := reviewRepo(t)
-	if code, out, _ := runHarness(dir, "check", "report", "--epic", "features/x/x.epic.md"); code != 1 || !strings.HasPrefix(out, "empty review: no committed change since ") {
-		t.Fatalf("%d %q", code, out)
+	if code, _, errOut := runHarness(dir, "verdict", "write"); code != 1 || errOut != "rbc harness: unknown command \"verdict\"\n" {
+		t.Fatalf("verdict: %d %q", code, errOut)
 	}
-	if code, out, errOut := runHarness(dir, "check", "report", "--bogus"); code != 5 || out != "" || !strings.Contains(errOut, "unknown argument") {
-		t.Fatalf("%d %q %q", code, out, errOut)
+	for _, name := range []string{"verdict", "report"} {
+		if code, out, errOut := runHarness(dir, "check", name); code != 5 || out != "" || errOut != "rbc harness: unknown check \""+name+"\"\n" {
+			t.Fatalf("check %s: %d %q %q", name, code, out, errOut)
+		}
 	}
-	if code, _, errOut := runHarness(t.TempDir(), "check", "report"); code != 5 || !strings.Contains(errOut, "not a git repository") {
-		t.Fatalf("%d %q", code, errOut)
+	if _, _, errOut := runHarness(dir, "check"); strings.Contains(errOut, "verdict") || strings.Contains(errOut, "report") {
+		t.Fatalf("usage still names a removed check: %q", errOut)
 	}
-}
-
-func TestHarnessVerdictWriteThenCheckVerdict(t *testing.T) {
-	dir := reviewRepo(t)
-	if code, out, _ := runHarness(dir, "check", "verdict"); code != 1 || out != "missing\n" {
-		t.Fatalf("%d %q", code, out)
-	}
-	pass := `{"result":"pass","gaps":[]}`
-	code, out, errOut := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":{"result":"fail","gaps":[{"what":"w","evidence":"e"}]}}`, "verdict", "write")
-	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
-	if code != 0 || out != strings.TrimSpace(string(head))+"\n" || errOut != "" {
-		t.Fatalf("%d %q %q", code, out, errOut)
-	}
-	if code, out, _ := runHarness(dir, "check", "verdict"); code != 1 || out != "fail\nquality: w (e)\n" {
-		t.Fatalf("%d %q", code, out)
-	}
-	if code, _, _ := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 0 {
-		t.Fatalf("%d", code)
-	}
-	if code, out, _ := runHarness(dir, "check", "verdict"); code != 0 || out != "" {
-		t.Fatalf("%d %q", code, out)
-	}
-}
-
-func TestHarnessVerdictWriteRefusals(t *testing.T) {
-	dir := reviewRepo(t)
-	code, out, errOut := runHarnessIn(dir, `{"conformity":{"result":"fail","gaps":[]},"quality":{"result":"pass","gaps":[]}}`, "verdict", "write")
-	if code != 1 || out != "" || !strings.HasPrefix(errOut, "rbc harness: verdict.conformity.gaps: ") {
-		t.Fatalf("%d %q %q", code, out, errOut)
-	}
-	if code, _, errOut := runHarnessIn(dir, "{}", "verdict", "write", "extra"); code != 1 || !strings.Contains(errOut, "unknown argument") {
-		t.Fatalf("%d %q", code, errOut)
-	}
-	pass := `{"result":"pass","gaps":[]}`
-	if code, _, _ := runHarnessIn(t.TempDir(), `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 2 {
-		t.Fatalf("%d", code)
-	}
-	if code, _, _ := runHarness(dir, "verdict"); code != 1 {
-		t.Fatalf("%d", code)
-	}
-}
-
-func TestHarnessCheckVerdictInvalidUses(t *testing.T) {
-	if code, _, errOut := runHarness(reviewRepo(t), "check", "verdict", "extra"); code != 5 || !strings.Contains(errOut, "unknown argument") {
-		t.Fatalf("%d %q", code, errOut)
-	}
-	if code, _, _ := runHarness(t.TempDir(), "check", "verdict"); code != 5 {
-		t.Fatalf("%d", code)
+	if _, _, errOut := runHarness(dir); strings.Contains(errOut, "verdict") {
+		t.Fatalf("usage still names verdict: %q", errOut)
 	}
 }
 
@@ -775,10 +731,6 @@ func gateRepo(t *testing.T) (dir, head string) {
 		t.Fatal(err)
 	}
 	head = strings.TrimSpace(string(out))
-	pass := `{"result":"pass","gaps":[]}`
-	if code, _, errOut := runHarnessIn(dir, `{"conformity":`+pass+`,"quality":`+pass+`}`, "verdict", "write"); code != 0 {
-		t.Fatalf("%d %q", code, errOut)
-	}
 	return dir, head
 }
 

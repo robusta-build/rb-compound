@@ -1,6 +1,6 @@
 ---
 name: open-question
-description: Format and discipline for Open Questions and Gaps — the single mechanism for surfacing doubts, autonomous judgement calls and missing upstream pieces. To be loaded by epicman, storyman, brainstorm/bsman and designman whenever something needs an arbitration or cannot be resolved from the sources. Replaces the old *(to validate)* / *(defined autonomously)* inline markers, which are banned.
+description: Format and discipline for Open Questions and Gaps — the single mechanism for surfacing doubts, autonomous judgement calls and missing upstream pieces. To be loaded by epicman, storyman, brainstorm/bsman and designman, and by tddman for the review RLOQ only, whenever something needs an arbitration or cannot be resolved from the sources. Replaces the old *(to validate)* / *(defined autonomously)* inline markers, which are banned.
 ---
 
 # Open Questions & Gaps

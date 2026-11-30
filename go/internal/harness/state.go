@@ -43,7 +43,6 @@ type Settings struct {
 	StopRight   string `json:"stopRight"`
 	WorkBranch  string `json:"workBranch"`
 	PullRequest bool   `json:"pullRequest"`
-	Review      string `json:"review"`
 }
 
 type Delivery struct {
@@ -129,7 +128,7 @@ func defaults() State {
 		Version:  schemaVersion,
 		Counters: Counters{FixRounds: map[string]int{}},
 		Attempts: []Attempt{},
-		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true, Review: "full"},
+		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true},
 		Delivery: Delivery{Branch: "", Merge: "none", Tidy: true},
 		Budgets:  Budgets{FixRounds: 5, HookRelaunches: 3, Minutes: 15},
 	}
@@ -149,7 +148,7 @@ func applyPreset(s *State, preset Preset) {
 	s.Delivery.Tidy = defaults().Delivery.Tidy
 	if preset == PMF {
 		s.Presets = []string{string(ATW), string(PMF)}
-		s.Settings.WorkBranch, s.Settings.PullRequest, s.Settings.Review = "current", false, "light"
+		s.Settings.WorkBranch, s.Settings.PullRequest = "current", false
 		s.Delivery.Tidy = false
 	}
 }
@@ -178,6 +177,7 @@ func decodeState(data []byte) (State, error) {
 		}
 	}
 	data = dropVersionOneFixRounds(present, data)
+	data = dropLegacyReview(present, data)
 	s := defaults()
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
@@ -198,6 +198,24 @@ func decodeState(data []byte) (State, error) {
 	}
 	s.Version = schemaVersion
 	return s, nil
+}
+
+// dropLegacyReview removes the `review` key of `settings`, whatever its value: the setting no longer exists.
+func dropLegacyReview(present map[string]json.RawMessage, data []byte) []byte {
+	var settings map[string]json.RawMessage
+	if json.Unmarshal(present["settings"], &settings) != nil {
+		return data
+	}
+	if _, ok := settings["review"]; !ok {
+		return data
+	}
+	delete(settings, "review")
+	present["settings"], _ = json.Marshal(settings)
+	out, err := json.Marshal(present)
+	if err != nil {
+		return data
+	}
+	return out
 }
 
 // dropVersionOneFixRounds removes the integer `counters.fixRounds` of a version 1 file.
@@ -258,7 +276,6 @@ func validate(s State) error {
 		{"settings.rloqAnswer", s.Settings.RloqAnswer, []string{"human", "boss"}},
 		{"settings.stopRight", s.Settings.StopRight, []string{"free", "stop-list"}},
 		{"settings.workBranch", s.Settings.WorkBranch, []string{"feature", "current"}},
-		{"settings.review", s.Settings.Review, []string{"full", "light"}},
 		{"delivery.merge", s.Delivery.Merge, []string{"none", "auto-to-develop"}},
 	}
 	for _, c := range closed {

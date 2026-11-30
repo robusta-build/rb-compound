@@ -256,7 +256,7 @@ func TestReadAbsentInvalidAndOlderFile(t *testing.T) {
 	old := `{"version":1,"presets":["atw"],"batch":"B1"}`
 	_ = os.WriteFile(path, []byte(old), 0o644)
 	got, err := s.Read()
-	if err != nil || got.Budgets.HookRelaunches != 3 || got.Settings.Review != "full" {
+	if err != nil || got.Budgets.HookRelaunches != 3 || got.Settings.WorkBranch != "feature" {
 		t.Fatalf("got %v %+v", err, got)
 	}
 	if string(readFile(t, dir)) != old {

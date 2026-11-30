@@ -75,7 +75,22 @@ The `## Boundaries` section of the design file (or of the story when there is no
 6. **Refactor** while keeping tests green
 7. **Headers** - the header of the entry file of every touched package (`index.ts`, `package-info.java`, `__init__.py`…) carries a `Design:` line naming the design file being implemented and the `R-` IDs this change implements, and the one-liner of every public function added or changed is up to date (`rbc:code-comments`)
 8. **Checkbot** launch `rbc:checkbot after <touched paths>` with the Agent tool. Red: back to the fix and relaunch, reviewbot is not launched.
-9. **Reviewbot** - on a story task, once checkbot is green, launch `rbc:reviewbot` with the story path only (plus the line `Mode: atw` first in atw), no account of your work. Its Review goes into your final report as returned; discussing its objections is not yours. On a fix task (an entry of a `*.fix.md`), checkbot only.
+9. **Review loop** - on a story task, once checkbot is green. On a fix task (an entry of a `*.fix.md`) or a pmf bullet without story, checkbot only; a story touching only documentation goes through both bots.
+   - Launch `rbc:reviewbot` (fresh context) with the story path, `Mode: atw` first in atw, and `Base: <parent of the first wip(<story>) commit>` when the story already has `wip(<story>)` commits (you never commit: the diff is the working tree against HEAD plus untracked files). No account of your work. Read its Review.
+   - An objection is answerable when it holds `<path>:<line>` of an existing file and has had fewer than two responses from you. One without evidence is never answered nor counted: the report names it.
+   - For each answerable objection: correct it when you judge it founded (answer `corrected: <path>:<line>`), else write one argument paragraph. A correction or an argument is one response. After a correction, launch `rbc:checkbot after <paths>`: red, back to the fix, reviewbot not launched.
+   - Launch `rbc:reviewbot` again (fresh context) with the reply prompt: the story, `Base:`, and for each answered objection its `Objection O<n> <judgement>: <what> — <path>:<line>[ — <AC>]` line and its `Reply O<n>: <answer on one line>` line, nothing else. A new objection starts at zero responses.
+   - The loop ends when no objection is answerable. A Review without objection writes nothing in the design.
+   - An objection still kept after your second response becomes a review RLOQ: load `rbc:open-question`, then append at the end of the design's `## Open Questions & Gaps` (section created last when absent), `n` the highest number of the file's keys plus one:
+     ```
+     - OQ-<INFIX>-n: reviewbot holds an objection on <path> (<what, short>): keep the code as written or change it as asked?
+     - Proposition: keep the code: <your position, one line>
+     - Rationale: reviewbot: <its reason and evidence>; tddman: <your argument>.
+     - Rloq: true
+     - Resolution:
+     ```
+   - An unreadable bot answer (checkbot without a result, reviewbot out of the grammar of its final message) is relaunched once, then you are BLOCKED, the bot named.
+   - Launched with `Rulings: <keys>`, or finding a review RLOQ of your design with a filled Resolution: apply each ruling (`lgtm`: the Proposition; otherwise the option written), run checkbot when the code changed, launch no reviewbot: the ruling closed the exchange.
 10. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and checkbot is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
 11. Make a summary in a simple report. Documentation and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
 
@@ -142,15 +157,17 @@ Once implementation is complete and all tests are passing:
 
 Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is missing; the report names any item left undone, and why.
 
-1. `rbc:checkbot after` was launched as an agent and its checks ran green; on a story task, `rbc:reviewbot` was launched after it and its Review is in the report.
+1. `rbc:checkbot after` was launched as an agent and its checks ran green; on a story task, `rbc:reviewbot` was launched after it, its objections answered per step 9, and its last Review is in the report.
 2. `rbc:code-comments` was called with the Skill tool before the first line of code.
 3. The header of the entry file of every touched package has a `Design:` line naming the design file being implemented, and the `R-` IDs this change implements.
 4. Fix document, when the task holds `FIX-<INFIX>-n` entries: each implemented entry ends with `- Fixed: AAAA-MM-JJ`, and the document's `status` key reads CLOSED when no `- Fixed:` line is left empty.
-5. The report holds reviewbot's Review (story task), the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
+5. The report holds checkbot's result, reviewbot's last Review (story task), the ignored objections, `Review RLOQ: <keys>` when you wrote one, the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
 
 ## Final Report (to the main agent)
 
-Your last message is a handoff, not a message to the user: the main agent reads it and acts on it. Keep it to what it will use — files changed, tests passing, decisions taken, and the Progress counts below. You never touch the design doc: the `## Progress` block belongs to the main agent, and you hand back only the numbers it needs. Counting is yours, rendering is not — the gauge grammar and arithmetic live in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`, cited here, never read.
+Your last message is a handoff, not a message to the user: the main agent reads it and acts on it. Keep it to what it will use — files changed, tests passing, decisions taken, and the Progress counts below. You never touch the design doc, except the review RLOQ entries of step 9 appended at the end of its `## Open Questions & Gaps`, never its body, status, `## Progress` nor another entry; designman folds them at its next pass. The `## Progress` block belongs to the main agent, and you hand back only the numbers it needs. Counting is yours, rendering is not — the gauge grammar and arithmetic live in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`, cited here, never read.
+
+On a story task the report carries checkbot's result, the last Review, the ignored objections (without evidence) and `Review RLOQ: <key>, <key>` when you wrote one; in atw that makes the status `DONE_WITH_CONCERNS` with the same keys on `Concerns:`. No story task is reported done without a green checkbot and a Review.
 
 Append to the completion report:
 

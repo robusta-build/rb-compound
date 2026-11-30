@@ -12,7 +12,7 @@ type LoopAttempt = { bug: string; rung: Rung; model: Tier; changed: string } // 
 
 ## Rules
 
-- Entry: the loop runs in every ATW run. A bug is in scope unless its correction must change another epic's code, judged by the Boss; reading it keeps the bug in scope. Tests still red after the two relaunches of Phase 6 are a bug in scope. So is any line of a failed `harness check report`, and a gap line of a `fail` verdict of `harness check verdict` (Phase 7 bis of `rbc:boss`). In scope, the Boss launches Fixman (`Mode: atw` on line 1) to capture it in the epic's fix document, `<epic stem>.fix.md`. The key of its report is the `--bug` of every attempt.
+- Entry: the loop runs in every ATW run. A bug is in scope unless its correction must change another epic's code, judged by the Boss; reading it keeps the bug in scope. Tests still red after the two relaunches of Phase 6 are a bug in scope. In scope, the Boss launches Fixman (`Mode: atw` on line 1) to capture it in the epic's fix document, `<epic stem>.fix.md`. The key of its report is the `--bug` of every attempt.
 - Attempt 1: tddman on the fix entry, its frontmatter model, `--changed ""`.
 - Before each correction, `harness attempt --bug <key> --model <id> --changed "<what differs>"`. Exit 0: launch tddman on the fix entry, with that model (`Mode: atw`, `<fix path> <key> LFG fast`). Exit 1 with a stdout line: a refusal.
 - Each failed attempt climbs one rung, never back, never skipped by choice:

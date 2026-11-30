@@ -11,8 +11,8 @@ import (
 	"time"
 )
 
-// Scenario of reference: epic/x holds features/x/x.epic.md and, next to it, the register; the reviewer
-// wrote a passing verdict on HEAD and the forge ran a green CI on HEAD. Each test breaks one condition.
+// Scenario of reference: epic/x holds features/x/x.epic.md and, next to it, the register; the forge
+// ran a green CI on HEAD. Each test breaks one condition.
 
 type fakeCI struct {
 	readings []CIReading
@@ -52,21 +52,22 @@ func userLine(n int, key, file, cost string) string {
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-// newGateScene is a branch epic/x with a passing verdict and a green CI on HEAD.
+// newGateScene is a branch epic/x with a green CI on HEAD.
 func newGateScene(t *testing.T, boundaries string) gateScene {
 	t.Helper()
 	s := newScene(t, boundaries)
 	g := gateScene{scene: s, ci: &fakeCI{}}
-	g.verdict(t, passJudgement, passJudgement)
 	g.ci.readings = []CIReading{green(headOf(t, s.dir))}
 	return g
 }
 
-func (g gateScene) verdict(t *testing.T, conformity, quality string) {
+func headOf(t *testing.T, dir string) string {
 	t.Helper()
-	if _, err := writeVerdict(t, g.dir, judged(conformity, quality)); err != nil {
+	out, err := runGit(dir, "rev-parse", "HEAD")
+	if err != nil {
 		t.Fatal(err)
 	}
+	return out
 }
 
 func (g gateScene) gate(t *testing.T) Gate {
@@ -106,17 +107,17 @@ func TestGateAllConditionsGreenPasses(t *testing.T) {
 	}
 }
 
-func TestGateEvaluatesAllThreeWithoutStoppingAtTheFirstFailure(t *testing.T) {
+func TestGateEvaluatesBothWithoutStoppingAtTheFirstFailure(t *testing.T) {
 	g := newGateScene(t, goRO)
 	mkdirPut(t, g.dir, "go/a.go", "changed\n")
 	commitAll(t, g.dir)
 	g.register(t, atwLine(4, "K1", "f.md", "touches-outside"))
 	g.ci.readings = []CIReading{{Head: headOf(t, g.dir), Jobs: []CIJob{{"ci / test", CIFail}, {"ci / build", CIFail}, {"lint", CIPending}}}}
 	result, lines := g.strings(t)
-	if result != GateFail || len(lines) != 3 {
+	if result != GateFail || len(lines) != 2 {
 		t.Fatalf("%s %v", result, lines)
 	}
-	wantPrefix := []string{"ci: failed ci / build; ci / test", "reviewer: stale reviewed ", "registry: touches-outside D4 line 3"}
+	wantPrefix := []string{"ci: failed ci / build; ci / test", "registry: touches-outside D4 line 3"}
 	for i, want := range wantPrefix {
 		if !strings.HasPrefix(lines[i], want) {
 			t.Fatalf("line %d: %q, want prefix %q", i, lines[i], want)
@@ -126,10 +127,10 @@ func TestGateEvaluatesAllThreeWithoutStoppingAtTheFirstFailure(t *testing.T) {
 
 func TestGateFailureBeatsAPendingCI(t *testing.T) {
 	g := newGateScene(t, noMode())
-	g.verdict(t, passJudgement, failJudgement("s", "AC-1"))
+	g.register(t, atwLine(4, "K1", "f.md", "touches-outside"))
 	g.ci.readings = []CIReading{{Head: headOf(t, g.dir), Jobs: []CIJob{{"ci", CIPending}}}}
 	result, lines := g.strings(t)
-	if result != GateFail || len(lines) != 2 || lines[0] != "ci: pending" || !strings.HasPrefix(lines[1], "reviewer: fail quality: s AC-1: no test (a.go:3)") {
+	if result != GateFail || len(lines) != 2 || lines[0] != "ci: pending" || !strings.HasPrefix(lines[1], "registry: touches-outside D4") {
 		t.Fatalf("%s %q", result, lines)
 	}
 }
@@ -183,24 +184,16 @@ func TestGateDetachedHeadIsUnreadableWithoutCallingTheReader(t *testing.T) {
 	}
 }
 
-func TestGateReviewerConditions(t *testing.T) {
+func TestGateIgnoresAVerdictFileLeftInTheWorktree(t *testing.T) {
 	g := newGateScene(t, noMode())
-	if err := os.Remove(filepath.Join(g.dir, VerdictFile)); err != nil {
-		t.Fatal(err)
+	for _, text := range []string{"{", `{"version":1,"head":"abc","conformity":{"result":"fail","gaps":[]}}`} {
+		put(t, g.dir, ".harness-verdict.json", text)
+		if result, lines := g.strings(t); result != GatePass || len(lines) != 0 {
+			t.Fatalf("%q: %s %q", text, result, lines)
+		}
 	}
-	if _, lines := g.strings(t); strings.Join(lines, "|") != "reviewer: missing" {
-		t.Fatalf("%q", lines)
-	}
-	put(t, g.dir, VerdictFile, "{")
-	if _, lines := g.strings(t); len(lines) != 1 || !strings.HasPrefix(lines[0], "reviewer: missing invalid: ") {
-		t.Fatalf("%q", lines)
-	}
-	g.verdict(t, passJudgement, passJudgement)
-	mkdirPut(t, g.dir, "docs/new.md", "x\n")
-	commitAll(t, g.dir)
-	g.ci.readings = []CIReading{green(headOf(t, g.dir))}
-	if _, lines := g.strings(t); len(lines) != 1 || !strings.HasPrefix(lines[0], "reviewer: stale reviewed ") || !strings.Contains(lines[0], ", head "+headOf(t, g.dir)) {
-		t.Fatalf("%q", lines)
+	if _, err := os.Stat(filepath.Join(g.dir, ".harness-verdict.json")); err != nil {
+		t.Fatalf("the gate deleted the file: %v", err)
 	}
 }
 
@@ -208,7 +201,6 @@ func TestGateReadsNoModeLineOfTheEpic(t *testing.T) {
 	g := newGateScene(t, goRO)
 	mkdirPut(t, g.dir, "go/a.go", "changed\n")
 	commitAll(t, g.dir)
-	g.verdict(t, passJudgement, passJudgement)
 	g.ci.readings = []CIReading{green(headOf(t, g.dir))}
 	if result, lines := g.strings(t); result != GatePass || len(lines) != 0 {
 		t.Fatalf("%s %q", result, lines)
@@ -283,10 +275,10 @@ func TestGateWaitEvaluatesAgainEvery30Seconds(t *testing.T) {
 	if gate := run(60); gate.Result != GateFail || len(gate.Lines) != 1 || gate.Lines[0].Reason != "no run for" || g.ci.calls != 3 {
 		t.Fatalf("no run to the end: %+v calls %d", gate, g.ci.calls)
 	}
-	g.verdict(t, passJudgement, failJudgement("s", "AC-1"))
+	g.register(t, atwLine(4, "K1", "f.md", "touches-outside"))
 	g.ci.readings = []CIReading{{Head: head, Jobs: []CIJob{{"ci", CIPending}}}}
 	if gate := run(540); gate.Result != GateFail || g.ci.calls != 1 || len(slept) != 0 {
-		t.Fatalf("a red reviewer does not wait: %s sleeps %v calls %d", gate.Result, slept, g.ci.calls)
+		t.Fatalf("a red registry does not wait: %s sleeps %v calls %d", gate.Result, slept, g.ci.calls)
 	}
 }
 

@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -13,7 +14,6 @@ type GateCheck string
 
 const (
 	GateCI       GateCheck = "ci"
-	GateReviewer GateCheck = "reviewer"
 	GateRegistry GateCheck = "registry"
 )
 
@@ -60,7 +60,7 @@ func (l GateLine) String() string {
 	return strings.NewReplacer("\r", " ", "\n", " ").Replace(line)
 }
 
-// CheckGate evaluates ci, reviewer and registry on HEAD; writes nothing, keeps nothing.
+// CheckGate evaluates ci then registry on HEAD; writes nothing, keeps nothing.
 func CheckGate(in GateInput) (Gate, error) {
 	for elapsed := time.Duration(0); ; elapsed += gateInterval {
 		gate, err := evaluateGate(in)
@@ -89,11 +89,6 @@ func evaluateGate(in GateInput) (Gate, error) {
 	}
 	var lines []GateLine
 	lines = append(lines, ciLines(in.CI, top, head)...)
-	reviewer, err := reviewerLines(in.Dir)
-	if err != nil {
-		return Gate{}, err
-	}
-	lines = append(lines, reviewer...)
 	registry, err := registryLines(filepath.Join(filepath.Dir(epicFile), registerFile))
 	if err != nil {
 		return Gate{}, err
@@ -154,16 +149,16 @@ func ciLines(reader CIReader, top, head string) []GateLine {
 	return nil
 }
 
-func reviewerLines(dir string) ([]GateLine, error) {
-	check, err := CheckVerdict(dir)
+func headOfWorktree(dir string) (top, head string, err error) {
+	top, err = runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return nil, err
+		return "", "", fmt.Errorf("%w: %s", ErrNotRepository, dir)
 	}
-	if check.State == VerdictPassed {
-		return nil, nil
+	head, err = runGit(top, "rev-parse", "--verify", "--quiet", "HEAD")
+	if err != nil || head == "" {
+		return "", "", fmt.Errorf("%w: no commit on HEAD", ErrNotRepository)
 	}
-	lines := check.Lines()
-	return []GateLine{{GateReviewer, lines[0], strings.Join(lines[1:], "; ")}}, nil
+	return top, head, nil
 }
 
 func registryLines(file string) ([]GateLine, error) {

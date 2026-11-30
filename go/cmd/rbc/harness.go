@@ -35,6 +35,9 @@
 //
 // Design: features/harness-tuning/harness-replay/harness-replay.design.md
 // Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
+//
+// Design: features/agent-iteration/tdd-review-loop/tdd-review-loop.design.md
+// Requirements: R-TDDREVIEW-81
 package main
 
 import (
@@ -76,7 +79,7 @@ func (harnessCommand) Name() string { return "harness" }
 
 func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 {
-		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|verdict|tidy|forge|replay")
+		return harnessFail(stdio, exitUsage, "usage: harness write|stop|finish|read|bump|attempt|check|tidy|forge|replay")
 	}
 	rest := args[1:]
 	switch args[0] {
@@ -94,8 +97,6 @@ func (c harnessCommand) Run(args []string, stdio cli.Stdio) int {
 		return c.attempt(rest, stdio)
 	case "check":
 		return c.check(rest, stdio)
-	case "verdict":
-		return c.verdict(rest, stdio)
 	case "tidy":
 		return c.tidy(rest, stdio)
 	case "forge":
@@ -325,16 +326,12 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check report [--epic <path>] | harness check verdict | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
 	case len(args) == 0:
 		return harnessFail(stdio, exitCheckUsage, checkUsage)
-	case args[0] == "report":
-		return c.checkReport(args[1:], stdio)
-	case args[0] == "verdict":
-		return c.checkVerdict(args[1:], stdio)
 	case args[0] == "clean":
 		return c.checkClean(args[1:], stdio)
 	case args[0] == "tree":
@@ -373,60 +370,6 @@ func (c harnessCommand) dir() string {
 	}
 	dir, _ := os.Getwd()
 	return dir
-}
-
-func (c harnessCommand) checkReport(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--epic"}, nil)
-	if err != nil {
-		return harnessFail(stdio, exitCheckUsage, err.Error())
-	}
-	failures, err := harness.CheckReport(harness.ReviewInput{Dir: c.dir(), Epic: f["--epic"]})
-	if err != nil {
-		return harnessFail(stdio, exitCheckUsage, err.Error())
-	}
-	for _, failure := range failures {
-		fmt.Fprintln(stdio.Out, failure.Line())
-	}
-	if len(failures) > 0 {
-		return exitCheckFailed
-	}
-	return 0
-}
-
-func (c harnessCommand) checkVerdict(args []string, stdio cli.Stdio) int {
-	if len(args) > 0 {
-		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown argument %q", args[0]))
-	}
-	check, err := harness.CheckVerdict(c.dir())
-	if err != nil {
-		return harnessFail(stdio, exitCheckUsage, err.Error())
-	}
-	for _, line := range check.Lines() {
-		fmt.Fprintln(stdio.Out, line)
-	}
-	if check.State != harness.VerdictPassed {
-		return exitCheckFailed
-	}
-	return 0
-}
-
-func (c harnessCommand) verdict(args []string, stdio cli.Stdio) int {
-	switch {
-	case len(args) == 0 || args[0] != "write":
-		return harnessFail(stdio, exitUsage, "usage: harness verdict write (judgements on stdin)")
-	case len(args) > 1:
-		return harnessFail(stdio, exitUsage, fmt.Sprintf("unknown argument %q", args[1]))
-	}
-	input := stdio.In
-	if input == nil {
-		input = strings.NewReader("")
-	}
-	verdict, err := harness.WriteVerdict(c.dir(), input, time.Now())
-	if err != nil {
-		return harnessFailure(stdio, err, exitNotRepository)
-	}
-	fmt.Fprintln(stdio.Out, verdict.Head)
-	return 0
 }
 
 func (c harnessCommand) checkGate(args []string, stdio cli.Stdio) int {

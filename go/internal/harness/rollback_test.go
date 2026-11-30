@@ -43,14 +43,14 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 	s, dir := launchRepo(t)
 	launch(t, s, ATW, "B1", false)
 	atw, _ := s.Read()
-	if strings.Join(atw.Presets, ",") != "atw" || atw.Settings != (Settings{"boss", "stop-list", "feature", true, "full"}) || !atw.Delivery.Tidy {
+	if strings.Join(atw.Presets, ",") != "atw" || atw.Settings != (Settings{"boss", "stop-list", "feature", true}) || !atw.Delivery.Tidy {
 		t.Fatalf("atw %+v", atw)
 	}
 	if _, err := s.Launch(pmfRequest("B2")); err != nil {
 		t.Fatal(err)
 	}
 	pmf, _ := s.Read()
-	if strings.Join(pmf.Presets, ",") != "atw,pmf" || pmf.Settings != (Settings{"boss", "stop-list", "current", false, "light"}) || pmf.Delivery.Tidy {
+	if strings.Join(pmf.Presets, ",") != "atw,pmf" || pmf.Settings != (Settings{"boss", "stop-list", "current", false}) || pmf.Delivery.Tidy {
 		t.Fatalf("pmf %+v", pmf)
 	}
 	if tagCommit(t, dir) == "" {
@@ -101,12 +101,12 @@ func TestResumeWithTheSamePresetKeepsAHandEdit(t *testing.T) {
 	if _, err := s.Launch(pmfRequest("B1")); err != nil {
 		t.Fatal(err)
 	}
-	_ = s.Update(func(st *State) error { st.Settings.Review = "full"; return nil })
+	_ = s.Update(func(st *State) error { st.Settings.WorkBranch = "feature"; return nil })
 	l, err := s.Launch(pmfRequest("B1"))
 	if err != nil || l.Switched != "" || l.Rollback != "pmf/e/avant" {
 		t.Fatalf("%+v %v", l, err)
 	}
-	if got, _ := s.Read(); got.Settings.Review != "full" {
+	if got, _ := s.Read(); got.Settings.WorkBranch != "feature" {
 		t.Errorf("hand edit lost: %+v", got.Settings)
 	}
 }
