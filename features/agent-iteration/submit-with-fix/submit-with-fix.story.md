@@ -87,6 +87,9 @@ Le harnais compte les stories soumises avec fix dans son état de run ; le nom d
 - change §Merge gate dans `references/boss/delivery.md` — why : ligne `fix: open`
 - create l'entrée « soumise avec fix » dans `skills/compound-routine/references/ubiquitous-language.md` — why : nouveau terme
 - change l'étape Done de la routine dans `skills/compound-routine/SKILL.md` — why : un fix ouvert bloque DONE
+- change `agents/storyman.md` §submit — why : la story soumise avec fix écrit la ligne Décisions portant la clé du fix
+- change `agents/fixman.md` (§The fix cycle et la ligne `Story:`) — why : l'entrée de fix nomme la story par son slug, le test de fix ouvert la lit
+- change `go/internal/harness/README.md` — why : ligne `fix: open <clé>` de la porte de merge et décompte des stories soumises avec fix
 
 ## Dependencies
 
