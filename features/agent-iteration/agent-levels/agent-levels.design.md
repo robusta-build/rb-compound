@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: agent-levels
 infix: AGENTLEVELS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-30'
+commit: '187096b'
 sources: '[story](agent-levels.story.md), [brainstorm](agent-levels.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 
