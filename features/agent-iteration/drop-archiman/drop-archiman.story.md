@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-11-30'
+lastUpdate: '2026-12-01'
 feature: drop-archiman
 infix: DROPARCHIMAN
 status: ACTIVE
@@ -76,9 +76,9 @@ type Agent = { name: string; level: 'boss' | 'man' | 'bot'; tools: string[]; bod
 
 - change la section Agents de `skills/compound-routine/SKILL.md` — archiman retiré
 - change `skills/compound-routine/references/ubiquitous-language.md` — archiman retiré des *man, entrée archi file reformulée (aucun agent ne la maintient)
-- change `README.md` — archiman retiré des *man, de `submit` et de la section Agents ; lecture des `*.archi.md` retirée
+- change `README.md` — archiman retiré des *man, de `submit` et de la section Agents, qui passe de « Fifteen agents » à « Fourteen agents » ; lecture des `*.archi.md` retirée
 - change `commands/start.md` — `root.archi.md` n'est plus lu
-- change `agents/storyman.md` — `submit` passe de cinq à quatre étapes, docman seul à l'étape 1, exemple de rapport mis à jour
+- change `agents/storyman.md` — `submit` garde cinq étapes, l'étape 1 devient docman seul (plus d'appel archiman ni de `archiman check`), l'en-tête du rapport reste `of 5`
 - change `agents/boss.md` — archiman retiré de la ligne `tools`, de la phrase de submit et de la liste des agents
 - change `agents/fixman.md` et `agents/docman.md` — passe de documentation par docman seul, sans nommer archiman
 - change `agents/tddman.md` et `agents/codebot.md` — plus de lecture ni de mise à jour des `*.archi.md`
