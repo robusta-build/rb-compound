@@ -59,7 +59,7 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — landed
 - [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — retirer `harness check boundaries` et les lignes `Mode :` et `Path :` des epics — landed
 - [agent-levels](agent-levels/agent-levels.story.md) — trois niveaux d'agents lisibles à leur nom, boss, *man, *bot ; codeman, doneman, reviewman deviennent des *bot, le skill `checker` devient l'agent checkbot — landed
-- drop-archiman — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — à faire (story à écrire)
+- [drop-archiman](drop-archiman/drop-archiman.story.md) — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — à faire
 - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — tddman fait vérifier chaque story par checkbot puis relire par reviewbot, et discute les objections ; plus de revue à la livraison — à faire
 - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — à faire
 - [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — à faire
@@ -142,7 +142,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 ## À faire
 
 * Batch B8
-    - drop-archiman — story à écrire : retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne (OQ-AGENTLEVELS-1 et 2, tranchées par Nicolas)
+    - [drop-archiman](drop-archiman/drop-archiman.story.md) — story écrite : retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne (OQ-AGENTLEVELS-1 et 2, tranchées par Nicolas)
 
 * Batch B9 — bloqué par drop-archiman
     - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — story écrite
@@ -193,6 +193,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — Livré par remove-boundaries-gate (96d29e2) : la recherche d'epic du harnais vit dans `go/internal/harness/epic.go` ; le motif d'arrêt 5 ne vaut plus que pour une correction qui exige de changer le code d'une autre epic.
 - 2026-11-30 — wkman devient wkbot dans agent-levels, avec codebot, donebot et reviewbot ; aucun alias de l'ancien nom (lgtm boss atw, D21). Réf : Gap-AGENTLEVELS-1
 - 2026-11-30 — La liste des agents du Boss gagne codebot et checkbot, jamais donebot ; `storyman done` lance donebot et checkbot ; tddman lance checkbot et reviewbot (D22). Réf : OQ-AGENTLEVELS-2
+- 2026-11-30 — Le glossaire garde une entrée « archi file » reformulée : `*.archi.md`, un résumé soigné à côté du code que plus aucun agent ne tient ; l'entrée n'est pas supprimée (D24, lgtm boss atw). Réf : Gap-DROPARCHIMAN-1
 
 ## Hors scope
 
