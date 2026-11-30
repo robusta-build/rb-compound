@@ -193,6 +193,8 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — Les batchs disparaissent de Compound, sans alias : une story part quand les stories de son `dependsOn` (clé ajoutée au frontmatter des stories) sont SUBMITTED ou DONE ; un arrêt ne touche que la story et ses dépendantes ; entre stories indépendantes, l'ordre de À faire. La cible du run (l'epic, ou la story) identifie le run pour la reprise ; le fichier d'état garde par story son statut (en cours, soumise, arrêtée avec son motif, sautée) ; un `harness write` sur la même cible reprend, sur une autre il remplace (OQ-DROPBATCHES-4). La clé `grain` des fix est supprimée : un seul document `<owner>.fix.md`, un bug complexe devient une story (Nicolas). Porté par [drop-batches](drop-batches/drop-batches.story.md), livré en dernier dans le run qui l'implémente.
 
 - 2026-11-30 — Livré par remove-boundaries-gate (96d29e2) : la recherche d'epic du harnais vit dans `go/internal/harness/epic.go` ; le motif d'arrêt 5 ne vaut plus que pour une correction qui exige de changer le code d'une autre epic.
+- 2026-11-30 — wkman devient wkbot dans agent-levels, avec codebot, donebot et reviewbot ; aucun alias de l'ancien nom (lgtm boss atw, D21). Réf : Gap-AGENTLEVELS-1
+- 2026-11-30 — La liste des agents du Boss gagne codebot et checkbot, jamais donebot ; `storyman done` lance donebot et checkbot ; tddman lance checkbot et reviewbot (D22). Réf : OQ-AGENTLEVELS-2
 
 ## Hors scope
 

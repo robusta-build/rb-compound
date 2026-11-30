@@ -3,6 +3,7 @@ lastUpdate: '2026-11-30'
 feature: agent-levels
 infix: AGENTLEVELS
 status: ACTIVE
+reintegration: '2026-11-30'
 ---
 # Story : Trois niveaux d'agents lisibles à leur nom, boss, *man et *bot
 
@@ -25,8 +26,9 @@ Critère d'un *bot : la routine le lance sans que le développeur l'appelle, et 
 ## Niveau de chaque agent
 
 - boss : boss.
-- *man : bsman, bulkman, designman, docman, epicman, fixman, storyman, tddman. Tous sont appelés seuls par le développeur ; docman l'est aussi par `storyman submit`, fixman par le boss.
-- *bot : codebot (ex-codeman), donebot (ex-doneman), reviewbot (ex-reviewman), checkbot (nouveau, ex-skill `checker`), wkbot.
+- *man : bsman, bulkman, designman, docman, epicman, fixman, storyman, tddman, huit en tout. Tous sont appelés seuls par le développeur ; docman l'est aussi par `storyman submit`, fixman par le boss. archiman, qui reste ici, fait le neuvième jusqu'à `drop-archiman`.
+- *bot : codebot (ex-codeman), donebot (ex-doneman), reviewbot (ex-reviewman), checkbot (nouveau, ex-skill `checker`), wkbot (ex-wkman, renommé ici : son corps est renommé, non simplifié).
+- lanceurs : le boss lance codebot et checkbot ; tddman lance checkbot et reviewbot ; `storyman done` lance donebot et checkbot. Le boss ne lance jamais donebot ni `storyman done` : done est à l'utilisateur, après la QA.
 - supprimé : archiman, dans une story à part, `drop-archiman` ; ici il reste tel quel. Archiman parti, personne ne tient plus les fichiers `*.archi.md`.
 
 checkbot et reviewbot sont deux bots distincts, tous deux lancés par tddman dans la routine :
@@ -36,12 +38,13 @@ checkbot et reviewbot sont deux bots distincts, tous deux lancés par tddman dan
 
 ## Acceptance Criteria
 
-- AC-AGENTLEVELS-1 : Given le dossier `agents/`, When on le liste, Then chaque nom porte son niveau : `boss`, les neuf *man ci-dessus, `codebot`, `donebot`, `reviewbot`, `checkbot` ; aucun fichier `codeman`, `doneman` ni `reviewman`.
+- AC-AGENTLEVELS-1 : Given le dossier `agents/`, When on le liste, Then chaque nom porte son niveau : `boss`, les huit *man ci-dessus plus `archiman` (neuf *man jusqu'à `drop-archiman`), `codebot`, `donebot`, `reviewbot`, `checkbot`, `wkbot` ; aucun fichier `codeman`, `doneman`, `reviewman` ni `wkman`.
 - AC-AGENTLEVELS-2 : Given un *bot, When le boss ou un *man en a besoin, Then il le lance comme agent, dans un contexte neuf ; l'agent qui a écrit le code n'est jamais celui qui le vérifie.
 - AC-AGENTLEVELS-3 : Given un développeur qui lit le glossaire ou la routine, When il cherche quel agent appeler, Then il y trouve les trois niveaux, leur critère, et la liste des agents qu'il appelle lui-même : le boss et les *man, plus checkbot et reviewbot quand il veut.
-- AC-AGENTLEVELS-4 : Given le plugin vivant hors `features/`, When on cherche `codeman`, `doneman` ou `reviewman`, Then il ne reste aucune occurrence : agents, liste des agents que le boss peut lancer, skills, références, README, fichiers `*.archi.md`, glossaire.
-- AC-AGENTLEVELS-5 : Given une story que tddman implémente, When il la vérifie, Then il lance checkbot, qui rend build, lint, formatage et tests sans jugement, et reviewbot, qui rend la revue qualitative, chacun dans un contexte neuf ; le développeur lance l'un ou l'autre à la main avec le même résultat.
+- AC-AGENTLEVELS-4 : Given le plugin vivant hors `features/`, When on cherche `codeman`, `doneman`, `reviewman` ou `wkman`, Then il ne reste aucune occurrence, la ligne `wk` de la routine comprise : agents, liste des agents que le boss peut lancer, skills, références, README, fichiers `*.archi.md`, glossaire ; les fixtures Go de `bulker` sont exclues, comme `features/`.
+- AC-AGENTLEVELS-5 : Given une story que tddman implémente, When il la vérifie, Then il lance checkbot, qui rend build, lint, formatage et tests sans jugement, et reviewbot, qui rend la revue qualitative, chacun dans un contexte neuf ; le développeur lance l'un ou l'autre à la main avec le même résultat, checkbot avant le code (état propre) ou après (build, lint, formatage, tests).
 - AC-AGENTLEVELS-6 : Given les cas limites, When ils sont rejoués, Then `rbc:codeman` tapé par habitude est un agent inconnu, sans alias ; les documents de `features/` et les fixtures Go de `bulker` sont inchangés ; un *bot demandé par un agent dont les `tools` ne comprennent pas Agent est rendu à l'appelant comme appel à lancer, jamais exécuté dans le contexte de l'agent qui a écrit.
+- AC-AGENTLEVELS-7 : Given codebot ou donebot sans l'outil Agent qui veulent une vérification, When ils terminent, Then ils rendent l'appel `rbc:checkbot` à leur appelant : le boss pour codebot, `storyman done` pour donebot, qui lance checkbot comme agent au lieu de charger le skill `checker` ; le boss ne lance jamais donebot.
 
 ## Boundaries
 
@@ -61,9 +64,9 @@ checkbot et reviewbot sont deux bots distincts, tous deux lancés par tddman dan
 ```ts
 type Level = 'boss' | 'man' | 'bot'          // read from the name suffix
 type Agent = { name: string; level: Level; tools: string[]; body: string }
-// renamed: codeman -> codebot, doneman -> donebot, reviewman -> reviewbot
+// renamed: codeman -> codebot, doneman -> donebot, reviewman -> reviewbot, wkman -> wkbot
 // new: checkbot; archiman unchanged here, removed by story drop-archiman
-// boss tools: Agent(rbc:storyman, …, rbc:codebot); reviewbot leaves delivery (tdd-review-loop)
+// boss tools: Agent(rbc:storyman, …, rbc:codebot, rbc:checkbot), never rbc:donebot; storyman tools: Agent(rbc:donebot, rbc:checkbot); reviewbot leaves delivery (tdd-review-loop)
 // tddman tools include Agent: launches rbc:checkbot (static) and rbc:reviewbot (qualitative)
 ```
 
@@ -82,7 +85,7 @@ type Agent = { name: string; level: Level; tools: string[]; body: string }
 
 ## Documentation updates
 
-- change la section Agents de `skills/compound-routine/SKILL.md` — les agents listés par niveau, la routine cite codebot, donebot, checkbot
+- change la section Agents de `skills/compound-routine/SKILL.md` — les agents listés par niveau, la routine cite codebot, donebot, checkbot, et `wk` appelle wkbot
 - change `skills/compound-routine/references/ubiquitous-language.md` — définir boss, *man, *bot et leur critère
 - change `README.md` — la liste des agents et leurs niveaux, checkbot à la place de `checker`
 - change `rb-compound.archi.md` — les noms d'agents et de skills
