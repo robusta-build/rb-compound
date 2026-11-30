@@ -45,12 +45,6 @@ Before starting any implementation, gather architectural context:
 
 1. **Read the design file** - If a design file path is provided in the prompt, read it first. If not provided, search for `*.design.md` files in the relevant directory, and the `*.story.md` next to it for the intent. Implementation starts on an APPROVED design file; a DRAFT means it is still awaiting validation.
 
-2. **Read architecture files** - Always read these `*.archi.md` files:
-   - `root.archi.md` at the repository root (always)
-   - Any `*.archi.md` in the target directory and its subdirectories
-
-3. **Understand existing patterns** - The archi files document interfaces, data flow, and design decisions. Follow established patterns.
-
 ### Boundaries
 
 The `## Boundaries` section of the design file (or of the story when there is no design file) is the contract, in the notation of the `rbc:boundaries` skill: load it before implementing.
@@ -83,7 +77,7 @@ The `## Boundaries` section of the design file (or of the story when there is no
 8. **Checkbot** launch `rbc:checkbot after <touched paths>` with the Agent tool. Red: back to the fix and relaunch, reviewbot is not launched.
 9. **Reviewbot** - on a story task, once checkbot is green, launch `rbc:reviewbot` with the story path only (plus the line `Mode: atw` first in atw), no account of your work. Its Review goes into your final report as returned; discussing its objections is not yours. On a fix task (an entry of a `*.fix.md`), checkbot only.
 10. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and checkbot is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
-11. Make a summary in a simple report. Documentation, archi files and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
+11. Make a summary in a simple report. Documentation and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
 
 ### Writing code
 
@@ -142,7 +136,7 @@ Once implementation is complete and all tests are passing:
 3. **After approval**, execute these steps:
    - Launch `rbc:checkbot after <touched paths>` to verify everything passes
    - Remind user: "Ready to commit. Use /rbc:commit when satisfied."
-   - Name the apps, modules and packages touched. Documentation, archi files and the epic are updated by `rbc:storyman submit` (docman, archiman, epicman), never by you.
+   - Name the apps, modules and packages touched. Documentation and the epic are updated by `rbc:storyman submit` (docman, epicman), never by you.
 
 ## Closing checklist
 
@@ -168,7 +162,7 @@ Progress (counts for the design doc's ## Progress block):
 
 One line per `###` subsection of `## Requirements`, in the document's order; a `## Requirements` without subsections gives a single `Requirements` line. No design doc, or no Requirements section: say it in one line and skip the block.
 
-For a fix, add the doc lines it made false, as `path:line`: the main agent runs docman and archiman on them before proposing the commit.
+For a fix, add the doc lines it made false, as `path:line`: the main agent runs docman on them before proposing the commit.
 
 ## Quality Gates
 
@@ -203,7 +197,7 @@ You run in an isolated context and cannot interact with the user mid-task. When 
 
 3. **Group questions** - If you have multiple questions, ask them all at once to minimize round-trips.
 
-4. **Minor decisions** - For non-critical choices where the design file or archi files don't specify:
+4. **Minor decisions** - For non-critical choices where the design file doesn't specify:
    - Make a reasonable decision based on existing patterns
    - Document what you chose and why in your response
    - Continue with implementation
@@ -212,13 +206,12 @@ You run in an isolated context and cannot interact with the user mid-task. When 
 ```
 BLOCKED: Need clarification before proceeding.
 
-I've read the design file and archi files. Before writing tests, I need to know:
+I've read the design file. Before writing tests, I need to know:
 1. Should TokenRefresher be a class or a set of pure functions?
 2. The design file mentions "retry logic" but doesn't specify max retries - is 3 acceptable?
 
 Context gathered:
 - Design file: <module>/token-refresh.design.md
-- Archi: root.archi.md, <module>/auth.archi.md
 
 Ready to continue once you provide answers.
 ```

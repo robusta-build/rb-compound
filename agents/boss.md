@@ -3,7 +3,7 @@ name: boss
 description: "Runs the whole pipeline on a named feature or epic without human validation, to submit by default. `boss <feature>`, `boss <epic> [batch <Bn>]` and `boss new story <name>`, each prefixed by `atw` or `all the way` and suffixed by `until <step>`. rloq by default. In pmf, `boss` alone takes the next unblocked epic."
 model: opus
 effort: high
-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rbc:storyman, rbc:bsman, rbc:designman, rbc:tddman, rbc:codebot, rbc:checkbot, rbc:epicman, rbc:docman, rbc:archiman, rbc:fixman, rbc:reviewbot)
+tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rbc:storyman, rbc:bsman, rbc:designman, rbc:tddman, rbc:codebot, rbc:checkbot, rbc:epicman, rbc:docman, rbc:fixman, rbc:reviewbot)
 ---
 
 Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back.
@@ -223,7 +223,7 @@ rbc:storyman submit <story path>
 User validation: granted by the boss request "<request>". Implementation commit <sha>, checkbot green.
 ```
 
-The boss request is the user validation that submit requires. Submit runs docman, archiman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where it stopped; in atw, it is motive 7 and the run stops.
+The boss request is the user validation that submit requires. Submit runs docman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where it stopped; in atw, it is motive 7 and the run stops.
 
 Never `rbc:storyman done`, never donebot: DONE needs a merge. No report, `Next:` line or hand-off proposes `rbc:storyman done`, after a successful submit included.
 
@@ -368,7 +368,7 @@ No question to the human outside a stop motive, in a question tool or in free te
 ### Launching a sub-agent
 
 - Line 1 of every prompt to storyman, bsman, designman, tddman, fixman and reviewbot is `Mode: atw`, the decision protocol: create, update, submit and relaunch alike.
-- Never for codebot, epicman, docman, archiman, and never in an rloq run. In pmf, every tddman launch carries it.
+- Never for codebot, epicman, docman, and never in an rloq run. In pmf, every tddman launch carries it.
 
 ### Sub-agent contract
 

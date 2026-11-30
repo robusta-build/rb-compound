@@ -72,4 +72,4 @@ In a prompt (an agent or skill definition), keep a one-line why for a rule that 
 
 ## In Compound
 
-To be loaded by docman and archiman before writing or reviewing documentation.
+To be loaded by docman before writing or reviewing documentation.

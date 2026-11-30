@@ -19,8 +19,8 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: a batch of independent fixes by default, one complex bug when its Grain is SINGLE. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
-- archi file — `*.archi.md`. A curated architecture summary living next to the code it describes, `root.archi.md` at the repository root.
-- paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, archiman, update the `Progress` block, etc. 
+- archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
+- paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 
 ## Identifiers
 
@@ -70,7 +70,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 - agent — a definition under `agents/`, called deliberately, running in its own context window.
 - boss — the agent that runs the whole pipeline on a feature or an epic and launches the others. Its name carries no suffix.
-- `*man` — an agent of one step of the pipeline, with judgement: epicman, storyman, bsman, designman, tddman, docman, archiman, bulkman, fixman.
+- `*man` — an agent of one step of the pipeline, with judgement: epicman, storyman, bsman, designman, tddman, docman, bulkman, fixman.
 - `*bot` — an agent of a mechanical task or of an independent check, run in a fresh context, never asking a question: codebot (code first), donebot (archiving), checkbot (compile, format, lint, tests, no judgement), reviewbot (the qualitative review), wkbot (worktree). The criterion: it can be launched by hand with the same prompt and gives the same result. A `*bot` whose caller has no Agent tool is returned to it as a call to launch (`Launch: rbc:checkbot after <paths>`), never run in the context of the agent that wrote the code.
 - reviewbot — two modes read from the suffix of its path line: story mode (`.story.md`: the Review of the story's diff, returned in its final message, no verdict file) and epic mode (`.epic.md`: the verdict through `harness verdict write`).
 - workflow agent — an agent that makes up a step of the pipeline, from a closed list: boss, the `*man` and the `*bot` above. Every other agent is a utility agent: Explore, naming, general-purpose, scriptman, toolman…

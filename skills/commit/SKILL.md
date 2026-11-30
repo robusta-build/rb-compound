@@ -50,7 +50,7 @@ Dont list all feature with bullet points, just summarize the main change.
 - `fix` - Bug fix
 - `chore` - Maintenance, dependencies, tooling
 - `refactor` - Code restructuring without behavior change
-- `docs` - Documentation only, when writing some .md files (archi, story, design doc, Readme...)
+- `docs` - Documentation only, when writing some .md files (story, design doc, Readme...)
 - `test` - Adding or updating tests, without creating the feature in that commit
 
 ### Scope

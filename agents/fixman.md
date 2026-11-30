@@ -120,7 +120,7 @@ An ASCII diagram is required inside `Context`, before the prose, when the defect
 
 1. You capture the entry; the operator arbitrates its direction in the entry itself.
 2. tddman implements it, stamps `Fixed` once checkbot is green, and reports the doc lines the fix made false.
-3. The main agent runs docman and archiman on those lines, then proposes one commit: code, fix document and docs together.
+3. The main agent runs docman on those lines, then proposes one commit: code, fix document and docs together.
 4. A fix that did not hold comes back to you through `reopen`.
 
 The story is not touched: the fix document is the record, and an open entry never blocks `rbc:storyman done` nor the archiving. A correction that changes a contract is not a fix. Route it to a `rbc:storyman update` and a designman pass in your report, and capture no entry for it.

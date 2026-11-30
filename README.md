@@ -36,12 +36,12 @@ The features live in `features/` of the checkout: `features/<epic>/<feature>/`, 
 
 ## Agents
 
-Fifteen agents, launched as `rbc:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewbot, on `opus` with effort `high`, and docman, on `haiku` with effort `low`.
+Fourteen agents, launched as `rbc:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewbot, on `opus` with effort `high`, and docman, on `haiku` with effort `low`.
 
 Three levels, read from the name:
 
 - boss: runs the pipeline on a story or an epic without human validation, see §boss.
-- `*man`: one step of the pipeline, called by you or by boss: epicman, storyman, bsman, bulkman, designman, tddman, fixman, docman, archiman.
+- `*man`: one step of the pipeline, called by you or by boss: epicman, storyman, bsman, bulkman, designman, tddman, fixman, docman.
 - `*bot`: a mechanical task or an independent check in a fresh context, launched by a `*man` or by boss, and callable by hand: codebot, donebot, checkbot, reviewbot, wkbot.
 
 - epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman done <epic>`.
@@ -54,7 +54,6 @@ Three levels, read from the name:
 - checkbot: compile, format, lint and tests, without judgement; `rbc:checkbot before` on a clean tree, `rbc:checkbot after <paths>` once the code is written.
 - fixman: captures a bug into `<owner>.fix.md`; `fixman <bug>`, `fixman reopen <target> : <FIX-INFIX-n> : <why>`.
 - docman: rewrites the documentation named by a story's `## Documentation updates` plan, launched by `storyman submit`; `docman <story | feature>`, and `docman check [feature | path]`, which reports drift and slop without writing.
-- archiman: sole writer of the `*.archi.md` files and of the package headers, launched by `storyman submit` after docman; `archiman <path>`, `archiman root`, `archiman check [path]`.
 - donebot: checks a finished and tested feature, moves it into `__done/` and rewrites the paths pointing into it, then the epic with its last story; launched by `storyman done`, `donebot [<feature>]`.
 - wkbot: opens, resumes or closes the long worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise; `wk <name>`, `wk open <name>`, `wk close <name>`.
 - reviewbot: independent qualitative review, of a story (launched by tddman, or by hand) or of an epic before its merge gate in an atw run; hands its two verdicts, conformity and quality, to `harness verdict write`.
@@ -68,7 +67,7 @@ An agent file holds its header and its method; its side files sit under `referen
 ```
 claude --agent rbc:boss "boss <target>"
 ```
- No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rbc:` storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman, archiman, fixman and reviewbot.
+ No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rbc:` storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman, fixman and reviewbot.
 
 - `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in the section ATW instructions of `agents/boss.md`; a bug is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. With `deliver`, once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewbot, and reads the verdict with `harness check verdict` before the delivery goes on. Without `deliver`, neither the review nor the delivery is read.
 
@@ -103,7 +102,7 @@ Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in t
 
 ## Command
 
-`/rbc:start` reads `README.md`, `ubiquitous-language.md` and `root.archi.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
+`/rbc:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
 
 ## Hook
 
