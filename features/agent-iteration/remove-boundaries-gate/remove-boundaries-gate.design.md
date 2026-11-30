@@ -2,8 +2,9 @@
 lastUpdate: '2026-11-30'
 feature: remove-boundaries-gate
 infix: REMOVEGATE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-11-30'
+commit: '96d29e2'
 sources: '[story](remove-boundaries-gate.story.md), [brainstorm](remove-boundaries-gate.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

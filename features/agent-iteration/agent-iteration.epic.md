@@ -57,7 +57,7 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [methods-into-agents](methods-into-agents/methods-into-agents.story.md) — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — landed
 - [rbc-prefix](rbc-prefix/rbc-prefix.story.md) — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — landed
 - [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — landed
-- [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — retirer `harness check boundaries` et les lignes `Mode :` et `Path :` des epics — à faire
+- [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — retirer `harness check boundaries` et les lignes `Mode :` et `Path :` des epics — landed
 - [agent-levels](agent-levels/agent-levels.story.md) — trois niveaux d'agents lisibles à leur nom, boss, *man, *bot ; codeman, doneman, reviewman deviennent des *bot, le skill `checker` devient l'agent checkbot — à faire
 - drop-archiman — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — à faire (story à écrire)
 - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — tddman fait vérifier chaque story par checkbot puis relire par reviewbot, et discute les objections ; plus de revue à la livraison — à faire
@@ -94,18 +94,12 @@ Zoom : les packages du plugin `rb-compound`. Les noms de dossiers sont des esqui
 
 ### library API of package `agents` — modified
 
-Mode : modifiable-by-this-epic
-Path : agents
-
 ```ts
 type Agent = { name: string; model: string; effort: string; tools: string[]; body: string }
 // body = former SKILL.md of <agent>-method, copied; boss loses prepare and roadmap
 ```
 
 ### library API of package `references` — new
-
-Mode : modifiable-by-this-epic
-Path : references
 
 Dossier à la racine du plugin, un sous-dossier par agent : modèles de documents, références lues à la demande. `references/boss/` s'ajoute avec boss-reduction : `delivery.md`, lu seulement avec `delivery.branch`.
 
@@ -116,9 +110,6 @@ type SideFile = { agent: string; path: string }   // read with Read through ${CL
 
 ### library API of package `skills` — modified
 
-Mode : modifiable-by-this-epic
-Path : skills
-
 ```ts
 type Skill = { name: string; sharedBy: string[] }   // the 14 <agent>-method skills disappear; no `module` key in epicman
 // fix-loop.md joins skills/compound-routine/references/
@@ -126,21 +117,15 @@ type Skill = { name: string; sharedBy: string[] }   // the 14 <agent>-method ski
 
 ### CLI API of package `go` — modified
 
-Mode : modifiable-by-this-epic
-Path : go
-
-Couvre `cmd`, `internal/harness` et `internal/frontmatter`. Une nouvelle vérification d'arbre propre s'ajoute au harnais. L'exécutable devient `rbc` (`go/cmd/rb-compound` → `go/cmd/rbc`, `go/bin/rbc-*`) ; les 68 occurrences du préfixe et les chemins de `skills/boss-method/` dans ses tests changent. La porte boundaries ne lit plus de configuration ; le schéma frontmatter perd la clé `module`. L'audit le lit sans l'écrire.
+Couvre `cmd`, `internal/harness` et `internal/frontmatter`. Une nouvelle vérification d'arbre propre s'ajoute au harnais. L'exécutable devient `rbc` (`go/cmd/rb-compound` → `go/cmd/rbc`, `go/bin/rbc-*`) ; les 68 occurrences du préfixe et les chemins de `skills/boss-method/` dans ses tests changent. La porte boundaries est retirée (remove-boundaries-gate) ; le schéma frontmatter perd la clé `module`. L'audit le lit sans l'écrire.
 
 ```
 rbc <command>           // was rb-compound; prefix rb-compound: -> rbc: in messages, tests, fixtures
-rbc harness check boundaries --epic <path> --base <ref>   // reads Path : lines only
+// rbc harness check boundaries: removed (remove-boundaries-gate)
 rbc harness check <clean-tree>                             // new; name fixed by the story; refuses a dirty working directory
 ```
 
 ### library API of package `hooks` — modified
-
-Mode : modifiable-by-this-epic
-Path : hooks
 
 `hooks/hooks.json` appelle `go/bin/rbc-*` au lieu de `go/bin/rb-compound-*`.
 
@@ -151,13 +136,11 @@ Path : hooks
 - 2026-11-30 — methods-into-agents : le corps des quatorze skills `<agent>-method` est devenu celui de `agents/<agent>.md` ; `skills/*-method/` supprimé ; les annexes de designman, epicman et storyman vivent sous `references/<agent>/`, `fix-loop.md` sous `skills/compound-routine/references/` ; `atw.md`, `stop-list.md`, `decision-register.md` et `replay.md` sont intégrés à l'agent Boss. Validé par Nicolas, commit 376945e. SUBMITTED, AC-METHODSAGENTS-5 tenu sur la moitié `--plugin-dir` seulement (voir À faire). Débloque le lot B4.
 - 2026-11-30 — rbc-prefix : le préfixe du plugin `rb-compound` est devenu `rbc` et l'exécutable Go est devenu `rbc` (`go/cmd/rbc`, `go/bin/rbc-*`) ; `features/` reste tel quel (D13). Reports livrés : `questionReason` cite les sections du Boss, l'en-tête de conception de drop-roadmap-prepare est corrigé. Validé par Nicolas (boss atw agent-iteration), commit eaedeb0, SUBMITTED. Débloque le lot B5.
 - 2026-11-30 — boss-reduction : le Boss pèse 7 502 mots (`agents/boss.md` 6 728 + `references/boss/delivery.md` 774), contre 9 933 avant, sous la cible de 7 574 ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md` ; une seule règle `Status:`. 19 exigences sur 19, 6 critères d'acceptation sur 7. Validé par Nicolas (boss), commit 2589ea8, SUBMITTED. AC-BOSSREDUCTION-5 reste ouvert (voir À faire).
+- 2026-11-30 — remove-boundaries-gate : `rbc harness check boundaries`, les lignes `boundaries:` de `check report` et `check gate` et les lignes `Mode :`, `Path :` et `— unchanged` des epics sont retirés ; la boucle de correction tourne toujours en atw, le motif 5 réduit à une correction qui exige de changer le code d'une autre epic ; la recherche d'epic vit dans `go/internal/harness/epic.go`. Validé par le boss (atw), commit 96d29e2, SUBMITTED. Débloque le lot B7.
 
 ## À faire
 
-* Batch B6
-    - [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — story écrite
-
-* Batch B7 — bloqué par remove-boundaries-gate
+* Batch B7
     - [agent-levels](agent-levels/agent-levels.story.md) — story écrite
 
 * Batch B8 — bloqué par agent-levels
@@ -208,6 +191,8 @@ Path : hooks
 - 2026-11-30 — En atw, une story arrêtée au motif 7 avec checker vert est soumise SUBMITTED avec une entrée de fix ouverte, et le run continue ; les motifs 1 à 6 arrêtent comme avant. Un fix ouvert qui nomme une story bloque son DONE ; `deliver` sur une epic qui porte un fix ouvert ne soumet pas l'epic et ne merge pas la pull request, sauf merge manuel de Nicolas (OQ-SUBMITFIX-4). Renverse « An open fix does not block » de storyman, epicman et doneman (Nicolas). Porté par [submit-with-fix](submit-with-fix/submit-with-fix.story.md).
 - 2026-11-30 — Une seule Definition of Done, commune à toutes les stories, dans `agents/doneman.md` §Finished and tested ; storyman done et epicman done la lisent sans la recopier. La story ne porte que ses Acceptance Criteria ; le submit se fonde sur les AC (Nicolas). Porté par [definition-of-done](definition-of-done/definition-of-done.story.md).
 - 2026-11-30 — Les batchs disparaissent de Compound, sans alias : une story part quand les stories de son `dependsOn` (clé ajoutée au frontmatter des stories) sont SUBMITTED ou DONE ; un arrêt ne touche que la story et ses dépendantes ; entre stories indépendantes, l'ordre de À faire. La cible du run (l'epic, ou la story) identifie le run pour la reprise ; le fichier d'état garde par story son statut (en cours, soumise, arrêtée avec son motif, sautée) ; un `harness write` sur la même cible reprend, sur une autre il remplace (OQ-DROPBATCHES-4). La clé `grain` des fix est supprimée : un seul document `<owner>.fix.md`, un bug complexe devient une story (Nicolas). Porté par [drop-batches](drop-batches/drop-batches.story.md), livré en dernier dans le run qui l'implémente.
+
+- 2026-11-30 — Livré par remove-boundaries-gate (96d29e2) : la recherche d'epic du harnais vit dans `go/internal/harness/epic.go` ; le motif d'arrêt 5 ne vaut plus que pour une correction qui exige de changer le code d'une autre epic.
 
 ## Hors scope
 
