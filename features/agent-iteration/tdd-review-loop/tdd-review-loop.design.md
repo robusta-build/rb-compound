@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: tdd-review-loop
 infix: TDDREVIEW
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: 'da41eb6'
 sources: '[story](tdd-review-loop.story.md), [brainstorm](tdd-review-loop.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

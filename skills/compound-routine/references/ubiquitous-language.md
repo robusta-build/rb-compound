@@ -41,6 +41,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - Mode: atw — line 1 of the prompt sent to storyman, bsman, designman or tddman in an ATW run, pmf included.
 - Concerns — line 2 of a sub-agent's final message, `Concerns: <key>, <key>`, after `Status: DONE_WITH_CONCERNS`. It lists the RLOQ keys the Boss decides.
 - DONE_WITH_CONCERNS — sub-agent status: the work is done and the run wrote at least one `Rloq: true` entry.
+- objection — a point of a Review, with its evidence (`<path>:<line>`), that tddman answers, by a correction or an argument. Kept after two answers, it becomes a review RLOQ.
 
 ## States and locations
 
@@ -72,7 +73,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - boss — the agent that runs the whole pipeline on a feature or an epic and launches the others. Its name carries no suffix.
 - `*man` — an agent of one step of the pipeline, with judgement: epicman, storyman, bsman, designman, tddman, docman, bulkman, fixman.
 - `*bot` — an agent of a mechanical task or of an independent check, run in a fresh context, never asking a question: codebot (code first), donebot (archiving), checkbot (compile, format, lint, tests, no judgement), reviewbot (the qualitative review), wkbot (worktree). The criterion: it can be launched by hand with the same prompt and gives the same result. A `*bot` whose caller has no Agent tool is returned to it as a call to launch (`Launch: rbc:checkbot after <paths>`), never run in the context of the agent that wrote the code.
-- reviewbot — two modes read from the suffix of its path line: story mode (`.story.md`: the Review of the story's diff, returned in its final message, no verdict file) and epic mode (`.epic.md`: the verdict through `harness verdict write`).
+- reviewbot — the independent qualitative review of a story, run in a fresh context from the story path. Its final message holds the Review: conformity and quality, each with its objections.
 - workflow agent — an agent that makes up a step of the pipeline, from a closed list: boss, the `*man` and the `*bot` above. Every other agent is a utility agent: Explore, naming, general-purpose, scriptman, toolman…
 - principal — whoever issues a request, authorizes its effects and answers for the delivered work: the human, or boss within a run the human launched, in any mode (rloq, atw, pmf). The user is always the human.
 - skill — a procedure under `skills/`, loaded into the caller's context rather than delegated.

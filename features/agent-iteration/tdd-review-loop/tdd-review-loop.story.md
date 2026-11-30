@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: tdd-review-loop
 infix: TDDREVIEW
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-01'
+commit: 'da41eb6'
 reintegration: '2026-12-01'
 ---
 
@@ -14,22 +16,44 @@ En tant que Nicolas, je veux que tddman discute les objections de reviewbot au l
 
 ## Contexte & objectif
 
-agent-levels (D23) a livré le lancement : tddman porte `Agent(rbc:checkbot, rbc:reviewbot)`, lance checkbot après ses tests puis reviewbot en mode story (story, design, diff, sans test ni verdict), et reporte la Review dans son rapport final. Il reste la discussion, les RLOQ de revue et les suppressions. Aujourd'hui tddman ne discute pas : il ne lit pas les objections comme un échange, et `rbc:reviewbot` en mode épique tourne encore en Phase 7 bis de `references/boss/delivery.md`, puis `harness check verdict` et la condition `reviewer` de `harness check gate` lisent son verdict.
+tddman lance checkbot puis reviewbot (mode story) dans sa boucle, discute les objections et lève une RLOQ de revue au design quand un désaccord persiste. La revue d'épique est supprimée : Phase 7 bis, mode épique de reviewbot, `harness check verdict`, `harness verdict write`, `harness check report`, condition `reviewer`, `settings.review`. Aucune revue n'est lancée en CI par Compound.
 
-Reste donc, par story :
+## Livré
 
-- tddman lit la réponse de reviewbot, corrige ce qu'il juge fondé, répond au reste ; reviewbot maintient ou retire chaque objection ; un désaccord devient une RLOQ ;
-- la chaîne de revue d'épique est supprimée : Phase 7 bis, mode épique de reviewbot, `harness check verdict`, `harness verdict write`, `harness check report`, condition `reviewer`, `settings.review`.
+### Requirements
 
-La revue a lieu une fois, par story, dans la boucle de tddman. `deliver` ne revoit plus l'épique. Aucune revue n'est lancée en CI par Compound : l'utilisateur lance checkbot ou reviewbot à la main quand il veut. Cela règle Gap-BOSSREDUCTION-1. Le boss n'est pas relancé à chaque échange.
+- R-TDDREVIEW-01: On a story task, once checkbot is green, tddman launches `rbc:reviewbot` with the story path (plus `Mode: atw` first in atw, `Base:` per §Technical Constraints) and reads its Review; step 9's "discussing its objections is not yours" is removed.
+- R-TDDREVIEW-02: For each standing objection with evidence, tddman corrects it when it judges it founded, else writes one argument paragraph; a correction is answered `corrected: <path>:<line>`. After a correction, checkbot runs before reviewbot; red sends back to the fix, without a reviewbot call.
+- R-TDDREVIEW-03: The next reviewbot call is the reply of §Boundaries: the story, `Base:`, each answered objection with its answer, nothing else.
+- R-TDDREVIEW-04: Responses are counted per objection: a correction or an argument is one response. An objection still kept after tddman's second response becomes a review RLOQ; a new objection starts at zero.
+- R-TDDREVIEW-05: An objection without evidence (no `<path>:<line>` of an existing file) is never answered nor counted, and the final report names it.
+- R-TDDREVIEW-06: The loop ends when no objection is answerable. A Review without objection, first call or later, writes nothing in the design.
+- R-TDDREVIEW-07: A review RLOQ is appended to the design per §Boundaries, after loading `rbc:open-question`; it is tddman's only write in the design. The design's status is unchanged.
+- R-TDDREVIEW-08: A bot answer that is not readable is relaunched once; unreadable again, tddman is BLOCKED and names the bot.
+- R-TDDREVIEW-09: The final report carries checkbot's result, the last Review, the ignored objections and `Review RLOQ: <keys>`; in atw a review RLOQ makes the status `DONE_WITH_CONCERNS`, `Concerns:` listing the same keys.
+- R-TDDREVIEW-10: Launched with `Rulings: <keys>`, or finding a review RLOQ of its design with a filled Resolution, tddman applies each ruling (`lgtm`: the Proposition; otherwise the option written), runs checkbot when the code changed, and launches no reviewbot: the ruling closed the exchange.
+- R-TDDREVIEW-11: Unchanged and kept: a fix task (`FIX-<INFIX>-n`) runs checkbot only; a pmf bullet has no story and runs checkbot only; a story that touches only documentation goes through both bots.
+- R-TDDREVIEW-21: reviewbot keeps only its story mode: §Inputs (epic mode), §Writing the verdict, §ATW mode (epic mode), the epic sentences of the opening and of the `description` and its epic example are removed. A path line that is not a `.story.md`: BLOCKED in atw, the cause in the body; the cause alone otherwise.
+- R-TDDREVIEW-22: reviewbot reads the reply prompt of §Boundaries: the `Objection` and `Reply` lines are its only accepted account; it keeps or withdraws each id given and may raise new objections on the current diff, numbered after the highest id given.
+- R-TDDREVIEW-23: Its final message follows the grammar of §Boundaries, ids from `O1` on the first call; no evidence, no objection.
+- R-TDDREVIEW-41: `rbc:reviewbot` leaves boss's `tools` and the sentence on what boss launches in an ATW run only; the `Mode: atw` line of §Launching a sub-agent no longer names reviewbot.
+- R-TDDREVIEW-42: Phase 6 commits a tddman story only when its report holds a green checkbot and a Review; otherwise the result reads BLOCKED, relaunch counted.
+- R-TDDREVIEW-43: A review RLOQ in atw follows §Decision protocol (one `D<n>` line, `lgtm (boss atw)[ : <option>]`); boss then relaunches tddman with `Rulings: <keys>`, without a `designman update` before it: tddman reads the signed Resolution, designman folds the entry at its next pass. That relaunch is outside the bound of two; a relaunch after an unreadable answer, BLOCKED or an invalid status counts.
+- R-TDDREVIEW-44: A review RLOQ not ruled in the run (rloq; atw when a stop motive applies to it): a `wip(<story>): review RLOQ <key>` commit, no `harness stop`, the story stops. A story whose `## Dependencies` names it, or that the epic marks blocked by it, is skipped, and so are the stories depending on a skipped one; the others are implemented and submitted.
+- R-TDDREVIEW-45: §Stop list §Rules: "a motive that touches one story stops the whole run" excepts the review RLOQ of R-TDDREVIEW-44.
+- R-TDDREVIEW-46: Phase 8: the stopped story reads `wip <sha>, review RLOQ <key>`, each skipped one `skipped: depends on <story>`; an rloq run lists the key in its RLOQs block, an atw run in `Not reached` with its motive.
+- R-TDDREVIEW-47: The words of `agents/boss.md` and `references/boss/*.md` stay under 7 574.
+- R-TDDREVIEW-61: `references/boss/delivery.md` per §Boundaries; boss's §Delivery and review no longer names a review.
+- R-TDDREVIEW-62: `fix-loop.md` per §Boundaries.
+- R-TDDREVIEW-63: `agents/designman.md` §Status ownership and `agents/tddman.md` §Final Report state the single exception: tddman appends review RLOQ entries to the design, designman folds them at its next pass; `skills/open-question/SKILL.md` per §Boundaries.
+- R-TDDREVIEW-81: `harness verdict write`, `harness check verdict` and `harness check report` are removed from `cmd/rbc/harness.go`, their usage lines included; each answers as an unknown command or check.
+- R-TDDREVIEW-82: `CheckGate` evaluates `ci` then `registry`; `GateReviewer` and `reviewerLines` are removed.
+- R-TDDREVIEW-83: `Settings.Review` is removed from the type, the defaults, the pmf preset and the closed values; a state file carrying `settings.review`, any value, decodes without error.
+- R-TDDREVIEW-84: `review.go`, `verdict.go` and their tests are deleted, `headOfWorktree` kept; the package comment of `stopmotive.go` no longer names the independent review of an epic.
+- R-TDDREVIEW-85: `go test ./...` from `go/` is green; `go/bin/` is rebuilt and `go run ./cmd/build check` exits 0.
+- R-TDDREVIEW-91: After submit (README, harness README, routine and glossary by docman), `git grep -nE 'verdict write|check verdict|check report|settings\.review|7 bis|harness-verdict|reviewer:' -- ':!features' ':!*.archi.md'` prints nothing.
 
-Ce qui ne change pas :
-
-- en rloq, une RLOQ pendante arrête sa story et les autres continuent (agents/boss.md) ; une story bloquée par sa revue suit la même règle en atw ;
-- une story SUBMITTED avec des fix en attente ne bloque pas ses dépendantes ;
-- une story implémentée par codeman n'entre pas dans la boucle.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-TDDREVIEW-1 : Given une story que tddman implémente, avec ou sans `deliver`, en rloq comme en atw, When ses tests sont verts ou qu'il vient de corriger une objection, Then checkbot tourne dans un contexte neuf, puis reviewbot dans un contexte neuf si checkbot est vert, avant le commit ; aucune story passée par tddman n'est commitée sans un checkbot vert et une réponse de reviewbot ; un checkbot rouge après une correction renvoie à la correction sans nouvel appel à reviewbot.
 - AC-TDDREVIEW-2 : Given reviewbot lancé, When il relit, Then il ne lit que la story, son design et le diff courant de la story, jamais le compte rendu de tddman, et rend deux jugements, conformité aux AC et qualité (style compris), chaque objection avec sa preuve (fichier et ligne). Déjà livré pour le premier appel (agent-levels).
@@ -76,15 +100,19 @@ interface ReviewBot {
 - removed : `harness check verdict`, `harness verdict write`, `harness check report`, la condition `reviewer` de `harness check gate`, le fichier `.harness-verdict.json`, le réglage `settings.review` (`full`, `light`) ; les lignes `boundaries:` de `check report` sont déjà parties avec remove-boundaries-gate.
 - `harness check gate` passe de `ci`, `reviewer`, `registry` à `ci`, `registry`.
 
+## Décisions
+
+- 2026-12-01 — `.harness-verdict.json` reste cité dans `go/internal/harness/gate_test.go` : le test vérifie que le fichier est ignoré. Why: les commandes sont supprimées, un fichier résiduel ne doit rien changer.
+
 ## Documentation updates
 
-- change l'étape Code de la routine dans `skills/compound-routine/SKILL.md` — why : tddman discute les objections de reviewbot
-- change la description de la revue (par story, une fois, plus à la livraison ni en CI) dans `README.md` — why : elle ne dépend plus de `deliver`
-- change la section Review et la condition `reviewer` de `go/internal/harness/README.md` — why : le verdict de revue, `settings.review` et `harness check report` sont supprimés
-- change l'entrée reviewbot (plus de mode épique) et ajoute « objection » dans `skills/compound-routine/references/ubiquitous-language.md` — why : mode épique supprimé, nouveau terme
+- changed l'étape Code de la routine dans `skills/compound-routine/SKILL.md`
+- changed la description de la revue (par story, une fois, plus à la livraison) dans `README.md`
+- changed la section Review et la condition `reviewer` de `go/internal/harness/README.md`
+- changed l'entrée reviewbot et added « objection » dans `skills/compound-routine/references/ubiquitous-language.md`
 
 ## Dependencies
 
-- Dep 1 : agent-levels (SUBMITTED, 187096b), lifted : le niveau *bot, checkbot, reviewbot et leur lancement par tddman existent.
-- Dep 2 : boss-reduction (SUBMITTED, 2589ea8) : la Phase 6 et `references/boss/delivery.md` sont ceux qu'elle a livrés.
-- Dep 3 : remove-boundaries-gate, lifted : la condition `boundaries` et ses lignes sont déjà supprimées.
+- Dep 1 : agent-levels (SUBMITTED, 187096b), lifted.
+- Dep 2 : boss-reduction (SUBMITTED, 2589ea8), lifted.
+- Dep 3 : remove-boundaries-gate, lifted.

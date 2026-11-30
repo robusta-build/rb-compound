@@ -21,7 +21,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 1. Story: `rbc:storyman` writes it ACTIVE; it carries the AC.
 2. Brainstorm: `rbc:bsman`, or the skill `rbc:brainstorm` run by the user; then `rbc:storyman update <feature>`.
 3. Design: `rbc:designman` writes `<feature>.design.md` DRAFT. Code starts on APPROVED only, written by the user or `rbc:boss`.
-4. Code: `rbc:tddman` (it launches `rbc:checkbot` then `rbc:reviewbot` on its story) or `rbc:codebot` (it returns the `rbc:checkbot` call to its caller). The main agent keeps the design's `## Progress` block (§Files).
+4. Code: `rbc:tddman` (it launches `rbc:checkbot` then `rbc:reviewbot` on its story, and answers the objections of the review in a loop) or `rbc:codebot` (it returns the `rbc:checkbot` call to its caller). The main agent keeps the design's `## Progress` block (§Files).
 5. Commit: asked to the user.
 6. Submit: when the commits of the story touch `go/`, `go run ./cmd/build check` runs from `go/` and stops the submit on a non-zero exit. `rbc:storyman submit <feature>` runs `rbc:docman` on the story's plan, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rbc:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
 7. Push and merge: the user's.
