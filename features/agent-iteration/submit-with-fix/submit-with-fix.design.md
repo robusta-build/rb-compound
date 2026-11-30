@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: submit-with-fix
 infix: SUBMITFIX
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: 'b0a987d'
 sources: '[story](submit-with-fix.story.md), [brainstorm](submit-with-fix.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 
