@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: drop-archiman
 infix: DROPARCHIMAN
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: '68c86a4'
 sources: '[story](drop-archiman.story.md), [brainstorm](drop-archiman.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

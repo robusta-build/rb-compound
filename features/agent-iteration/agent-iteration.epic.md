@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-11-30'
+lastUpdate: '2026-12-01'
 epic: agent-iteration
 infix: AGENTITERATION
 version: MVP
@@ -59,7 +59,7 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — landed
 - [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — retirer `harness check boundaries` et les lignes `Mode :` et `Path :` des epics — landed
 - [agent-levels](agent-levels/agent-levels.story.md) — trois niveaux d'agents lisibles à leur nom, boss, *man, *bot ; codeman, doneman, reviewman deviennent des *bot, le skill `checker` devient l'agent checkbot — landed
-- [drop-archiman](drop-archiman/drop-archiman.story.md) — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — à faire
+- [drop-archiman](drop-archiman/drop-archiman.story.md) — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — landed
 - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — tddman fait vérifier chaque story par checkbot puis relire par reviewbot, et discute les objections ; plus de revue à la livraison — à faire
 - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — à faire
 - [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — à faire
@@ -75,7 +75,7 @@ Zoom : les packages du plugin `rb-compound`. Les noms de dossiers sont des esqui
 
   package `agents`
   [modified: drop-roadmap-prepare, methods-into-agents, rbc-prefix,
-             boss-reduction]
+             boss-reduction, drop-archiman]
       │ read   (${CLAUDE_PLUGIN_ROOT}/...)
       ├───────────────→ package `references`
       │                 [new: methods-into-agents]
@@ -138,13 +138,11 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — boss-reduction : le Boss pèse 7 502 mots (`agents/boss.md` 6 728 + `references/boss/delivery.md` 774), contre 9 933 avant, sous la cible de 7 574 ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md` ; une seule règle `Status:`. 19 exigences sur 19, 6 critères d'acceptation sur 7. Validé par Nicolas (boss), commit 2589ea8, SUBMITTED. AC-BOSSREDUCTION-5 reste ouvert (voir À faire).
 - 2026-11-30 — remove-boundaries-gate : `rbc harness check boundaries`, les lignes `boundaries:` de `check report` et `check gate` et les lignes `Mode :`, `Path :` et `— unchanged` des epics sont retirés ; la boucle de correction tourne toujours en atw, le motif 5 réduit à une correction qui exige de changer le code d'une autre epic ; la recherche d'epic vit dans `go/internal/harness/epic.go`. Validé par le boss (atw), commit 96d29e2, SUBMITTED. Débloque le lot B7.
 - 2026-11-30 — agent-levels : codeman, doneman, reviewman et wkman sont devenus codebot, donebot, reviewbot et wkbot ; le skill `checker` est devenu l'agent checkbot ; aucun alias des anciens noms. Validé par le boss (atw), commit 187096b, SUBMITTED. Débloque le lot B8 (drop-archiman).
+- 2026-12-01 — drop-archiman : l'agent archiman est supprimé, plus aucun agent ne tient les fichiers `*.archi.md` ; l'étape 1 du submit est docman seul. Validé par le boss (atw), commit 68c86a4, SUBMITTED. Débloque le lot B9.
 
 ## À faire
 
-* Batch B8
-    - [drop-archiman](drop-archiman/drop-archiman.story.md) — story écrite : retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne (OQ-AGENTLEVELS-1 et 2, tranchées par Nicolas)
-
-* Batch B9 — bloqué par drop-archiman
+* Batch B9
     - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — story écrite
 
 * Batch B10 — bloqué par tdd-review-loop
