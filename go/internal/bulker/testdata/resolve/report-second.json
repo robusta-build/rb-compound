@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "phase": "resolve",
+  "target": "<ROOT>/features/design-pipeline-epic",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/design-pipeline-epic/design-pipeline.bulk.md",
+    "action": "unchanged"
+  },
+  "applied": [],
+  "pending": [
+    {
+      "key": "OQ-DESIGNDOC-5",
+      "head": "OQ-DESIGNDOC-5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
+      "source": "design-pipeline.epic.md"
+    }
+  ],
+  "skipped": [
+    {
+      "key": "OQ-DESIGNDOC-5",
+      "head": "OQ-DESIGNDOC-5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
+      "source": "design-pipeline.epic.md",
+      "reason": "empty-resolution"
+    }
+  ],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [],
+  "followUps": []
+}

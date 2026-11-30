@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-11'
+feature: design-progress
+infix: DESIGNPROGRESS
+status: APPROVED
+statusDate: '2026-08-11'
+sources: '[design-progress.story.md](design-progress.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [design-lifecycle.design.md](../design-lifecycle/design-lifecycle.design.md) — the three-rung ladder this block sits on. No brainstorm, no bulk for this epic.'
+---
 # Design: the Progress block of a design doc under implementation
 
-**Last update:** 2026-08-11
-**Feature:** design-progress
-**Infix:** DESIGNPROGRESS
-**Status:** APPROVED (2026-08-11 — validated by lfg)
-**Sources:** [design-progress.story.md](design-progress.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [design-lifecycle.design.md](../design-lifecycle/design-lifecycle.design.md) — the three-rung ladder this block sits on. No brainstorm, no bulk for this epic.
+Status note: validated by lfg
 
 ## Progress — APPROVED 84%
 

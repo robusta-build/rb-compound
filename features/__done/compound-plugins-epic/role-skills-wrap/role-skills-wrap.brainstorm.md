@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-17'
+infix: ROLEWRAP
+---
 # Brainstorm : role-skills-wrap
 
-**Date :** 2026-11-17
 **Participants :** bsman (autonomous)
-**Infix :** ROLEWRAP
 **Source :** [role-skills-wrap.story.md](role-skills-wrap.story.md), epic [compound-plugins.epic.md](../compound-plugins.epic.md), conventions [role-skills-plan.story.md](../role-skills-plan/role-skills-plan.story.md), branch `epic/compound-plugins-epic` at `babd335`
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

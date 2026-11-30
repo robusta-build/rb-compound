@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "Commit convention and precommit checklist: `type(scope): description`, only the files of the current task, no AI attribution, no emoji. Load it when the user asks for a git commit or types `/rb-compound:commit`."
+description: "Commit convention and precommit checklist: `type(scope): description`, only the files of the current task, no AI attribution, no emoji. Load it when the user asks for a git commit or types `/rbc:commit`."
 ---
 
 # Commit
@@ -8,8 +8,8 @@ description: "Commit convention and precommit checklist: `type(scope): descripti
 Create a git commit for staged or all changes. 
 
 Never do the shell git commit command on your lone side. Use this skill to get commit message suggestions based on your changes.
-Either ask before, either do it on the user's `/rb-compound:commit` command.
-Exception: a `rb-compound:boss` run commits its own pipeline steps alone, without asking (`rb-compound:compound-routine` §boss).
+Either ask before, either do it on the user's `/rbc:commit` command.
+Exception: a `rbc:boss` run commits its own pipeline steps alone, without asking (`rbc:compound-routine` §boss).
 
 ## Precommit Checklist
 
@@ -20,7 +20,7 @@ the files related to your task you have done in your context.
 
 - list files concerned by your task
 - ensure all tests of that task pass
-- If the feature has a `{feature}.story.md`, tell the user when its Definition of done looks met, and suggest `rb-compound:storyman submit {feature}`
+- If the feature has a `{feature}.story.md`, tell the user when its Definition of done looks met, and suggest `rbc:storyman submit {feature}`
 - Legacy projects: a `{feature}.prd.md` still carrying a progress table gets it updated, and that change is part of the commit
 
 ## Rules
@@ -32,6 +32,7 @@ the files related to your task you have done in your context.
 2. NEVER add emojis to commit messages
 3. Use this exact format: `type(scope): description`
 4. If code is mostly in french, commit in french
+5. Exception: the `fixup! <subject>` subject of `git commit --fixup` is exempt from `type(scope): description`; every other commit keeps it
 
 
 ## Commit Format

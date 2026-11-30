@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-23'
+infix: COMPOUNDDOGFOOD
+---
 # Brainstorm : Compound développé dans son propre dépôt
 
-**Date :** 2026-11-23
 **Participants :** bsman (autonomous)
-**Infix :** COMPOUNDDOGFOOD
 **Source :** [compound-dogfood.story.md](compound-dogfood.story.md)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: session-hook
+infix: SESSIONHOOK
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: 'fe3e6b3'
+---
 # Story : Le hook `SessionStart` de `rb-compound` injecte la skill d'amorçage
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** session-hook
-**Infix :** SESSIONHOOK
-**Status :** SUBMITTED (2026-11-18, commit fe3e6b3 in rb-compound, commit fb91fa8 in <claude-config>)
+Status note: in rb-compound, commit fb91fa8 in <claude-config>
 
 ## Story
 

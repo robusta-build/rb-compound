@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-11'
+feature: fix-entry-shape
+infix: FIXENTRY
+status: IMPLEMENTED
+statusDate: '2026-08-11'
+commit: '8d3c93e'
+sources: '[story](fix-entry-shape.story.md), [design-pipeline epic](../design-pipeline-epic/design-pipeline.epic.md), [agents/fixman.md](../../agents/fixman.md), [commands/archi.md](../../commands/archi.md), [ubiquitous-language.md](../../ubiquitous-language.md), reference document `<client-repo>\features\open-api-epic\open-api-epic.fix.md`. No brainstorm — the story goes straight to design.'
+---
 # Design: fix entry shape — five named blocks
 
-**Last update:** 2026-08-11
-**Feature:** fix-entry-shape
-**Infix:** FIXENTRY
-**Status:** IMPLEMENTED (2026-08-11, commit 8d3c93e)
-**Sources:** [story](fix-entry-shape.story.md), [design-pipeline epic](../design-pipeline-epic/design-pipeline.epic.md), [agents/fixman.md](../../agents/fixman.md), [commands/archi.md](../../commands/archi.md), [ubiquitous-language.md](../../ubiquitous-language.md), reference document `<client-repo>\features\open-api-epic\open-api-epic.fix.md`. No brainstorm — the story goes straight to design.
 
 ## Goal
 

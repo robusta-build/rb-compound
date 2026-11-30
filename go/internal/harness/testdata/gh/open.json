@@ -1,0 +1,23 @@
+{"number":7,"state":"OPEN","headRefOid":"0123456789abcdef0123456789abcdef01234567","title":"extra field gh adds","statusCheckRollup":[
+{"__typename":"CheckRun","name":"build","workflowName":"ci","status":"COMPLETED","conclusion":"SUCCESS"},
+{"__typename":"CheckRun","name":"lint","workflowName":"","status":"COMPLETED","conclusion":"SUCCESS"},
+{"__typename":"CheckRun","name":"skipped","workflowName":"ci","status":"COMPLETED","conclusion":"SKIPPED"},
+{"__typename":"CheckRun","name":"neutral","workflowName":"ci","status":"COMPLETED","conclusion":"NEUTRAL"},
+{"__typename":"CheckRun","name":"failure","workflowName":"ci","status":"COMPLETED","conclusion":"FAILURE"},
+{"__typename":"CheckRun","name":"cancelled","workflowName":"ci","status":"COMPLETED","conclusion":"CANCELLED"},
+{"__typename":"CheckRun","name":"timed","workflowName":"ci","status":"COMPLETED","conclusion":"TIMED_OUT"},
+{"__typename":"CheckRun","name":"action","workflowName":"ci","status":"COMPLETED","conclusion":"ACTION_REQUIRED"},
+{"__typename":"CheckRun","name":"startup","workflowName":"ci","status":"COMPLETED","conclusion":"STARTUP_FAILURE"},
+{"__typename":"CheckRun","name":"stale","workflowName":"ci","status":"COMPLETED","conclusion":"STALE"},
+{"__typename":"CheckRun","name":"running","workflowName":"ci","status":"IN_PROGRESS","conclusion":""},
+{"__typename":"CheckRun","name":"queued","workflowName":"ci","status":"QUEUED","conclusion":""},
+{"__typename":"CheckRun","name":"odd conclusion","workflowName":"ci","status":"COMPLETED","conclusion":"SURPRISE"},
+{"__typename":"CheckRun","name":"odd status","workflowName":"ci","status":"SURPRISE","conclusion":""},
+{"__typename":"StatusContext","context":"deploy/ok","state":"SUCCESS"},
+{"__typename":"StatusContext","context":"deploy/pending","state":"PENDING"},
+{"__typename":"StatusContext","context":"deploy/expected","state":"EXPECTED"},
+{"__typename":"StatusContext","context":"deploy/failure","state":"FAILURE"},
+{"__typename":"StatusContext","context":"deploy/error","state":"ERROR"},
+{"__typename":"StatusContext","context":"deploy/odd","state":"SURPRISE"},
+{"__typename":"Mystery","name":"mystery"}
+]}

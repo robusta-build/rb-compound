@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: bulk-resolve-copy
+infix: BULKRESOLVE
+status: IMPLEMENTED
+statusDate: '2026-10-31'
+commit: 'b7e5b33'
+sources: '[story](bulk-resolve-copy.story.md), [better-bulkman design](../better-bulkman/better-bulkman.design.md) (the contract amended here), [bulk-oq-flow design](../open-question-epic/__done/bulk-oq-flow/bulk-oq-flow.design.md) (the resolve rebuild this feature builds on), [bulk skill](../../../skills/bulk/SKILL.md), [open-question skill](../../../skills/open-question/SKILL.md), [ubiquitous-language.md](../../../ubiquitous-language.md). No brainstorm, no epic.'
+---
 # Design: bulker resolve copies the Resolution, the owner integrates
 
-**Last update:** 2026-10-31
-**Feature:** bulk-resolve-copy
-**Infix:** BULKRESOLVE
-**Status:** IMPLEMENTED (2026-10-31, commit b7e5b33)
-**Sources:** [story](bulk-resolve-copy.story.md), [better-bulkman design](../better-bulkman/better-bulkman.design.md) (the contract amended here), [bulk-oq-flow design](../open-question-epic/__done/bulk-oq-flow/bulk-oq-flow.design.md) (the resolve rebuild this feature builds on), [bulk skill](../../../skills/bulk/SKILL.md), [open-question skill](../../../skills/open-question/SKILL.md), [ubiquitous-language.md](../../../ubiquitous-language.md). No brainstorm, no epic.
 
 ## Goal
 

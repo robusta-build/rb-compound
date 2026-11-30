@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-03'
+feature: all-the-way
+infix: ALLTHEWAY
+status: IMPLEMENTED
+statusDate: '2026-11-03'
+commit: '82f9646'
+sources: '[all-the-way.story.md](all-the-way.story.md), [all-the-way.brainstorm.md](all-the-way.brainstorm.md), [compound-plugins.epic.md](../../compound-plugins.epic.md)'
+---
 # Design: boss runs to submit by default, atw decides the ask entries
 
-**Last update:** 2026-11-03
-**Feature:** all-the-way
-**Infix:** ALLTHEWAY
-**Status:** IMPLEMENTED (2026-11-03, commit 82f9646)
-**Sources:** [all-the-way.story.md](all-the-way.story.md), [all-the-way.brainstorm.md](all-the-way.brainstorm.md), [compound-plugins.epic.md](../../compound-plugins.epic.md)
 
 ## Goal
 

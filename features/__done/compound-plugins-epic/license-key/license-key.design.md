@@ -1,10 +1,16 @@
+---
+lastUpdate: '2026-11-19'
+feature: license-key
+infix: LICENSEKEY
+status: IMPLEMENTED
+statusDate: '2026-11-19'
+commit: '48ba302'
+sources: '[story](license-key.story.md), [brainstorm](license-key.brainstorm.md), [epic](../compound-plugins.epic.md) (B9, OQ-COMPOUNDPLUGIN-19)'
+---
 # Design: license number in the plugin configuration, occasional free-version reminder from the SessionStart hook
 
-**Last update:** 2026-11-19
-**Feature:** license-key
-**Infix:** LICENSEKEY
-**Status:** IMPLEMENTED (2026-11-19, commit 48ba302)
-**Sources:** [story](license-key.story.md), [brainstorm](license-key.brainstorm.md), [epic](../compound-plugins.epic.md) (B9, OQ-COMPOUNDPLUGIN-19)
+Archive note (FIX-FRONTMATTER-2): the scripts `hooks/session-start.mjs` and `hooks/license.mjs` cited below were deleted when the hook was ported to Go, `go/bin/rb-compound hook` (story `frontmatter-hook`). Their behavior now lives in `go/internal/hook/`; the text below describes the original Node design.
+
 
 ## Goal
 

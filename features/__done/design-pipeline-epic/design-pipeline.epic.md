@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-09-27'
+epic: design-pipeline-epic
+infix: DESIGNDOC
+---
 # Epic : Pipeline documentaire des agents — story → brainstorm → design → code
 
-**Dernière mise à jour :** 2026-09-27
-**Epic :** design-pipeline-epic
-**Infix :** DESIGNDOC
 
 ## Epic
 

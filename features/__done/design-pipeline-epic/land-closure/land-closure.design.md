@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-11'
+feature: land-closure
+infix: LANDCLOSURE
+status: APPROVED
+statusDate: '2026-08-12'
+sources: '[land-closure.story.md](land-closure.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [design-lifecycle.design.md](../design-lifecycle/design-lifecycle.design.md) and [design-progress.design.md](../design-progress/design-progress.design.md) — the two delivered bricks step 3 couples. No brainstorm, no bulk for this epic.'
+---
 # Design: `land` as the closing sequence of a feature
 
-**Last update:** 2026-08-11
-**Feature:** land-closure
-**Infix:** LANDCLOSURE
-**Status:** APPROVED (2026-08-12 — validated by Nicolas)
-**Sources:** [land-closure.story.md](land-closure.story.md), [design-pipeline.epic.md](../design-pipeline.epic.md), [design-lifecycle.design.md](../design-lifecycle/design-lifecycle.design.md) and [design-progress.design.md](../design-progress/design-progress.design.md) — the two delivered bricks step 3 couples. No brainstorm, no bulk for this epic.
+Status note: validated by Nicolas
 
 ## Progress — APPROVED 100%
 

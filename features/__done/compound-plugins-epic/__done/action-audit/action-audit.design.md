@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-01'
+feature: action-audit
+infix: ACTIONAUDIT
+status: IMPLEMENTED
+statusDate: '2026-11-01'
+commit: '2db7d55'
+sources: '[story](action-audit.story.md), [brainstorm](action-audit.brainstorm.md), [epic](../../compound-plugins.epic.md)'
+---
 # Design: action-audit, the continuous action journal
 
-**Last update:** 2026-11-01
-**Feature:** action-audit
-**Infix:** ACTIONAUDIT
-**Status:** IMPLEMENTED (2026-11-01, commit 2db7d55)
-**Sources:** [story](action-audit.story.md), [brainstorm](action-audit.brainstorm.md), [epic](../../compound-plugins.epic.md)
 
 ## Goal
 

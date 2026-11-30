@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: bulk-oq-flow
+infix: BULKFLOW
+status: IMPLEMENTED
+statusDate: '2026-10-31'
+commit: 'c976675'
+sources: '[story](bulk-oq-flow.story.md), [brainstorm](bulk-oq-flow.brainstorm.md), [epic](../../open-question.epic.md), [bulk-resolve-copy story](../../../bulk-resolve-copy/bulk-resolve-copy.story.md) (Dep 1)'
+---
 # Design: Compound verbs — `update` to iterate, `submit` to close, a two-verb bulk
 
-**Last update:** 2026-10-31
-**Feature:** bulk-oq-flow
-**Infix:** BULKFLOW
-**Status:** IMPLEMENTED (2026-10-31, commit c976675)
-**Sources:** [story](bulk-oq-flow.story.md), [brainstorm](bulk-oq-flow.brainstorm.md), [epic](../../open-question.epic.md), [bulk-resolve-copy story](../../../bulk-resolve-copy/bulk-resolve-copy.story.md) (Dep 1)
 
 ## Goal
 

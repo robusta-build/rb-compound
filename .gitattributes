@@ -1,0 +1,4 @@
+go/** text eol=lf
+go/bin/** binary
+go/bin/rbc text eol=lf
+go/internal/hook/testdata/skills/*.md -text

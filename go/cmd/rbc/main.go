@@ -1,0 +1,94 @@
+// Command rbc — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker` and `harness`.
+//
+// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
+//
+// Design: features/frontmatter/frontmatter-parser/frontmatter-parser.design.md
+// Requirements: R-FRONTPARSER-81
+//
+// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Requirements: R-FRONTMIGRATE-61
+//
+// Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
+// Requirements: R-FRONTHOOK-02
+//
+// Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
+// Requirements: R-FRONTBULKER-01
+//
+// Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
+// Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
+//
+// Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
+// Requirements: R-ATWSTOPHOOK-82
+//
+// Design: features/harness-mechanics/reintegration-check/reintegration-check.design.md
+// Requirements: R-REINTCHECK-01, R-REINTCHECK-02, R-REINTCHECK-03, R-REINTCHECK-04
+//
+// Design: features/harness-mechanics/boundaries-gate/boundaries-gate.design.md
+// Requirements: R-BOUNDARIESGATE-61, R-BOUNDARIESGATE-62, R-BOUNDARIESGATE-63, R-BOUNDARIESGATE-64
+//
+// Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md
+// Requirements: R-FIXMANBUDGETS-01, R-FIXMANBUDGETS-02, R-FIXMANBUDGETS-03, R-FIXMANBUDGETS-04, R-FIXMANBUDGETS-05
+//
+// Design: features/harness-mechanics/run-report/run-report.design.md
+// Requirements: R-RUNREPORT-05
+//
+// Design: features/harness-delivery/merge-review/merge-review.design.md
+// Requirements: R-MERGEREVIEW-01, R-MERGEREVIEW-07, R-MERGEREVIEW-21, R-MERGEREVIEW-22, R-MERGEREVIEW-23
+//
+// Design: features/harness-delivery/branch-tidy/branch-tidy.design.md
+// Requirements: R-BRANCHTIDY-02, R-BRANCHTIDY-26, R-BRANCHTIDY-43, R-BRANCHTIDY-61
+//
+// Design: features/harness-delivery/permission-guard/permission-guard.design.md
+// Requirements: R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-65
+//
+// Design: features/harness-delivery/merge-gate/merge-gate.design.md
+// Requirements: R-MERGEGATE-41, R-MERGEGATE-42
+//
+// Design: features/harness-delivery/forge-auto-merge/forge-auto-merge.design.md
+// Requirements: R-FORGEAUTOMERGE-81, R-FORGEAUTOMERGE-82, R-FORGEAUTOMERGE-83
+//
+// Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
+// Requirements: R-DROPROADMAP-25, R-DROPROADMAP-26
+//
+// Design: features/harness-tuning/modes-presets/modes-presets.design.md
+// Requirements: R-MODESPRESETS-02, R-MODESPRESETS-04, R-MODESPRESETS-24
+//
+// Design: features/harness-tuning/harness-replay/harness-replay.design.md
+// Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+
+	"github.com/robusta-build/rb-compound/go/internal/bulker"
+	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
+)
+
+// sources is set at link time by cmd/build.
+var sources = "dev"
+
+type versionCommand struct{}
+
+func (versionCommand) Name() string { return "version" }
+
+func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
+	prefix := sources
+	if len(prefix) > 12 {
+		prefix = prefix[:12]
+	}
+	fmt.Fprintf(stdio.Out, "rbc %s/%s %s\n", runtime.GOOS, runtime.GOARCH, prefix)
+	return 0
+}
+
+func commands() []cli.Command {
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}, harnessCommand{}}
+}
+
+func main() {
+	stdio := cli.Stdio{In: os.Stdin, Out: os.Stdout, Err: os.Stderr}
+	os.Exit(cli.Dispatch(commands(), os.Args[1:], stdio))
+}

@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-08-09'
+feature: better-bulkman
+infix: BULKER
+status: LANDED
+statusDate: '2026-08-09'
+commit: 'cb228d5'
+---
 # Story : bulker — the bulk round trip as a deterministic CLI
 
-**Dernière mise à jour :** 2026-08-09
-**Feature :** better-bulkman
-**Infix :** BULKER
-**Status :** LANDED (2026-08-09, commit cb228d5)
 
 ## Story
 

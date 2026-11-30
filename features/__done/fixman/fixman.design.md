@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-08-09'
+feature: fixman
+infix: FIXMAN
+status: IMPLEMENTED
+statusDate: '2026-08-09'
+sources: '[story](fixman.story.md), [ubiquitous-language.md](../../ubiquitous-language.md), [storyman](../../agents/storyman.md), [epicman](../../agents/epicman.md), [docman](../../agents/docman.md), [design-pipeline epic](../../design-pipeline-epic/design-pipeline.epic.md), [open-question skill](../../skills/open-question/SKILL.md). No brainstorm — the story goes straight to design.'
+---
 # Design: fixman — the bugfix agent and the fix document
 
-**Last update:** 2026-08-09
-**Feature:** fixman
-**Infix:** FIXMAN
-**Status:** IMPLEMENTED (2026-08-09 — validated by the instruction to implement)
-**Sources:** [story](fixman.story.md), [ubiquitous-language.md](../../ubiquitous-language.md), [storyman](../../agents/storyman.md), [epicman](../../agents/epicman.md), [docman](../../agents/docman.md), [design-pipeline epic](../../design-pipeline-epic/design-pipeline.epic.md), [open-question skill](../../skills/open-question/SKILL.md). No brainstorm — the story goes straight to design.
+Status note: validated by the instruction to implement
 
 ## Goal
 

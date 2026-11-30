@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-03'
+feature: audit-coverage
+epic: '[compound-plugins-epic](../compound-plugins.epic.md), hors batch'
+infix: AUDITCOVERAGE
+status: SUBMITTED
+statusDate: '2026-11-03'
+commit: '94d1452'
+---
 # Story : couvrir les petites étapes du workflow dans le journal d'audit
 
-**Dernière mise à jour :** 2026-11-03
-**Feature :** audit-coverage
-**Epic :** [compound-plugins-epic](../compound-plugins.epic.md), hors batch
-**Infix :** AUDITCOVERAGE
-**Status :** SUBMITTED (2026-11-03, commit 94d1452)
 
 ## Story
 

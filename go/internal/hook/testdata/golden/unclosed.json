@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "",
+  "stderr": "rbc session-start: the front matter of skills/compound-routine/SKILL.md is never closed\n"
+}

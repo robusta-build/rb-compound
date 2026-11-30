@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-17'
+feature: compound-inventory
+infix: INVENTORY
+status: SUBMITTED
+statusDate: '2026-11-17'
+commit: 'ba23d12'
+---
 # Story : L'inventaire de `<claude-config>` avant le plugin
 
-**Dernière mise à jour :** 2026-11-17
-**Feature :** compound-inventory
-**Infix :** INVENTORY
-**Status :** SUBMITTED (2026-11-17, commit ba23d12)
 
 ## Story
 

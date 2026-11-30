@@ -1,9 +1,11 @@
+---
+infix: RELEVANTOQ
+---
 # Brainstorm: relevant-oq
 
 Date: 2026-10-10
 Participants: bsman (autonomous)
 Source: `relevant-oq.story.md`, read with `relevant-oq.analysis.md` and `../../open-question.epic.md`
-**Infix :** RELEVANTOQ
 
 The keys of this brainstorm start at 3, so they never read like OQ-RELEVANTOQ-1 and 2 of the story, cited here by key and assumed at their Proposition. The brainstorm applies the story's own sort to its doubts: one entry, the rest asserted.
 

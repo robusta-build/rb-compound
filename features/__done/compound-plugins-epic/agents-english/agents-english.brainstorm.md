@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-19'
+infix: AGENTSENGLISH
+---
 # Brainstorm : agents-english (plugin rb-compound entièrement en anglais)
 
-**Date :** 2026-11-19
 **Participants :** bsman (autonomous)
-**Infix :** AGENTSENGLISH
 **Source :** features/compound-plugins-epic/agents-english/agents-english.story.md
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

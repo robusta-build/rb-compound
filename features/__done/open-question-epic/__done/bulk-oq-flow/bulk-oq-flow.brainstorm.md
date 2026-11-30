@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-10-31'
+infix: BULKFLOW
+---
 # Brainstorm : bulk-oq-flow — les verbes Compound, le bulk à deux verbes, `storyman update <epic>`
 
-**Date :** 2026-10-31
 **Participants :** bsman (autonomous)
 **Source :** [bulk-oq-flow.story.md](bulk-oq-flow.story.md), epic [open-question.epic.md](../../open-question.epic.md)
-**Infix :** BULKFLOW
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 

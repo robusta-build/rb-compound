@@ -1,0 +1,27 @@
+{
+  "attribution": [],
+  "judgements": [
+    {
+      "id": "a1",
+      "kept": true,
+      "stop": 8,
+      "reason": "r",
+      "cause": "other"
+    },
+    {
+      "id": "a2",
+      "kept": true,
+      "stop": 1,
+      "reason": "",
+      "cause": "other"
+    },
+    {
+      "id": "a3",
+      "kept": true,
+      "stop": null,
+      "reason": "r",
+      "cause": "bogus"
+    }
+  ],
+  "conclusion": "Conclusion de test : le Boss pose ses questions par quatre canaux; un hook Stop ne voit que la fin de tour."
+}

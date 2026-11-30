@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-11-18'
+feature: rules-plugin-publish
+infix: RULESPLUGIN
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: 'b6d9c24'
+---
 # Story : Le plugin rb-business-rules, empaqueté et installé chez Nicolas
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** rules-plugin-publish
-**Infix :** RULESPLUGIN
-**Status :** SUBMITTED (2026-11-18, commit b6d9c24 in rb-business-rules, commit 8d47a5a in <claude-config>)
+Status note: in rb-business-rules, commit 8d47a5a in <claude-config>
 
 ## Story
 

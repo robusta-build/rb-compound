@@ -11,7 +11,7 @@ Package brainstorm — the interactive product brainstorm, from a story's Accept
 
 Act as a senior product expert (SaaS/technical platforms) facilitating a structured brainstorming session.
 
-This skill is **interactive by default** — you drive a Q&A with the user. The user may switch you to autonomous mid-session (see "Mid-Session Switch to Autonomous"). For a brainstorm that is autonomous from the very start, use the `rb-compound:bsman` agent instead.
+This skill is **interactive by default** — you drive a Q&A with the user. The user may switch you to autonomous mid-session (see "Mid-Session Switch to Autonomous"). For a brainstorm that is autonomous from the very start, use the `rbc:bsman` agent instead.
 
 ## Session Start
 
@@ -53,11 +53,11 @@ A domain rule the story relies on is challenged as an AC, or proposed to storyma
 
 For each feature, also capture the Test Approach, high-level (e.g. "automated API integration tests", "E2E test covering the full workflow").
 
-A story without AC (legacy Definition of done) gets no Gap: the Next Steps name the `rb-compound:storyman update` to run.
+A story without AC (legacy Definition of done) gets no Gap: the Next Steps name the `rbc:storyman update` to run.
 
 ## Boundaries (Axis 11)
 
-Load the `rb-compound:boundaries` skill. Keep it at the product manager's altitude: which apps and modules the feature crosses or creates, and what each exposes to the others, at sketch zoom only — interface names, methods by name and role, no types, no signatures. Grep the code for the real names of what already exists and show them to the user; ask which part owns each new capability. A boundary the discussion cannot draw is a Gap.
+Load the `rbc:boundaries` skill. Keep it at the product manager's altitude: which apps and modules the feature crosses or creates, and what each exposes to the others, at sketch zoom only — interface names, methods by name and role, no types, no signatures. Grep the code for the real names of what already exists and show them to the user; ask which part owns each new capability. A boundary the discussion cannot draw is a Gap.
 
 ## Mid-Session Switch to Autonomous
 
@@ -109,7 +109,7 @@ Example:
 - Do NOT write user stories
 - Do NOT propose detailed technical solutions
 - Stay at the product/capabilities level; Axis 11 stays at sketch zoom
-- Keep the conversation in English; the labels of the document follow the project language, read through `${CLAUDE_SKILL_DIR}/../compound-routine/references/headers.md` §Project language (the French series: `**Décision:**`, `**Problème:**`, `**Options considérées:**`, `**Conséquences si on ne fait rien:**`)
+- Keep the conversation in English; the labels of the document follow the project language, read through `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md` §Project language (the French series: `**Décision:**`, `**Problème:**`, `**Options considérées:**`, `**Conséquences si on ne fait rien:**`)
 
 ## Final Output
 
@@ -133,13 +133,13 @@ Example:
 
 **Format:** Produce a structured markdown document with:
 
-- Header with date, participants, and an `**Infix :**` line carrying the story's Infix verbatim — the entry keys of Open Questions & Gaps are built on it
+- Frontmatter block of a brainstorm (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): `lastUpdate`, `feature` (when a story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line with the participants
 - One section per axis (H2 headers with `---` separators)
 - For each axis: context, options considered (if any), **Decision**, **Rationale**
 - An "Acceptance Criteria challenge" section: the verdict per story AC, then the business edge cases proposed to storyman
 - Features (Axis 6): capability, the story's AC it maps to, test approach
-- Boundaries (Axis 11): the sketch blocks of the `rb-compound:boundaries` skill
-- An "Open Questions & Gaps" section at the end (per the `rb-compound:open-question` skill)
+- Boundaries (Axis 11): the sketch blocks of the `rbc:boundaries` skill
+- An "Open Questions & Gaps" section at the end (per the `rbc:open-question` skill)
 - A "Next Steps" section
 
 **Example axis format:**
@@ -187,4 +187,4 @@ Example:
 
 ### Open Questions & Gaps
 
-Load the `rb-compound:open-question` skill (format, no inline markers anywhere in the document) and the `rb-compound:relevant-oq` skill (sort, defaults, wording) before writing this section. Only the doubts sorted `ask` or `decide` become entries: an `ask` entry keeps an empty `Resolution:` the human fills and carries `- Rloq: true`, a `decide` entry is signed `lgtm (brainstorm)` and carries `- Rloq: false` (line format: `rb-compound:open-question`). Questions asked during the session are dialogue, outside the sort; an answer the user gave in session is `nothing`, asserted in the body. No such doubt: no section.
+Load the `rbc:open-question` skill (format, no inline markers anywhere in the document) and the `rbc:relevant-oq` skill (sort, defaults, wording) before writing this section. Only the doubts sorted `RLOQ` or `decide` become entries: an RLOQ keeps an empty `Resolution:`, answered by the human or, in atw, by boss, and carries `- Rloq: true`, a `decide` entry is signed `lgtm (brainstorm)` and carries `- Rloq: false` (line format: `rbc:open-question`). Questions asked during the session are dialogue, outside the sort; an answer the user gave in session is `nothing`, asserted in the body. No such doubt: no section.

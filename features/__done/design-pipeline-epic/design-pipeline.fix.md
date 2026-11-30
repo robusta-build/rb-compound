@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-09-27'
+infix: DESIGNDOC
+status: CLOSED
+owner: features/design-pipeline-epic/design-pipeline.epic.md
+grain: BATCH
+---
 # Fix : design-pipeline
 
-**Dernière mise à jour :** 2026-09-27
-**Owner :** features/design-pipeline-epic/design-pipeline.epic.md
-**Infix :** DESIGNDOC
-**Status :** CLOSED
-**Grain :** BATCH
 
 ## FIX-DESIGNDOC-1 — Structure des sections codée en ligne dans la prose des agents (P2)
 

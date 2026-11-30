@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-17'
+feature: bootstrap-skill
+infix: BOOTSTRAP
+status: IMPLEMENTED
+statusDate: '2026-11-18'
+commit: '0dda463'
+sources: '[story](bootstrap-skill.story.md), [brainstorm](bootstrap-skill.brainstorm.md), [epic](../compound-plugins.epic.md), [plugin-skeleton design](../plugin-skeleton/plugin-skeleton.design.md)'
+---
 # Design: the bootstrap skill `compound-routine`, its glossary, its Progress grammar and `/rb-compound:start`
 
-**Last update:** 2026-11-17
-**Feature:** bootstrap-skill
-**Infix:** BOOTSTRAP
-**Status:** IMPLEMENTED (2026-11-18, commit 0dda463)
-**Sources:** [story](bootstrap-skill.story.md), [brainstorm](bootstrap-skill.brainstorm.md), [epic](../compound-plugins.epic.md), [plugin-skeleton design](../plugin-skeleton/plugin-skeleton.design.md)
 
 ## Goal
 

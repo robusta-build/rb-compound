@@ -1,7 +1,9 @@
+---
+lastUpdate: '2026-06-22'
+feature: storyman
+---
 # Story : Rendre storyman concis par défaut
 
-**Dernière mise à jour :** 2026-06-22
-**Feature :** storyman
 
 ## Story
 

@@ -1,10 +1,12 @@
+---
+lastUpdate: '2026-11-18'
+epic: '[compound-plugins.epic.md](../compound-plugins.epic.md), batch B5'
+infix: RULESPLUGIN
+---
 # Brainstorm : rules-plugin-publish
 
-**Date :** 2026-11-18
 **Participants :** bsman (autonomous)
-**Infix :** RULESPLUGIN
 **Story :** [rules-plugin-publish.story.md](rules-plugin-publish.story.md)
-**Epic :** [compound-plugins.epic.md](../compound-plugins.epic.md), batch B5
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 

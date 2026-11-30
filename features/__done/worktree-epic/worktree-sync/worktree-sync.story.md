@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-10-13'
+feature: worktree-sync
+infix: WORKTREESYNC
+status: ACTIVE
+---
 # Story : wk sync propose d'intégrer la branche longue dans main
 
-**Dernière mise à jour :** 2026-10-13
-**Feature :** worktree-sync
-**Infix :** WORKTREESYNC
-**Status :** ACTIVE
 
 ## Story
 

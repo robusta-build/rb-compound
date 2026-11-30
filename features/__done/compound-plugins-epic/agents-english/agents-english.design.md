@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-19'
+feature: agents-english
+infix: AGENTSENGLISH
+status: IMPLEMENTED
+statusDate: '2026-11-19'
+commit: '0a5280a'
+sources: '[story](agents-english.story.md), [brainstorm](agents-english.brainstorm.md), [epic](../compound-plugins.epic.md) (OQ-COMPOUNDPLUGIN-17, B7), [decisions log](../decisions-and-questions.md)'
+---
 # Design: `rb-compound` entirely in English, Nicolas's French documents read as before
 
-**Last update:** 2026-11-19
-**Feature:** agents-english
-**Infix:** AGENTSENGLISH
-**Status:** IMPLEMENTED (2026-11-19, commit 0a5280a)
-**Sources:** [story](agents-english.story.md), [brainstorm](agents-english.brainstorm.md), [epic](../compound-plugins.epic.md) (OQ-COMPOUNDPLUGIN-17, B7), [decisions log](../decisions-and-questions.md)
 
 ## Goal
 

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "phase": "refresh",
+  "target": "<ROOT>/features/poste-dev",
+  "exitCode": 0,
+  "bulk": {
+    "path": "<ROOT>/features/poste-dev/poste-dev.bulk.md",
+    "action": "none"
+  },
+  "applied": [],
+  "pending": [],
+  "skipped": [],
+  "refused": [],
+  "unparsable": [],
+  "warnings": [
+    "<ROOT>/features/poste-dev/poste-dev.brainstorm.md: legacy heading `## Gaps / Open Questions` is not a section — no entry read from this file",
+    "<ROOT>/features/poste-dev/poste-dev.story.md: legacy heading `## Open Questions` is not a section — no entry read from this file"
+  ],
+  "followUps": []
+}

@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-11-04'
+feature: prepare-scope
+infix: PREPARESCOPE
+status: IMPLEMENTED
+statusDate: '2026-11-04'
+commit: '833d119'
+sources: '[story](prepare-scope.story.md), [brainstorm](prepare-scope.brainstorm.md), [epic](../compound-plugins.epic.md), [previous contract](../__done/boss-prepare/boss-prepare.design.md)'
+---
 # Design: boss prepare does the housekeeping before a run, and writes no document
 
-**Last update:** 2026-11-04
-**Feature:** prepare-scope
-**Infix:** PREPARESCOPE
-**Status:** IMPLEMENTED (2026-11-04, commit 833d119)
-**Sources:** [story](prepare-scope.story.md), [brainstorm](prepare-scope.brainstorm.md), [epic](../compound-plugins.epic.md), [previous contract](../__done/boss-prepare/boss-prepare.design.md)
 
 ## Goal
 

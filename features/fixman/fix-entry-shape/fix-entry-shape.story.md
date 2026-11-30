@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-08-11'
+feature: fix-entry-shape
+infix: FIXENTRY
+status: LANDED
+statusDate: '2026-08-11'
+commit: '8d3c93e'
+---
 # Story : fix entry shape — five named blocks instead of a wall of prose
 
-**Dernière mise à jour :** 2026-08-11
-**Feature :** fix-entry-shape
-**Infix :** FIXENTRY
-**Status :** LANDED (2026-08-11, commit 8d3c93e)
 
 ## Story
 

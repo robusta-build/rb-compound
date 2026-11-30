@@ -1,10 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: relevant-oq
+infix: RELEVANTOQ
+status: IMPLEMENTED
+statusDate: '2026-10-31'
+commit: 'a8249a1'
+sources: '[relevant-oq.story.md](relevant-oq.story.md), [relevant-oq.brainstorm.md](relevant-oq.brainstorm.md), [relevant-oq.analysis.md](relevant-oq.analysis.md), [open-question.epic.md](../../open-question.epic.md)'
+---
 # Design: sort a doubt before it becomes an Open Question or a Gap
 
-**Last update:** 2026-10-31
-**Feature:** relevant-oq
-**Infix:** RELEVANTOQ
-**Status:** IMPLEMENTED (2026-10-31, commit a8249a1)
-**Sources:** [relevant-oq.story.md](relevant-oq.story.md), [relevant-oq.brainstorm.md](relevant-oq.brainstorm.md), [relevant-oq.analysis.md](relevant-oq.analysis.md), [open-question.epic.md](../../open-question.epic.md)
 
 ## Goal
 

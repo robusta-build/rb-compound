@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git rev-parse *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)",
+      "PowerShell(git show *)",
+      "PowerShell(git rev-parse *)",
+      "PowerShell(git fetch *)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)"
+    ],
+    "deny": [
+      "Bash(git push * develop)",
+      "Bash(git push * main)",
+      "Bash(git push * master)",
+      "Bash(git push *:develop)",
+      "Bash(git push *:main)",
+      "Bash(git push *:master)",
+      "Bash(git push --all*)",
+      "Bash(git push --mirror*)",
+      "PowerShell(git push * develop)",
+      "PowerShell(git push * main)",
+      "PowerShell(git push * master)",
+      "PowerShell(git push *:develop)",
+      "PowerShell(git push *:main)",
+      "PowerShell(git push *:master)",
+      "PowerShell(git push --all*)",
+      "PowerShell(git push --mirror*)"
+    ]
+  }
+}

@@ -1,9 +1,13 @@
+---
+lastUpdate: '2026-11-18'
+feature: bootstrap-skill
+infix: BOOTSTRAP
+status: SUBMITTED
+statusDate: '2026-11-18'
+commit: '0dda463'
+---
 # Story : La skill d'amorçage de `rb-compound`, la routine Compound hors du `CLAUDE.md`
 
-**Dernière mise à jour :** 2026-11-18
-**Feature :** bootstrap-skill
-**Infix :** BOOTSTRAP
-**Status :** SUBMITTED (2026-11-18, commit 0dda463)
 
 ## Story
 

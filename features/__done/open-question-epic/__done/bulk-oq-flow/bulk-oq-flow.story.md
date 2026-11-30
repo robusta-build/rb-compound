@@ -1,9 +1,14 @@
+---
+lastUpdate: '2026-10-31'
+feature: bulk-oq-flow
+infix: BULKFLOW
+status: DONE
+statusDate: '2026-10-31'
+commit: 'c976675'
+branch: 'main'
+---
 # Story : les verbes Compound — `update` pour itérer, `submit` pour clôturer, bulk à deux verbes, sans READY ni doneman
 
-**Dernière mise à jour :** 2026-10-31
-**Feature :** bulk-oq-flow
-**Infix :** BULKFLOW
-**Status :** DONE (2026-10-31, commit c976675 sur main)
 
 ## Story
 

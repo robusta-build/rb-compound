@@ -1,8 +1,10 @@
+---
+lastUpdate: '2026-11-03'
+infix: AUDITCOVERAGE
+---
 # Brainstorm: audit-coverage
 
-**Date:** 2026-11-03
 **Participants:** bsman (autonomous)
-**Infix :** AUDITCOVERAGE
 **Source:** [audit-coverage.story.md](audit-coverage.story.md), app `code/action-audit/`, origin feature in `../__done/action-audit/`
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.

@@ -1,0 +1,3 @@
+bulker --dry-run — <ROOT>/features/entry-key
+bulk: none (<ROOT>/features/entry-key/entry-key.bulk.md)
+exit 0

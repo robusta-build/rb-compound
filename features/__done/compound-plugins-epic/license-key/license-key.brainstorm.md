@@ -1,9 +1,11 @@
+---
+lastUpdate: '2026-11-19'
+infix: LICENSEKEY
+---
 # Brainstorm: license-key
 
-**Date:** 2026-11-19
 **Participants:** bsman (autonomous)
 **Source:** `features/compound-plugins-epic/license-key/license-key.story.md`
-**Infix :** LICENSEKEY
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.
 

@@ -1,0 +1,2 @@
+{"v": 2, "at": "2026-11-10T10:00:00.000+01:00", "project": "/proj", "session": "s10", "kind": "call", "agent": "boss", "verb": "create", "target": null, "feature": null, "launcher": "user", "run": null, "agentId": "b1"}
+{"v": 2, "at": "2026-11-10T12:00:00.000+01:00", "project": "/proj", "session": "s10", "kind": "call", "agent": "boss", "verb": "create", "target": "epic/features-x", "feature": null, "launcher": "user", "run": null, "agentId": "b2"}
