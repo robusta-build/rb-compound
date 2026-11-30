@@ -7,9 +7,11 @@ description: "Commit convention and precommit checklist: `type(scope): descripti
 
 Create a git commit for staged or all changes. 
 
-Never do the shell git commit command on your lone side. Use this skill to get commit message suggestions based on your changes.
-Either ask before, either do it on the user's `/rbc:commit` command.
-Exception: a `rbc:boss` run commits its own pipeline steps alone, without asking (`rbc:compound-routine` §boss).
+Refers to users preference (CLAUDE.md typically) to know if it's ok to commit on your own.
+
+Even if you are not authorized to commit, you  can use this skill to get commit message suggestions based on your changes.
+
+Exception: a `rbc:boss` run commits its own pipeline steps alone, without asking (`rbc:compound-routine` §boss). Especially boss in atw and pmf mode overpass typical CLAUDE.md instruction - but still respect if CRITICAL for the user to not let claude commit itself.  
 
 ## Precommit Checklist
 
@@ -31,7 +33,7 @@ the files related to your task you have done in your context.
 2. NEVER add "Co-Authored-By" or any mention of Claude/AI in commits
 2. NEVER add emojis to commit messages
 3. Use this exact format: `type(scope): description`
-4. If code is mostly in french, commit in french
+4. If code is mostly in french or another language, commit in french or this language
 5. Exception: the `fixup! <subject>` subject of `git commit --fixup` is exempt from `type(scope): description`; every other commit keeps it
 
 
@@ -90,3 +92,6 @@ feat: stuff            # vague, no scope
 FEAT(Auth): Add Things # wrong case
 feat: lot of things done \n - feat1 \feat2 - ...  # too detailed
 ```
+
+//TODO: if a ticket number or code is obviously in the context of the commit, add it. Like `feat(auth): Logs with user #89`, or `fix(auth): change box to dropdown salf-89`   
+

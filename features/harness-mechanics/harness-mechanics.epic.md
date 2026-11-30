@@ -5,12 +5,12 @@ infix: HARNESSMECH
 version: MVP
 dependsOn: harness
 ---
-# Epic : La mécanique du harnais ATW : fichier d'état, hooks, contrôles, budgets, rapport, porte des boundaries
+# Epic : La mécanique du harnais ATW : fichier d'état, hooks, contrôles, budgets, rapport
 
 
 ## Epic
 
-En tant que Nicolas, je veux que la part code du harnais ATW existe (fichier d'état, hooks `Stop` et `SubagentStop`, contrôle de réintégration, budgets de correction, rapport factuel, porte des boundaries), afin que ce qui doit être exact soit fait par le harnais et que le Boss ne s'arrête que sur la liste fermée de sept motifs.
+En tant que Nicolas, je veux que la part code du harnais ATW existe (fichier d'état, hooks `Stop` et `SubagentStop`, contrôle de réintégration, budgets de correction, rapport factuel), afin que ce qui doit être exact soit fait par le harnais et que le Boss ne s'arrête que sur la liste fermée de sept motifs.
 
 ## Contexte & architecture cible
 
@@ -21,11 +21,14 @@ Cette épique couvre la mécanique, lots B6 à B8 :
 - Action 3, pièces 1 et 4 : fichier d'état (sous-commande Go `rb-compound harness`), hooks `Stop` et `SubagentStop`, refus de l'outil de question en ATW.
 - Action 5, partie contrôle : `rb-compound harness check reintegration` (livré, Go).
 - Action 6 : compteurs et budgets dans le fichier d'état, échelle d'escalade, arrêt motif 7.
-- Action 7 : mode par boundary, correspondance modules-chemins, `check.mjs boundaries`.
-- Action 8, rapport factuel : début, fin et durée mesurés par les hooks `SubagentStart` et `SubagentStop`.
+
+- Action 7, rapport factuel : début, fin et durée mesurés par les hooks `SubagentStart` et `SubagentStop`.
+
+//TODO: supprimer dans le code l'attribut `boundaries` dans `check.mjs boundaries`
 
 Contraintes qui pèsent sur ces six stories (détail dans `harness.epic.md` §Contexte) :
 
+//TODO: on avait prévu go plutot que node
 - Les hooks lancent `node` sans shell, sans dépendance, sur Windows, macOS et Linux ; un script lit du JSON.
 - Chaque hook ne fait rien sans fichier d'état.
 - Les hooks `SubagentStart`, `SubagentStop` et `PreToolUse` vivent dans `hooks/hooks.json`, pas dans les agents.
@@ -39,102 +42,8 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 - [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, le Boss ne passe pas au design file sans réintégration — landed
 - [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — landed
 - [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — landed
-- [boundaries-gate](boundaries-gate/boundaries-gate.story.md) — `rb-compound harness check boundaries` compare le diff aux boundaries déclarées — landed
 
-## Boundaries
 
-Zoom : les packages du module `rb-compound`. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms de commandes et de types sont des esquisses, fixés par designman. Les autres commandes du package `harness` (`tidy`, `replay`, `check.mjs tree|gate|report|verdict|forge`) viennent des épiques `harness-delivery` et `harness-tuning`.
-
-Le package `harness` est livré par atw-state-file (B6) en Go : `go/internal/harness`, exposé par la sous-commande `harness` de l'exécutable `rb-compound`. La commande `attempt` est livrée en Go par fixman-budgets.
-
-```
-  Arrow = depends on, from client code to the API it uses.
-  Zoom: the packages of the plugin. Nothing points into an app, no loop.
-
-  package `hooks`                         skill `boss-method`
-  [modified: atw-stop-hook, run-report]   [modified: atw-state-file,
-      │                                    fixman-budgets, run-report,
-      │ library                            boundaries-gate]
-      ↓                                       │
-  package `harness` (Go) [new: atw-state-file,     │ CLI
-   reintegration-check, fixman-budgets,       │
-   boundaries-gate]  ←────────────────────────┘
-
-  Prose only, no arrow: `*-method` of the sub-agents, `fixman-method`,
-  `boundaries`, `epicman-method`
-```
-
-### CLI API of package `harness` — new
-
-Livré : `write`, `stop`, `finish`, `read`, `bump`, `attempt`, `check reintegration`, `check boundaries`.
-
-Client code: `boss-method` (le Boss lance les commandes), `go/internal/hook`, `hooks/*.mjs`.
-
-```
-rb-compound harness write --preset atw|pmf --batch <Bn> [--reset]
-                                                    exit 0, writes the state file
-rb-compound harness stop --motive 1..7 --detail "<text>"
-                                                    exit 0, records the stop
-rb-compound harness finish                          exit 0, sets the end marker
-rb-compound harness read                            exit 0 prints JSON,
-                                                    3 absent, 1 invalid
-rb-compound harness bump hookRelaunches             exit 0 counts a relaunch,
-                                                    1 budget spent
-rb-compound harness attempt --bug <key> --model <id> --changed "<what differs>"
-                                                    exit 0 attempt counted,
-                                                    1 same-model-no-change |
-                                                    budget-exhausted,
-                                                    3 no state file
-rb-compound harness check reintegration <story>     exit 0 pass, 1 fail,
-                                                    5 usage
-rb-compound harness check boundaries [--epic <path>] [--base <ref>]
-                                                    exit 0 pass, 1 fail,
-                                                    5 call cannot run
-```
-
-Sortie des contrôles : une ligne par vérification échouée. Les stories fixent les arguments dans leurs Boundaries.
-
-### library API of package `harness` — new
-
-Le fichier d'état, lu par le Boss, les hooks et les contrôles.
-
-```ts
-type Stop = { motive: number; detail: string }   // motive 1..7
-type Budgets = { fixRounds: number; hookRelaunches: number; minutes: number }
-type Delivery = { branch: string; merge: "auto-to-develop" | "none"; tidy: boolean }
-
-type HarnessState = {
-  presets: string[]       // "atw", "pmf" : étiquettes, pas des modes exclusifs
-  batch: string
-  delivery: Delivery
-  budgets: Budgets
-  stop: Stop | null
-  // … settings (action 10), counters spent
-}
-```
-
-`presets` n'est qu'une étiquette : atw-state-file porte des réglages indépendants (OQ-HARNESS-4, épique `harness`). Livré : `counters` (`fixRounds`, `hookRelaunches`), `settings` et `finished`. fixman-budgets ajoute `attempts` et passe le fichier en version 2 (`counters.fixRounds` devient une map par bug).
-
-### CLI API of package `hooks` — modified
-
-Événements ajoutés à `hooks/hooks.json` : `Stop`, `SubagentStop` et `PreToolUse` sur `AskUserQuestion|SubagentHandback` (atw-stop-hook, livré en Go : sous-commande `rb-compound hook`, package `go/internal/hook`, qui aiguille sur `hook_event_name`), `SubagentStart` et `SubagentStop` (run-report, livré en Go dans la même sous-commande `rb-compound hook`, sans `hooks/run-report.mjs`). Les deux stories partagent l'événement `SubagentStop`. Entrée JSON sur stdin, sortie `{ "decision": "block", "reason": "…" }` pour renvoyer le Boss au travail ou refuser la fin d'un sous-agent, rien et exit 0 sinon, y compris sans fichier d'état. `PermissionDenied` et le `PreToolUse` de push appartiennent à permission-guard (épique `harness-delivery`).
-
-### library API of skill `boss-method` — modified
-
-Le contrat de rendu des sous-agents, lu par le Boss et par `SubagentStop`. run-report étend `RunReport` d'une part `measured`, écrite par le harnais seul.
-
-```ts
-type Status = "DONE" | "DONE_WITH_CONCERNS" | "NEEDS_CONTEXT" | "BLOCKED"
-type Cost = "reversible-in-story" | "reversible-in-epic" | "touches-outside"
-
-type Ruling = { decided: string; why: string; costIfWrong: Cost; origin: string }
-type RunReport = { agent: string; story: string; status: Status; ruled: Ruling[]
-  measured?: { start: string; end: string; seconds: number } }  // written by the harness
-```
-
-### library API of skill `boundaries` — modified
-
-Chaque boundary d'épique porte un mode, `read-only` ou `modifiable-by-this-epic`, et chaque module de `roadmap.yaml` se résout en chemins du dépôt (OQ-HARNESS-10, résolue : `roadmap.yaml`). Modifié par boundaries-gate.
 
 ## Fait
 
@@ -178,7 +87,7 @@ Les lots gardent leur numéro global de l'épique `harness`, que les stories cit
 - Proposition: garder `rb-compound:boss` et le vérifier au rejeu d'une épique de bout en bout (dernière clause de AC-ATWSTOPHOOK-7).
 - Rationale: la valeur ne se lit qu'à l'exécution ; une valeur différente fait ignorer le Boss par le hook.
 - Rloq: true
-- Resolution:
+- Resolution: 
 
 - OQ-HARNESSMECH-2: `stop_hook_active` reste-t-il vrai entre deux relances successives du Boss, ou retombe-t-il à faux ?
 - Proposition: ne rien changer tant que le rejeu de bout en bout ne montre ni arrêt hors liste ni boucle de relance.
