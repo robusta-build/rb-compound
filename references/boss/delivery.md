@@ -1,7 +1,7 @@
 Delivery of an ATW run, read by `rbc:boss` once every story is SUBMITTED and committed and `harness read` shows `delivery.branch`. Each step reads its setting, never the mode name:
 
 - `settings.pullRequest`: `true`, `tidy push`, `check forge`, `forge open-pr`, the merge gate and `forge auto-merge`; `false`, none of them.
-- `settings.review`: `full`, Phase 7 bis whole; `light`, no reviewman, no verdict, no `check report`.
+- `settings.review`: `full`, Phase 7 bis whole; `light`, no reviewbot, no verdict, no `check report`.
 - `delivery.tidy`: `true`, `harness tidy run` before the review; `false`, no `tidy run`.
 
 ## Phase 7 bis: Review
@@ -9,8 +9,8 @@ Delivery of an ATW run, read by `rbc:boss` once every story is SUBMITTED and com
 Under `settings.review` `full`, after `forge open-pr` and before the gate.
 
 1. `harness check report --epic <epic path>`. Exit 1: every line is a review failure, one fix entry per line.
-2. Launch `rbc:reviewman` with the two-line prompt `Mode: atw` then `<epic path>`, nothing else.
-3. `harness check verdict`. Exit 0: the delivery goes on. `missing`: relaunch reviewman (step 2). `stale`: back to step 1. `fail`: a review failure, one fix entry per gap line.
+2. Launch `rbc:reviewbot` with the two-line prompt `Mode: atw` then `<epic path>`, nothing else.
+3. `harness check verdict`. Exit 0: the delivery goes on. `missing`: relaunch reviewbot (step 2). `stale`: back to step 1. `fail`: a review failure, one fix entry per gap line.
 
 A review failure follows the rule of red tests after the Phase 6 retries: the fix loop of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/fix-loop.md`, then back to step 1, a full review; the budget exhausted is motive 7.
 

@@ -67,4 +67,4 @@ Something badly done is not justified: it gets a `TODO`, or it gets fixed.
 
 ## In Compound
 
-Loaded by tddman and codeman before writing code: they update the headers of the packages they touch as they write. archiman is the safety net for changes without code (a design file superseded, a path moved, an omission): its check at submit reports them, its refresh fixes the header. The design file is the feature's `*.design.md`; the requirement IDs are its `R-<INFIX>-n`.
+Loaded by tddman and codebot before writing code: they update the headers of the packages they touch as they write. archiman is the safety net for changes without code (a design file superseded, a path moved, an omission): its check at submit reports them, its refresh fixes the header. The design file is the feature's `*.design.md`; the requirement IDs are its `R-<INFIX>-n`.

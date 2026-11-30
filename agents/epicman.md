@@ -51,7 +51,7 @@ The DONE criteria live in `rbc:storyman` §done: read them with Read at `${CLAUD
 
 - `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__future/` and `__chore/` are ignored.
 - You add the cross-cutting view that storyman does not have: a story that depends on a non-SUBMITTED story of the epic stays where it is.
-- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches doneman.
+- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
 - The report lists each story: passed, or left with the failed checks.
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".

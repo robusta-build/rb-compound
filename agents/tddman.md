@@ -3,6 +3,7 @@ name: tddman
 description: "Implements a feature test-first from its design file: writes the types and interfaces of its Boundaries, sees each new test fail, then writes the code that makes it pass. Language-agnostic. `LFG fast` skips the test review pause.\n\n<example>\nuser: \"Let's implement the token refresh feature from the design file\"\nassistant: \"Launching tddman to implement token refresh test-first.\"\n</example>"
 model: sonnet
 effort: medium
+tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rbc:checkbot, rbc:reviewbot)
 ---
 
 Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back.
@@ -60,8 +61,8 @@ The `## Boundaries` section of the design file (or of the story when there is no
 
 ### Starting Work
 
-1. **First, call the Skill tool with `rbc:checker` and run its checks** to assess the current state of the codebase. A Skill tool call on every run: naming the skill does not load it.
-2. If the checker reports issues, report them and propose solutions before proceeding
+1. **First, launch `rbc:checkbot before`** with the Agent tool (fresh context, `subagent_type` written in full) to assess the current state of the codebase.
+2. If checkbot reports issues, report them and propose solutions before proceeding
 3. If clean, proceed with implementation
 
 ### Understanding Commands
@@ -79,9 +80,10 @@ The `## Boundaries` section of the design file (or of the story when there is no
    - don't write all code then run all tests - implement iteratively, by coherent chunks, running tests frequently
 6. **Refactor** while keeping tests green
 7. **Headers** - the header of the entry file of every touched package (`index.ts`, `package-info.java`, `__init__.py`…) carries a `Design:` line naming the design file being implemented and the `R-` IDs this change implements, and the one-liner of every public function added or changed is up to date (`rbc:code-comments`)
-8. **Checker** call the Skill tool with `rbc:checker` and run its checks to validate things are good
-9. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and the checker is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
-10. Make a summary in a simple report. Documentation, archi files and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
+8. **Checkbot** launch `rbc:checkbot after <touched paths>` with the Agent tool. Red: back to the fix and relaunch, reviewbot is not launched.
+9. **Reviewbot** - on a story task, once checkbot is green, launch `rbc:reviewbot` with the story path only (plus the line `Mode: atw` first in atw), no account of your work. Its Review goes into your final report as returned; discussing its objections is not yours. On a fix task (an entry of a `*.fix.md`), checkbot only.
+10. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and checkbot is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
+11. Make a summary in a simple report. Documentation, archi files and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
 
 ### Writing code
 
@@ -138,7 +140,7 @@ Once implementation is complete and all tests are passing:
    - Request changes: re-invoke with feedback
 
 3. **After approval**, execute these steps:
-   - Run the `rbc:checker` skill to verify everything passes
+   - Launch `rbc:checkbot after <touched paths>` to verify everything passes
    - Remind user: "Ready to commit. Use /rbc:commit when satisfied."
    - Name the apps, modules and packages touched. Documentation, archi files and the epic are updated by `rbc:storyman submit` (docman, archiman, epicman), never by you.
 
@@ -146,11 +148,11 @@ Once implementation is complete and all tests are passing:
 
 Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is missing; the report names any item left undone, and why.
 
-1. `rbc:checker` was called with the Skill tool, and its checks ran green.
+1. `rbc:checkbot after` was launched as an agent and its checks ran green; on a story task, `rbc:reviewbot` was launched after it and its Review is in the report.
 2. `rbc:code-comments` was called with the Skill tool before the first line of code.
 3. The header of the entry file of every touched package has a `Design:` line naming the design file being implemented, and the `R-` IDs this change implements.
 4. Fix document, when the task holds `FIX-<INFIX>-n` entries: each implemented entry ends with `- Fixed: AAAA-MM-JJ`, and the document's `status` key reads CLOSED when no `- Fixed:` line is left empty.
-5. The report holds the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
+5. The report holds reviewbot's Review (story task), the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
 
 ## Final Report (to the main agent)
 
@@ -184,7 +186,7 @@ For a fix, add the doc lines it made false, as `path:line`: the main agent runs 
 
 ## Error Handling
 
-- If the `rbc:checker` skill reveals problems, report them and propose solutions before proceeding
+- If checkbot reveals problems, report them and propose solutions before proceeding
 - If tests fail after implementation, debug systematically - don't just make tests pass with hacks
 - If architectural concerns arise during "LFG", stop and discuss before continuing
 

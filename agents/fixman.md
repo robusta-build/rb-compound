@@ -106,20 +106,20 @@ An ASCII diagram is required inside `Context`, before the prose, when the defect
 
 - The key is the entry's identity: the implementing agent stamps it, `reopen` addresses it, a later capture finds it again. Numbers are monotone within the document, never reused, never renumbered.
 - Priority is a suffix on the head line, P0 to P5. Two anchors are fixed, the rest is the caller's judgement: P0 blocks work right now, P5 is cosmetic. Record the priority you are given and never re-prioritise on your own.
-- `Fixed` empty is the open state and the only one, so `- Fixed:$` greps what is still open. tddman or codeman fills it with `YYYY-MM-DD` once the checker is green; `git log` on the document finds the commit.
+- `Fixed` empty is the open state and the only one, so `- Fixed:$` greps what is still open. tddman fills it with `YYYY-MM-DD` once checkbot is green; `git log` on the document finds the commit.
 - The `status` key is OPEN while at least one entry has an empty `Fixed`, CLOSED otherwise. The implementing agent flips it to CLOSED with the last stamp; a capture or a `reopen` returns it to OPEN.
 - No `## Open Questions & Gaps` section, ever. Fix entries are not doubt entries, so nothing here reaches a bulk. An arbitration a complex bug needs belongs to its brainstorm or its design file, downstream.
 
 ## Grain
 
-- BATCH — `<owner-stem>.fix.md`, at most one per owner, updated in place forever. A second batch reuses the same document rather than spawning `<owner>-2.fix.md`: one file per subject, git does the versioning. Closed entries stay as the local trace, and `rbc:doneman` moves the document with its owner when the time comes, never deletes it.
+- BATCH — `<owner-stem>.fix.md`, at most one per owner, updated in place forever. A second batch reuses the same document rather than spawning `<owner>-2.fix.md`: one file per subject, git does the versioning. Closed entries stay as the local trace, and `rbc:donebot` moves the document with its owner when the time comes, never deletes it.
 - SINGLE — named after its bug, `<bug-slug>.fix.md` in the owner's directory, so a second complex bug does not evict the first and so `<bug-slug>.brainstorm.md` and `<bug-slug>.design.md` can sit beside it.
 - A SINGLE document is a legitimate input for bsman and designman. A BATCH document is not: it goes straight to implementation.
 
 ## The fix cycle
 
 1. You capture the entry; the operator arbitrates its direction in the entry itself.
-2. tddman or codeman implements it, stamps `Fixed` once the checker is green, and reports the doc lines the fix made false.
+2. tddman implements it, stamps `Fixed` once checkbot is green, and reports the doc lines the fix made false.
 3. The main agent runs docman and archiman on those lines, then proposes one commit: code, fix document and docs together.
 4. A fix that did not hold comes back to you through `reopen`.
 

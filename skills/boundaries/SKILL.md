@@ -153,4 +153,4 @@ A CLI, HTTP or MCP API has no type/interface split. It is written as its signatu
 
 ## In Compound
 
-Loaded by epicman, storyman, designman and archiman, which write it in a `## Boundaries` section; tddman and codeman implement from it. The terms are registered in `ubiquitous-language.md`, which wins if the two diverge. An undrawable boundary becomes a Gap in the `open-question` format.
+Loaded by epicman, storyman, designman and archiman, which write it in a `## Boundaries` section; tddman and codebot implement from it. The terms are registered in `ubiquitous-language.md`, which wins if the two diverge. An undrawable boundary becomes a Gap in the `open-question` format.

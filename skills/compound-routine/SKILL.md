@@ -5,8 +5,8 @@ description: >-
   brainstorm, design, code, submit, done, fix cycle, `nxt`, pmf mode, boss commits,
   the routine words and the Compound glossary. Load it when the user types `nxt`,
   `boss`, `pmf on` or `pmf off`, `wk`, names a Compound agent (epicman, storyman,
-  bsman, designman, tddman, codeman, docman, archiman, doneman, bulkman, fixman,
-  boss, wkman) or `/start`, or names or edits a story, epic, brainstorm, design, fix
+  bsman, designman, tddman, codebot, checkbot, reviewbot, docman, archiman,
+  donebot, bulkman, fixman, boss, wkbot) or `/start`, or names or edits a story, epic, brainstorm, design, fix
   or bulk document (`.story.md`, `.epic.md`, `.brainstorm.md`, `.design.md`,
   `.fix.md`, `.bulk.md`). Not loaded by `lgtm`, `oq`, `rloq` or `atw` alone, nor by
   a bug, a question or a review in a repository that has `features/`.
@@ -21,21 +21,31 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 1. Story: `rbc:storyman` writes it ACTIVE; it carries the AC.
 2. Brainstorm: `rbc:bsman`, or the skill `rbc:brainstorm` run by the user; then `rbc:storyman update <feature>`.
 3. Design: `rbc:designman` writes `<feature>.design.md` DRAFT. Code starts on APPROVED only, written by the user or `rbc:boss`.
-4. Code: `rbc:tddman` or `rbc:codeman`. The main agent keeps the design's `## Progress` block (§Files).
+4. Code: `rbc:tddman` (it launches `rbc:checkbot` then `rbc:reviewbot` on its story) or `rbc:codebot` (it returns the `rbc:checkbot` call to its caller). The main agent keeps the design's `## Progress` block (§Files).
 5. Commit: asked to the user.
 6. Submit: when the commits of the story touch `go/`, `go run ./cmd/build check` runs from `go/` and stops the submit on a non-zero exit. `rbc:storyman submit <feature>` runs `rbc:docman` on the story's plan, then `rbc:archiman`, writes IMPLEMENTED on the design and removes its `## Progress` block, sets the story SUBMITTED, runs `rbc:epicman update <epic>` for an epic story, and proposes a closing commit, never run. IMPLEMENTED, written nowhere else, attests code committed and documentation delivered.
 7. Push and merge: the user's.
-8. Done, once merged: `rbc:storyman done <feature>` or `rbc:epicman done <epic>`, then `rbc:doneman` archives into `__done/` and `wk close <feature>` removes the worktree.
+8. Done, once merged: `rbc:storyman done <feature>` (it launches `rbc:checkbot`, then `rbc:donebot`) or `rbc:epicman done <epic>`; `rbc:donebot` archives into `__done/` and `wk close <feature>` removes the worktree.
 
 Every document is optional. Brainstorm and bulk are throwable.
 
 Epic: optional. Its stories go in batches `B-<INFIX>-n`, said `Bn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic> [Bn]`. `rbc:boss` never runs `rbc:bulkman`.
 
-Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codeman` implements and stamps `Fixed:` once tests pass; the main agent runs `rbc:docman` and `rbc:archiman` on the doc lines reported stale and proposes one commit.
+Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codebot` implements and stamps `Fixed:` once `rbc:checkbot` is green (tddman launches checkbot only on a fix); the main agent runs `rbc:docman` and `rbc:archiman` on the doc lines reported stale and proposes one commit.
 
 ## Agents
 
-First-level agents: `rbc:boss`, `rbc:epicman`, `rbc:storyman`, `rbc:bsman`, `rbc:designman`, `rbc:tddman`, `rbc:docman`. Named with or without the `rbc:` prefix, each launches its agent with the request as typed; text for the user drops the prefix. Any Compound agent runs under its `rbc:` type, never `general-purpose` nor inline.
+Three levels, read from the name:
+
+- boss: runs the whole pipeline, launches the others.
+- `*man`: one step of the pipeline, with judgement, launched by boss or by the developer: epicman, storyman, bsman, designman, tddman, docman, fixman, bulkman, archiman.
+- `*bot`: a mechanical task or an independent check in a fresh context, no question to anyone: codebot, donebot, checkbot, reviewbot, wkbot. An agent whose `tools` lack Agent returns the bot call (`Launch: rbc:<bot> …`) to its caller, never runs the bot itself.
+
+Launchers: tddman launches checkbot then reviewbot on its story; `storyman done` launches checkbot, then donebot; boss launches the checkbot call codebot returns, never donebot.
+
+The developer calls: boss and the `*man`, and checkbot (before the code on a clean tree, after it) or reviewbot (a story path, optional `Base: <ref>`) when he wants.
+
+Named with or without the `rbc:` prefix, each launches its agent with the request as typed; text for the user drops the prefix. Any Compound agent runs under its `rbc:` type, never `general-purpose` nor inline.
 
 ## boss
 
@@ -87,7 +97,7 @@ Never implicit, each acts only when typed:
 - `oq`: the Open Questions and Gaps.
 - `rloq`: work until only relevant Open Questions or Gaps are left.
 - `atw`: all the way, `boss atw <target>`.
-- `wk`: `wk <feature|epic>` opens or resumes its worktree, `wk close <name>` removes it, through `rbc:wkman`.
+- `wk`: `wk <feature|epic>` opens or resumes its worktree, `wk close <name>` removes it, through `rbc:wkbot`.
 - `lgtm`: do the thing just discussed; as a Resolution, the Proposition accepted as written.
 - `pmf`: §pmf.
 

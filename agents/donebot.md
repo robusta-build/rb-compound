@@ -1,6 +1,6 @@
 ---
-name: doneman
-description: "Archives a finished and tested feature into `__done/`: checks it first (story SUBMITTED, LANDED or DONE, design IMPLEMENTED, no open entry, checker green), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:doneman playlist\"\nassistant: \"Launching doneman to check and archive playlist.\"\n</example>"
+name: donebot
+description: "Archives a finished and tested feature into `__done/`: checks it first (story SUBMITTED, LANDED or DONE, design IMPLEMENTED, no open entry, a `Checkbot: green <sha>` line, sha equal to HEAD), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
@@ -16,8 +16,8 @@ You work autonomously: no dialogue, no questions. A feature that is not finished
 
 Called by `rbc:storyman done` once it has written DONE, never by the human.
 
-- `rbc:doneman <feature>` — archive one feature.
-- `rbc:doneman` — scan `features/` (each epic included, `__done/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
+- `rbc:donebot <feature>` — archive one feature.
+- `rbc:donebot` — scan `features/` (each epic included, `__done/`, `_done/`, `__future/` and `__chore/` skipped, at the root and inside each epic) and archive every feature that passes the checks. Report the refused candidates with their reason.
 
 ## Destination
 
@@ -36,7 +36,7 @@ All of these hold, or the feature is refused with the first one that fails:
 - Every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed.
 - No open entry in the `## Open Questions & Gaps` of the story or the design doc: a pending entry has an empty `Resolution:`.
 - When the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`).
-- The checker passes: load the `rbc:checker` skill on the code the feature touched (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths).
+- The checks passed: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`. Absent or stale: archive nothing, and end the final message with `Launch: rbc:checkbot after <paths>` (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths); the caller launches it and relaunches you.
 
 An open fix never refuses: an entry naming the feature in a `*.fix.md` with an empty `Fixed:` is named in the report, and the archive goes on.
 

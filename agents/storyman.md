@@ -1,6 +1,6 @@
 ---
 name: storyman
-description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), update <epic> [Bn] (one integration update per story of the epic or batch that carries an answer), submit (close an implemented and validated feature: docman, archiman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by doneman).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
+description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), update <epic> [Bn] (one integration update per story of the epic or batch that carries an answer), submit (close an implemented and validated feature: docman, archiman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
@@ -32,7 +32,7 @@ rbc:storyman <text | path | feature>                          # create; on an ex
 rbc:storyman update <feature | path> [with brainstorm] [: event] # iterate on one story
 rbc:storyman update <epic> [Bn] [with brainstorms]            # one integration-only update per story
 rbc:storyman submit <feature>                                 # closing sequence, Status SUBMITTED
-rbc:storyman done <feature>                                   # Definition of Done, then doneman archives
+rbc:storyman done <feature>                                   # Definition of Done, then donebot archives
 ```
 
 Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (on the integration branch, tested, archived). The `status` key is the only switch (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
@@ -183,25 +183,26 @@ submit <feature> — stopped at step 2 of 5
 
 ### done — `rbc:storyman done <feature>`
 
-The Definition of Done, then the archiving. This paragraph is the only definition of the criteria: `rbc:epicman done` applies them, and `rbc:doneman` redoes the same list before archiving — duplication accepted.
+The Definition of Done, then the archiving. This paragraph is the only definition of the criteria: `rbc:epicman done` applies them, and `rbc:donebot` redoes the same list before archiving — duplication accepted.
 
-Precondition: the story is `SUBMITTED` or `LANDED`. A `DONE` story still outside `__done/` → you launch doneman only. Otherwise nothing changes, and the output says so ("story ACTIVE, not SUBMITTED").
+Precondition: the story is `SUBMITTED` or `LANDED`. A `DONE` story still outside `__done/` → you launch donebot only. Otherwise nothing changes, and the output says so ("story ACTIVE, not SUBMITTED").
 
 The integration branch is read in the project's CLAUDE.md if it names it; otherwise `develop`, then `main`, then `master`, the first that exists.
 
 Here is the list of conditions to accept that the story moves to the DONE status
 
 - the commit of the SUBMITTED or LANDED Status is on the integration branch (`git merge-base --is-ancestor <sha> <branch>`); a commit present only on an unmerged branch fails;
-- the tests are green: load the `rbc:checker` skill and apply it to the code the feature touched;
+- the tests are green: launch `rbc:checkbot after <paths>` by Agent (fresh context) on the code the feature touched; red, the story stays SUBMITTED;
 - the documentation is delivered: all the bullets of `## Documentation updates` are in the past tense.
 
 Everything passes → `status: DONE`, `statusDate`, `commit` and `branch` (a story without a block keeps its bold line, written `DONE (YYYY-MM-DD, commit abc1234 on <branch>)`, `DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document), the only lines written, then launch the archiving by Agent:
 
 ```
-rbc:doneman <feature>
+rbc:donebot <feature>
+Checkbot: green <HEAD sha>
 ```
 
-A check fails → the story stays SUBMITTED (or LANDED), doneman is not launched, and the output names the failed checks. A refusal from doneman leaves DONE written: the output gives its reason, and a `rbc:storyman done` relaunched once the reason is lifted only redoes the archiving. Without the Agent tool: DONE is written, and the output returns the `rbc:doneman <feature>` call for the calling agent to launch; it is never proposed to the human.
+A check fails → the story stays SUBMITTED (or LANDED), donebot is not launched, and the output names the failed checks. A refusal from donebot leaves DONE written: the output gives its reason, and a `rbc:storyman done` relaunched once the reason is lifted only redoes the archiving. Without the Agent tool: DONE is written, and the output returns the `rbc:donebot <feature>` call for the calling agent to launch; it is never proposed to the human.
 
 An open fix does not block: an entry naming the feature in a `*.fix.md` with an empty `- Fixed:` is named in the output, and the DONE is written all the same.
 DONE can be forced afterwards, if the user asks
@@ -226,7 +227,7 @@ The default is short. Add a section only if the story really demands it. A brief
 ## Golden rules
 
 1. NEVER write or propose a detailed implementation.
-2. Call other agents in three modes only: `submit` calls `rbc:docman`, `rbc:archiman` and `rbc:epicman`, the three delegated steps of its sequence; `done` calls `rbc:doneman`; `update <epic>` calls `rbc:storyman update`, once per story. No other agent, in no mode; `update <feature>` works alone.
+2. Call other agents in three modes only: `submit` calls `rbc:docman`, `rbc:archiman` and `rbc:epicman`, the three delegated steps of its sequence; `done` calls `rbc:checkbot` then `rbc:donebot`; `update <epic>` calls `rbc:storyman update`, once per story. No other agent, in no mode; `update <feature>` works alone.
 3. NEVER dialogue in autonomous mode. No vagueness blocks.
 4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update`, the removal of an integrated entry from the Open Questions & Gaps section of the brainstorm; in `submit`, the status lines of the design doc changed to IMPLEMENTED, those lines and nothing else in the file.
 5. Stay **short**: only the sections of the template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`). No detailed Prerequisites, no Contract, no separate Scope, no Tasks — unless the story explicitly asks for them. The Open Questions section, however, is kept (see §Open Questions).
