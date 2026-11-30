@@ -29,9 +29,10 @@ After `forge open-pr`: `harness check gate --epic <epic path> --wait 540`, Bash 
 - Exit 0: `harness forge auto-merge`, then Phase 8.
 - Exit 2 (`ci: pending`): `harness forge auto-merge`, then relaunch the gate, at most 3 relaunches, then motive 7 with `ci: pending`. Never Fixman.
 - Exit 1, the first rule that applies:
-  1. A stop line stops the run, every gate line in the detail, the smallest motive when several apply: `registry: touches-outside` 3; `registry: malformed`, `duplicate-number`, `duplicate-key`, `ci: unreadable` and `ci: no run for` 7. A `ci: no run for` line is never relaunched.
+  1. A stop line stops the run, every gate line in the detail, the smallest motive when several apply: `registry: touches-outside` 3; `registry: malformed`, `duplicate-number`, `duplicate-key`, `ci: unreadable` and `ci: no run for` 7. A `ci: no run for` line is never relaunched. A `fix` line is never a stop line; rules 1 to 3 are read first.
   2. `ci: failed`: the fix loop, one fix entry per job; each correction is a fixup, then `forge auto-merge --cancel`, `tidy run`, `tidy push` and the gate on the new head; the budget exhausted is motive 7.
   3. `ci: stale` alone: `forge auto-merge --cancel`, `tidy push`, relaunch the gate.
+  4. `fix: open <keys>`, alone or with `ci: pending` / `ci: no run for`: `forge auto-merge --cancel`, no `forge auto-merge`, no stop, `harness finish`; Phase 8 names the pull request as waiting for Nicolas's merge.
 - Boss never edits `decisions-and-questions.md` to pass the gate. A `user` line of Nicolas arbitrates a `touches-outside` stop.
 
 Motive 7 also covers a refused `tidy run`, `tidy push`, `forge open-pr`, `forge auto-merge` or `--cancel`, and the gate lines of rule 1.

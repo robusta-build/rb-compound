@@ -139,6 +139,8 @@ If already `SUBMITTED` or `LANDED` → you still re-check the doc bullets, and i
 
 Otherwise, write the story to the SUBMITTED template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`), with `status: SUBMITTED`, `statusDate` and `commit` (a story without a block keeps its bold line, written `SUBMITTED (YYYY-MM-DD, commit abc1234)`, `SUBMITTED (AAAA-MM-JJ, commit abc1234)` in a French document).
 
+On an `Open fix: <key>` line of the prompt, also append to `## Decisions` / `## Décisions` the line `- YYYY-MM-DD — submitted with fix <key>. Why: <head line of the entry>.`; the marker `submitted with fix <key>` stays in English whatever the project language, `harness check fixes` reads it. In that case the `<sha>` of the entry condition is the commit `fix(<story>): <key> left open`.
+
 #### Step 4 — `rbc:epicman`
 
 Precondition: an `*.epic.md` in a parent folder under `features/`. None → the step is not applicable, which is neither a refusal nor an error: the sequence goes on. Recognition before the call: a dated bullet naming the feature in the Done of the epic (`## Fait` / `## Done`) → the step already ran and you do not call. `rbc:epicman update` is surgical but not idempotent — a second call adds a second bullet.
@@ -146,6 +148,8 @@ Precondition: an `*.epic.md` in a parent folder under `features/`. None → the 
 ```
 rbc:epicman update <epic> : <event>
 ```
+On an `Open fix: <key>` line, the event is `<feature> submitted with fix <key>, commit <sha>`.
+
 Success: a dated bullet naming the feature in Done. Refusal: its own sentence, "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`)
 
 #### Step 5 — the closing commit
@@ -184,7 +188,8 @@ Here is the list of conditions to accept that the story moves to the DONE status
 
 - the commit of the SUBMITTED or LANDED Status is on the integration branch (`git merge-base --is-ancestor <sha> <branch>`); a commit present only on an unmerged branch fails;
 - the tests are green: launch `rbc:checkbot after <paths>` by Agent (fresh context) on the code the feature touched; red, the story stays SUBMITTED;
-- the documentation is delivered: all the bullets of `## Documentation updates` are in the past tense.
+- the documentation is delivered: all the bullets of `## Documentation updates` are in the past tense;
+- no open fix: every key of a `submitted with fix <key>` line of `## Decisions` / `## Décisions` has an entry of the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`) with a filled `- Fixed:`; a key without an entry reads open, named `<key> (no entry)`. `rbc harness check fixes <story path>` computes it. Applies to SUBMITTED and LANDED only: a DONE story is never refused for a fix.
 
 Everything passes → `status: DONE`, `statusDate`, `commit` and `branch` (a story without a block keeps its bold line, written `DONE (YYYY-MM-DD, commit abc1234 on <branch>)`, `DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document), the only lines written, then launch the archiving by Agent:
 
@@ -195,8 +200,8 @@ Checkbot: green <HEAD sha>
 
 A check fails → the story stays SUBMITTED (or LANDED), donebot is not launched, and the output names the failed checks. A refusal from donebot leaves DONE written: the output gives its reason, and a `rbc:storyman done` relaunched once the reason is lifted only redoes the archiving. Without the Agent tool: DONE is written, and the output returns the `rbc:donebot <feature>` call for the calling agent to launch; it is never proposed to the human.
 
-An open fix does not block: an entry naming the feature in a `*.fix.md` with an empty `- Fixed:` is named in the output, and the DONE is written all the same.
-DONE can be forced afterwards, if the user asks
+Other open entries naming the feature in a `*.fix.md` are named in the output and block nothing. An open key refuses the DONE: the story stays SUBMITTED or LANDED, donebot is not launched, the output names the keys.
+DONE can be forced afterwards, if the user asks; the output then names the open keys.
 
 ### Bulk
 

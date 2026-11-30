@@ -1215,3 +1215,55 @@ func readText(t *testing.T, path string) string {
 	}
 	return string(data)
 }
+
+func fixesRepo(t *testing.T, fixed string) string {
+	t.Helper()
+	dir := t.TempDir()
+	write := func(name, text string) {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("features/x/x.epic.md", "# E\n")
+	write("features/x/x.fix.md", "## FIX-X-1 — a (P2)\n\n- Fixed:"+fixed+"\n")
+	write("features/x/billing/billing.story.md", "---\nstatus: SUBMITTED\n---\n# S\n\n## Decisions\n\n- 2026-12-01 — submitted with fix FIX-X-1. Why: a.\n")
+	return dir
+}
+
+func TestHarnessCheckFixesExitCodes(t *testing.T) {
+	open := fixesRepo(t, "")
+	closed := fixesRepo(t, " 2026-12-01")
+	for _, tc := range []struct {
+		name, dir string
+		args      []string
+		code      int
+		out       string
+	}{
+		{"open key", open, []string{"check", "fixes", "features/x/x.epic.md"}, 1, "billing: submitted with fix FIX-X-1\n"},
+		{"closed key", closed, []string{"check", "fixes", "features/x"}, 0, ""},
+		{"no path", open, []string{"check", "fixes"}, 5, ""},
+		{"not an epic nor a story", open, []string{"check", "fixes", "features/x/x.fix.md"}, 5, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errOut := runHarness(tc.dir, tc.args...)
+			if code != tc.code || out != tc.out || (tc.code == 5) != (strings.Count(errOut, "\n") == 1) {
+				t.Fatalf("%d %q %q", code, out, errOut)
+			}
+		})
+	}
+}
+
+func TestHarnessCheckFixesMarksAMissingEntry(t *testing.T) {
+	dir := fixesRepo(t, "")
+	if err := os.Remove(filepath.Join(dir, "features/x/x.fix.md")); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := runHarness(dir, "check", "fixes", "features/x/billing/billing.story.md")
+	if code != 1 || out != "billing: submitted with fix FIX-X-1 (no entry)\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}

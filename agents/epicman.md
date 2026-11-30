@@ -33,7 +33,7 @@ You create the `.epic.md` or you put an existing file back in shape.
 
 Called by `rbc:storyman submit` (step 4) or by the user, **after human validation** of an implementation. You make a surgical update of the `.epic.md`:
 
-1. Move the item(s) concerned from **To do** (`## À faire` / `## To do`) to **Done** (`## Fait` / `## Done`) — a dated bullet, with the commit if known, condensed (the detail lives in the story and its design file, not here).
+1. Move the item(s) concerned from **To do** (`## À faire` / `## To do`) to **Done** (`## Fait` / `## Done`) — a dated bullet, with the commit if known, condensed (the detail lives in the story and its design file, not here). An event reading `submitted with fix <key>` keeps those words and the key in the bullet.
 2. Add the **structuring decisions** taken during implementation, if the event mentions any (see §Structuring decisions). A validated domain rule carried by the event is logged like any other event, as a structuring decision where fitting.
 3. Add to **To do** the new work discovered along the way (debt, revealed dependency, follow-up).
 4. If the delivered story changed a boundary sketched in the `## Boundaries` section of the epic, update the sketch in the format of the `rbc:boundaries` skill: the real delivered names, sketch zoom, and the overview figure with them.
@@ -51,6 +51,7 @@ The DONE criteria live in `rbc:storyman` §done: read them with Read at `${CLAUD
 
 - `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__future/` and `__chore/` are ignored.
 - You add the cross-cutting view that storyman does not have: a story that depends on a non-SUBMITTED story of the epic stays where it is.
+- A story refused by that list because of an open fix stays as it is, and the output names its keys, one line per refused story.
 - For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
 - The report lists each story: passed, or left with the failed checks.
 

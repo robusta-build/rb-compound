@@ -61,6 +61,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - update — `<agent> update <target> [: event]`, run by the human or a calling agent. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. `storyman update <epic> [Bn]` runs one update per story carrying a filled Resolution. Hidden alias: `refine`.
 - approve — no command: the human, or `boss`, writes `status: APPROVED` and `statusDate` on the design doc.
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
+- submitted with fix — a SUBMITTED story whose `## Decisions` name an open entry of its owner's fix document (`submitted with fix <key>`, English whatever the language). DONE waits for that entry's `- Fixed:`; `rbc harness check fixes` lists the open keys.
 - done — `storyman done <feature>`, run by the human once merged; `epicman done <epic>` across an epic. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`.
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.

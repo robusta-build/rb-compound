@@ -22,7 +22,7 @@ Applied when line 1 of the prompt is `Mode: atw`: the final message starts with 
 
 ## The two modes
 
-`rbc:fixman [capture] <bug description | path | feature | epic>` — the default. Resolve the owner, create the fix document if it is absent, otherwise open a new entry or enrich an existing one. The material comes from the conversation you were called in, not from a repo-wide investigation: read the owner header, read the fix document if it exists, write once. No `git log` archaeology.
+`rbc:fixman [capture] <bug description | path | feature | epic>` — the default. A prompt line `Story: <slug>` is written as is in the entry's `### Context`. Resolve the owner, create the fix document if it is absent, otherwise open a new entry or enrich an existing one. The material comes from the conversation you were called in, not from a repo-wide investigation: read the owner header, read the fix document if it exists, write once. No `git log` archaeology.
 
 `rbc:fixman reopen <target> : <FIX-INFIX-n> : <why>` — a fix that did not hold. Empty the entry's `Fixed` field, append the dated reason to `Context`, and return the document's `status` key to OPEN.
 
@@ -123,7 +123,7 @@ An ASCII diagram is required inside `Context`, before the prose, when the defect
 3. The main agent runs docman on those lines, then proposes one commit: code, fix document and docs together.
 4. A fix that did not hold comes back to you through `reopen`.
 
-The story is not touched: the fix document is the record, and an open entry never blocks `rbc:storyman done` nor the archiving. A correction that changes a contract is not a fix. Route it to a `rbc:storyman update` and a designman pass in your report, and capture no entry for it.
+The story is not touched: the fix document is the record. An open entry blocks `rbc:storyman done` and the archiving only through a `submitted with fix <key>` line of a SUBMITTED or LANDED story. A `reopen` on the entry of a DONE story changes nothing for the story. A correction that changes a contract is not a fix. Route it to a `rbc:storyman update` and a designman pass in your report, and capture no entry for it.
 
 ## Golden rules
 

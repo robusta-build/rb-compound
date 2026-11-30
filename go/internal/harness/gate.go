@@ -15,6 +15,7 @@ type GateCheck string
 const (
 	GateCI       GateCheck = "ci"
 	GateRegistry GateCheck = "registry"
+	GateFix      GateCheck = "fix"
 )
 
 type GateResult string
@@ -60,7 +61,7 @@ func (l GateLine) String() string {
 	return strings.NewReplacer("\r", " ", "\n", " ").Replace(line)
 }
 
-// CheckGate evaluates ci then registry on HEAD; writes nothing, keeps nothing.
+// CheckGate evaluates ci, registry then fix on HEAD; writes nothing, keeps nothing.
 func CheckGate(in GateInput) (Gate, error) {
 	for elapsed := time.Duration(0); ; elapsed += gateInterval {
 		gate, err := evaluateGate(in)
@@ -75,7 +76,18 @@ func gateWaits(g Gate) bool {
 	if g.Result == GatePending {
 		return true
 	}
-	return len(g.Lines) == 1 && g.Lines[0].Check == GateCI && g.Lines[0].Reason == "no run for"
+	rest := withoutFix(g.Lines)
+	return len(rest) == 1 && rest[0].Check == GateCI && (rest[0].Reason == "no run for" || rest[0].Reason == "pending")
+}
+
+func withoutFix(lines []GateLine) []GateLine {
+	var rest []GateLine
+	for _, l := range lines {
+		if l.Check != GateFix {
+			rest = append(rest, l)
+		}
+	}
+	return rest
 }
 
 func evaluateGate(in GateInput) (Gate, error) {
@@ -93,7 +105,11 @@ func evaluateGate(in GateInput) (Gate, error) {
 	if err != nil {
 		return Gate{}, err
 	}
-	return gateOf(append(lines, registry...)), nil
+	fix, err := fixLines(filepath.Join(filepath.Dir(epicFile), strings.TrimSuffix(filepath.Base(epicFile), ".epic.md")+fixSuffix))
+	if err != nil {
+		return Gate{}, err
+	}
+	return gateOf(append(append(lines, registry...), fix...)), nil
 }
 
 func gateOf(lines []GateLine) Gate {
@@ -104,6 +120,14 @@ func gateOf(lines []GateLine) Gate {
 		return Gate{Result: GatePending, Lines: lines}
 	}
 	return Gate{Result: GateFail, Lines: lines}
+}
+
+func fixLines(file string) ([]GateLine, error) {
+	keys, err := openFixKeys(file)
+	if err != nil || len(keys) == 0 {
+		return nil, err
+	}
+	return []GateLine{{GateFix, "open", strings.Join(keys, "; ")}}, nil
 }
 
 func ciLines(reader CIReader, top, head string) []GateLine {

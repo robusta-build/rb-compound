@@ -38,7 +38,7 @@ All of these hold, or the feature is refused with the first one that fails:
 - When the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`).
 - The checks passed: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`. Absent or stale: archive nothing, and end the final message with `Launch: rbc:checkbot after <paths>` (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths); the caller launches it and relaunches you.
 
-An open fix never refuses: an entry naming the feature in a `*.fix.md` with an empty `Fixed:` is named in the report, and the archive goes on.
+- Story SUBMITTED or LANDED: no open fix, the same check as `rbc:storyman` §done (`rbc harness check fixes <story path>`, empty). An open key refuses with `open fix <key>`; a DONE story is archived and its open keys are named in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
 
 ## 2. Move and rewrite the paths
 

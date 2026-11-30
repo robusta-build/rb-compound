@@ -223,7 +223,10 @@ Right after the story's implementation commit:
 ```
 rbc:storyman submit <story path>
 User validation: granted by the boss request "<request>". Implementation commit <sha>, checkbot green.
+Open fix: <key>
 ```
+
+The `Open fix:` line only after a submit with fix (`fix-loop.md` §Submit with fix).
 
 The boss request is the user validation that submit requires. Submit runs docman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where it stopped; in atw, it is motive 7 and the run stops.
 
@@ -257,6 +260,9 @@ Stopped: motive 7 — landing-page — tests red after two retries
     - deploy: stopped at design DRAFT, design check: AC-DEPLOY-3
     - billing: wip 3b9e1a4, review RLOQ OQ-BILLING-2
     - invoices: skipped: depends on billing
+    - docs: SUBMITTED, commit 8d02f7c, submitted with fix FIX-BILLING-4
+    - api: SUBMITTED, commit 5a1e0b3, inherits FIX-BILLING-4 from docs
+Pull request #12 waits for Nicolas's merge: fix: open FIX-BILLING-4
 
 Against the story
     - OQ-SEO-1 — seo.design.md — lgtm (designman) contradicts AC-SEO-2: <the point of contradiction>
@@ -271,7 +277,7 @@ Decided by boss atw, most impactful first
 In rloq the header carries no mode and no Decided block, and an `RLOQs, most impactful first` block lists `OQ-LANDING-3 — landing-page.design.md — <head line>` and its `Proposition:`.
 
 - The header names the target, the batch and the branch, and the mode when atw. In atw, a run that stops on a motive carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it.
-- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `held by the lock: <unfinished stories>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
+- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`), `held by the lock: <unfinished stories>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC. The user settles it.
 - Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), read from the reports of the agents called in the run.
 - Decided by boss atw: one line per entry decided in the run, most impactful first, with its key, its file, the retained option, and the Proposition when set aside.
@@ -409,7 +415,7 @@ Governs ATW, and the RLOQ stops of pmf (§Decision protocol). rloq keeps the sto
 
 - One number per stop; a situation that fits two motives carries the smallest. A motive that touches one story stops the whole run, except the review RLOQ of Phase 6 step 6: its story stops on a `wip` commit and the independent stories go on.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the run. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the run. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
 
 ### Not a stop
 
