@@ -48,7 +48,7 @@ Ordre : audit, suppressions, méthodes dans les agents, préfixe `rbc`, réducti
 
 Prérequis hors épique : la modification non commitée de `skills/boss-method/SKILL.md` dans le checkout principal (`~/code/robusta/rb-compound`, branche develop) est commitée avant le déplacement.
 
-Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec ceux de la famille `harness`.
+Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien avec ceux de la famille `harness`.
 
 ## Stories de l'epic
 
@@ -57,6 +57,13 @@ Les numéros de lot de cette épique (B1 à B5) lui sont propres, sans lien avec
 - [methods-into-agents](methods-into-agents/methods-into-agents.story.md) — le corps de chaque skill de méthode devient l'agent ; les fichiers annexes du Boss sont atw, stop-list, decision-register, replay — landed
 - [rbc-prefix](rbc-prefix/rbc-prefix.story.md) — le préfixe `rb-compound` devient `rbc` partout hors `__done`, et l'exécutable Go devient `rbc` — landed
 - [boss-reduction](boss-reduction/boss-reduction.story.md) — réduire le Boss sous 7 574 mots, guidé par l'audit ; Review, Delivery, Pull request et Merge gate passent dans `references/boss/delivery.md` ; une seule règle `Status:` — landed
+- [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — retirer `harness check boundaries` et les lignes `Mode :` et `Path :` des epics — à faire
+- [agent-levels](agent-levels/agent-levels.story.md) — trois niveaux d'agents lisibles à leur nom, boss, *man, *bot ; codeman, doneman, reviewman deviennent des *bot, le skill `checker` devient l'agent checkbot — à faire
+- drop-archiman — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — à faire (story à écrire)
+- [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — tddman fait vérifier chaque story par checkbot puis relire par reviewbot, et discute les objections ; plus de revue à la livraison — à faire
+- [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — à faire
+- [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — à faire
+- [drop-batches](drop-batches/drop-batches.story.md) — supprimer les batchs ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît — à faire
 
 ## Boundaries
 
@@ -147,6 +154,27 @@ Path : hooks
 
 ## À faire
 
+* Batch B6
+    - [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — story écrite
+
+* Batch B7 — bloqué par remove-boundaries-gate
+    - [agent-levels](agent-levels/agent-levels.story.md) — story écrite
+
+* Batch B8 — bloqué par agent-levels
+    - drop-archiman — story à écrire : retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne (OQ-AGENTLEVELS-1 et 2, tranchées par Nicolas)
+
+* Batch B9 — bloqué par drop-archiman
+    - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — story écrite
+
+* Batch B10 — bloqué par tdd-review-loop
+    - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — story écrite
+
+* Batch B11 — bloqué par submit-with-fix
+    - [definition-of-done](definition-of-done/definition-of-done.story.md) — story écrite
+
+* Batch B12 — bloqué par definition-of-done
+    - [drop-batches](drop-batches/drop-batches.story.md) — story écrite ; en dernier : son implémentation retire les lignes `Batch Bn` de cette epic, que le Boss du run lit pour avancer
+
 * Hors batch
     - Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
     - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
@@ -157,7 +185,7 @@ Path : hooks
 
 - 2026-11-29 — Les rôles Compound redeviennent de simples agents Claude Code : le corps de chaque `skills/<agent>-method/SKILL.md` devient celui de `agents/<agent>.md`, par copie, sans réécriture ; les fichiers annexes se lisent à la demande par `${CLAUDE_PLUGIN_ROOT}/...` (Nicolas). Pourquoi : il ne travaille que sur des agents Claude Code ; un autre moteur sera traité le jour où il le sera.
 - 2026-11-29 — Renverse la décision du 2026-11-17 de `features/__done/compound-plugins-epic/compound-plugins.epic.md` (« la méthode de chaque rôle vit dans une skill ; l'agent devient mince … les skills serviront plus tard à un autre moteur ») et l'amendement du 2026-11-18 (nom `<agent>-method`, chargement par l'outil Skill, devenu sans objet). Le motif n'a aucune trace en amont (ni brainstorm, ni OQ, ni ligne de registre) : introduit par le commit 3d4a52c dans `~/.claude` pendant une restructuration d'épique (Nicolas). L'épique archivée n'est pas modifiée.
-- 2026-11-29 — Restent des skills celles que plusieurs agents partagent (relevant-oq, open-question, boundaries, deslop, code-comments, commit, checker, schematic, frontmatter) et celles de session (start, compound-routine, brainstorm, interactive : un agent ne dialogue pas avec Nicolas). `fix-loop.md`, lu par fixman et par le Boss, passe aux références de `compound-routine` (Nicolas).
+- 2026-11-29 — Restent des skills celles que plusieurs agents partagent (relevant-oq, open-question, boundaries, deslop, code-comments, commit, schematic, frontmatter) et celles de session (start, compound-routine, brainstorm, interactive : un agent ne dialogue pas avec Nicolas). `fix-loop.md`, lu par fixman et par le Boss, passe aux références de `compound-routine` (Nicolas). Corrigé le 2026-11-30 : `checker` ne reste pas un skill, il devient l'agent checkbot (agent-levels).
 - 2026-11-29 — Aucun nouvel agent : `boss prepare` et `boss roadmap` sont supprimés avec leurs références (`prepare.md`, `roadmap.md`), sans renvoi. `atw.md`, `stop-list.md`, `decision-register.md` et `replay.md`, lus à chaque run atw ou courts, sont intégrés à l'agent Boss (Nicolas).
 - 2026-11-29 — Les noms `roadmap.yaml`, `compound.yaml` et `rooftop.yaml` disparaissent du plugin vivant. La porte `harness check boundaries` ne lit plus aucun fichier de configuration : chaque bloc Boundaries, module et app compris, porte une ligne `Path :`. Corrige l'échec `roadmap.yaml missing` qui empêchait la porte de passer sur tout dépôt (Nicolas).
 - 2026-11-29 — La clé `module` du frontmatter est supprimée (schéma Go, epicman, gabarit, glossaire, headers, skill boundaries). Elle reviendra plus tard, strictement facultative, quand Rooftop en aura besoin. `dependsOn` reste (Nicolas).
@@ -166,12 +194,20 @@ Path : hooks
 - 2026-11-30 — Les motifs de permission `Bash(.../rb-compound harness *)` et `bulker *` ne suivent pas les corps copiés : ils appartenaient aux `allowed-tools` des skills de méthode. `boss` et `bulkman` dépendent des réglages de permission de Nicolas (livré par methods-into-agents, 376945e).
 - 2026-11-29 — Accepté : dépendre du comportement de Claude Code pour la substitution de `${CLAUDE_PLUGIN_ROOT}` d'une mise à jour à l'autre. La sonde a été faite avec `--plugin-dir` ; la première livraison la refait sur le plugin installé (Nicolas).
 - 2026-11-29 — Ordre : audit, suppressions, méthodes dans les agents, préfixe, réduction. Un commit par item mécanique, le déplacement avant le renommage, aucune autre branche ouverte pendant les deux (Nicolas).
-- 2026-11-29 — La réduction du Boss vise moins que l'ancien agent (7 574 mots) ; ce que le Go garantit se réduit à l'appel de la commande ; les sections Review et Delivery ne se lisent qu'avec `deliver` (Nicolas).
-- 2026-11-30 — Review (Phase 7 bis), Delivery avec `tidy run`, Pull request et auto-merge, et Merge gate quittent le corps du Boss pour `references/boss/delivery.md`, lu seulement quand `harness read` montre `delivery.branch`, posé par `deliver`. Un run atw sans `deliver` ne lance ni revue ni `tidy run` ; la revue indépendante hors `deliver` est le coût accepté. Précise la décision du 2026-11-29 sur Review et Delivery (D15, `lgtm (boss atw)`). La contradiction `Status:` est portée par boss-reduction (AC-BOSSREDUCTION-4).
+- 2026-11-29 — La réduction du Boss vise moins que l'ancien agent (7 574 mots) ; ce que le Go garantit se réduit à l'appel de la commande ; la section Delivery ne se lit qu'avec `deliver` (Nicolas). La partie revue est remplacée par la décision du 2026-11-30 sur la revue dans la boucle de tddman.
+- 2026-11-30 — Delivery avec `tidy run`, Pull request et auto-merge, et Merge gate quittent le corps du Boss pour `references/boss/delivery.md`, lu seulement quand `harness read` montre `delivery.branch`, posé par `deliver`. Un run atw sans `deliver` ne lance pas `tidy run`. Précise la décision du 2026-11-29 sur Delivery (D15, `lgtm (boss atw)`) ; la partie revue de D15 est remplacée par la décision suivante. La contradiction `Status:` est portée par boss-reduction (AC-BOSSREDUCTION-4).
+- 2026-11-30 — La revue passe dans la boucle de tddman, story par story : checkbot (contrôles statiques : build, lint, formatage, tests) puis reviewbot (revue qualitative), chacun dans un contexte neuf ; tddman discute la réponse de reviewbot au lieu de l'appliquer comme un ordre. Aucune revue au moment de `deliver` (trop cher, la revue serait faite deux fois), aucune revue en CI de notre fait ; l'utilisateur lance un bot à la main s'il le veut (Nicolas). Remplace la partie revue de D15 et de la décision précédente. Porté par [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md).
 - 2026-11-29 — Les fichiers annexes lus à la demande vivent dans `references/<agent>/` à la racine du plugin, hors de `agents/` et de `skills/` ; la première livraison vérifie qu'ils ne sont pas chargés comme agents (Nicolas, lgtm).
 - 2026-11-29 — Le Boss ne démarre pas quand le working directory n'est pas propre. Règle déterministe : une vérification Go du harnais, appelée avant la Phase 1, pas de la prose ; un arbre sale est un refus, rien n'est écrit. Remplace ce que faisait `boss prepare` (commiter les documents modifiés à la main) et renverse la phrase actuelle du Boss « a dirty working tree is fine » (Nicolas). Porté par drop-roadmap-prepare.
 - 2026-11-29 — Arbre propre : seuls les fichiers suivis modifiés ou indexés comptent, les fichiers non suivis sont ignorés (lgtm). Le Boss stage par chemin explicite ; un dossier non suivi d'un autre travail ne bloque pas. Contrepartie : un fichier non suivi peut finir dans un run sans avoir été vu. Ancienne OQ-AGENTITERATION-5.
 - 2026-11-29 — Le total de référence du Boss est 12 737 mots (`SKILL.md` et ses six références, lus dans l'arbre commité) ; les 12 795 du Contexte ne se reproduisent pas depuis l'arbre. La cible de boss-reduction se mesure sur 12 737 (audit-boss).
+- 2026-11-30 — Trois niveaux d'agents, lus au suffixe : boss ; *man, appelés par le développeur ; *bot, lancés par un *man ou le boss dans un contexte neuf, appelables à la main. codeman, doneman et reviewman deviennent codebot, donebot et reviewbot ; le skill `checker` disparaît, son corps devient l'agent checkbot, et un agent sans l'outil Agent rend l'appel checkbot à celui qui l'a lancé (OQ-AGENTLEVELS-3) ; aucun alias des anciens noms, `features/` inchangé (Nicolas). Porté par [agent-levels](agent-levels/agent-levels.story.md).
+- 2026-11-30 — L'agent archiman est supprimé, dans sa propre story, drop-archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne (Nicolas, OQ-AGENTLEVELS-1 et 2).
+- 2026-11-30 — La porte `harness check boundaries` et les lignes `Mode :`, `Path :` et `— unchanged` des epics disparaissent : prématurées. Le chapitre `## Boundaries` et la notation du skill `boundaries` restent ; la boucle de correction tourne toujours en atw, le motif 5 réduit à une correction qui exige de changer le code d'une autre epic. L'idée revient plus tard depuis `features/__future/boundaries-gate/`. Remplace la partie `Path :` de la décision du 2026-11-29 sur la porte (Nicolas). Porté par [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md).
+- 2026-11-30 — tddman lance lui-même checkbot puis reviewbot par l'outil Agent et porte la discussion ; `claude -p --agent` seulement si l'outil Agent manque ; la borne de deux relances du boss reste intacte. reviewbot ne lit que la story, son design et le diff, jamais le compte rendu de tddman ; une objection sans preuve est ignorée ; une objection maintenue après la seconde réponse de tddman devient une RLOQ du design, tranchée par le boss en atw. `harness check verdict`, `harness verdict write`, `harness check report` et `settings.review` sont supprimés. Porté par tdd-review-loop.
+- 2026-11-30 — En atw, une story arrêtée au motif 7 avec checker vert est soumise SUBMITTED avec une entrée de fix ouverte, et le run continue ; les motifs 1 à 6 arrêtent comme avant. Un fix ouvert qui nomme une story bloque son DONE ; `deliver` sur une epic qui porte un fix ouvert ne soumet pas l'epic et ne merge pas la pull request, sauf merge manuel de Nicolas (OQ-SUBMITFIX-4). Renverse « An open fix does not block » de storyman, epicman et doneman (Nicolas). Porté par [submit-with-fix](submit-with-fix/submit-with-fix.story.md).
+- 2026-11-30 — Une seule Definition of Done, commune à toutes les stories, dans `agents/doneman.md` §Finished and tested ; storyman done et epicman done la lisent sans la recopier. La story ne porte que ses Acceptance Criteria ; le submit se fonde sur les AC (Nicolas). Porté par [definition-of-done](definition-of-done/definition-of-done.story.md).
+- 2026-11-30 — Les batchs disparaissent de Compound, sans alias : une story part quand les stories de son `dependsOn` (clé ajoutée au frontmatter des stories) sont SUBMITTED ou DONE ; un arrêt ne touche que la story et ses dépendantes ; entre stories indépendantes, l'ordre de À faire. La cible du run (l'epic, ou la story) identifie le run pour la reprise ; le fichier d'état garde par story son statut (en cours, soumise, arrêtée avec son motif, sautée) ; un `harness write` sur la même cible reprend, sur une autre il remplace (OQ-DROPBATCHES-4). La clé `grain` des fix est supprimée : un seul document `<owner>.fix.md`, un bug complexe devient une story (Nicolas). Porté par [drop-batches](drop-batches/drop-batches.story.md), livré en dernier dans le run qui l'implémente.
 
 ## Hors scope
 
