@@ -13,7 +13,6 @@ var markerKeys = map[string]string{
 	"Infix":                "infix",
 	"Version":              "version",
 	"Owner":                "owner",
-	"Grain":                "grain",
 	"Depends on":           "dependsOn",
 	"Sources":              "sources",
 	"Status":               "status",

@@ -58,10 +58,9 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 
 ## À faire
 
-Les lots gardent leur numéro global de l'épique `harness`, que les stories citent. Les lots B6 et B7 sont livrés, ainsi que toutes les stories de B8. Les lots B9 à B13 sont dans `harness-delivery` et `harness-tuning`.
+Toutes les stories de l'épique sont livrées. Les suites sont dans `harness-delivery` et `harness-tuning`.
 
-* Batch B8 — stories livrées ; reste le rejeu, bloqué par stop-list (B2), atw-instructions (B3), reintegration-steps (B4) et goal-trial (B5), épique `harness`
-    - Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec HARNESSMECH-1 et HARNESSMECH-2. Run-report est consommé par merge-review (B9, épique `harness-delivery`).
+- Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec HARNESSMECH-1 et HARNESSMECH-2. Run-report est consommé par merge-review (épique `harness-delivery`). Attend stop-list, atw-instructions, reintegration-steps et goal-trial, épique `harness`.
 
 ## Décisions structurantes
 

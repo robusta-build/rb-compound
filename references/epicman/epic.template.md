@@ -47,21 +47,12 @@ dependsOn: <epic ids>
 
 ## To do
 
-<What remains, by priority order. One bullet per story or milestone, with the link to the story if it exists and the progress state in parentheses if nuanced ("implemented, awaiting validation", "story written, not started", "blocked by X").>
+<What remains, by priority order. One bullet per story or item, in order, no grouping line, with the link to the story if it exists and the progress state in parentheses if nuanced ("implemented, awaiting validation", "story written, not started"). A story's wait lives in its `dependsOn`, never here; a "story to write" line names the stories it waits for.>
 
-<Grouped into batches: 1 to 4 stories that can be coded in parallel (criteria: epicman §Batches). >
-
-
-* Batch B1 
-    - [schema](schema/schema.story.md) — story written
-
-* Batch B2 — blocked by schema
-    - [landing-page](landing-page/landing-page.story.md)
-    - [seo](seo/seo.story.md)
-
-* Batch B3 — blocked by seo
-    - [prospection](prospection/prospection.story.md)
-
+* [schema](schema/schema.story.md) — story written
+* [landing-page](landing-page/landing-page.story.md)
+* [seo](seo/seo.story.md)
+* story to write: prospection, after seo
 
 
 ## Open Questions & Gaps

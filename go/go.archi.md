@@ -75,8 +75,8 @@ rbc hook
 rbc bulker <target> [--json] [--dry-run]
 rbc bulker resolve <target> [--json] [--dry-run]
 rbc bulker --help | --version
-rbc harness write --preset atw|pmf --batch <batch> [--reset]
-rbc harness stop --motive <1-7> --detail <text>
+rbc harness write --preset atw|pmf --target <slug> [--reset]
+rbc harness stop [--story <slug>] --motive <1-7> --detail <text>
 rbc harness finish
 rbc harness read
 rbc harness check reintegration <story path>
@@ -100,7 +100,7 @@ cd go && go run ./cmd/build build | check
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `hook` is the hook of `hooks/hooks.json`: stdin is the hook event, dispatched on `hook_event_name`; any other value, a missing field or a stdin that is not JSON runs `SessionStart`. `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rbc hook: <reason>` on stderr and nothing on stdout; the context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`. `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back. `SubagentStart`: exit 0, stdout empty, or `hookSpecificOutput` with `additionalContext`, the path and fields of the run report. `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse. A guard that cannot read the state lets through, exit 0, one stderr line.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
-- `harness` keeps `.harness-state.json` at the root of the worktree; the run reports of the sub-agents live in `.harness-reports/`, written by `hook`, excluded from git, never read by `harness`. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count; `attempt` counts one correction round of a bug and prints the rounds left for it, and refuses (exit 1, one stdout line `same-model-no-change` or `budget-exhausted <counter> <n>/<max>, ...`) a round on the same model with no declared change or any round once a budget is spent. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rbc harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found).
+- `harness` keeps `.harness-state.json` at the root of the worktree; the run reports of the sub-agents live in `.harness-reports/`, written by `hook`, excluded from git, never read by `harness`. `write` prints `fresh|resumed|reset <target>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count; `attempt` counts one correction round of a bug and prints the rounds left for it, and refuses (exit 1, one stdout line `same-model-no-change` or `budget-exhausted <counter> <n>/<max>, ...`) a round on the same model with no declared change or any round once a budget is spent. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rbc harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found).
 - `harness check clean` prints one path per line for each tracked file that differs from HEAD, staged or not, and writes nothing; untracked and ignored files never count: exit 0 clean, 1 paths listed, 5 invalid use (unknown argument, not a repository).
 - `harness check gate` evaluates `ci`, `reviewer` and `registry` on HEAD and prints one `<check>: <reason>[ <detail>]` line per failed condition: exit 0 pass, 1 a condition failed, 2 only the CI is pending, 5 invalid use; `--wait` evaluates again every 30 s while the CI is pending or has no run. `harness check forge` prints one `<setting>: <state>[ <detail>]` line per missing or unreadable setting of `develop` on the forge of origin (GitHub through `gh`, GitLab through `glab`) or of the given kind, and writes nothing: exit 0 pass, 1 lines printed, 5 invalid use. `harness forge open-pr` reuses or opens the pull request of the delivery branch to `develop`; `harness forge auto-merge` arms the auto-merge of the pull request for HEAD, `--cancel` disarms it. Both print one outcome line (`opened|reused #<n> <url>`, `requested|armed|cancelled|not armed #<n> <mergeable>`; exit 0) or `refused: <reason>[ <value>]` (exit 1), 5 invalid use; they refuse unless the delivery branch is explicit, HEAD is on it and it is not protected, and never push or merge. The other `harness` commands are described in [cmd/rbc](cmd/rbc/rbc.archi.md).
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
@@ -166,16 +166,20 @@ type Delivery struct { Branch, Merge string; Tidy bool }
 type Budgets struct { FixRounds, HookRelaunches, Minutes int }
 type Counters struct { FixRounds map[string]int; HookRelaunches int } // FixRounds: rounds spent per bug key
 type Attempt struct { Bug string; Round int; Model, Changed, At string }
-type State struct { Version int; Presets []string; Batch string; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 2
+type StoryRun struct { Story string; DependsOn []string; Status StoryStatus; Stop *Stop; Cause string } // Status: running, submitted, stopped, skipped
+type State struct { Version int; Presets []string; Target string; Stories []StoryRun; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 3
+RunOver(s State) bool // finished, a valid run stop, or at least one story and none running
 type FieldError struct { Field, Reason string }
 var ErrAbsent, ErrNotRepository, ErrBudgetExhausted, ErrLocked error
 (State) Enforced() bool
 (State) Spent() []Counter // hookRelaunches only
 type LaunchOutcome string // Fresh, Resumed, Reset, Replaced
-type Launch struct { Outcome LaunchOutcome; OldBatch string }
+type Launch struct { Outcome LaunchOutcome; OldTarget string }
 type StateStore interface {
     Read() (State, error)
-    Launch(preset Preset, batch string, reset bool) (Launch, error)
+    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of features/
+    Sync() (State, error) // re-reads the stories of the target from features/ under the lock
+    StopStory(story string, stop Stop) error // motive 4 or 7; the transitive dependants become skipped
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error
     Finish() error

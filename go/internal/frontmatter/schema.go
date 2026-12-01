@@ -55,13 +55,13 @@ var requiredKeys = map[DocKind][]string{
 	"story":      {"lastUpdate", "feature", "infix", "status"},
 	"design":     {"lastUpdate", "feature", "infix", "status"},
 	"brainstorm": {"lastUpdate", "infix"},
-	"fix":        {"lastUpdate", "owner", "infix", "status", "grain"},
+	"fix":        {"lastUpdate", "owner", "infix", "status"},
 }
 
 var optionalKeys = map[DocKind][]string{
 	"epic":       {"dependsOn"},
 	"brainstorm": {"feature"},
-	"story":      {"reintegration"},
+	"story":      {"reintegration", "dependsOn"},
 }
 
 // carriedBy lists, per kind and status-carried key, the statuses that carry it.
@@ -120,9 +120,10 @@ func Statuses(kind DocKind) (written, legacy []string) {
 }
 
 var (
-	datePattern   = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
-	commitPattern = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
-	linkPattern   = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
+	datePattern     = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+	commitPattern   = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	linkPattern     = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
+	slugListPattern = regexp.MustCompile(`^[^\s,]+(, [^\s,]+)*$`)
 )
 
 // Validate is ok when value fits the key's grammar; otherwise the reason.
@@ -148,8 +149,8 @@ func Validate(kind DocKind, key, value string) (reason Reason, ok bool) {
 		if !slices.Contains([]string{"POC", "MVP", "V1", "V2"}, value) {
 			return BadValue, false
 		}
-	case "grain":
-		if !slices.Contains([]string{"BATCH", "SINGLE"}, value) {
+	case "dependsOn":
+		if (kind == "story" || kind == "epic") && !slugListPattern.MatchString(value) {
 			return BadValue, false
 		}
 	case "sources":

@@ -57,7 +57,7 @@ Run(stdio cli.Stdio, deps Deps) int
 
 Internal guards, registered per event, the first block wins:
 
-- `Stop`: `atwTurnEnd`
+- `Stop`: `atwTurnEnd`, which syncs the stories and lets the turn end on `RunOver`; `atwQuestion` does the same for the question tool. No other event syncs.
 - `SubagentStop`: `atwTurnEnd`, `atwStatus`, `runReportEnd`
 - `SubagentStart`: `runReportStart`
 - `PreToolUse` (other tools): `atwQuestion`, `atwStatus`, `atwTurnEnd`, `runReportEnd`

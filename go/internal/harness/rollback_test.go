@@ -15,8 +15,8 @@ func launchRepo(t *testing.T) (*store, string) {
 	return s, dir
 }
 
-func pmfRequest(batch string) LaunchRequest {
-	return LaunchRequest{Preset: PMF, Batch: batch, Epic: "e"}
+func pmfRequest() LaunchRequest {
+	return LaunchRequest{Preset: PMF, Target: "e"}
 }
 
 func tagCommit(t *testing.T, dir string) string {
@@ -46,7 +46,7 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 	if strings.Join(atw.Presets, ",") != "atw" || atw.Settings != (Settings{"boss", "stop-list", "feature", true}) || !atw.Delivery.Tidy {
 		t.Fatalf("atw %+v", atw)
 	}
-	if _, err := s.Launch(pmfRequest("B2")); err != nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
 	pmf, _ := s.Read()
@@ -60,7 +60,7 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 
 func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 	s, dir := launchRepo(t)
-	launch(t, s, ATW, "B1", false)
+	launch(t, s, ATW, "e", false)
 	_ = s.Update(func(st *State) error { st.Delivery.Merge = "auto-to-develop"; return nil })
 	if _, err := s.Bump(HookRelaunches); err != nil {
 		t.Fatal(err)
@@ -69,7 +69,7 @@ func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 		t.Fatal(err)
 	}
 	before, _ := s.Read()
-	l, err := s.Launch(pmfRequest("B1"))
+	l, err := seededLaunch(t, s, pmfRequest())
 	if err != nil || l.Outcome != Resumed || l.Switched != ATW || l.Rollback != "pmf/e/avant" {
 		t.Fatalf("%+v %v", l, err)
 	}
@@ -77,10 +77,10 @@ func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 	if strings.Join(after.Presets, ",") != "atw,pmf" || after.Settings.WorkBranch != "current" || after.Delivery.Tidy {
 		t.Errorf("preset fields %+v", after)
 	}
-	if after.Delivery.Merge != "auto-to-develop" || after.Counters.HookRelaunches != 1 || len(after.Attempts) != 1 || after.Budgets != before.Budgets || after.Batch != "B1" {
+	if after.Delivery.Merge != "auto-to-develop" || after.Counters.HookRelaunches != 1 || len(after.Attempts) != 1 || after.Budgets != before.Budgets || after.Target != "e" {
 		t.Errorf("kept fields %+v", after)
 	}
-	l, err = s.Launch(LaunchRequest{Preset: ATW, Batch: "B1"})
+	l, err = seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "e"})
 	if err != nil || l.Switched != PMF || l.Rollback != "" {
 		t.Fatalf("back %+v %v", l, err)
 	}
@@ -91,18 +91,18 @@ func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 	if tagCommit(t, dir) == "" {
 		t.Error("switch back to ATW must keep the tag")
 	}
-	if l, err = s.Launch(pmfRequest("B1")); err != nil || l.Switched != ATW {
+	if l, err = seededLaunch(t, s, pmfRequest()); err != nil || l.Switched != ATW {
 		t.Fatalf("second PMF %+v %v", l, err)
 	}
 }
 
 func TestResumeWithTheSamePresetKeepsAHandEdit(t *testing.T) {
 	s, _ := launchRepo(t)
-	if _, err := s.Launch(pmfRequest("B1")); err != nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
 	_ = s.Update(func(st *State) error { st.Settings.WorkBranch = "feature"; return nil })
-	l, err := s.Launch(pmfRequest("B1"))
+	l, err := seededLaunch(t, s, pmfRequest())
 	if err != nil || l.Switched != "" || l.Rollback != "pmf/e/avant" {
 		t.Fatalf("%+v %v", l, err)
 	}
@@ -113,15 +113,19 @@ func TestResumeWithTheSamePresetKeepsAHandEdit(t *testing.T) {
 
 func TestRequestFieldsAreRefusedWithoutWriting(t *testing.T) {
 	s, dir := launchRepo(t)
+	putEpic(t, dir, "e")
+	putEpic(t, dir, "a b")
+	putEpic(t, dir, "a..b")
+	putStory(t, dir, "e", "story", "ACTIVE", "")
 	cases := []struct {
 		req   LaunchRequest
 		field string
 	}{
-		{LaunchRequest{Preset: "x", Batch: "B"}, "preset"},
-		{LaunchRequest{Preset: PMF, Batch: "B"}, "epic"},
-		{LaunchRequest{Preset: ATW, Batch: "B", Epic: "e"}, "epic"},
-		{LaunchRequest{Preset: PMF, Batch: "B", Epic: "a b"}, "epic"},
-		{LaunchRequest{Preset: PMF, Batch: "B", Epic: "a..b"}, "epic"},
+		{LaunchRequest{Preset: "x", Target: "e"}, "preset"},
+		{LaunchRequest{Preset: PMF}, "target"},
+		{LaunchRequest{Preset: PMF, Target: "story"}, "target"},
+		{LaunchRequest{Preset: PMF, Target: "a b"}, "target"},
+		{LaunchRequest{Preset: PMF, Target: "a..b"}, "target"},
 	}
 	for _, c := range cases {
 		_, err := s.Launch(c.req)
@@ -137,14 +141,15 @@ func TestRequestFieldsAreRefusedWithoutWriting(t *testing.T) {
 
 func TestDetachedHeadAndEmptyHeadAreRefused(t *testing.T) {
 	s, dir := openRepo(t)
-	_, err := s.Launch(pmfRequest("B"))
+	putEpic(t, dir, "e")
+	_, err := seededLaunch(t, s, pmfRequest())
 	var ref *LaunchRefusal
 	if !errors.As(err, &ref) || ref.Reason != NoCommit || err.Error() != "no commit on HEAD" {
 		t.Fatalf("no commit: %v", err)
 	}
 	git(t, dir, "commit", "-q", "--allow-empty", "-m", "x")
 	git(t, dir, "checkout", "-q", "--detach")
-	_, err = s.Launch(pmfRequest("B"))
+	_, err = seededLaunch(t, s, pmfRequest())
 	if !errors.As(err, &ref) || ref.Reason != DetachedHead || err.Error() != "detached HEAD: pmf needs a current branch" {
 		t.Fatalf("detached: %v", err)
 	}
@@ -161,7 +166,7 @@ func TestAnExistingTagRefusesAFreshLaunchAndIsNeverMoved(t *testing.T) {
 	git(t, dir, "tag", "pmf/e/avant")
 	old := tagCommit(t, dir)
 	git(t, dir, "commit", "-q", "--allow-empty", "-m", "second")
-	_, err := s.Launch(pmfRequest("B1"))
+	_, err := seededLaunch(t, s, pmfRequest())
 	var ref *LaunchRefusal
 	if !errors.As(err, &ref) || ref.Reason != TagExists || ref.Tag != "pmf/e/avant" ||
 		err.Error() != "tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again" {
@@ -177,13 +182,13 @@ func TestAnExistingTagRefusesAFreshLaunchAndIsNeverMoved(t *testing.T) {
 
 func TestTagIsKeptOnResumeResetAndReplaceOfAPMFState(t *testing.T) {
 	s, dir := launchRepo(t)
-	if _, err := s.Launch(pmfRequest("B1")); err != nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
 	first := tagCommit(t, dir)
 	git(t, dir, "commit", "-q", "--allow-empty", "-m", "second")
-	for _, req := range []LaunchRequest{pmfRequest("B1"), {Preset: PMF, Batch: "B1", Epic: "e", Reset: true}, pmfRequest("B2")} {
-		if l, err := s.Launch(req); err != nil || l.Rollback != "pmf/e/avant" || l.Dirty {
+	for _, req := range []LaunchRequest{pmfRequest(), {Preset: PMF, Target: "e", Reset: true}, pmfRequest()} {
+		if l, err := seededLaunch(t, s, req); err != nil || l.Rollback != "pmf/e/avant" || l.Dirty {
 			t.Fatalf("%+v: %+v %v", req, l, err)
 		}
 	}
@@ -197,10 +202,10 @@ func TestReplacingAnATWStateWithAnExistingTagIsRefused(t *testing.T) {
 	git(t, dir, "tag", "pmf/e/avant")
 	launch(t, s, ATW, "B1", false)
 	var ref *LaunchRefusal
-	if _, err := s.Launch(pmfRequest("B2")); !errors.As(err, &ref) {
+	if _, err := seededLaunch(t, s, pmfRequest()); !errors.As(err, &ref) {
 		t.Fatalf("%v", err)
 	}
-	if got, _ := s.Read(); got.Batch != "B1" {
+	if got, _ := s.Read(); got.Target != "B1" {
 		t.Errorf("state changed %+v", got)
 	}
 }
@@ -211,7 +216,7 @@ func TestDirtyTrackedTreeSetsTheTagAndFlagsIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	git(t, dir, "add", "a.txt")
-	l, err := s.Launch(pmfRequest("B1"))
+	l, err := seededLaunch(t, s, pmfRequest())
 	if err != nil || !l.Dirty || tagCommit(t, dir) == "" {
 		t.Fatalf("%+v %v", l, err)
 	}
@@ -220,7 +225,7 @@ func TestDirtyTrackedTreeSetsTheTagAndFlagsIt(t *testing.T) {
 func TestUntrackedFilesAreNotDirty(t *testing.T) {
 	s, dir := launchRepo(t)
 	_ = os.WriteFile(filepath.Join(dir, "u.txt"), []byte("u"), 0o644)
-	if l, err := s.Launch(pmfRequest("B1")); err != nil || l.Dirty {
+	if l, err := seededLaunch(t, s, pmfRequest()); err != nil || l.Dirty {
 		t.Fatalf("%+v %v", l, err)
 	}
 }
@@ -228,25 +233,25 @@ func TestUntrackedFilesAreNotDirty(t *testing.T) {
 func TestAFailedStateWriteDeletesTheTagThisCallCreated(t *testing.T) {
 	s, dir := launchRepo(t)
 	s.beforeRename = func() error { return errors.New("disk full") }
-	if _, err := s.Launch(pmfRequest("B1")); err == nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err == nil {
 		t.Fatal("expected failure")
 	}
 	if tagCommit(t, dir) != "" {
 		t.Fatal("tag left behind")
 	}
 	s.beforeRename = nil
-	if _, err := s.Launch(pmfRequest("B1")); err != nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatalf("next launch refused: %v", err)
 	}
 }
 
 func TestAFailedStateWriteKeepsAnOlderTag(t *testing.T) {
 	s, dir := launchRepo(t)
-	if _, err := s.Launch(pmfRequest("B1")); err != nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
 	s.beforeRename = func() error { return errors.New("disk full") }
-	if _, err := s.Launch(pmfRequest("B1")); err == nil {
+	if _, err := seededLaunch(t, s, pmfRequest()); err == nil {
 		t.Fatal("expected failure")
 	}
 	if tagCommit(t, dir) == "" {
@@ -256,13 +261,13 @@ func TestAFailedStateWriteKeepsAnOlderTag(t *testing.T) {
 
 func TestSpentBudgetOnASwitchingResumeSetsNoTag(t *testing.T) {
 	s, dir := launchRepo(t)
-	launch(t, s, ATW, "B1", false)
+	launch(t, s, ATW, "e", false)
 	for i := 0; i < 3; i++ {
 		if _, err := s.Bump(HookRelaunches); err != nil {
 			t.Fatal(err)
 		}
 	}
-	_, err := s.Launch(pmfRequest("B1"))
+	_, err := seededLaunch(t, s, pmfRequest())
 	if !errors.Is(err, ErrBudgetExhausted) {
 		t.Fatalf("%v", err)
 	}

@@ -1,6 +1,6 @@
 ---
 name: storyman
-description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), update <epic> [Bn] (one integration update per story of the epic or batch that carries an answer), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
+description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), update <epic> (one integration update per story of the epic that carries an answer), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
@@ -30,7 +30,7 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 ```
 rbc:storyman <text | path | feature>                          # create; on an existing story, same as update
 rbc:storyman update <feature | path> [with brainstorm] [: event] # iterate on one story
-rbc:storyman update <epic> [Bn] [with brainstorms]            # one integration-only update per story
+rbc:storyman update <epic> [with brainstorms]                 # one integration-only update per story
 rbc:storyman submit <feature>                                 # closing sequence, Status SUBMITTED
 rbc:storyman done <feature>                                   # Definition of Done, then donebot archives
 ```
@@ -67,19 +67,18 @@ Form received from `update <epic>`: `rbc:storyman update <story path> — integr
 - READY becomes ACTIVE; no other Status change.
 - Output, one line: `integrated: <keys> | pending: <keys> | designman update: none | <feature> — <why> | epicman update: none | <keys>`. `rbc:designman update <feature>` when the design carries a filled Resolution, or when an integrated answer changes an AC or a Boundary of a story whose design is APPROVED. The design is never written.
 
-### update <epic> — `rbc:storyman update <epic> [Bn] [with brainstorms]`
+### update <epic> — `rbc:storyman update <epic> [with brainstorms]`
 
 The target is a folder that holds an `*.epic.md`, or the path of an `*.epic.md`. Any other target is a story. `with brainstorms` and `avec brainstorms` mean the same.
 
 Candidate stories:
 
 - the ACTIVE or READY stories of the epic folder, `__done/` and `__future/` excluded;
-- with `Bn`, restricted to the links of "Batch Bn" in the To do section of the epic (`## À faire` / `## To do`). An unknown batch → nothing is written, the output says so. A batch "blocked by" (`— bloqué par` / `— blocked by`) an undelivered story is integrated: the block concerns the code, not the answers;
 - kept if the story carries a filled Resolution, if a filled Resolution of the epic names it, or, with `with brainstorms`, if its brainstorm carries one.
 
 A filled Resolution of the epic names a story when the feature slug appears in the entry's question, Proposition or Resolution. It is already integrated when the story carries `Réf : <clé>` / `Ref: <key>`; a mere mention of the key elsewhere, Dependencies included, does not count.
 
-Not launched, and named in the output: a SUBMITTED, LANDED or DONE story, and a story listed in the batch outside the epic folder. If it carries an answer, the output proposes `rbc:storyman update <feature>` by hand.
+Not launched, and named in the output: a SUBMITTED, LANDED or DONE story, and a story listed in the To do outside the epic folder. A story waiting on its `dependsOn` is integrated: the wait concerns the code, not the answers. If it carries an answer, the output proposes `rbc:storyman update <feature>` by hand.
 
 The bulk is read for one use only: an answer filled in `<epic>.bulk.md` and empty in its source → "run `rbc:bulkman resolve <epic>` first", no update launched for it. The bulk is never an integration input. No candidate story → "nothing to integrate".
 
@@ -224,7 +223,7 @@ The default is short. Add a section only if the story really demands it. A brief
 ## Input contract
 
 The agent is invoked with, as the case may be:
-- an optional **mode** at the head: `update` (default), `update <epic> [Bn] [with brainstorms]`, `submit <feature>`, `done <feature>` — see §The four modes, which also declares the hidden aliases and the refusal of READY;
+- an optional **mode** at the head: `update` (default), `update <epic> [with brainstorms]`, `submit <feature>`, `done <feature>` — see §The four modes, which also declares the hidden aliases and the refusal of READY;
 - a **raw story text** inline (the most common case);
 - a **path** to an existing `.story.md` to resume/enrich;
 - a **feature name** whose `.story.md` is looked up;
@@ -269,7 +268,7 @@ Mandatory section: **use the `rbc:boundaries` skill**.
 
 Dependencies are the problems that must be dealt with before the story can be IMPLEMENTED. One can however generally do the brainstorm and very often write the design file.
 
-Dependencies must be raised to the epic, so that the epic knows which stories to start with
+Dependencies are written in the `dependsOn` key of the story frontmatter (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): the feature slugs of the stories this one must see SUBMITTED before its code starts, separated by `, `, omitted when none. The source is the list below and, for a story created from a "story to write" line of the epic's To do, the wait that line names. You infer none the story does not name.
 
 ## Documentation updates
 

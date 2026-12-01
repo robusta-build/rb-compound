@@ -32,12 +32,50 @@ func atwRepo(t *testing.T) (string, harness.StateStore) {
 	return dir, store
 }
 
+// writeStory writes features/e/<slug>/<slug>.story.md; the epic file is written once.
+func writeStory(t *testing.T, dir, slug, status, dependsOn string) {
+	t.Helper()
+	folder := filepath.Join(dir, "features", "e", slug)
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	text := "---\nlastUpdate: 2026-12-01\nfeature: " + slug + "\ninfix: X\nstatus: " + status + "\n"
+	if dependsOn != "" {
+		text += "dependsOn: " + dependsOn + "\n"
+	}
+	if err := os.WriteFile(filepath.Join(folder, slug+".story.md"), []byte(text+"---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "features", "e", "e.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: e\ninfix: E\nversion: MVP\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// launchOn starts an ATW run on target in a repository whose story files are already written.
+func launchOn(t *testing.T, store harness.StateStore, target string) {
+	t.Helper()
+	if _, err := store.Launch(harness.LaunchRequest{Preset: harness.ATW, Target: target}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// enforcedRepo is a run on the story s1, still running.
 func enforcedRepo(t *testing.T) (string, harness.StateStore) {
 	t.Helper()
 	dir, store := atwRepo(t)
-	if _, err := store.Launch(harness.LaunchRequest{Preset: harness.ATW, Batch: "B1"}); err != nil {
-		t.Fatal(err)
-	}
+	writeStory(t, dir, "s1", "ACTIVE", "")
+	launchOn(t, store, "s1")
+	return dir, store
+}
+
+// epicRepo is a run on the epic e: the stories a and b run, c waits on a.
+func epicRepo(t *testing.T) (string, harness.StateStore) {
+	t.Helper()
+	dir, store := atwRepo(t)
+	writeStory(t, dir, "a", "ACTIVE", "")
+	writeStory(t, dir, "b", "ACTIVE", "")
+	writeStory(t, dir, "c", "ACTIVE", "a")
+	launchOn(t, store, "e")
 	return dir, store
 }
 
@@ -172,6 +210,65 @@ func TestAValidStopLetsTheTurnEndWithoutCounting(t *testing.T) {
 	assertSilent(t, dir, boss(turnEnd(ev{"hook_event_name": "SubagentStop"})))
 	if n := relaunches(t, store); n != 0 {
 		t.Errorf("counter %d", n)
+	}
+}
+
+func TestTheTurnEndsWhenNoStoryRunsAndNotBefore(t *testing.T) {
+	dir, store := epicRepo(t)
+	if err := store.StopStory("a", harness.Stop{Motive: harness.BrokenPlan, Detail: "plan"}); err != nil {
+		t.Fatal(err)
+	}
+	_, out, _ := run(t, dir, turnEnd(nil))
+	reason := blocked(t, out)
+	if !strings.Contains(reason, "running: b.") {
+		t.Errorf("reason %q", reason)
+	}
+	if err := store.StopStory("b", harness.Stop{Motive: harness.EscalationBudgetExhausted, Detail: "review RLOQ OQ-B-1"}); err != nil {
+		t.Fatal(err)
+	}
+	before := relaunches(t, store)
+	assertSilent(t, dir, turnEnd(nil))
+	assertSilent(t, dir, boss(turnEnd(ev{"hook_event_name": "SubagentStop"})))
+	assertSilent(t, dir, boss(tool("SubagentHandback", ev{"message": "done"})))
+	if relaunches(t, store) > before {
+		t.Error("counted")
+	}
+}
+
+func TestTheRelaunchReasonNamesTheRunningStoriesAndBothStopCommands(t *testing.T) {
+	dir, _ := epicRepo(t)
+	_, out, _ := run(t, dir, turnEnd(nil))
+	reason := blocked(t, out)
+	for _, want := range []string{"a, b, c", "harness stop --story <story> --motive <n>", "harness stop --motive <n> --detail"} {
+		if !strings.Contains(reason, want) {
+			t.Errorf("reason lacks %q: %q", want, reason)
+		}
+	}
+}
+
+func TestTheHookSyncsTheStoriesFromTheFiles(t *testing.T) {
+	dir, store := epicRepo(t)
+	writeStory(t, dir, "a", "SUBMITTED", "")
+	writeStory(t, dir, "b", "DONE", "")
+	writeStory(t, dir, "c", "SUBMITTED", "a")
+	assertSilent(t, dir, turnEnd(nil))
+	st, _ := store.Read()
+	for _, r := range st.Stories {
+		if r.Status != harness.StorySubmitted {
+			t.Errorf("%s: %s", r.Story, r.Status)
+		}
+	}
+	assertSilent(t, dir, tool("AskUserQuestion", ev{}))
+}
+
+func TestOtherToolEventsNeverSync(t *testing.T) {
+	dir, store := epicRepo(t)
+	before, _ := store.Read()
+	writeStory(t, dir, "a", "SUBMITTED", "")
+	assertSilent(t, dir, tool("Bash", ev{"command": "ls"}))
+	assertSilent(t, dir, compound(tool("Read", ev{})))
+	if after, _ := store.Read(); after.Stories[0].Status != before.Stories[0].Status {
+		t.Errorf("synced on a tool use: %+v", after.Stories)
 	}
 }
 

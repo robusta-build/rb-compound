@@ -14,6 +14,9 @@
 //
 // Design: features/harness-tuning/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-41
+//
+// Design: features/agent-iteration/drop-batches/drop-batches.design.md
+// Requirements: R-DROPBATCHES-23
 package hook
 
 import (

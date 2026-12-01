@@ -52,7 +52,6 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 - todoWord: `À faire` | `To do`
 - outOfScope: `## Hors scope` | `## Out of scope`
 - blockedBy: `— bloqué par` | `— blocked by`
-- outsideBatch: `Hors batch` | `Outside batch`
 - storyToWrite: `story à écrire` | `story to write`
 - storyWritten: `story écrite` | `story written`
 - storyStates: `en cours / prête / landed / done / à faire / archivée` | `in progress / ready / landed / done / to do / archived`
@@ -110,7 +109,6 @@ Strings identical in both series. The bold markers are read in fallback only, as
 - `**Version :**`
 - `**Depends on :**`
 - `**Owner :**`
-- `**Grain :**`
 - `## Story`
 - `## Epic`
 - `## Acceptance Criteria`
@@ -120,7 +118,6 @@ Strings identical in both series. The bold markers are read in fallback only, as
 - `## Dependencies`
 - `### Requirements`
 - `### Acceptance Criteria`
-- `* Batch Bn`
 - `ACTIVE`, `SUBMITTED`, `DONE`, `LANDED`, `READY`
 - `- Arbitrage (<user>, <date>) :`
 - `- Fixed:`

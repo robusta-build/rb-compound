@@ -58,19 +58,16 @@ The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with 
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".
 
-## Batches
+## To do
 
-A batch groups 1 to 4 stories that can be coded in parallel without conflict. You compute them, the human may reorder them. A batch numbered `n` has a notation of the form `Bn`. In the To do section, a batch is a `* Batch Bn` line, optionally followed by `— bloqué par` / `— blocked by`; a bullet outside any batch is `Hors batch` / `Outside batch`; a story not yet written is `story à écrire` / `story to write`, a written one `story écrite` / `story written`; the states of the stories list are `en cours / prête / landed / done / à faire / archivée` / `in progress / ready / landed / done / to do / archived`.
+One bullet per story or item, in order, no grouping line. A story not yet written is `story à écrire` / `story to write`, a written one `story écrite` / `story written`; the states of the stories list are `en cours / prête / landed / done / à faire / archivée` / `in progress / ready / landed / done / to do / archived`. A story's wait lives in the `dependsOn` of its story file, never in the To do; a "story to write" line names the stories it waits for, and storyman writes them into `dependsOn`.
 
-- No dependency between them; their dependencies are in a previous batch.
-- Write-disjoint Boundaries: two stories neither create nor modify the same API of an app, module or package.
-- At most one story per batch touches a hot spot: migrations, lockfile, root config, routing.
-- A foundation story, or one without Boundaries, forms a batch alone.
+Migration, mode 1, of an epic whose To do is grouped: remove every grouping line, whatever its form (a `Bn` bullet, an "outside" line), keep the bullets in order. Each "blocked by" (`— bloqué par` / `— blocked by`) that names a story becomes the `dependsOn` of the story file: the only story key you write besides the status keys. A line that blocks no story file writes no `dependsOn`.
 
 ## Golden rules
 
 1. NEVER write code or go down to the implementation level. You point to the stories and their design files, you do not duplicate them.
-2. Write only the `.epic.md`  and the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
+2. Write only the `.epic.md` and the status keys of the stories, plus `dependsOn` in a migration. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).

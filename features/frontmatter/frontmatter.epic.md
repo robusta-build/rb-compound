@@ -102,18 +102,9 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 
 ## À faire
 
-* Batch B3 — livré : `frontmatter-parser` (package et sous-commande, commit a2c99ff) et son skill `rb-compound:frontmatter`, livré par `frontmatter-migrate` (commit 27767bf)
-
-* Batch B4 — livré : `frontmatter-hook` (commit d98f339) et `frontmatter-bulker` (commit 2dcec6d)
-
-* Batch B5 — livré : `frontmatter-agents` (commit de472b3)
-
-* Batch B6 — livré : `frontmatter-dogfood` (commit 0993667)
-
-* Hors batch
-    - Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
-    - Lecture `nxt` sur `features/` migré — à faire par Nicolas, suite de `frontmatter-dogfood`
-    - Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
+- Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
+- Lecture `nxt` sur `features/` migré — à faire par Nicolas, suite de `frontmatter-dogfood`
+- Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
 
 ## Décisions structurantes
 

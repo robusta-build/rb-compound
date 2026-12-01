@@ -10,16 +10,17 @@
 
 ## Commands
 
-- `harness write --preset atw|pmf --batch <batch> [--epic <epic>] [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`, then, when they apply:
+- `harness write --preset atw|pmf --target <slug> [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh <target>`, `resumed <target>`, `reset <target>` or `replaced <old target> by <target>`, then, when they apply:
   - `preset: <old> -> <new>` on a resume that switches the preset;
-  - `rollback: git reset --hard pmf/<epic>/avant`;
+  - `rollback: git reset --hard pmf/<target>/avant`;
   - `warning: uncommitted changes are outside the rollback`, when tracked files are modified.
-- `--epic` is required with `--preset pmf` and refused with `atw`. Its rollback tag is `pmf/<epic>/avant`, a local lightweight tag never pushed.
+- `--target` is the slug of a story (`features/**/<slug>/<slug>.story.md`) or of an epic (`features/**/<slug>/` holding an `*.epic.md`); `__done/`, `__future/` and `__chore/` are excluded. `--preset pmf` takes an epic only; its rollback tag is `pmf/<target>/avant`, a local lightweight tag never pushed.
 - A PMF launch sets the tag on HEAD before the first commit, in the same locked write as the state file. An existing tag is kept on a resume, or when the file already held pmf; otherwise the launch is refused and nothing is written. No tag is set while a budget is spent.
-- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, an epic that makes no valid tag name, `--deliver` with `pmf`, an empty name, `develop` or `main`.
+- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an argument of the previous syntax (unknown argument), a state file of the previous schema without `--reset`, `--deliver` with `pmf`, an empty name, `develop` or `main`.
 - `--deliver` sets `delivery.branch`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
-- `harness finish` sets the end marker of a run that delivered its batch.
+- `harness stop --story <slug> --motive 4|7 --detail "<text>"` records the stop of one story of the run and skips the stories that depend on it, directly or not. Exit 1 when the story is not in the run or the motive is not 4 or 7.
+- `harness finish` sets the end marker of a run that delivered its target.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
@@ -37,7 +38,7 @@
 
 Every `forge` command runs only with `delivery.branch` set, on that branch, never on develop, main, master or a detached HEAD.
 
-`write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
+`write` on a file of the same target resumes it: the counters and the story statuses are kept, the run stop and the end marker are cleared; a stopped story stays stopped. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. Another target writes a fresh state and names the replaced target. A file of the previous schema is refused until `--reset` rewrites it.
 
 - `harness replay run --epic <path> --ref <git ref> [--budget <usd>]` prepares a disposable clone at the ref, with the ATW preset in `fence.settings.json`, and prints `replay`, `clone`, `transcript`, `command`, `report` and `remove` lines. It launches nothing and never pushes. The budget defaults to 25 USD.
 - `harness replay report --dir <replay dir> [--transcript <file>]` writes the report next to the real epic and prints its path. An incomplete replay is written too.
@@ -79,10 +80,11 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 ## State file
 
-- `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
+- `version`: 3. A newer version is refused; a missing field takes its default. A file lacking `target`, or holding a key of the previous schema, is refused.
 - `presets`: `["atw"]` or `["atw", "pmf"]`. The push guard of the hook turns off when `pmf` is in the list.
 - `delivery.tidy`: true with atw, false with pmf.
-- `batch`: the batch name, non-empty.
+- `target`: the slug of the story or epic the run works on, non-empty.
+- `stories`: one `{story, dependsOn, status, stop?, cause?}` per story of the run, in order of discovery. `status` is `running`, `submitted`, `stopped` or `skipped`; `stop` is set when stopped, `cause` when skipped. `dependsOn` is re-read from the story file at each sync, which also adds the stories written during the run, reads `submitted` from the files, stops on an unknown dependency or a cycle (motive 4), and recomputes `skipped`.
 - `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`. A `review` key left by an older run is dropped on read.
 - `delivery`: `branch`, `merge`, `tidy`.
 - `budgets`: `fixRounds` (5, per bug), `hookRelaunches` (3), `minutes` (15, without progress). Non-negative integers, set by hand in the file.

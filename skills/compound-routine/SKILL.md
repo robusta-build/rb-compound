@@ -1,7 +1,7 @@
 ---
 name: compound-routine
 description: >-
-  RB Compound routine, for calls to RB Compound only: epic and batches, story,
+  RB Compound routine, for calls to RB Compound only: epic, story,
   brainstorm, design, code, submit, done, fix cycle, `nxt`, pmf mode, boss commits,
   the routine words and the Compound glossary. Load it when the user types `nxt`,
   `boss`, `pmf on` or `pmf off`, `wk`, names a Compound agent (epicman, storyman,
@@ -29,7 +29,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 
 Every document is optional. Brainstorm and bulk are throwable.
 
-Epic: optional. Its stories go in batches `B-<INFIX>-n`, said `Bn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic> [Bn]`. `rbc:boss` never runs `rbc:bulkman`.
+Epic: optional. Its To do lists its stories in order; a story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` never runs `rbc:bulkman`.
 
 Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codebot` implements and stamps `Fixed:` once `rbc:checkbot` is green (tddman launches checkbot only on a fix); the main agent runs `rbc:docman` on the doc lines reported stale and proposes one commit.
 
@@ -65,12 +65,12 @@ On from `pmf on` to `pmf off`, never inferred: off until `pmf on` is typed. In p
 
 Current story: from the session's modified files, else the last commits. A finished task gets the commit; otherwise the routine's next step, or what stopped the work: an answered entry, a blocker, the context in one sentence.
 
-- A filled Resolution not yet folded: option 1 is its integration, before any run of `rbc:boss`: `rbc:storyman update`, `rbc:epicman update` or `rbc:designman update` on its document; for a bulk, `rbc:bulkman resolve <epic>` then `rbc:storyman update <epic> [Bn]`.
+- A filled Resolution not yet folded: option 1 is its integration, before any run of `rbc:boss`: `rbc:storyman update`, `rbc:epicman update` or `rbc:designman update` on its document; for a bulk, `rbc:bulkman resolve <epic>` then `rbc:storyman update <epic>`.
 - A SUBMITTED story whose branch is not merged: one option is always push and merge, by the user, and ends there: QA first, done is the user's call. No option names `rbc:storyman done`, even after the merge.
 - A finished epic: the next one, read from the epics and git.
 - No `features/`: print the line `No Compound work is open here.` word for word, then one option, writing a story with `rbc:storyman`.
 
-Options, usually in this order: a run of `rbc:boss` to finish the story or batch, the next action of the routine, a cleanup or a pending fix. Output, 1 to 3 options, one may end with `(recommended)`:
+Options, usually in this order: a run of `rbc:boss` to finish the story or the epic, the next action of the routine, a cleanup or a pending fix. Output, 1 to 3 options, one may end with `(recommended)`:
 
 ```
 <one line recalling where the work stands, optional>
@@ -103,7 +103,7 @@ Never implicit, each acts only when typed:
 
 Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
 
-Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement), `B-<INFIX>-n` (batch).
+Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement).
 
 The glossary's terms win over this skill.
 

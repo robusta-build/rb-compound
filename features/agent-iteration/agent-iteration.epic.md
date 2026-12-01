@@ -145,14 +145,11 @@ rbc harness check <clean-tree>                             // new; name fixed by
 
 ## À faire
 
-* Batch B12
-    - [drop-batches](drop-batches/drop-batches.story.md) — story écrite ; en dernier : son implémentation retire les lignes `Batch Bn` de cette epic, que le Boss du run lit pour avancer
-
-* Hors batch
-    - Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
-    - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
-    - Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
-    - Par machine, après fusion : réinstaller le plugin (`rbc@robusta-build`) et mettre à jour les `CLAUDE.md` des autres projets qui citent encore `rb-compound:`.
+- [drop-batches](drop-batches/drop-batches.story.md) — implémentée, en attente de validation
+- Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
+- Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
+- Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
+- Par machine, après fusion : réinstaller le plugin (`rbc@robusta-build`) et mettre à jour les `CLAUDE.md` des autres projets qui citent encore `rb-compound:`.
 
 ## Décisions structurantes
 

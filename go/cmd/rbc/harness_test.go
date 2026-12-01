@@ -36,7 +36,36 @@ func committedHarnessRepo(t *testing.T) string {
 	return dir
 }
 
+// runHarness runs the command; a `write` first gets the story, or the epic e, its --target names.
 func runHarness(dir string, args ...string) (code int, out, errOut string) {
+	seedTarget(dir, args)
+	return runHarnessRaw(dir, args...)
+}
+
+func seedTarget(dir string, args []string) {
+	if len(args) == 0 || args[0] != "write" {
+		return
+	}
+	for i, a := range args {
+		if a != "--target" || i+1 >= len(args) || args[i+1] == "" {
+			continue
+		}
+		target := args[i+1]
+		folder, file := filepath.Join(dir, "features", "seeded", target), target+".story.md"
+		body := "---\nlastUpdate: 2026-12-01\nfeature: " + target + "\ninfix: X\nstatus: ACTIVE\n---\n"
+		if target == "e" {
+			folder, file = filepath.Join(dir, "features", "e"), "e.epic.md"
+			body = "---\nlastUpdate: 2026-12-01\nepic: e\ninfix: E\nversion: MVP\n---\n"
+		}
+		if _, err := os.Stat(filepath.Join(folder, file)); err == nil {
+			return
+		}
+		_ = os.MkdirAll(folder, 0o755)
+		_ = os.WriteFile(filepath.Join(folder, file), []byte(body), 0o644)
+	}
+}
+
+func runHarnessRaw(dir string, args ...string) (code int, out, errOut string) {
 	o, e := &bytes.Buffer{}, &bytes.Buffer{}
 	code = harnessCommand{Cwd: dir}.Run(args, cli.Stdio{Out: o, Err: e})
 	return code, o.String(), e.String()
@@ -59,10 +88,11 @@ func TestHarnessWriteLines(t *testing.T) {
 		args []string
 		line string
 	}{
-		{[]string{"write", "--preset", "atw", "--batch", "B6"}, "fresh B6\n"},
-		{[]string{"write", "--preset", "atw", "--batch", "B6"}, "resumed B6\n"},
-		{[]string{"write", "--preset", "pmf", "--epic", "e", "--batch", "B7"}, "replaced B6 by B7\nrollback: git reset --hard pmf/e/avant\n"},
-		{[]string{"write", "--preset", "atw", "--batch", "B7", "--reset"}, "reset B7\n"},
+		{[]string{"write", "--preset", "atw", "--target", "B6"}, "fresh B6\n"},
+		{[]string{"write", "--preset", "atw", "--target", "B6"}, "resumed B6\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "e"}, "replaced B6 by e\nrollback: git reset --hard pmf/e/avant\n"},
+		{[]string{"write", "--preset", "atw", "--target", "B7"}, "replaced e by B7\n"},
+		{[]string{"write", "--preset", "atw", "--target", "B7", "--reset"}, "reset B7\n"},
 	}
 	for _, s := range steps {
 		if code, out, errOut := runHarness(dir, s.args...); code != 0 || out != s.line {
@@ -73,11 +103,11 @@ func TestHarnessWriteLines(t *testing.T) {
 
 func TestHarnessWriteOnSpentBudgetExitsOneNamingReset(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
 	for i := 0; i < 3; i++ {
 		runHarness(dir, "bump", "hookRelaunches")
 	}
-	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
+	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B6")
 	if code != 1 || errOut != "rbc harness: budget exhausted: hookRelaunches 3/3; relaunch with --reset\n" {
 		t.Fatalf("%d %q", code, errOut)
 	}
@@ -90,8 +120,9 @@ func TestHarnessWriteOnSpentBudgetExitsOneNamingReset(t *testing.T) {
 func TestHarnessUsageErrorsExitOne(t *testing.T) {
 	dir := harnessRepo(t)
 	cases := [][]string{
-		{}, {"nope"}, {"write"}, {"write", "--preset", "x", "--batch", "B"}, {"write", "--preset", "atw"},
-		{"write", "--preset", "atw", "--batch", "B", "--wat"}, {"stop", "--motive", "3"}, {"stop", "--detail", "x"},
+		{}, {"nope"}, {"write"}, {"write", "--preset", "x", "--target", "B"}, {"write", "--preset", "atw"},
+		{"write", "--preset", "atw", "--target", "B", "--wat"}, {"write", "--preset", "atw", "--batch", "B"}, {"write", "--preset", "atw", "--epic", "e", "--target", "B"},
+		{"write", "--preset", "atw", "--target", " "}, {"stop", "--story"}, {"stop", "--story", "a", "--motive", "3"}, {"stop", "--motive", "3"}, {"stop", "--detail", "x"},
 		{"bump"}, {"bump", "fixRounds"}, {"bump", "nope"}, {"read", "extra"}, {"finish", "extra"},
 	}
 	for _, args := range cases {
@@ -104,7 +135,7 @@ func TestHarnessUsageErrorsExitOne(t *testing.T) {
 
 func TestHarnessStopRefusalNamesTheFieldAndKeepsTheFile(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
 	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
 	for _, c := range []struct{ motive, detail, field string }{{"8", "x", "motive"}, {"0", "x", "motive"}, {"03", "x", "motive"}, {"3", "  ", "detail"}} {
 		code, _, errOut := runHarness(dir, "stop", "--motive", c.motive, "--detail", c.detail)
@@ -127,7 +158,7 @@ func TestHarnessStopRefusalNamesTheFieldAndKeepsTheFile(t *testing.T) {
 
 func TestHarnessFinishAndBump(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
 	for _, want := range []string{"2\n", "1\n", "0\n"} {
 		if code, out, _ := runHarness(dir, "bump", "hookRelaunches"); code != 0 || out != want {
 			t.Fatalf("%d %q want %q", code, out, want)
@@ -148,9 +179,9 @@ func TestHarnessFinishAndBump(t *testing.T) {
 
 func TestHarnessReadPrintsTheFileLayoutWithDefaults(t *testing.T) {
 	dir := harnessRepo(t)
-	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"batch":"B1"}`), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"target":"B1"}`), 0o644)
 	code, out, _ := runHarness(dir, "read")
-	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 2,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
+	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 3,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
 		t.Fatalf("%d %s", code, out)
 	}
 }
@@ -170,7 +201,7 @@ func TestHarnessExitCodes(t *testing.T) {
 		{dir, []string{"stop", "--motive", "3", "--detail", "x"}, 3},
 		{dir, []string{"finish"}, 3},
 		{dir, []string{"bump", "hookRelaunches"}, 3},
-		{notRepo, []string{"write", "--preset", "atw", "--batch", "B"}, 2},
+		{notRepo, []string{"write", "--preset", "atw", "--target", "B"}, 2},
 		{notRepo, []string{"stop", "--motive", "3", "--detail", "x"}, 2},
 		{notRepo, []string{"finish"}, 2},
 		{notRepo, []string{"bump", "hookRelaunches"}, 2},
@@ -179,7 +210,7 @@ func TestHarnessExitCodes(t *testing.T) {
 			t.Errorf("%v: %d %q want %d", x.args, code, errOut, x.code)
 		}
 	}
-	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"batch":"B1","budgets":{"fixRounds":-1}}`), 0o644)
+	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"target":"B1","budgets":{"fixRounds":-1}}`), 0o644)
 	code, _, errOut := runHarness(dir, "read")
 	if code != 1 || !strings.Contains(errOut, "budgets.fixRounds") {
 		t.Errorf("%d %q", code, errOut)
@@ -188,7 +219,7 @@ func TestHarnessExitCodes(t *testing.T) {
 
 func TestHarnessLockedExitsFour(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B6")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B6")
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json.lock"), []byte("1 now"), 0o644)
 	code, _, errOut := runHarness(dir, "finish")
 	if code != 4 || !strings.Contains(errOut, ".harness-state.json.lock") {
@@ -331,7 +362,7 @@ func TestHarnessCheckUsageNamesNoBoundariesCheck(t *testing.T) {
 
 func TestHarnessAttemptCountsDownThenRefusesSameModelNoChange(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B9")
 	code, out, errOut := runHarness(dir, "attempt", "--bug", "FIX-X-1", "--model", "sonnet", "--changed", "")
 	if code != 0 || out != "4\n" || errOut != "" {
 		t.Fatalf("%d %q %q", code, out, errOut)
@@ -348,7 +379,7 @@ func TestHarnessAttemptCountsDownThenRefusesSameModelNoChange(t *testing.T) {
 
 func TestHarnessAttemptBudgetRefusalListsEverySpentCounter(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B9")
 	path := filepath.Join(dir, ".harness-state.json")
 	data, _ := os.ReadFile(path)
 	_ = os.WriteFile(path, bytes.Replace(data, []byte(`"fixRounds": 5`), []byte(`"fixRounds": 1`), 1), 0o644)
@@ -361,7 +392,7 @@ func TestHarnessAttemptBudgetRefusalListsEverySpentCounter(t *testing.T) {
 
 func TestHarnessAttemptMisuseExitsOneOnStderrAndCountsNothing(t *testing.T) {
 	dir := harnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B9")
 	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
 	cases := [][]string{
 		{"attempt"}, {"attempt", "--model", "m"}, {"attempt", "--bug", "b"}, {"attempt", "--bug", " ", "--model", "m"},
@@ -392,7 +423,7 @@ func TestHarnessAttemptExitCodesForAbsentFileAndNoRepository(t *testing.T) {
 	if code, _, _ := runHarness(notRepo, args...); code != 2 {
 		t.Errorf("not a repository: %d", code)
 	}
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B9")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B9")
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json.lock"), []byte("1 now"), 0o644)
 	if code, _, _ := runHarness(dir, args...); code != 4 {
 		t.Errorf("locked: %d", code)
@@ -477,9 +508,9 @@ func tidyRepo(t *testing.T) string {
 	run("config", "user.name", "t")
 	run("config", "user.email", "t@t")
 	_ = os.WriteFile(filepath.Join(dir, "a.txt"), []byte("a\n"), 0o644)
+	runHarness(dir, "write", "--preset", "atw", "--target", "B1")
 	run("add", ".")
 	run("commit", "-q", "-m", "chore: base")
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
 	run("checkout", "-q", "-b", "feat/x")
 	_ = os.WriteFile(filepath.Join(dir, "b.txt"), []byte("b\n"), 0o644)
 	run("add", ".")
@@ -586,7 +617,7 @@ func TestHarnessTidyPushPushesTheDeliveryBranch(t *testing.T) {
 			t.Fatalf("%v %s", err, out)
 		}
 	}
-	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "feat/x"); code != 0 {
+	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "feat/x"); code != 0 {
 		t.Fatalf("%d %s", code, errOut)
 	}
 	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
@@ -598,17 +629,17 @@ func TestHarnessTidyPushPushesTheDeliveryBranch(t *testing.T) {
 
 func TestHarnessWriteDeliver(t *testing.T) {
 	dir := harnessRepo(t)
-	if code, _, _ := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "feat/x"); code != 0 {
+	if code, _, _ := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "feat/x"); code != 0 {
 		t.Fatalf("code %d", code)
 	}
 	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
 		t.Errorf("not set: %s", out)
 	}
 	for _, args := range [][]string{
-		{"write", "--preset", "pmf", "--batch", "B1", "--deliver", "feat/x"},
-		{"write", "--preset", "atw", "--batch", "B1", "--deliver", ""},
-		{"write", "--preset", "atw", "--batch", "B1", "--deliver", "develop"},
-		{"write", "--preset", "atw", "--batch", "B1", "--deliver", "main"},
+		{"write", "--preset", "pmf", "--target", "B1", "--deliver", "feat/x"},
+		{"write", "--preset", "atw", "--target", "B1", "--deliver", ""},
+		{"write", "--preset", "atw", "--target", "B1", "--deliver", "develop"},
+		{"write", "--preset", "atw", "--target", "B1", "--deliver", "main"},
 	} {
 		code, _, errOut := runHarness(dir, args...)
 		if code != 1 || !strings.Contains(errOut, "delivery.branch: ") || strings.Count(errOut, "\n") != 1 {
@@ -618,7 +649,7 @@ func TestHarnessWriteDeliver(t *testing.T) {
 	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
 		t.Errorf("a refused write changed the file: %s", out)
 	}
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B1")
 	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": ""`) {
 		t.Errorf("a resume must clear the delivery: %s", out)
 	}
@@ -848,7 +879,7 @@ func runForgeCmd(dir string, forge harness.Forge, args ...string) (code int, out
 func deliveryRepo(t *testing.T) (dir, head string) {
 	t.Helper()
 	dir = reviewRepo(t)
-	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "epic/x"); code != 0 {
+	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "epic/x"); code != 0 {
 		t.Fatalf("%d %q", code, errOut)
 	}
 	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
@@ -974,13 +1005,13 @@ func TestHarnessForgeInvalidUses(t *testing.T) {
 
 func TestHarnessForgeRefusalsBeforeAnyForgeCall(t *testing.T) {
 	dir := reviewRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B1")
 	f := &fakeForge{}
 	if code, out, _ := runForgeCmd(dir, f, "forge", "auto-merge"); code != 1 || out != "refused: no explicit delivery\n" {
 		t.Fatalf("%d %q", code, out)
 	}
 	gitIn(t, dir, "checkout", "-q", "main")
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B1", "--deliver", "epic/x")
+	runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "epic/x")
 	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr"); code != 1 || out != "refused: protected branch main\n" {
 		t.Fatalf("%d %q", code, out)
 	}
@@ -1006,22 +1037,22 @@ func TestHarnessUsageNamesForge(t *testing.T) {
 
 func TestHarnessWritePMFPrintsSwitchRollbackAndDirtyWarning(t *testing.T) {
 	dir := committedHarnessRepo(t)
-	runHarness(dir, "write", "--preset", "atw", "--batch", "B1")
+	runHarness(dir, "write", "--preset", "atw", "--target", "e")
 	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("a"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if out, err := exec.Command("git", "-C", dir, "add", "a.txt").CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
-	want := "resumed B1\npreset: atw -> pmf\nrollback: git reset --hard pmf/e/avant\nwarning: uncommitted changes are outside the rollback\n"
-	if code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1"); code != 0 || out != want {
+	want := "resumed e\npreset: atw -> pmf\nrollback: git reset --hard pmf/e/avant\nwarning: uncommitted changes are outside the rollback\n"
+	if code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--target", "e"); code != 0 || out != want {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
-	want = "resumed B1\nrollback: git reset --hard pmf/e/avant\n"
-	if code, out, _ := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1"); code != 0 || out != want {
+	want = "resumed e\nrollback: git reset --hard pmf/e/avant\n"
+	if code, out, _ := runHarness(dir, "write", "--preset", "pmf", "--target", "e"); code != 0 || out != want {
 		t.Fatalf("a kept tag prints no warning: %d %q", code, out)
 	}
-	if code, out, _ := runHarness(dir, "write", "--preset", "atw", "--batch", "B1"); code != 0 || out != "resumed B1\npreset: pmf -> atw\n" {
+	if code, out, _ := runHarness(dir, "write", "--preset", "atw", "--target", "e"); code != 0 || out != "resumed e\npreset: pmf -> atw\n" {
 		t.Fatalf("back to atw: %d %q", code, out)
 	}
 }
@@ -1033,27 +1064,32 @@ func TestHarnessWritePMFRefusalsWriteNothing(t *testing.T) {
 			t.Fatalf("%v %s", err, out)
 		}
 	}
+	seedTarget(dir, []string{"write", "--target", "s1"})
+	seedTarget(dir, []string{"write", "--target", "e"})
+	_ = os.MkdirAll(filepath.Join(dir, "features", "a b"), 0o755)
+	_ = os.WriteFile(filepath.Join(dir, "features", "a b", "a b.epic.md"), []byte("---\nlastUpdate: 2026-12-01\nepic: a b\ninfix: E\nversion: MVP\n---\n"), 0o644)
 	cases := []struct {
 		args []string
 		want string
 	}{
-		{[]string{"write", "--preset", "pmf", "--batch", "B1"}, "rbc harness: epic: required with --preset pmf\n"},
-		{[]string{"write", "--preset", "atw", "--epic", "e", "--batch", "B1"}, "rbc harness: epic: refused with --preset atw\n"},
-		{[]string{"write", "--preset", "pmf", "--epic", "a b", "--batch", "B1"}, "rbc harness: epic: \"a b\" makes no valid tag name\n"},
+		{[]string{"write", "--preset", "pmf"}, "rbc harness: missing --target <slug>\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "nope"}, "rbc harness: target: no story or epic nope\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "s1"}, "rbc harness: target: pmf runs an epic\n"},
+		{[]string{"write", "--preset", "pmf", "--target", "a b"}, "rbc harness: target: \"a b\" makes no valid tag name\n"},
 	}
 	for _, c := range cases {
-		if code, out, errOut := runHarness(dir, c.args...); code != 1 || out != "" || errOut != c.want {
+		if code, out, errOut := runHarnessRaw(dir, c.args...); code != 1 || out != "" || errOut != c.want {
 			t.Errorf("%v: %d %q %q", c.args, code, out, errOut)
 		}
 	}
 	runHarnessGit("tag", "pmf/e/avant")
-	code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
+	code, out, errOut := runHarness(dir, "write", "--preset", "pmf", "--target", "e")
 	if code != 1 || out != "" || errOut != "rbc harness: tag pmf/e/avant exists: git tag -d pmf/e/avant to launch again\n" {
 		t.Errorf("tag: %d %q %q", code, out, errOut)
 	}
 	runHarnessGit("tag", "-d", "pmf/e/avant")
 	runHarnessGit("checkout", "-q", "--detach")
-	code, _, errOut = runHarness(dir, "write", "--preset", "pmf", "--epic", "e", "--batch", "B1")
+	code, _, errOut = runHarness(dir, "write", "--preset", "pmf", "--target", "e")
 	if code != 1 || errOut != "rbc harness: detached HEAD: pmf needs a current branch\n" {
 		t.Errorf("detached: %d %q", code, errOut)
 	}
@@ -1265,5 +1301,95 @@ func TestHarnessCheckFixesMarksAMissingEntry(t *testing.T) {
 	code, out, _ := runHarness(dir, "check", "fixes", "features/x/billing/billing.story.md")
 	if code != 1 || out != "billing: submitted with fix FIX-X-1 (no entry)\n" {
 		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessWriteReadsTheTargetAndItsStories(t *testing.T) {
+	dir := harnessRepo(t)
+	seedTarget(dir, []string{"write", "--target", "e"})
+	for _, c := range []struct{ slug, dependsOn string }{{"a", ""}, {"b", "dependsOn: a\n"}} {
+		folder := filepath.Join(dir, "features", "e", c.slug)
+		_ = os.MkdirAll(folder, 0o755)
+		_ = os.WriteFile(filepath.Join(folder, c.slug+".story.md"), []byte("---\nlastUpdate: 2026-12-01\nfeature: "+c.slug+"\ninfix: X\nstatus: ACTIVE\n"+c.dependsOn+"---\n"), 0o644)
+	}
+	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "e"); code != 0 || out != "fresh e\n" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+	_, out, _ := runHarness(dir, "read")
+	for _, want := range []string{`"target": "e"`, `"stories": [`, `"story": "a"`, `"status": "running"`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("read lacks %s: %s", want, out)
+		}
+	}
+	if strings.Contains(out, `"batch"`) {
+		t.Errorf("read still names a batch: %s", out)
+	}
+}
+
+func TestHarnessWriteRefusesAStateFileHoldingBatchUntilReset(t *testing.T) {
+	dir := harnessRepo(t)
+	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":2,"presets":["atw"],"batch":"B1"}`), 0o644)
+	code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1")
+	if code != 1 || errOut != "rbc harness: batch: unknown field\n" {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	if code, out, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--reset"); code != 0 || out != "reset B1\n" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessWriteRefusesTheOldArgumentsWithoutAlias(t *testing.T) {
+	dir := harnessRepo(t)
+	for _, args := range [][]string{
+		{"write", "--preset", "atw", "--batch", "B1"},
+		{"write", "--preset", "pmf", "--epic", "e", "--target", "e"},
+	} {
+		code, out, errOut := runHarness(dir, args...)
+		if code != 1 || out != "" || !strings.Contains(errOut, "unknown argument") {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+	if code, _, _ := runHarness(dir, "read"); code != 3 {
+		t.Error("a refusal wrote the state file")
+	}
+}
+
+func TestHarnessStopStory(t *testing.T) {
+	dir := harnessRepo(t)
+	seedTarget(dir, []string{"write", "--target", "e"})
+	for _, c := range []struct{ slug, dependsOn string }{{"a", ""}, {"b", "a"}, {"c", ""}} {
+		folder := filepath.Join(dir, "features", "e", c.slug)
+		_ = os.MkdirAll(folder, 0o755)
+		body := "---\nlastUpdate: 2026-12-01\nfeature: " + c.slug + "\ninfix: X\nstatus: ACTIVE\n"
+		if c.dependsOn != "" {
+			body += "dependsOn: " + c.dependsOn + "\n"
+		}
+		_ = os.WriteFile(filepath.Join(folder, c.slug+".story.md"), []byte(body+"---\n"), 0o644)
+	}
+	runHarness(dir, "write", "--preset", "atw", "--target", "e")
+	before, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json"))
+	for _, args := range [][]string{
+		{"stop", "--story", "zz", "--motive", "4", "--detail", "x"},
+		{"stop", "--story", "a", "--motive", "3", "--detail", "x"},
+		{"stop", "--story", "a", "--motive", "4", "--detail", " "},
+	} {
+		if code, _, errOut := runHarness(dir, args...); code != 1 || !strings.HasPrefix(errOut, "rbc harness: stop.") {
+			t.Errorf("%v: %d %q", args, code, errOut)
+		}
+	}
+	if after, _ := os.ReadFile(filepath.Join(dir, ".harness-state.json")); !bytes.Equal(before, after) {
+		t.Error("a refusal changed the file")
+	}
+	if code, _, errOut := runHarness(dir, "stop", "--story", "a", "--motive", "4", "--detail", "plan broke"); code != 0 {
+		t.Fatalf("%d %q", code, errOut)
+	}
+	_, out, _ := runHarness(dir, "read")
+	for _, want := range []string{`"status": "stopped"`, `"detail": "plan broke"`, `"status": "skipped"`, `"cause": "a"`, `"stop": null`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("read lacks %s: %s", want, out)
+		}
+	}
+	if code, _, _ := runHarness(dir, "stop", "--motive", "1", "--detail", "run stop"); code != 0 {
+		t.Error("the run stop keeps working")
 	}
 }

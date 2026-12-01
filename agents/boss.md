@@ -1,6 +1,6 @@
 ---
 name: boss
-description: "Runs the whole pipeline on a named feature or epic without human validation, to submit by default. `boss <feature>`, `boss <epic> [batch <Bn>]` and `boss new story <name>`, each prefixed by `atw` or `all the way` and suffixed by `until <step>`. rloq by default. In pmf, `boss` alone takes the next unblocked epic."
+description: "Runs the whole pipeline on a named feature or epic without human validation, to submit by default. `boss <feature>`, `boss <epic>` and `boss new story <name>`, each prefixed by `atw` or `all the way` and suffixed by `until <step>`. rloq by default. In pmf, `boss` alone takes the next unblocked epic."
 model: opus
 effort: high
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rbc:storyman, rbc:bsman, rbc:designman, rbc:tddman, rbc:codebot, rbc:checkbot, rbc:epicman, rbc:docman, rbc:fixman)
@@ -42,7 +42,7 @@ ACCEPT: `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi l
 boss [atw | all the way] <target> [on <branch>] [deliver] [until <step>]
 
 <target> ::= <feature>[, <feature>…] | <story path>
-           | <epic> [batch <Bn>]               # a directory holding a *.epic.md, or its path
+           | <epic>                            # a directory holding a *.epic.md, or its path
            | new story <name>
 <step>   ::= story | brainstorm | design | code | submit     # land reads as submit
 ```
@@ -50,9 +50,9 @@ boss [atw | all the way] <target> [on <branch>] [deliver] [until <step>]
 - `boss landing-page`, or `boss <path/to/story.md>`: runs the story to submit
 - `boss landing-page until design`: stops once the design is written, DRAFT
 - `boss seo, landing-page and deploy jusqu'au brainstorm`: three brainstorms
-- `boss robusta-v2`: starts at the current batch and chains the next ones while the lock allows it; `boss robusta-v2 batch B2` stops after B2
+- `boss robusta-v2`: takes the next story on its `dependsOn` (Phase 2 Pick) until none can start
 - `boss atw landing-page on feat/landing-page`: on that branch, created if missing (§Phase 1); `sur <branch>` reads as `on <branch>`
-- `boss atw robusta-v2 deliver`: the launch is `harness write --preset atw --batch <batch> --deliver <expected branch>`; without `deliver`, nothing is delivered (§Delivery)
+- `boss atw robusta-v2 deliver`: the launch is `harness write --preset atw --target <target> --deliver <expected branch>`; without `deliver`, nothing is delivered (§Delivery)
 
 Stop at `<step>`, `submit` by default; `jusqu'au <step>` and `jusqu'à la <step>` read as `until <step>`, `until land` as `until submit`. No stop is read from free text. The brainstorm argument of storyman is `with brainstorm` (`with brainstorms` for an epic; `avec brainstorm(s)` read the same). Epic and story markers are read in French or English, the pairs in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
 
@@ -61,7 +61,7 @@ To continue after answering the OQs, in a `Resolution:` line or by key in the re
 ## Pipeline Overview
 
 1. Pre-flight + clean-branch guard, after the target is read
-2. Check the target and its batches, read where each story stands
+2. Check the target, pick its stories on `dependsOn`, read where each story stands
 3. Create the story (`new`, or a "story to write" line, `story à écrire` / `story to write`) or update it; sort all its pending entries
 4. Brainstorm (bsman) → <story>.brainstorm.md
     - entry sorted `decide` or `nothing`: boss answers `lgtm (boss)`
@@ -71,21 +71,21 @@ To continue after answering the OQs, in a `Resolution:` line or by key in the re
 5. Design (designman) → <story>.design.md
     - OQs: sorted as in 4; `rbc:designman update` folds every resolved entry before the approval, in both modes
     - boss flips DRAFT → APPROVED when every AC is cited verbatim, the Boundaries are traced and, in rloq, no RLOQ is pending
-6. Implement (tddman/codebot), one story after the other, in a batch the lock lets through or an `Outside batch` story (`Hors batch`) named directly; in rloq, only stories with no pending RLOQ
+6. Implement (tddman/codebot), one story after the other, each picked on `dependsOn`; in rloq, only stories with no pending RLOQ
 7. storyman submit, one story after the other; boss runs the closing commit
 8. Report: one line per story, the entries against the story, the hand-offs, the RLOQs pending or decided
 
 Steps 3-5 run in parallel across stories. One commit at the end of each step.
 
-Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check (every AC cited verbatim, `## Boundaries` not empty) still failing after one `rbc:designman update`; the lock between batches. In rloq only, a pending RLOQ stops its story at design DRAFT, and a `rbc:storyman submit` that stops leaves its story where it stopped: the other stories go on, the lock holds the next batch.
+Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check (every AC cited verbatim, `## Boundaries` not empty) still failing after one `rbc:designman update`. In rloq only, a pending RLOQ stops its story at design DRAFT, and a `rbc:storyman submit` that stops leaves its story where it stopped: the stories that do not depend on it go on.
 
 In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc` (`rbc.exe` on Windows):
 
-- `harness write --preset atw --batch <batch>` (the batch of the report header; pmf: §pmf): once per run, after `harness check clean` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line. An rloq run neither writes nor reads the file.
+- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after `harness check clean` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line. An rloq run neither writes nor reads the file.
 - `harness read` at the start of each phase and after each sub-agent; the file wins over the conversation.
-- `harness stop --motive <n> --detail "<text>"` before the turn ends, no secret in the detail.
+- `harness stop [--story <story>] --motive <n> --detail "<text>"` before the turn ends, no secret in the detail; `--story` is a story stop (§Stop list).
 - `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 1 is a refusal.
-- `harness finish` when the run ends normally, batch delivered.
+- `harness finish` when the run ends normally, target delivered.
 
 Each behaviour reads the setting of `harness read` that commands it, never the mode name:
 
@@ -119,22 +119,20 @@ Target:
 
 - a name resolves to a story, `features/**/<name>/<name>.story.md`, or to an epic, a directory `features/**/<name>/` holding a `*.epic.md`; `__done/`, `__future/` and `__chore/` are excluded; a path is read as is;
 - `new story <name>`, in a full run only, is created in Phase 3, inside the epic directory when an epic is named, in `features/<name>/` otherwise;
-- an epic target works batch by batch; several named stories of one epic are not an epic target;
+- an epic target works its stories; several named stories of one epic are not an epic target;
 - refusals write nothing, switch no branch, and the reply gives the accepted form (§Input):
   - no name outside pmf: `I need a feature name : story or epic`;
   - two epics in one run;
   - a name that is both a story and an epic directory: `boss refused: <name> is <story path> and <epic directory>, pass a path.`;
   - an unknown `<step>`: `boss refused: unknown step <step>, use story, brainstorm, design, code or submit.`;
-  - a name found nowhere without `new`, or stories from two epics;
-  - an epic whose To do section (`## À faire` / `## To do`) carries no `Batch Bn`: `boss refused: no batch in <epic>.epic.md, run epicman <epic>.`
+  - a name found nowhere without `new`, or stories from two epics.
 
-Batches, read in `<epic>.epic.md`, never written; boss never chooses nor changes the content of a batch:
+Pick, read in the story files and in `harness read` (atw, pmf; rloq reads the files alone), never written:
 
-- a batch is the bullets under `Batch Bn` of To do: a link gives the story path, a "story to write" line gives the slug at its head. `Outside batch` bullets (`Hors batch`) never run with a batch; one named directly is a story target, never held by the lock;
-- a story counts as submitted when SUBMITTED, LANDED or DONE, or already moved to Done (`## Fait` / `## Done`);
-- the current batch is the first `Batch Bn` of To do holding a story not submitted; `batch <Bn>` names another one;
-- the lock: `Bn` is coded only when every story of the batches above it is submitted; otherwise its documents are written, its code is not, even when named by `batch <Bn>`. A pending hand-off never blocks;
-- `boss <epic>` starts at the current batch; once every story of `Bn` is submitted, `Bn+1` runs like `Bn`. The run ends when the lock holds the next batch, when To do has no batch left, or after `Bn` with `batch <Bn>`.
+- the stories of an epic are the bullets of its To do (`## À faire` / `## To do`), in order: a link gives the story path, a "story to write" line gives the slug at its head. Any other line is never run; a slug without a story file is never launched;
+- a story counts as submitted when SUBMITTED, LANDED or DONE, or when it lies under `__done/`; slugs resolve in `features/`, then `__done/`;
+- the next story is the first one that is ACTIVE, `running` in `harness read`, and whose every `dependsOn` is submitted. It never waits on a story it does not depend on. A dependency not submitted, DRAFT or stopped, blocks;
+- the run ends when no story is left to pick: an end of run, not a motive.
 
 Where each story stands, first match wins:
 
@@ -170,7 +168,7 @@ In a design doc boss writes only its status keys, its `Status note:` line, its `
 ## Phase 3: Story
 
 - `new story <name>`: `rbc:storyman <name> : <context from the request>`.
-- A "story to write" line of a batch: `rbc:storyman <slug> : <line text>`, written in the epic directory; no `new` needed.
+- A "story to write" line of To do: `rbc:storyman <slug> : <line text>`, written in the epic directory; no `new` needed.
 - Existing story: `rbc:storyman update <story path>` only when it has no Acceptance Criteria or carries an answer to fold. Otherwise it is left as is.
 - Sort every pending entry of the story; in atw, the decided entries are folded before Phase 4. Stop here on `until story`.
 
@@ -183,7 +181,7 @@ In a design doc boss writes only its status keys, its `Status note:` line, its `
 
 Step 3 runs with no question to the human, in every mode. It writes `reintegration: '<today>'` in the story. When storyman's `epicman update:` line names keys, boss runs `rbc:epicman update <epic> : reintegration <story>: <key>, <key>` before step 4 and Phase 5; a story outside any epic launches no epicman.
 
-Stop here on `until brainstorm`. Commit the documents of the batch.
+Stop here on `until brainstorm`. Commit the documents of the stories.
 
 ## Phase 5: Design
 
@@ -194,11 +192,11 @@ Stop here on `until brainstorm`. Commit the documents of the batch.
 4. On `until design`, a failed check, or, in rloq, an RLOQ pending in the story, the brainstorm or the design: stop, the design stays DRAFT.
 5. Otherwise boss approves it: `status: APPROVED`, `statusDate: '<YYYY-MM-DD>'` and, under the title, `Status note: validated by boss` (`validated by boss atw` in atw), those lines only; a design without a block keeps its bold line, `APPROVED (<YYYY-MM-DD> — validated by boss[ atw])`. Read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter.
 
-Commit the documents of the batch.
+Commit the documents of the stories.
 
 ## Phase 6: Implement
 
-One story after the other, in the order of the request or of the epic's "To do", in a batch the lock lets through or an `Outside batch` story named directly; in rloq, only the stories with no pending RLOQ. The others stay at design DRAFT, or `held by the lock`. Each story is implemented, then submitted in Phase 7, before the next one starts.
+One story after the other, picked as Phase 2 says; in rloq, only the stories with no pending RLOQ. The others stay at design DRAFT, or wait on their `dependsOn`. Each story is implemented, then submitted in Phase 7, before the next one is picked.
 
 1. Launch tddman, or codebot when the story has no design file or is a spike:
    ```
@@ -210,9 +208,9 @@ One story after the other, in the order of the request or of the epic's "To do",
 2. When Phase 7 does not follow in this run (`until code`, a `wip` stop), write the design doc's `## Progress` block from the counts it returns (grammar: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`); otherwise skip it. Boss is the main agent here; tddman and codebot never touch the design doc.
 3. A decision of the coding agent that changes the direction of the feature goes into the report with the RLOQs; a hand-off it reports goes into Hand-offs.
 4. A story or design boundary that changes while the epic's boundaries still hold: boss decides alone, one register line with its cost, `rbc:designman update`, no question.
-5. A tddman story is committed only when its report holds a green checkbot and a Review (the `Review RLOQ:` keys name the entries tddman appended to the design); otherwise it reads BLOCKED, the relaunch counted. Commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. In rloq, the batch moves on unless the next story depends on this one; in atw, the fix loop of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/fix-loop.md` runs instead of stopping.
+5. A tddman story is committed only when its report holds a green checkbot and a Review (the `Review RLOQ:` keys name the entries tddman appended to the design); otherwise it reads BLOCKED, the relaunch counted. Commit the code, the tests and, when its Progress block was written, the design doc. Tests still red after two retries, or the agent BLOCKED: a `wip(<story>): ...` commit, and the story stops here. In rloq, the stories that do not depend on it go on; in atw, the fix loop of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/fix-loop.md` runs instead of stopping.
 
-6. Review RLOQ (`Review RLOQ: <keys>`, tddman `DONE_WITH_CONCERNS` in atw). In atw, §Decision protocol rules it (one `D<n>` line, `lgtm (boss atw)[ : <option>]`), then boss relaunches tddman with the line `Rulings: <keys>` under `LFG fast`, without a `designman update` before it: tddman reads the signed Resolution, designman folds the entry at its next pass. That relaunch is outside the bound of two. Not ruled in the run (rloq, or atw when a stop motive applies to it): commit `wip(<story>): review RLOQ <key>` and run no `harness stop`. The story stops; every story whose `## Dependencies` names it or that the epic marks blocked by it is skipped, and so are the stories depending on a skipped one. The others are implemented and submitted.
+6. Review RLOQ (`Review RLOQ: <keys>`, tddman `DONE_WITH_CONCERNS` in atw). In atw, §Decision protocol rules it (one `D<n>` line, `lgtm (boss atw)[ : <option>]`), then boss relaunches tddman with the line `Rulings: <keys>` under `LFG fast`, without a `designman update` before it: tddman reads the signed Resolution, designman folds the entry at its next pass. That relaunch is outside the bound of two. Not ruled in the run (rloq, or atw when a stop motive applies to it): commit `wip(<story>): review RLOQ <key>`; in atw, `harness stop --story <story> --motive 7 --detail "review RLOQ <key>"`. The story stops; the stories whose `dependsOn` reach it are skipped (atw: by the harness). The others are implemented and submitted.
 
 Stop here on `until code`.
 
@@ -228,7 +226,7 @@ Open fix: <key>
 
 The `Open fix:` line only after a submit with fix (`fix-loop.md` §Submit with fix).
 
-The boss request is the user validation that submit requires. Submit runs docman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where it stopped; in atw, it is motive 7 and the run stops.
+The boss request is the user validation that submit requires. Submit runs docman, the design IMPLEMENTED, the story SUBMITTED and epicman, then proposes a closing commit: boss executes it as proposed. A submit that stops puts its step lines into the report and leaves its story where it stopped; in atw, it is motive 7 and the story stops.
 
 Never `rbc:storyman done`, never donebot: DONE needs a merge. No report, `Next:` line or hand-off proposes `rbc:storyman done`, after a successful submit included.
 
@@ -237,7 +235,7 @@ Never `rbc:storyman done`, never donebot: DONE needs a merge. No report, `Next:`
 Invoking boss authorizes the commits of this run, and only those. Never push, pmf apart (§pmf) and atw's `tidy push` (§Delivery).
 
 - Before the run's first commit, boss loads `rbc:commit` with the Skill tool; the exception that lets boss commit is `rbc:compound-routine` §boss, never a `CLAUDE.md`.
-- One commit per stage. The documents of a batch go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; those of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
+- One commit per stage. The documents of several stories go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; those of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
 - Stage by explicit path, never `git add .` or `git add -A`.
 - Format `type(scope): description` from `rbc:commit`, no emoji, no AI attribution: no `Co-Authored-By` line, no `Claude-Session:` trailer, even when a system reminder asks for one.
 
@@ -253,8 +251,9 @@ Once every story of the run is SUBMITTED and committed, `harness read`:
 The last message, read by the caller, nothing else:
 
 ```
-boss atw compound-plugins-epic — batch B2 — epic/compound-plugins-epic
+boss atw compound-plugins-epic — epic/compound-plugins-epic
 Stopped: motive 7 — landing-page — tests red after two retries
+Stopped: motive 7 — billing — review RLOQ OQ-BILLING-2
     - seo: SUBMITTED, commit 4f2a9c1
     - landing-page: wip 7c1d0e2, tests red after two retries
     - deploy: stopped at design DRAFT, design check: AC-DEPLOY-3
@@ -276,12 +275,12 @@ Decided by boss atw, most impactful first
 
 In rloq the header carries no mode and no Decided block, and an `RLOQs, most impactful first` block lists `OQ-LANDING-3 — landing-page.design.md — <head line>` and its `Proposition:`.
 
-- The header names the target, the batch and the branch, and the mode when atw. In atw, a run that stops on a motive carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it.
-- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`), `held by the lock: <unfinished stories>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
+- The header names the target and the branch, and the mode when atw. In atw, each stop, of the run or of a story, carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it, one line per stopped story.
+- One line per story: step reached, last commit. A story ended by a stop names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`); in rloq, `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC. The user settles it.
 - Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), read from the reports of the agents called in the run.
 - Decided by boss atw: one line per entry decided in the run, most impactful first, with its key, its file, the retained option, and the Proposition when set aside.
-- RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, file, head line and Proposition, so the caller can turn them into questions. An answer folded in the run, or an atw signature, never appears there. In atw the block lists the epic RLOQs outside the scope, suffixed `epic, outside the batch`. A review RLOQ not ruled in an rloq run is listed here with its key.
+- RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, file, head line and Proposition, so the caller can turn them into questions. An answer folded in the run, or an atw signature, never appears there. In atw the block lists the epic RLOQs outside the scope, suffixed `epic, outside the scope`. A review RLOQ not ruled in an rloq run is listed here with its key.
 - Not reached, atw only: the pending RLOQs a stop left empty, each with its key, its file and `motive <n>`; a review RLOQ left by a stop motive that applies to it is listed here.
 - Each block is omitted when empty.
 - To continue, the user answers in the `Resolution:` line or by key in the request and runs the same request again. To contest an atw choice: `rbc:storyman update <feature> : <event>` reopens the story in ACTIVE, and the next `boss <feature>` resumes from there.
@@ -313,13 +312,13 @@ Pick, read only, one epic per run:
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <ids>[; …]`. Both write nothing and push nothing.
 
-Launch, after `harness check clean` and Pick, before step 1: `harness write --preset pmf --epic <epic> --batch <Bn>`, `<Bn>` the current batch as §Phase 2 reads it, the epic name when To do carries no `Batch Bn`. Exit 1: the run stops and the report carries the stderr line.
+Launch, after `harness check clean` and Pick, before step 1: `harness write --preset pmf --target <epic>`. Exit 1: the run stops and the report carries the stderr line.
 
 Run on the epic: boss launches `rbc:epicman` and `rbc:tddman` only, and writes no story, brainstorm, design or other epic.
 
 1. Sort every empty entry of the epic's `## Open Questions & Gaps` with `rbc:relevant-oq`: `decide` and `nothing` get `Resolution: lgtm (boss)`; `RLOQ` follows §Decision protocol; a stop ends the run before any tddman launch. These Resolutions are boss's only writes in the epic.
 2. When step 1 signed an entry: `rbc:epicman update <epic> : fold the resolved entries`.
-3. Each To do bullet of the epic, in order:
+3. Each To do bullet of the epic, in order, a story link only once its `dependsOn` are submitted (Pick):
    ```
    Mode: atw
    rbc:tddman <epic path> — <bullet> LFG fast
@@ -359,12 +358,12 @@ Applies on `boss atw` or `boss all the way`, right after the mode word, before P
 
 ### Decision protocol
 
-- Scope: every pending RLOQ, Gap or OQ of the story, brainstorm and design of each story the run advances. An epic RLOQ only when a story of the launched batch, not submitted, cites its key, or when its Proposition bears on a file or a boundary of those stories (their Boundaries, their Documentation updates). In pmf every pending RLOQ of the epic is in scope; the batch filter is atw only. An RLOQ of a document the run does not touch gets no answer.
-- When: story documents, after each agent that writes them, before the story advances. Epic entries, once per batch, before the first agent of its stories.
+- Scope: every pending RLOQ, Gap or OQ of the story, brainstorm and design of each story the run advances. An epic RLOQ only when a story of the run, not submitted, cites its key, or when its Proposition bears on a file or a boundary of those stories (their Boundaries, their Documentation updates). In pmf every pending RLOQ of the epic is in scope; the story filter is atw only. An RLOQ of a document the run does not touch gets no answer.
+- When: story documents, after each agent that writes them, before the story advances. Epic entries, once per run, before the first agent of its stories.
 - Option: boss retains the option it judges best, the Proposition or another, read from the entry, its Rationale, its sources and the defaults of `rbc:relevant-oq`. An option that contradicts an AC of the story is never retained: another option, or a stop on motive 4 when every option contradicts one.
 - Write: the `D<n>` line first, then in the empty Resolution `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another. The short form `atw` holds for `all the way` and for pmf.
 - Stop: a motive applies. Resolution empty, no line, `harness stop`. The report's `Stopped:` line names the entry's key; `Not reached` lists the other pending RLOQs of the documents the run touched, each with `motive <n>`. The signatures and lines already written go into the docs commit of the stage reached, by explicit path; in pmf, a `docs(<epic>)` commit of the epic and `decisions-and-questions.md`.
-- Epic entries left outside the scope stay empty, go to the report's `RLOQs` block, and are not a stop. A signed epic entry goes to the stories through `rbc:storyman update <epic>` (integration only, `epic entries: <keys>`, each launch with `Mode: atw`), then `rbc:epicman update <epic> : fold the resolved entries`, before the first agent of the batch's stories.
+- Epic entries left outside the scope stay empty, go to the report's `RLOQs` block, and are not a stop. A signed epic entry goes to the stories through `rbc:storyman update <epic>` (integration only, `epic entries: <keys>`, each launch with `Mode: atw`), then `rbc:epicman update <epic> : fold the resolved entries`, before the first agent of the run's stories.
 - Fold: a story-document signature goes to its owner before the next agent of the story; until folded, the prompts of the next agents name each retained option by key. A fold that changes a contract sends the design back to DRAFT. Entries born in a fold are sorted and decided the same way, with one more owner update: two rounds per document and per phase; entries still signed after that fold on the owner's next pass and do not hold the approval.
 
 ### Mandatory updates
@@ -395,7 +394,7 @@ Concerns: <key>, <key>          (last line, DONE_WITH_CONCERNS with keys only)
 - BLOCKED: the Boss removes the cause, or ties it to a motive and stops. For tddman facing a signature that cannot hold: `rbc:designman update <story> : <cause>`, then the relaunch.
 - A question returned by codebot, epicman or docman reads NEEDS_CONTEXT, same handling, never relayed to the human.
 
-Bound: at most two relaunches per agent, per Phase and per story, counting those after NEEDS_CONTEXT, BLOCKED or an invalid status. A third need stops the run on motive 7; in pmf, a `wip` commit and the run stops.
+Bound: at most two relaunches per agent, per Phase and per story, counting those after NEEDS_CONTEXT, BLOCKED or an invalid status. A third need stops the story on motive 7; in pmf, a `wip` commit and the run stops.
 
 ## Stop list
 
@@ -413,9 +412,11 @@ Governs ATW, and the RLOQ stops of pmf (§Decision protocol). rloq keeps the sto
 
 ### Rules
 
-- One number per stop; a situation that fits two motives carries the smallest. A motive that touches one story stops the whole run, except the review RLOQ of Phase 6 step 6: its story stops on a `wip` commit and the independent stories go on.
+- One number per stop; a situation that fits two motives carries the smallest.
+- Story stop, `harness stop --story`: motive 7, or a motive 4 that concerns one story (D40). The run goes on with the stories that do not depend on it. An unruled review RLOQ is a story stop, motive 7, detail `review RLOQ <key>` (D39).
+- Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`, a delivery step.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the run. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
 
 ### Not a stop
 
@@ -429,7 +430,7 @@ The Boss decides, then logs it as §Decision protocol says.
 
 ### Ends of run, not motives
 
-`until <step>` reached; the lock between batches.
+`until <step>` reached; no story left to pick.
 
 ## Decision register
 

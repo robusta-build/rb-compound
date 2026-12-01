@@ -210,11 +210,11 @@ func TestBumpRefusesFixRoundsAndMinutes(t *testing.T) {
 	}
 }
 
-func TestVersionOneFileIsRewrittenAsVersionTwoByTheNextAttempt(t *testing.T) {
+func TestVersionOneFileIsRewrittenAsVersionThreeByTheNextAttempt(t *testing.T) {
 	s, dir, _ := clockedRepo(t)
-	old := `{"version":1,"presets":["atw"],"batch":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`
+	old := `{"version":1,"presets":["atw"],"target":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`
 	writeRaw(t, dir, old)
-	if got, _ := s.Read(); got.Version != 2 || got.Counters.HookRelaunches != 2 {
+	if got, _ := s.Read(); got.Version != 3 || got.Counters.HookRelaunches != 2 {
 		t.Fatalf("got %+v", got)
 	}
 	if string(readFile(t, dir)) != old {
@@ -224,12 +224,12 @@ func TestVersionOneFileIsRewrittenAsVersionTwoByTheNextAttempt(t *testing.T) {
 		t.Fatalf("got %d", got)
 	}
 	out := string(readFile(t, dir))
-	if !strings.Contains(out, `"version": 2`) || !strings.Contains(out, `"hookRelaunches": 2`) {
+	if !strings.Contains(out, `"version": 3`) || !strings.Contains(out, `"hookRelaunches": 2`) {
 		t.Fatalf("got %s", out)
 	}
 }
 
-func TestSameBatchKeepsRoundsAndAttemptsOtherBatchAndResetDropThem(t *testing.T) {
+func TestSameTargetKeepsRoundsAndAttemptsOtherTargetAndResetDropThem(t *testing.T) {
 	s, _, _ := clockedRepo(t)
 	attempt(t, s, "FIX-X-1", "sonnet", "")
 	launch(t, s, ATW, "B9", false)
@@ -243,7 +243,7 @@ func TestSameBatchKeepsRoundsAndAttemptsOtherBatchAndResetDropThem(t *testing.T)
 	attempt(t, s, "FIX-X-1", "sonnet", "")
 	launch(t, s, ATW, "B10", false)
 	if got, _ := s.Read(); len(got.Counters.FixRounds) != 0 || len(got.Attempts) != 0 {
-		t.Fatalf("other batch: %+v", got)
+		t.Fatalf("other target: %+v", got)
 	}
 }
 
@@ -251,7 +251,7 @@ func TestSpentBugNeverStopsARelaunch(t *testing.T) {
 	s, _, _ := clockedRepo(t)
 	_ = s.Update(func(st *State) error { st.Budgets.FixRounds = 1; return nil })
 	attempt(t, s, "FIX-X-1", "sonnet", "")
-	if _, err := s.Launch(LaunchRequest{Preset: ATW, Batch: "B9"}); err != nil {
+	if _, err := seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "B9"}); err != nil {
 		t.Fatalf("got %v", err)
 	}
 	if got, _ := s.Read(); got.Stop != nil {

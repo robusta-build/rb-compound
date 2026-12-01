@@ -43,13 +43,15 @@ Parse(text string) (StopMotive, error)
 type Register struct { Rulings []Ruling; Problems []Problem }
 ReadRegister(text string) Register // reads text, never a file
 
-type State struct { Version int; Presets []string; Batch string; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 2
+type StoryRun struct { Story string; DependsOn []string; Status StoryStatus; Stop *Stop; Cause string } // Status: running, submitted, stopped, skipped
+type State struct { Version int; Presets []string; Target string; Stories []StoryRun; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 3
+RunOver(s State) bool // finished, a valid run stop, or at least one story and none running
 type Counters struct { FixRounds map[string]int; HookRelaunches int } // FixRounds: rounds spent per bug key
 type Attempt struct { Bug string; Round int; Model, Changed, At string } // At: RFC 3339
 (State) Enforced() bool
 (State) Spent() []Counter // hookRelaunches only
-type LaunchRequest struct { Preset Preset; Batch, Epic string; Reset bool } // Epic: required with PMF, empty with ATW
-type Launch struct { Outcome LaunchOutcome; OldBatch string; Switched Preset; Rollback string; Dirty bool }
+type LaunchRequest struct { Preset Preset; Target string; Reset bool } // Target: a story or an epic of features/, an epic with PMF
+type Launch struct { Outcome LaunchOutcome; OldTarget string; Switched Preset; Rollback string; Dirty bool }
 type LaunchRefusalReason string // DetachedHead, NoCommit, TagExists
 type LaunchRefusal struct { Reason LaunchRefusalReason; Tag string } // error of Launch
 RollbackTag(epic string) string // "pmf/<epic>/avant"
@@ -58,6 +60,8 @@ type StateStore interface {
     Launch(req LaunchRequest) (Launch, error) // a *FieldError or *LaunchRefusal leaves file, tags and exclude unchanged
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error
+    StopStory(story string, stop Stop) error // motive 4 or 7; *FieldError stop.story, stop.motive, stop.detail
+    Sync() (State, error) // re-reads the stories of the target under the lock, writes and returns the state; ErrAbsent without a file
     Finish() error
     Bump(counter Counter) (remaining int, err error) // refuses FixRounds and Minutes
     Attempt(bug, model, changed string) (remaining int, err error) // rounds left for bug
@@ -207,6 +211,7 @@ CheckPermissions(in PermissionsInput) ([]PermissionFailure, error) // empty: pas
 
 - `Attempt` counts one correction round of a bug in `Counters.FixRounds[bug]` and appends an `Attempt`. It refuses with a `*Refusal`: `BudgetExhausted` when `fixRounds` of the bug, `hookRelaunches` or the minutes without progress reached their budget (every spent counter listed), `SameModelNoChange` when the model repeats the previous round of the bug with an empty or identical `changed`. Minutes without progress run from the earliest attempt not older than the committer date of HEAD. A version 1 file is read with its integer `counters.fixRounds` dropped.
 - `CheckReintegration` reads the story, its brainstorm in the same directory (`<name>.brainstorm.md`) and git; never the state file. No brainstorm: pass. The key `reintegration` is read from the story frontmatter; the brainstorm date is its `lastUpdate`. `StoryUnchanged` is reported on git proof only, every git doubt abstains.
+- `Launch` resolves the target: `features/**/<slug>/<slug>.story.md` is a story, `features/**/<slug>/` holding an `*.epic.md` is an epic, `__done/`, `__future/` and `__chore/` excluded. A story target is the only story of the run; an epic target lists every ACTIVE or READY story under it, and `Sync` adds the stories written during the run, reads `submitted` from SUBMITTED, LANDED, DONE or `__done/`, stops on an unknown dependency or a cycle (motive 4) and recomputes `skipped`. `RunOver` is true on `finished`, a valid run stop, or at least one story and none running.
 - The epic lookup (`resolveEpic`, `epicsNamed`, `relativeTo`, in `epic.go`) takes `Epic`, else the one of the branch `epic/<name>` under `features/`, `__done` excluded; a missing or ambiguous epic, an unknown base or a non-repository is an error.
 - `ReportStore` keeps one current run per agent id. `Begin` stores the start time in `.harness-reports/.runs/<agentID>.json`: a run not ended is kept, a run ended is archived as `<agentID>.<n>.json` and a new one starts. The report of the sub-agent is `.harness-reports/<agentID>.json`. `Check` validates the file the sub-agent wrote; `Complete` adds `Measured` (start, end, seconds); `Missing` replaces the file with a stub `{version, agent, missing, fault, measured}`. `Refuse` counts the refusals of the run against the `hookRelaunches` budget. An agent id that is empty, starts with a dot or holds `/`, `\` or `..` is refused.
 - `CheckReport` compares the net diff of HEAD against the merge-base (`develop`, else `main`) with the current run reports (the run records, archived reports ignored) and the `AC-<infix>-<n>` of the stories of the epic. The epic is the one of `Epic`, else of the branch (see the epic lookup). It reports a missing or invalid report, a reported file changed by no commit of the branch, a file of the diff in no report (the harness files and `go/bin/` exempt), a story without infix or AC, an AC cited by no test of the diff and no report. An empty net diff is the single failure `EmptyReview`. The failures are sorted by reason; it writes nothing.

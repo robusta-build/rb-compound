@@ -45,7 +45,7 @@ func newTidyScene(t *testing.T) tidyScene {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
+	if _, err := seededLaunch(t, st, LaunchRequest{Preset: ATW, Target: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	git(t, dir, "checkout", "-q", "-b", "feat/x")
@@ -214,7 +214,7 @@ func TestTidyRunConflictAbortsAndKeepsUntrackedFiles(t *testing.T) {
 	git(t, dir, "config", "user.email", "t@t")
 	commitFile(t, dir, "base.txt", "base\n", "chore: base")
 	st, _ := Open(dir)
-	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
+	if _, err := seededLaunch(t, st, LaunchRequest{Preset: ATW, Target: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	git(t, dir, "checkout", "-q", "-b", "feat/x")
@@ -228,7 +228,7 @@ func TestTidyRunConflictAbortsAndKeepsUntrackedFiles(t *testing.T) {
 	if f.Reason != Conflict || !f.RolledBack || f.Lines()[0] != "rolled back: conflict" || !reflect.DeepEqual(f.Lines()[1:], []string{"f1.txt"}) {
 		t.Fatalf("%+v %v", f, f.Lines())
 	}
-	if git(t, dir, "rev-parse", "HEAD") != head || git(t, dir, "status", "--short") != "" {
+	if git(t, dir, "rev-parse", "HEAD") != head || git(t, dir, "status", "--short", "--", ".", ":!features") != "" {
 		t.Error("branch not back at its head")
 	}
 	if _, err := os.Stat(filepath.Join(dir, StateFile)); err != nil {
@@ -464,13 +464,13 @@ func TestEveryLaunchWritesTheDeliveryBranchEmpty(t *testing.T) {
 	s, _ := openRepo(t)
 	launch(t, s, ATW, "B1", false)
 	for _, c := range []struct {
-		batch string
-		reset bool
+		target string
+		reset  bool
 	}{{"B1", false}, {"B2", false}, {"B2", true}} {
 		if err := s.Deliver("feat/x"); err != nil {
 			t.Fatal(err)
 		}
-		launch(t, s, ATW, c.batch, c.reset)
+		launch(t, s, ATW, c.target, c.reset)
 		if st, _ := s.Read(); st.Delivery.Branch != "" {
 			t.Errorf("%v: kept %q", c, st.Delivery.Branch)
 		}

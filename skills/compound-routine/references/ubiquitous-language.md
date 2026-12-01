@@ -13,12 +13,12 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## Documents
 
-- story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`.
+- story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`. Its frontmatter may declare `dependsOn`: the feature slugs of the stories that must be SUBMITTED before its code starts; a story waits on those and on none other.
 - epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares the epics it waits for, the `dependsOn` key. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.
-- fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: a batch of independent fixes by default, one complex bug when its Grain is SINGLE. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
+- fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 
@@ -51,7 +51,6 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
   - An epic has no Status: it reads the Status of its stories. A brainstorm has none either: it is disposable.
 - Definition of Done — the single list of criteria that moves a story to DONE, common to every story: `agents/donebot.md` §1 Finished and tested, read by storyman done and epicman done, applied by donebot. Distinct from the Acceptance Criteria, which are the story's own and gate submit. A story carries no Definition of done section.
-- Grain — a fix document's BATCH or SINGLE: several independent fixes handled in one pass, or one complex bug with a document to itself.
 - done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all three when they scan `features/`.
 
 ## Workflow verbs
@@ -59,7 +58,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 `<agent> <target>` creates, `<agent> update <target>` iterates; the other verbs move a Status or carry a decision.
 
 - create — `<agent> <target>`, run by the human or `boss`: `storyman <feature>`, `designman <feature>`, `epicman <epic>`. A story is born ACTIVE, a design doc DRAFT. On an existing document, same as update.
-- update — `<agent> update <target> [: event]`, run by the human or a calling agent. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. `storyman update <epic> [Bn]` runs one update per story carrying a filled Resolution. Hidden alias: `refine`.
+- update — `<agent> update <target> [: event]`, run by the human or a calling agent. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. `storyman update <epic>` runs one update per story carrying a filled Resolution. Hidden alias: `refine`.
 - approve — no command: the human, or `boss`, writes `status: APPROVED` and `statusDate` on the design doc.
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
 - submitted with fix — a SUBMITTED story whose `## Decisions` name an open entry of its owner's fix document (`submitted with fix <key>`, English whatever the language). DONE waits for that entry's `- Fixed:`; `rbc harness check fixes` lists the open keys.

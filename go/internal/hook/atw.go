@@ -165,16 +165,11 @@ func outputOf(event string, verdict Verdict) any {
 	return map[string]string{"decision": "block", "reason": reason}
 }
 
-func hasValidStop(state harness.State) bool {
-	stop := state.Stop
-	return stop != nil && harness.IsValid(stop.Motive) && strings.TrimSpace(stop.Detail) != ""
-}
-
 func isBound(scope Scope) bool {
 	return scope.State.Enforced() && (scope.Caller == MainSession || scope.Caller == Boss)
 }
 
-// atwTurnEnd sends the main session and the Boss back to work until a valid stop is written.
+// atwTurnEnd sends the main session and the Boss back to work until the run is over: finished, a run stop, or no story left running.
 func atwTurnEnd(ev Event, scope Scope) (Verdict, error) {
 	if !isBound(scope) {
 		return Verdict{}, nil
@@ -183,14 +178,17 @@ func atwTurnEnd(ev Event, scope Scope) (Verdict, error) {
 	if handback && (ev.ToolName != handbackTool || scope.Caller != Boss) {
 		return Verdict{}, nil
 	}
-	state := scope.State
-	if !handback && !ev.StopHookActive && state.Counters.HookRelaunches > 0 {
+	if !handback && !ev.StopHookActive && scope.State.Counters.HookRelaunches > 0 {
 		reset := func(s *harness.State) error { s.Counters.HookRelaunches = 0; return nil }
 		if err := scope.Store.Update(reset); err != nil {
 			return Verdict{}, err
 		}
 	}
-	if len(ev.BackgroundTasks) > 0 || hasValidStop(state) {
+	state, err := scope.Store.Sync()
+	if err != nil {
+		return Verdict{}, err
+	}
+	if len(ev.BackgroundTasks) > 0 || harness.RunOver(state) {
 		return Verdict{}, nil
 	}
 	remaining, err := scope.Store.Bump(harness.HookRelaunches)
@@ -200,12 +198,19 @@ func atwTurnEnd(ev Event, scope Scope) (Verdict, error) {
 	if err != nil {
 		return Verdict{}, err
 	}
-	return Verdict{Block: true, Reason: turnEndReason(scope.Root, remaining)}, nil
+	return Verdict{Block: true, Reason: turnEndReason(scope.Root, remaining, state.Running())}, nil
 }
 
-// atwQuestion refuses the question tool until a valid stop is written.
+// atwQuestion refuses the question tool until the run is over.
 func atwQuestion(ev Event, scope Scope) (Verdict, error) {
-	if ev.HookEventName != "PreToolUse" || ev.ToolName != questionTool || !isBound(scope) || hasValidStop(scope.State) {
+	if ev.HookEventName != "PreToolUse" || ev.ToolName != questionTool || !isBound(scope) {
+		return Verdict{}, nil
+	}
+	state, err := scope.Store.Sync()
+	if err != nil {
+		return Verdict{}, err
+	}
+	if harness.RunOver(state) {
 		return Verdict{}, nil
 	}
 	return Verdict{Block: true, Reason: questionReason(scope.Root)}, nil
@@ -234,22 +239,30 @@ func atwStatus(ev Event, scope Scope) (Verdict, error) {
 const statusReason = "The report must end with the status block: a last line `Status: DONE`, `Status: DONE_WITH_CONCERNS`, `Status: NEEDS_CONTEXT` or `Status: BLOCKED` (exactly, at column 0), " +
 	"preceded for DONE_WITH_CONCERNS by an optional last `Concerns: <key>, <key>` line, and no question left to the reader. Rewrite the report with that ending."
 
-// stopCommand is the command that writes a stop, in the form of the Boss's allowed-tools.
-func stopCommand(root, goos string) string {
+// stopCommand is the command that writes the run stop, in the form of the Boss's allowed-tools.
+func stopCommand(root, goos string) string { return harnessStop(root, goos, "") }
+
+// storyStopCommand is the command that writes the stop of one story.
+func storyStopCommand(root, goos string) string { return harnessStop(root, goos, "--story <story> ") }
+
+func harnessStop(root, goos, story string) string {
 	base := strings.ReplaceAll(root, `\`, "/") + "/go/bin/rbc"
 	if goos == "windows" {
-		return "& " + base + ".exe harness stop --motive <n> --detail \"<text>\""
+		return "& " + base + ".exe harness stop " + story + "--motive <n> --detail \"<text>\""
 	}
-	return base + " harness stop --motive <n> --detail \"<text>\""
+	return base + " harness stop " + story + "--motive <n> --detail \"<text>\""
 }
 
-func turnEndReason(root string, remaining int) string {
+func turnEndReason(root string, remaining int, running []string) string {
 	return fmt.Sprintf("An ATW run binds this turn: the stop list is closed, seven motives numbered 1 to 7 in the Stop list section of agents/boss.md. "+
+		"Stories still running: %s. Go on with them. "+
 		"If no motive applies, decide, log the decision in the register, and go on with the work. "+
-		"If one applies, run `%s`, then end the turn. Relaunches left: %d.", stopCommand(root, runtime.GOOS), remaining)
+		"If a motive concerns one story (motive 4 on that story, or 7), run `%s`; the run goes on with the other stories. "+
+		"If a motive concerns the whole run, run `%s`, then end the turn. Relaunches left: %d.",
+		strings.Join(running, ", "), storyStopCommand(root, runtime.GOOS), stopCommand(root, runtime.GOOS), remaining)
 }
 
 func questionReason(root string) string {
 	return "In ATW the Boss decides and logs the decision in the register (agents/boss.md, sections `## ATW instructions` and `## Decision register`). " +
-		"The question tool opens only after a valid stop is written with `" + stopCommand(root, runtime.GOOS) + "`."
+		"The question tool opens only once the run is over: a run stop written with `" + stopCommand(root, runtime.GOOS) + "`, or every story submitted, stopped or skipped."
 }

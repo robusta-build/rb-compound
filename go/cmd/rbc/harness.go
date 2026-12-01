@@ -41,6 +41,9 @@
 //
 // Design: features/agent-iteration/submit-with-fix/submit-with-fix.design.md
 // Requirements: R-SUBMITFIX-41, R-SUBMITFIX-61
+//
+// Design: features/agent-iteration/drop-batches/drop-batches.design.md
+// Requirements: R-DROPBATCHES-21, R-DROPBATCHES-22
 package main
 
 import (
@@ -177,7 +180,7 @@ func contains(list []string, v string) bool {
 }
 
 func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--preset", "--batch", "--epic", "--deliver"}, []string{"--reset"})
+	f, err := flags(args, []string{"--preset", "--target", "--deliver"}, []string{"--reset"})
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
@@ -187,8 +190,8 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 		return harnessFail(stdio, exitUsage, "missing --preset atw|pmf")
 	case preset != harness.ATW && preset != harness.PMF:
 		return harnessFail(stdio, exitUsage, fmt.Sprintf("--preset must be atw or pmf, got %q", f["--preset"]))
-	case strings.TrimSpace(f["--batch"]) == "":
-		return harnessFail(stdio, exitUsage, "missing --batch <batch>")
+	case strings.TrimSpace(f["--target"]) == "":
+		return harnessFail(stdio, exitUsage, "missing --target <slug>")
 	}
 	deliver, delivering := f["--deliver"]
 	if delivering {
@@ -203,7 +206,7 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	if store == nil {
 		return code
 	}
-	launch, err := store.Launch(harness.LaunchRequest{Preset: preset, Batch: f["--batch"], Epic: f["--epic"], Reset: f["--reset"] == "true"})
+	launch, err := store.Launch(harness.LaunchRequest{Preset: preset, Target: f["--target"], Reset: f["--reset"] == "true"})
 	if err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
@@ -212,9 +215,9 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 			return harnessFailure(stdio, err, exitNotRepository)
 		}
 	}
-	line := string(launch.Outcome) + " " + f["--batch"]
+	line := string(launch.Outcome) + " " + f["--target"]
 	if launch.Outcome == harness.Replaced {
-		line = fmt.Sprintf("replaced %s by %s", launch.OldBatch, f["--batch"])
+		line = fmt.Sprintf("replaced %s by %s", launch.OldTarget, f["--target"])
 	}
 	fmt.Fprintln(stdio.Out, line)
 	if launch.Switched != "" {
@@ -230,7 +233,7 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 }
 
 func (c harnessCommand) stop(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--motive", "--detail"}, nil)
+	f, err := flags(args, []string{"--story", "--motive", "--detail"}, nil)
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
@@ -245,7 +248,17 @@ func (c harnessCommand) stop(args []string, stdio cli.Stdio) int {
 	if store == nil {
 		return code
 	}
-	if err := store.Stop(harness.Stop{Motive: motive, Detail: f["--detail"]}); err != nil {
+	stop := harness.Stop{Motive: motive, Detail: f["--detail"]}
+	if story, storyStop := f["--story"]; storyStop {
+		if strings.TrimSpace(story) == "" {
+			return harnessFail(stdio, exitUsage, "stop.story: must not be empty")
+		}
+		if err := store.StopStory(story, stop); err != nil {
+			return harnessFailure(stdio, err, exitNotRepository)
+		}
+		return 0
+	}
+	if err := store.Stop(stop); err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
 	}
 	return 0

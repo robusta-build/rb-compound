@@ -36,8 +36,8 @@ func BuildReplayReport(dir, transcript string, now time.Time) (ReplayReport, err
 	if err != nil {
 		return ReplayReport{}, err
 	}
-	stop, complete := readReplayOutcome(clone)
-	asked := mergeAsked(stop, readTranscriptQuestions(string(data)), readFileQuestions(clone, meta.RefCommit))
+	stops, complete := readReplayOutcome(clone)
+	asked := mergeAsked(stops, readTranscriptQuestions(string(data)), readFileQuestions(clone, meta.RefCommit))
 	r := ReplayReport{Version: 1, Epic: replayEpicName(meta.Epic), EpicPath: meta.EpicPath, Ref: meta.Ref, RefCommit: meta.RefCommit,
 		BossCommit: meta.BossCommit, Date: now.Format("2006-01-02"), Complete: complete,
 		Asked: asked, Refusals: refusals, Limits: append([]string(nil), replayLimits...)}
@@ -93,30 +93,47 @@ type askedText struct {
 }
 
 // readReplayOutcome reads the state file raw: a motive outside 1..7 is an out-of-list stop, not an invalid file.
-func readReplayOutcome(clone string) (stop *askedText, complete bool) {
+// It returns the run stop and every story stop, one entry each; the replay is complete on a run stop, finished, or a run with stories none of which runs.
+func readReplayOutcome(clone string) (stops []askedText, complete bool) {
 	data, err := os.ReadFile(filepath.Join(clone, StateFile))
 	if err != nil {
 		return nil, false
 	}
+	type rawStop struct {
+		Motive json.RawMessage `json:"motive"`
+		Detail string          `json:"detail"`
+	}
 	var raw struct {
-		Stop *struct {
-			Motive json.RawMessage `json:"motive"`
-			Detail string          `json:"detail"`
-		} `json:"stop"`
+		Stop    *rawStop `json:"stop"`
+		Stories []struct {
+			Story  string   `json:"story"`
+			Status string   `json:"status"`
+			Stop   *rawStop `json:"stop"`
+		} `json:"stories"`
 		Finished bool `json:"finished"`
 	}
 	if json.Unmarshal(data, &raw) != nil {
 		return nil, false
 	}
-	if raw.Stop == nil {
-		return nil, raw.Finished
+	entry := func(at string, stop *rawStop) askedText {
+		n, _ := strconv.Atoi(strings.TrimSpace(string(stop.Motive)))
+		motive := StopMotive(0)
+		if IsValid(StopMotive(n)) {
+			motive = StopMotive(n)
+		}
+		return askedText{Asked{ChannelStop, at, motive, wordingOf(stop.Detail)}, stop.Detail}
 	}
-	n, _ := strconv.Atoi(strings.TrimSpace(string(raw.Stop.Motive)))
-	motive := StopMotive(0)
-	if IsValid(StopMotive(n)) {
-		motive = StopMotive(n)
+	if raw.Stop != nil {
+		stops = append(stops, entry("state", raw.Stop))
 	}
-	return &askedText{Asked{ChannelStop, "state", motive, wordingOf(raw.Stop.Detail)}, raw.Stop.Detail}, true
+	running := false
+	for _, story := range raw.Stories {
+		if story.Stop != nil {
+			stops = append(stops, entry("state:"+story.Story, story.Stop))
+		}
+		running = running || story.Status == string(StoryRunning)
+	}
+	return stops, raw.Stop != nil || raw.Finished || (len(raw.Stories) > 0 && !running)
 }
 
 func wordingOf(text string) string {
@@ -317,11 +334,8 @@ func clonedMarkdown(clone, refCommit string) []markdownAt {
 }
 
 // mergeAsked drops a file question cited by the stop or a transcript question, then sorts by channel and position.
-func mergeAsked(stop *askedText, transcript, files []askedText) []Asked {
-	var all []askedText
-	if stop != nil {
-		all = append(all, *stop)
-	}
+func mergeAsked(stops, transcript, files []askedText) []Asked {
+	all := append([]askedText(nil), stops...)
 	all = append(all, transcript...)
 	cited := func(key string) bool {
 		re := regexp.MustCompile(`\b` + regexp.QuoteMeta(key) + `\b`)

@@ -4,7 +4,10 @@
 // Requirements: R-MODESPRESETS-21, R-MODESPRESETS-22, R-MODESPRESETS-23, R-MODESPRESETS-25
 package harness
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type LaunchRefusalReason string
 
@@ -33,20 +36,26 @@ func (e *LaunchRefusal) Error() string {
 // RollbackTag is the tag name of an epic: pmf/<epic>/avant.
 func RollbackTag(epic string) string { return "pmf/" + epic + "/avant" }
 
-// checkLaunchRequest refuses an unknown preset, a missing or forbidden epic, and an epic that makes no tag name.
+// checkLaunchRequest refuses an unknown preset, a target that is not exactly one story or epic, pmf on a story, and a target that makes no tag name.
 func checkLaunchRequest(dir string, req LaunchRequest) error {
-	switch {
-	case req.Preset != ATW && req.Preset != PMF:
+	if req.Preset != ATW && req.Preset != PMF {
 		return &FieldError{"preset", fmt.Sprintf("must be atw or pmf, got %q", req.Preset)}
-	case req.Preset == ATW && req.Epic != "":
-		return &FieldError{"epic", "refused with --preset atw"}
-	case req.Preset == ATW:
-		return nil
-	case req.Epic == "":
-		return &FieldError{"epic", "required with --preset pmf"}
 	}
-	if _, err := runGit(dir, "check-ref-format", "refs/tags/"+RollbackTag(req.Epic)); err != nil {
-		return &FieldError{"epic", fmt.Sprintf("%q makes no valid tag name", req.Epic)}
+	if strings.TrimSpace(req.Target) == "" {
+		return &FieldError{"target", "required"}
+	}
+	kind, _, err := resolveTarget(dir, req.Target)
+	if err != nil {
+		return err
+	}
+	if req.Preset == ATW {
+		return nil
+	}
+	if kind != epicTarget {
+		return &FieldError{"target", "pmf runs an epic"}
+	}
+	if _, err := runGit(dir, "check-ref-format", "refs/tags/"+RollbackTag(req.Target)); err != nil {
+		return &FieldError{"target", fmt.Sprintf("%q makes no valid tag name", req.Target)}
 	}
 	if _, err := runGit(dir, "symbolic-ref", "--quiet", "HEAD"); err != nil {
 		return &LaunchRefusal{Reason: DetachedHead}

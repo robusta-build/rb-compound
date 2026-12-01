@@ -22,31 +22,36 @@ const (
 	Replaced LaunchOutcome = "replaced"
 )
 
-// LaunchRequest is one `harness write`: Epic is required with PMF and empty with ATW.
+// LaunchRequest is one `harness write`: Target is the slug of the story or epic the run works on.
 type LaunchRequest struct {
 	Preset Preset
-	Batch  string
-	Epic   string
+	Target string
 	Reset  bool
 }
 
 // Launch is the result of a launch; Switched, Rollback and Dirty are empty or false in the plain cases.
 type Launch struct {
-	Outcome  LaunchOutcome
-	OldBatch string // set for Replaced
-	Switched Preset // the preset the file held before a switching resume
-	Rollback string // the tag of a state that ends in PMF, set or kept
-	Dirty    bool   // this call set the tag with uncommitted tracked changes
+	Outcome   LaunchOutcome
+	OldTarget string // set for Replaced
+	Switched  Preset // the preset the file held before a switching resume
+	Rollback  string // the tag of a state that ends in PMF, set or kept
+	Dirty     bool   // this call set the tag with uncommitted tracked changes
 }
 
 // StateStore reads and writes the state file of one worktree.
 type StateStore interface {
 	// Read returns the state with defaults filled; ErrAbsent, or a *FieldError for an invalid file.
 	Read() (State, error)
-	// Launch creates, resumes, resets or replaces the state, sets the rollback tag of a PMF state
-	// and adds the git exclusion. A *FieldError (preset, epic) or a *LaunchRefusal leaves the
-	// state file, the tags and info/exclude unchanged.
+	// Launch resolves the target, then creates, resumes, resets or replaces the state, syncs its stories,
+	// sets the rollback tag of a PMF state and adds the git exclusion. A *FieldError (preset, target)
+	// or a *LaunchRefusal leaves the state file, the tags and info/exclude unchanged.
 	Launch(req LaunchRequest) (Launch, error)
+	// Sync re-reads the stories of the target from features/ under the lock, writes and returns the state;
+	// ErrAbsent without a state file.
+	Sync() (State, error)
+	// StopStory stops a story of the run on motive 4 or 7 and skips its transitive dependants;
+	// a *FieldError (stop.story, stop.motive, stop.detail) leaves the file unchanged.
+	StopStory(story string, stop Stop) error
 	// Deliver sets delivery.branch; a *FieldError for an empty name, develop or main.
 	Deliver(branch string) error
 	// Stop records a stop; a *FieldError for motive or detail leaves the file unchanged.
@@ -133,7 +138,8 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 		}
 		absent := readErr != nil
 		next, outcome := s.nextState(req, old, absent)
-		result = Launch{Outcome: outcome.Outcome, OldBatch: outcome.OldBatch}
+		syncStories(s.root, &next)
+		result = Launch{Outcome: outcome.Outcome, OldTarget: outcome.OldTarget}
 		if outcome.Outcome == Resumed {
 			if presetOf(old) != req.Preset {
 				result.Switched = presetOf(old)
@@ -164,11 +170,11 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 func (s *store) nextState(req LaunchRequest, old State, absent bool) (State, Launch) {
 	switch {
 	case req.Reset:
-		return newState(req.Preset, req.Batch), Launch{Outcome: Reset}
+		return newState(req.Preset, req.Target), Launch{Outcome: Reset}
 	case absent:
-		return newState(req.Preset, req.Batch), Launch{Outcome: Fresh}
-	case old.Batch != req.Batch:
-		return newState(req.Preset, req.Batch), Launch{Outcome: Replaced, OldBatch: old.Batch}
+		return newState(req.Preset, req.Target), Launch{Outcome: Fresh}
+	case old.Target != req.Target:
+		return newState(req.Preset, req.Target), Launch{Outcome: Replaced, OldTarget: old.Target}
 	}
 	old.Stop, old.Finished = nil, false
 	old.Delivery.Branch = ""
@@ -183,7 +189,7 @@ func (s *store) prepareTag(req LaunchRequest, old State, absent bool, outcome La
 	if req.Preset != PMF {
 		return "", nil
 	}
-	tag := RollbackTag(req.Epic)
+	tag := RollbackTag(req.Target)
 	if tagExists(s.root, tag) {
 		kept := outcome == Resumed || (!absent && presetOf(old) == PMF)
 		if !kept {
@@ -236,6 +242,20 @@ func CheckDeliveryBranch(branch string) error {
 
 func (s *store) Stop(stop Stop) error {
 	return s.Update(func(st *State) error { st.Stop = &stop; return nil })
+}
+
+func (s *store) Sync() (State, error) {
+	var out State
+	err := s.Update(func(st *State) error {
+		syncStories(s.root, st)
+		out = *st
+		return nil
+	})
+	return out, err
+}
+
+func (s *store) StopStory(story string, stop Stop) error {
+	return s.Update(func(st *State) error { return stopStory(s.root, st, story, stop) })
 }
 
 func (s *store) Finish() error {

@@ -79,7 +79,7 @@ Client code: the user's session, or another Compound agent.
 ```
 rbc:epicman <epic> | update <epic> : <event> | done <epic>
 rbc:storyman <feature> | update <feature>
-rbc:storyman update <epic> [Bn] [avec brainstorms]
+rbc:storyman update <epic> [avec brainstorms]
 rbc:storyman submit <feature> | done <feature>
 rbc:bsman <feature>
 rbc:bulkman <epic> | resolve <epic>
@@ -134,7 +134,7 @@ claude --agent rbc:boss "<request>"
 - `claude --agent rbc:boss "<request>"`: boss as the session agent; in any other session, `compound-routine` §boss launches `rbc:boss` as a background agent. Requests, in the launch message or later in the session:
 
 ```
-boss [atw | all the way] <feature> | <epic> [batch <Bn>] [until <step>]
+boss [atw | all the way] <feature> | <epic> [until <step>]
 boss new story <name>
 pmf on | pmf off
 boss | boss <epic>                                  in pmf only

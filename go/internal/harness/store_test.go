@@ -52,9 +52,23 @@ func readFile(t *testing.T, dir string) []byte {
 	return b
 }
 
-func launch(t *testing.T, s StateStore, p Preset, batch string, reset bool) Launch {
+// seededLaunch writes the story or epic the request targets when the repository holds none, then launches.
+func seededLaunch(t *testing.T, s StateStore, req LaunchRequest) (Launch, error) {
 	t.Helper()
-	l, err := s.Launch(LaunchRequest{Preset: p, Batch: batch, Reset: reset})
+	root := s.(*store).root
+	if req.Target == "e" {
+		if _, err := os.Stat(filepath.Join(root, "features", "e")); err != nil {
+			putEpic(t, root, "e")
+		}
+	} else if _, _, err := resolveTarget(root, req.Target); err != nil {
+		putStory(t, root, "seeded", req.Target, "ACTIVE", "")
+	}
+	return s.Launch(req)
+}
+
+func launch(t *testing.T, s StateStore, p Preset, target string, reset bool) Launch {
+	t.Helper()
+	l, err := seededLaunch(t, s, LaunchRequest{Preset: p, Target: target, Reset: reset})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,13 +95,14 @@ func TestFreshLaunchWritesTheFileAtTheRootAndIgnoresIt(t *testing.T) {
 	if l.Outcome != Fresh {
 		t.Fatalf("got %+v", l)
 	}
-	if string(readFile(t, dir)) != atwFile {
+	oneStory := "\"stories\": [\n    {\n      \"story\": \"B6\",\n      \"dependsOn\": [],\n      \"status\": \"running\"\n    }\n  ],"
+	if string(readFile(t, dir)) != strings.Replace(atwFile, `"stories": [],`, oneStory, 1) {
 		t.Fatalf("file %s", readFile(t, dir))
 	}
 	if git(t, dir, "check-ignore", StateFile, StateFile+".lock", StateFile+".tmp") == "" {
 		t.Error("not ignored")
 	}
-	if git(t, dir, "status", "--porcelain") != "" {
+	if git(t, dir, "status", "--porcelain", "--", ".", ":!features") != "" {
 		t.Error("worktree not clean")
 	}
 	_ = s
@@ -126,7 +141,7 @@ func TestLinkedWorktreeHasItsOwnFileAndSharesTheExcludeLine(t *testing.T) {
 	}
 }
 
-func TestSameBatchKeepsCountersAndClearsStopAndEndMarker(t *testing.T) {
+func TestSameTargetKeepsCountersAndClearsStopAndEndMarker(t *testing.T) {
 	s, _ := openRepo(t)
 	launch(t, s, ATW, "B6", false)
 	if _, err := s.Bump(HookRelaunches); err != nil {
@@ -153,7 +168,7 @@ func TestResumeOnSpentCounterRecordsMotive7NamingReset(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, err := s.Launch(LaunchRequest{Preset: ATW, Batch: "B6"})
+	_, err := seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "B6"})
 	if !errors.Is(err, ErrBudgetExhausted) {
 		t.Fatalf("got %v", err)
 	}
@@ -167,17 +182,17 @@ func TestResumeOnSpentCounterRecordsMotive7NamingReset(t *testing.T) {
 	}
 }
 
-func TestResetAndOtherBatch(t *testing.T) {
+func TestResetAndOtherTarget(t *testing.T) {
 	s, _ := openRepo(t)
 	launch(t, s, ATW, "B6", false)
 	for i := 0; i < 3; i++ {
 		_, _ = s.Bump(HookRelaunches)
 	}
 	l := launch(t, s, ATW, "B7", false)
-	if l.Outcome != Replaced || l.OldBatch != "B6" {
+	if l.Outcome != Replaced || l.OldTarget != "B6" {
 		t.Fatalf("got %+v", l)
 	}
-	if got, _ := s.Read(); got.Batch != "B7" || got.Counters.HookRelaunches != 0 {
+	if got, _ := s.Read(); got.Target != "B7" || got.Counters.HookRelaunches != 0 {
 		t.Fatalf("got %+v", got)
 	}
 	_, _ = s.Bump(HookRelaunches)
@@ -248,12 +263,12 @@ func TestReadAbsentInvalidAndOlderFile(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 	path := filepath.Join(dir, StateFile)
-	_ = os.WriteFile(path, []byte(`{"version":1,"presets":["atw"],"batch":"B1","budgets":{"fixRounds":-1}}`), 0o644)
+	_ = os.WriteFile(path, []byte(`{"version":1,"presets":["atw"],"target":"B1","budgets":{"fixRounds":-1}}`), 0o644)
 	_, err := s.Read()
 	if errors.Is(err, ErrAbsent) || fieldOf(t, err) != "budgets.fixRounds" {
 		t.Fatalf("got %v", err)
 	}
-	old := `{"version":1,"presets":["atw"],"batch":"B1"}`
+	old := `{"version":1,"presets":["atw"],"target":"B1"}`
 	_ = os.WriteFile(path, []byte(old), 0o644)
 	got, err := s.Read()
 	if err != nil || got.Budgets.HookRelaunches != 3 || got.Settings.WorkBranch != "feature" {
