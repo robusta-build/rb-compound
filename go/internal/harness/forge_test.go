@@ -80,7 +80,7 @@ func newForgeScene(t *testing.T) forgeScene {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
+	if _, err := seededLaunch(t, st, LaunchRequest{Preset: ATW, Target: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.Deliver("epic/x"); err != nil {
@@ -200,7 +200,7 @@ func TestForgeCommandsRefuseBeforeAnyForgeCall(t *testing.T) {
 func TestForgeCommandsRefuseWithoutExplicitDelivery(t *testing.T) {
 	s := newScene(t, "")
 	st, _ := Open(s.dir)
-	if _, err := st.Launch(LaunchRequest{Preset: ATW, Batch: "B1"}); err != nil {
+	if _, err := seededLaunch(t, st, LaunchRequest{Preset: ATW, Target: "B1"}); err != nil {
 		t.Fatal(err)
 	}
 	f := &fakeForge{}

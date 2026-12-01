@@ -3,7 +3,6 @@ lastUpdate: '2026-11-28'
 infix: FRONTMATTER
 status: CLOSED
 owner: features/frontmatter/frontmatter.epic.md
-grain: BATCH
 ---
 # Fix : frontmatter
 

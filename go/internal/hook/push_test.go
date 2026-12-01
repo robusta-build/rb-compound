@@ -328,9 +328,8 @@ func pushRepo(t *testing.T, branch string, enforce bool) string {
 		t.Fatalf("%v %s", err, out)
 	}
 	if enforce {
-		if _, err := store.Launch(harness.LaunchRequest{Preset: harness.ATW, Batch: "B1"}); err != nil {
-			t.Fatal(err)
-		}
+		writeStory(t, dir, "s1", "ACTIVE", "")
+		launchOn(t, store, "s1")
 	}
 	return dir
 }
@@ -449,7 +448,8 @@ func TestRunGuardAppliesNowhereElse(t *testing.T) {
 	if out, err := exec.Command("git", "-C", pmf, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x").CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
-	if _, err := pmfStore.Launch(harness.LaunchRequest{Preset: harness.PMF, Batch: "B1", Epic: "e"}); err != nil {
+	writeStory(t, pmf, "s1", "ACTIVE", "")
+	if _, err := pmfStore.Launch(harness.LaunchRequest{Preset: harness.PMF, Target: "e"}); err != nil {
 		t.Fatal(err)
 	}
 	if r := runPush(t, pmf, push, nil); r.out != "" || r.errOut != "" {

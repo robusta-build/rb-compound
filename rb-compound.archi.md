@@ -10,12 +10,12 @@
 
 ## Overview
 
-`rbc` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rbc` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rbc` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships fourteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codeman, the bug capture agent fixman, the closing agents docman, archiman and doneman, the worktree agent wkman, boss, which runs the routine without human validation as the session agent, and reviewman, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rbc:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rbc`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
+`rbc` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rbc` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rbc` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships fifteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codebot, the quality gate agent checkbot, the bug capture agent fixman, the closing agents docman, archiman and donebot, the worktree agent wkbot, boss, which runs the routine without human validation as the session agent, and reviewbot, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rbc:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rbc`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
 
 ## Apps, modules, packages
 
 - app `rbc` — the plugin and its marketplace, read in place from the checkout; the manifests carry no `version`; `plugin.json` declares one `userConfig` option, `license_number`; the marketplace entry `rb-business-rules` points to a github repository, its content is not part of this project
-- package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codeman,fixman,docman,archiman,doneman,wkman,boss,reviewman}.md`, one file per agent: its frontmatter (`name`, `description`, `model`, `effort`, `tools`; boss's `tools` ends with `Agent(...)` naming the agents it launches) and its method as body; boss also holds the ATW instructions, the stop list, the decision register and the replay procedure
+- package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codebot,checkbot,fixman,docman,archiman,donebot,wkbot,boss,reviewbot}.md`, one file per agent: its frontmatter (`name`, `description`, `model`, `effort`, `tools`; boss's `tools` ends with `Agent(...)` naming the agents it launches) and its method as body; boss also holds the ATW instructions, the stop list, the decision register and the replay procedure
 - package `references` — `references/<agent>/`, the side files of an agent, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: `boss` (`delivery.md`, tidy, pull request, review, merge gate and auto-merge of an ATW delivery, read only when `delivery.branch` is set), `designman` (`design.template.md`, `bulk.md`, the bulk contract, read only when the epic has a bulk), `epicman` (`epic.template.md`), `storyman` (`story.template.md`); no README, no agent, no skill
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rbc:brainstorm`
 - package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, `references/fix-loop.md`, the correction loop, and `references/headers.md`, the French and English series of document headers
@@ -23,7 +23,6 @@
 - package `start` — `commands/start.md`, the command `/rbc:start`
 - package `hooks` — `hooks/hooks.json`, `hooks/hooks.json` alone, the registrations of `SessionStart` (startup, `/clear`, compaction), `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`, which run `go/bin/rbc hook`; `hooks/permissions.template.json` and `hooks/README.md` document the permission model; the logic, the session context, the free-version reminder and the ATW guards, is in package `internal/hook` of module `go`, [hooks.archi.md](hooks/hooks.archi.md)
 - package `boundaries` — notation of the APIs a document crosses, and its overview figure
-- package `checker` — build, lint and tests before and after coding
 - package `commit` — the commit convention `type(scope): description` and the precommit checklist, also typed as `/rbc:commit`
 - package `code-comments` — rules for comments in code, write and review modes
 - package `deslop` — rules against AI slop in technical writing, write and review modes
@@ -38,8 +37,8 @@
   Arrow = loads or reads, from client code to the skill it uses.
 
   package `agents` (epicman, storyman, bsman, bulkman,
-  designman, tddman, codeman, fixman, docman, archiman,
-  doneman, wkman, boss, reviewman)
+  designman, tddman, codebot, checkbot, fixman, docman,
+  archiman, donebot, wkbot, boss, reviewbot)
       │                                │
       │ read                           │ skill
       ↓                                ↓
@@ -48,7 +47,7 @@
       │  storyman)                     │ skill
       ↓                                ↓
   packages `open-question`, `relevant-oq`, `boundaries`, `schematic`,
-  `checker`, `code-comments`, `deslop`, `commit`
+  `code-comments`, `deslop`, `commit`
 
   package `start` ──skill──→ package `compound-routine`
   package `frontmatter` ──runs──→ module `go` (`go/bin/rbc`)
@@ -56,18 +55,18 @@
   package `hooks` ──exec `hook`──→ module `go` (`go/bin/rbc`)
   module `go` `internal/hook` ──reads SKILL.md, agents/boss.md──→ package `compound-routine`
   package `agents` (bulkman) ──runs `bulker`──→ module `go` (`go/bin/rbc`)
-  package `agents` (boss, reviewman) ──runs `harness`──→ module `go` (`go/bin/rbc`)
+  package `agents` (boss, reviewbot) ──runs `harness`──→ module `go` (`go/bin/rbc`)
 ```
 
 - `compound-routine` loads no other package: it names the agents `rbc:<agent>` as routing.
-- `designman`, `tddman`, `codeman`, `fixman` and `boss` read the `references/` files of `compound-routine` with Read, and never load it as a skill; `fixman` and `boss` read `fix-loop.md` there.
-- `references/headers.md` is read by `storyman`, `epicman`, `bsman`, `brainstorm`, `designman` (`references/designman/bulk.md`), `bulkman`, `fixman`, `docman`, `doneman` and `boss`.
+- `designman`, `tddman`, `codebot`, `fixman` and `boss` read the `references/` files of `compound-routine` with Read, and never load it as a skill; `fixman` and `boss` read `fix-loop.md` there.
+- `references/headers.md` is read by `storyman`, `epicman`, `bsman`, `brainstorm`, `designman` (`references/designman/bulk.md`), `bulkman`, `fixman`, `docman`, `donebot` and `boss`.
 - `storyman`, `bsman`, `designman` and `tddman` carry an `## ATW mode` section, applied only when line 1 of the prompt is `Mode: atw`, which boss passes to them; the final message then starts with `Status: <DONE|DONE_WITH_CONCERNS|NEEDS_CONTEXT|BLOCKED>`.
-- `boss` loads `relevant-oq` and `commit`, and launches storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman with the Agent tool, and no other agent; fixman and reviewman only in an ATW run.
-- `tddman`, `codeman` and `checker` name `/rbc:commit` to the user and never load it.
+- `boss` loads `relevant-oq` and `commit`, and launches storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman, archiman, fixman and reviewbot with the Agent tool, and no other agent; fixman and reviewbot only in an ATW run.
+- `tddman`, `codebot` and `checkbot` name `/rbc:commit` to the user and never load it; `tddman` launches `checkbot` and `reviewbot` with the Agent tool, `codebot` ends its final message with the call `Launch: rbc:checkbot after <paths>`.
 - `bulkman` runs `go/bin/rbc bulker`, with no Node and no install.
-- `wkman` loads no shared skill; it runs `git`, and `herdr` when usable.
-- `doneman` names `rbc:storyman` §done and never loads it.
+- `wkbot` loads no shared skill; it runs `git`, and `herdr` when usable.
+- `donebot` names `rbc:storyman` §done and never loads it.
 - `hooks` holds no code; `hook` of module `go` dispatches on the event and, on `SessionStart`, reads `skills/compound-routine/SKILL.md`, the `SessionStart` stdin and the environment variables `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, `CLAUDE_CODE_ENTRYPOINT` and `CI`; nothing in the plugin depends on `hooks`.
 - A failure of the reminder path changes neither the exit code, nor stderr, nor `hookSpecificOutput`.
 
@@ -80,24 +79,25 @@ Client code: the user's session, or another Compound agent.
 ```
 rbc:epicman <epic> | update <epic> : <event> | done <epic>
 rbc:storyman <feature> | update <feature>
-rbc:storyman update <epic> [Bn] [avec brainstorms]
+rbc:storyman update <epic> [avec brainstorms]
 rbc:storyman submit <feature> | done <feature>
 rbc:bsman <feature>
 rbc:bulkman <epic> | resolve <epic>
 rbc:designman <story> | update <feature> : <event>
 rbc:tddman LFG | LFG fast
-rbc:codeman LFG | LFG fast
+rbc:codebot LFG | LFG fast
+rbc:checkbot before | after <paths>
 rbc:fixman [capture] <bug description | path | feature | epic>
 rbc:fixman reopen <target> : <FIX-INFIX-n> : <why>
 rbc:docman <story | feature> | check [feature | path]
 rbc:archiman <path> | root | check [path]
-rbc:doneman [<feature>]
-rbc:wkman wk <name> | wk open <name> | wk close <name>
+rbc:donebot [<feature>]
+rbc:wkbot wk <name> | wk open <name> | wk close <name>
 ```
 
 - Outputs: `<epic>.epic.md`, `<feature>.story.md`, `<feature>.brainstorm.md`, `<epic>.bulk.md` and the `Resolution:` lines copied back into their sources, `<feature>.design.md` in DRAFT, the code and tests of an APPROVED design, `<owner>.fix.md` and the `Fixed:` line of its entries, the documentation of a story's plan, `*.archi.md` and package headers, a feature or epic moved into `__done/` with the paths pointing into it rewritten, a linked worktree and its one-block report.
-- `storyman update <epic>` launches `rbc:storyman` per story; `submit` launches `rbc:docman`, `rbc:archiman` and `rbc:epicman`, `done` launches `rbc:doneman`. An agent the session does not list stops the sequence at its step.
-- tddman and codeman never write the design doc: their final report hands the `## Progress` counts to the main agent.
+- `storyman update <epic>` launches `rbc:storyman` per story; `submit` launches `rbc:docman`, `rbc:archiman` and `rbc:epicman`, `done` launches `rbc:donebot`. An agent the session does not list stops the sequence at its step.
+- tddman and codebot never write the design doc: their final report hands the `## Progress` counts to the main agent.
 - A subagent without the Agent tool returns the launch lines to its caller.
 
 ### skill API of app `rbc`
@@ -110,7 +110,7 @@ Client code: the user, the session, and the agents and command of the plugin.
   - `nxt` writes nothing and prints 1 to 3 options `<n>. <item> — <stage> — <single next action>`.
   - `boss <target>`, with or without the `rbc:` prefix, launches the agent `rbc:boss` in the background and reports its result.
   - Read paths: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/ubiquitous-language.md` and `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`.
-- `rbc:<skill>` for `boundaries`, `checker`, `code-comments`, `commit`, `deslop`, `open-question`, `relevant-oq`, `schematic`; agents name them in full, shared skills name each other by short name.
+- `rbc:<skill>` for `boundaries`, `code-comments`, `commit`, `deslop`, `open-question`, `relevant-oq`, `schematic`; agents name them in full, shared skills name each other by short name.
 
 ### CLI API of app `rbc`
 
@@ -134,14 +134,14 @@ claude --agent rbc:boss "<request>"
 - `claude --agent rbc:boss "<request>"`: boss as the session agent; in any other session, `compound-routine` §boss launches `rbc:boss` as a background agent. Requests, in the launch message or later in the session:
 
 ```
-boss [atw | all the way] <feature> | <epic> [batch <Bn>] [until <step>]
+boss [atw | all the way] <feature> | <epic> [until <step>]
 boss new story <name>
 pmf on | pmf off
 boss | boss <epic>                                  in pmf only
 ```
 
 - Outputs of boss: documents, signatures, design Status lines, `decisions-and-questions.md` lines and one commit per pipeline step, never pushed; in pmf, commits on the current branch, then that branch pushed, never forced, or `Not pushed: <reason> — local: <shas>`.
-- boss launches only the ten agents of its `tools`, fixman and reviewman in an ATW run only; wkman, fixman outside an ATW run, doneman and bulkman are named as the user's commands. `rbc:storyman done` is never run nor proposed.
+- boss launches only the eleven agents of its `tools`, fixman and reviewbot in an ATW run only; wkbot, fixman outside an ATW run, donebot and bulkman are named as the user's commands. `rbc:storyman done` is never run nor proposed.
 - Refusals of boss write nothing and switch no branch: `I need a feature name : story or epic`, `boss refused: <reason>`, `pmf: no epic left.`, `pmf: no unblocked epic — <epic> waits for <ids>`.
 
 ### CLI API of package `hooks`
@@ -179,6 +179,6 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker --help | --version
 
 ## Dependencies
 
-- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rbc`, for the skill `frontmatter`, the agents bulkman, boss and reviewman and the hooks; no Node; `git`, for wkman and the commits of boss, and `herdr` when usable, with its config file, for wkman.
+- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rbc`, for the skill `frontmatter`, the agents bulkman, boss and reviewbot and the hooks; no Node; `git`, for wkbot and the commits of boss, and `herdr` when usable, with its config file, for wkbot.
 - Module `go` depends on: `go.yaml.in/yaml/v3` and `golang.org/x/text`.
 - Used by: Claude Code sessions that install `rbc@robusta-build`.

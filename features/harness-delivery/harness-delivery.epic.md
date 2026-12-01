@@ -106,11 +106,10 @@ Livré : agent `reviewman` (`agents/reviewman.md`), méthode dans `skills/review
 
 ## À faire
 
-Ordre repris de l'épique racine. Les numéros de lots restent globaux : B9 à B12, jamais renumérotés, les stories les citent. Tous les lots de l'épique sont livrés, voir Fait.
+Ordre repris de l'épique racine. Tout ce qui est livré est dans Fait.
 
-* Hors batch
-    - AC-PERMISSIONGUARD-6 sous Windows — à faire par Nicolas (D23) ; le tableau a déjà tourné sur macOS.
-    - Rejeu réel de forge-auto-merge (D45) — à faire par Nicolas : livraison sur un dépôt GitHub aux réglages en place, AC-FORGEAUTOMERGE-4 et -6, mesure du classifieur avec et sans règle `allow` (rapport à écrire), passage GitLab 17.7+ au travail, sorties réelles de `gh`/`glab`.
+- AC-PERMISSIONGUARD-6 sous Windows — à faire par Nicolas (D23) ; le tableau a déjà tourné sur macOS.
+- Rejeu réel de forge-auto-merge (D45) — à faire par Nicolas : livraison sur un dépôt GitHub aux réglages en place, AC-FORGEAUTOMERGE-4 et -6, mesure du classifieur avec et sans règle `allow` (rapport à écrire), passage GitLab 17.7+ au travail, sorties réelles de `gh`/`glab`.
 
 ## Décisions structurantes
 

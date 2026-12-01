@@ -142,7 +142,7 @@ func TestMigrateWalksTheTreeAndSkipsTheRest(t *testing.T) {
 		"features/a/a.prd.md":              legacyStory,
 		"features/a/a.epic.md":             "# E\n**Epic :** a\n**Infix :** A\n**Version :** MVP\n**Last update :** 2026-11-28\n",
 		"features/a/a.brainstorm.md":       "# B\n**Date :** 2026-11-28\n**Infix :** A\n",
-		"features/a/a.fix.md":              "# F\n**Owner :** me\n**Grain :** BATCH\n**Infix :** A\n**Status :** OPEN\n**Dernière mise à jour :** 2026-11-28\n",
+		"features/a/a.fix.md":              "# F\n**Owner :** me\n**Infix :** A\n**Status :** OPEN\n**Dernière mise à jour :** 2026-11-28\n",
 		"features/a/a.design.md":           "# D\n**Last update :** 2026-11-28\n**Feature :** a\n**Infix :** A\n**Status :** APPROVED (2026-08-08 — validated by the human)\n\n## G\n",
 	}
 	root := project(t, files)

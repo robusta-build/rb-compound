@@ -1,3 +1,7 @@
+// Package harness — the state of a run, its stories and the delivery tools of the Boss.
+//
+// Design: features/agent-iteration/drop-batches/drop-batches.design.md
+// Requirements: R-DROPBATCHES-01, R-DROPBATCHES-04, R-DROPBATCHES-24, R-DROPBATCHES-25
 package harness
 
 import (
@@ -14,7 +18,7 @@ import (
 // StateFile is the name of the state file at the root of a worktree.
 const StateFile = ".harness-state.json"
 
-const schemaVersion = 2
+const schemaVersion = 3
 
 type Preset string
 
@@ -43,7 +47,6 @@ type Settings struct {
 	StopRight   string `json:"stopRight"`
 	WorkBranch  string `json:"workBranch"`
 	PullRequest bool   `json:"pullRequest"`
-	Review      string `json:"review"`
 }
 
 type Delivery struct {
@@ -75,16 +78,17 @@ type Attempt struct {
 
 // State is the content of the state file; the field order is the file order.
 type State struct {
-	Version  int       `json:"version"`
-	Presets  []string  `json:"presets"`
-	Batch    string    `json:"batch"`
-	Settings Settings  `json:"settings"`
-	Delivery Delivery  `json:"delivery"`
-	Budgets  Budgets   `json:"budgets"`
-	Counters Counters  `json:"counters"`
-	Attempts []Attempt `json:"attempts"`
-	Stop     *Stop     `json:"stop"`
-	Finished bool      `json:"finished"`
+	Version  int        `json:"version"`
+	Presets  []string   `json:"presets"`
+	Target   string     `json:"target"`
+	Stories  []StoryRun `json:"stories"`
+	Settings Settings   `json:"settings"`
+	Delivery Delivery   `json:"delivery"`
+	Budgets  Budgets    `json:"budgets"`
+	Counters Counters   `json:"counters"`
+	Attempts []Attempt  `json:"attempts"`
+	Stop     *Stop      `json:"stop"`
+	Finished bool       `json:"finished"`
 }
 
 // FieldError names the faulty field by its JSON path.
@@ -127,17 +131,18 @@ func (s *State) setCounter(n int) { s.Counters.HookRelaunches = n }
 func defaults() State {
 	return State{
 		Version:  schemaVersion,
+		Stories:  []StoryRun{},
 		Counters: Counters{FixRounds: map[string]int{}},
 		Attempts: []Attempt{},
-		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true, Review: "full"},
+		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true},
 		Delivery: Delivery{Branch: "", Merge: "none", Tidy: true},
 		Budgets:  Budgets{FixRounds: 5, HookRelaunches: 3, Minutes: 15},
 	}
 }
 
-func newState(preset Preset, batch string) State {
+func newState(preset Preset, target string) State {
 	s := defaults()
-	s.Batch = batch
+	s.Target = target
 	applyPreset(&s, preset)
 	return s
 }
@@ -149,7 +154,7 @@ func applyPreset(s *State, preset Preset) {
 	s.Delivery.Tidy = defaults().Delivery.Tidy
 	if preset == PMF {
 		s.Presets = []string{string(ATW), string(PMF)}
-		s.Settings.WorkBranch, s.Settings.PullRequest, s.Settings.Review = "current", false, "light"
+		s.Settings.WorkBranch, s.Settings.PullRequest = "current", false
 		s.Delivery.Tidy = false
 	}
 }
@@ -172,12 +177,16 @@ func decodeState(data []byte) (State, error) {
 	if err := json.Unmarshal(data, &present); err != nil {
 		return State{}, decodeError(err)
 	}
-	for _, key := range []string{"version", "presets", "batch"} {
+	if _, ok := present["batch"]; ok {
+		return State{}, &FieldError{"batch", "unknown field"}
+	}
+	for _, key := range []string{"version", "presets", "target"} {
 		if _, ok := present[key]; !ok {
 			return State{}, &FieldError{key, "required"}
 		}
 	}
 	data = dropVersionOneFixRounds(present, data)
+	data = dropLegacyReview(present, data)
 	s := defaults()
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
@@ -196,8 +205,34 @@ func decodeState(data []byte) (State, error) {
 	if s.Attempts == nil {
 		s.Attempts = []Attempt{}
 	}
+	if s.Stories == nil {
+		s.Stories = []StoryRun{}
+	}
+	for i := range s.Stories {
+		if s.Stories[i].DependsOn == nil {
+			s.Stories[i].DependsOn = []string{}
+		}
+	}
 	s.Version = schemaVersion
 	return s, nil
+}
+
+// dropLegacyReview removes the `review` key of `settings`, whatever its value: the setting no longer exists.
+func dropLegacyReview(present map[string]json.RawMessage, data []byte) []byte {
+	var settings map[string]json.RawMessage
+	if json.Unmarshal(present["settings"], &settings) != nil {
+		return data
+	}
+	if _, ok := settings["review"]; !ok {
+		return data
+	}
+	delete(settings, "review")
+	present["settings"], _ = json.Marshal(settings)
+	out, err := json.Marshal(present)
+	if err != nil {
+		return data
+	}
+	return out
 }
 
 // dropVersionOneFixRounds removes the integer `counters.fixRounds` of a version 1 file.
@@ -248,8 +283,11 @@ func validate(s State) error {
 		return &FieldError{"version", fmt.Sprintf("%d is newer than %d", s.Version, schemaVersion)}
 	case len(s.Presets) == 0:
 		return &FieldError{"presets", "must not be empty"}
-	case strings.TrimSpace(s.Batch) == "":
-		return &FieldError{"batch", "must not be empty"}
+	case strings.TrimSpace(s.Target) == "":
+		return &FieldError{"target", "must not be empty"}
+	}
+	if err := validateStories(s); err != nil {
+		return err
 	}
 	closed := []struct {
 		field, value string
@@ -258,7 +296,6 @@ func validate(s State) error {
 		{"settings.rloqAnswer", s.Settings.RloqAnswer, []string{"human", "boss"}},
 		{"settings.stopRight", s.Settings.StopRight, []string{"free", "stop-list"}},
 		{"settings.workBranch", s.Settings.WorkBranch, []string{"feature", "current"}},
-		{"settings.review", s.Settings.Review, []string{"full", "light"}},
 		{"delivery.merge", s.Delivery.Merge, []string{"none", "auto-to-develop"}},
 	}
 	for _, c := range closed {
@@ -325,6 +362,28 @@ func validateAttempts(s State) error {
 			return &FieldError{field("model"), "must not be empty"}
 		case a.Round < 1:
 			return &FieldError{field("round"), "must be an integer >= 1"}
+		}
+	}
+	return nil
+}
+
+func validateStories(s State) error {
+	for i, r := range s.Stories {
+		field := func(name string) string { return fmt.Sprintf("stories[%d].%s", i, name) }
+		switch r.Status {
+		case StoryRunning, StorySubmitted, StoryStopped, StorySkipped:
+		default:
+			return &FieldError{field("status"), "must be running, submitted, stopped or skipped"}
+		}
+		switch {
+		case strings.TrimSpace(r.Story) == "":
+			return &FieldError{field("story"), "must not be empty"}
+		case (r.Status == StoryStopped) != (r.Stop != nil):
+			return &FieldError{field("stop"), "set when stopped, and only then"}
+		case (r.Status == StorySkipped) != (r.Cause != ""):
+			return &FieldError{field("cause"), "set when skipped, and only then"}
+		case r.Stop != nil && (!IsValid(r.Stop.Motive) || strings.TrimSpace(r.Stop.Detail) == ""):
+			return &FieldError{field("stop"), "needs a motive from 1 to 7 and a detail"}
 		}
 	}
 	return nil

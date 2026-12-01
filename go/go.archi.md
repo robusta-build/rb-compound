@@ -28,7 +28,7 @@ The Go sources of the plugin executable `rbc` (module `github.com/robusta-build/
 - package `internal/bulker` — the subcommand `bulker`: gathers the `## Open Questions & Gaps` entries of an epic into `<epic>.bulk.md` and copies the filled Resolutions back to their sources; reads the infix of a document from its frontmatter
 - package `internal/frontmatter` — reads and writes the YAML frontmatter of a text, never a file; the schema of the five document kinds, the migration of the bold markers and the check of a text
 - package `internal/frontmattercmd` — the subcommand `frontmatter`: finds the Claude project, walks the documents under a target, runs `migrate` and `check`, writes the files
-- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads the Stop list section of `agents/boss.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`, the fix attempts counted per bug by `Attempt`, the reintegration check of a story, `CheckReintegration`, which reads the story frontmatter through package `internal/frontmatter`, the brainstorm and git, the boundaries gate of an epic, `CheckBoundaries`, which reads the epic `## Boundaries` section and git, the run reports of the sub-agents, `ReportStore` over the folder `.harness-reports/`, the report check, the verdict file, the clean-tree check `CheckClean`, the tidy of the delivery branch, the refusal journal, the check of the permissions, the merge gate `CheckGate` with the CI readers `GitHubCI` and `GitLabCI`, and the forge: `DetectForge`, `CheckForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge` over `GitHubForge` (`gh`) and `GitLabForge` (`glab`); the whole API is in [internal/harness](internal/harness/harness.archi.md)
+- package `internal/harness` — the vocabulary of the ATW harness: `StopMotive`, the seven stop motives numbered 1 to 7, `IsValid` and `Parse`; its test reads the Stop list section of `agents/boss.md` and compares its numbers with the constants; the decision register reader, `ReadRegister`, which turns the text of a register into rulings (number, origin, key, file, decided, why, cost, confidence) and problems (malformed line, duplicate number, duplicate key), the state file `.harness-state.json` of a worktree: `State`, `StateStore`, `Open`, the fix attempts counted per bug by `Attempt`, the reintegration check of a story, `CheckReintegration`, which reads the story frontmatter through package `internal/frontmatter`, the brainstorm and git, the run reports of the sub-agents, `ReportStore` over the folder `.harness-reports/`, the report check, the verdict file, the clean-tree check `CheckClean`, the tidy of the delivery branch, the refusal journal, the check of the permissions, the merge gate `CheckGate` with the CI readers `GitHubCI` and `GitLabCI`, and the forge: `DetectForge`, `CheckForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge` over `GitHubForge` (`gh`) and `GitLabForge` (`glab`); the whole API is in [internal/harness](internal/harness/harness.archi.md)
 - package `internal/platform` — the five platforms and the choice of one from a declared OS and architecture
 - `cmd/launch/rbc.sh` — the macOS and Linux entry, a `/bin/sh` script, copied to `bin/rbc`
 - `bin/` — the five executables, the two entries and `fingerprint.txt`, committed
@@ -75,12 +75,11 @@ rbc hook
 rbc bulker <target> [--json] [--dry-run]
 rbc bulker resolve <target> [--json] [--dry-run]
 rbc bulker --help | --version
-rbc harness write --preset atw|pmf --batch <batch> [--reset]
-rbc harness stop --motive <1-7> --detail <text>
+rbc harness write --preset atw|pmf --target <slug> [--reset]
+rbc harness stop [--story <slug>] --motive <1-7> --detail <text>
 rbc harness finish
 rbc harness read
 rbc harness check reintegration <story path>
-rbc harness check boundaries [--epic <path>] [--base <ref>]
 rbc harness bump hookRelaunches
 rbc harness attempt --bug <key> --model <id> [--changed <text>]
 rbc harness check report [--epic <path>]
@@ -101,9 +100,9 @@ cd go && go run ./cmd/build build | check
 - An entry exits 127 when no executable exists for the platform, 126 when the target lacks the execute permission; it never exits 2.
 - `hook` is the hook of `hooks/hooks.json`: stdin is the hook event, dispatched on `hook_event_name`; any other value, a missing field or a stdin that is not JSON runs `SessionStart`. `SessionStart`: exit 0 with one JSON line `{systemMessage?, hookSpecificOutput}` on stdout, exit 1 with one line `rbc hook: <reason>` on stderr and nothing on stdout; the context is the body of `skills/compound-routine/SKILL.md`, capped at 10000 runes; `systemMessage` carries the free-version reminder, drawn at startup of an interactive session without a valid `license_number`. `Stop`, `SubagentStop`: exit 0, stdout empty to let through, `{decision: "block", reason}` to send back. `SubagentStart`: exit 0, stdout empty, or `hookSpecificOutput` with `additionalContext`, the path and fields of the run report. `PreToolUse`: exit 0, stdout empty to let through, `hookSpecificOutput` with `permissionDecision: "deny"` to refuse. A guard that cannot read the state lets through, exit 0, one stderr line.
 - `bulker` gathers the entries into `<epic>.bulk.md`; `bulker resolve` copies each filled Resolution into its source entry, then rebuilds the bulk. `--dry-run` writes nothing; `--json` prints one object, `version: 2`. Exit 0 done; 1 usage error; 2 target outside the Claude project; 3 `resolve` preflight failure, nothing written; 4 write failure.
-- `harness` keeps `.harness-state.json` at the root of the worktree; the run reports of the sub-agents live in `.harness-reports/`, written by `hook`, excluded from git, never read by `harness`. `write` prints `fresh|resumed|reset <batch>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count; `attempt` counts one correction round of a bug and prints the rounds left for it, and refuses (exit 1, one stdout line `same-model-no-change` or `budget-exhausted <counter> <n>/<max>, ...`) a round on the same model with no declared change or any round once a budget is spent. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rbc harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found). `check boundaries` compares the diff against the epic `Mode` and `Path` lines only, a file belonging to the block of the longest `Path` containing it, prints one sorted line per failed fact, `<subject> <reason>[: <files or value>]`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (unknown flag, epic of the branch absent or ambiguous, not an epic, no base, not a repository).
+- `harness` keeps `.harness-state.json` at the root of the worktree; the run reports of the sub-agents live in `.harness-reports/`, written by `hook`, excluded from git, never read by `harness`. `write` prints `fresh|resumed|reset <target>` or `replaced <old> by <new>`; `read` prints the state as JSON; `bump` prints the remaining count; `attempt` counts one correction round of a bug and prints the rounds left for it, and refuses (exit 1, one stdout line `same-model-no-change` or `budget-exhausted <counter> <n>/<max>, ...`) a round on the same model with no declared change or any round once a budget is spent. Exit 0 done; 1 usage error (for `read`, an invalid file); 2 not a git repository; 3 no state file (for `read`, also not a repository); 4 write failure or locked file. Each error is one stderr line `rbc harness: <reason>`. `check reintegration` prints one line per failed fact on stdout, `<story path>: <reason> (brainstorm <brainstorm path>)`, and never reads the state file: exit 0 pass, 1 a fact failed, 5 invalid use (no path, unknown check, story not found).
 - `harness check clean` prints one path per line for each tracked file that differs from HEAD, staged or not, and writes nothing; untracked and ignored files never count: exit 0 clean, 1 paths listed, 5 invalid use (unknown argument, not a repository).
-- `harness check gate` evaluates `ci`, `reviewer`, `boundaries` and `registry` on HEAD and prints one `<check>: <reason>[ <detail>]` line per failed condition: exit 0 pass, 1 a condition failed, 2 only the CI is pending, 5 invalid use; `--wait` evaluates again every 30 s while the CI is pending or has no run. `harness check forge` prints one `<setting>: <state>[ <detail>]` line per missing or unreadable setting of `develop` on the forge of origin (GitHub through `gh`, GitLab through `glab`) or of the given kind, and writes nothing: exit 0 pass, 1 lines printed, 5 invalid use. `harness forge open-pr` reuses or opens the pull request of the delivery branch to `develop`; `harness forge auto-merge` arms the auto-merge of the pull request for HEAD, `--cancel` disarms it. Both print one outcome line (`opened|reused #<n> <url>`, `requested|armed|cancelled|not armed #<n> <mergeable>`; exit 0) or `refused: <reason>[ <value>]` (exit 1), 5 invalid use; they refuse unless the delivery branch is explicit, HEAD is on it and it is not protected, and never push or merge. The other `harness` commands are described in [cmd/rbc](cmd/rbc/rbc.archi.md).
+- `harness check gate` evaluates `ci`, `reviewer` and `registry` on HEAD and prints one `<check>: <reason>[ <detail>]` line per failed condition: exit 0 pass, 1 a condition failed, 2 only the CI is pending, 5 invalid use; `--wait` evaluates again every 30 s while the CI is pending or has no run. `harness check forge` prints one `<setting>: <state>[ <detail>]` line per missing or unreadable setting of `develop` on the forge of origin (GitHub through `gh`, GitLab through `glab`) or of the given kind, and writes nothing: exit 0 pass, 1 lines printed, 5 invalid use. `harness forge open-pr` reuses or opens the pull request of the delivery branch to `develop`; `harness forge auto-merge` arms the auto-merge of the pull request for HEAD, `--cancel` disarms it. Both print one outcome line (`opened|reused #<n> <url>`, `requested|armed|cancelled|not armed #<n> <mergeable>`; exit 0) or `refused: <reason>[ <value>]` (exit 1), 5 invalid use; they refuse unless the delivery branch is explicit, HEAD is on it and it is not protected, and never push or merge. The other `harness` commands are described in [cmd/rbc](cmd/rbc/rbc.archi.md).
 - `build` compiles the five executables, then writes `bin/fingerprint.txt` last. `check` compares the sources fingerprint of the working tree with the one at HEAD, exit 0 when equal, 3 with the differences listed otherwise.
 
 ### library API of package `internal/cli`
@@ -167,16 +166,20 @@ type Delivery struct { Branch, Merge string; Tidy bool }
 type Budgets struct { FixRounds, HookRelaunches, Minutes int }
 type Counters struct { FixRounds map[string]int; HookRelaunches int } // FixRounds: rounds spent per bug key
 type Attempt struct { Bug string; Round int; Model, Changed, At string }
-type State struct { Version int; Presets []string; Batch string; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 2
+type StoryRun struct { Story string; DependsOn []string; Status StoryStatus; Stop *Stop; Cause string } // Status: running, submitted, stopped, skipped
+type State struct { Version int; Presets []string; Target string; Stories []StoryRun; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 3
+RunOver(s State) bool // finished, a valid run stop, or at least one story and none running
 type FieldError struct { Field, Reason string }
 var ErrAbsent, ErrNotRepository, ErrBudgetExhausted, ErrLocked error
 (State) Enforced() bool
 (State) Spent() []Counter // hookRelaunches only
 type LaunchOutcome string // Fresh, Resumed, Reset, Replaced
-type Launch struct { Outcome LaunchOutcome; OldBatch string }
+type Launch struct { Outcome LaunchOutcome; OldTarget string }
 type StateStore interface {
     Read() (State, error)
-    Launch(preset Preset, batch string, reset bool) (Launch, error)
+    Launch(req LaunchRequest) (Launch, error) // the target is a story or an epic of features/
+    Sync() (State, error) // re-reads the stories of the target from features/ under the lock
+    StopStory(story string, stop Stop) error // motive 4 or 7; the transitive dependants become skipped
     Deliver(branch string) error // sets Delivery.Branch; *FieldError for an empty name, develop or main
     Stop(stop Stop) error
     Finish() error
@@ -195,16 +198,7 @@ var ErrNotStory error
 BrainstormPath(storyPath string) string
 CheckReintegration(storyPath string) ([]ReintegrationFailure, error) // empty: pass
 
-type BoundaryMode string // ReadOnly, ModifiableByThisEpic
-type EpicBoundary struct { Title string; Modes []string; Path string } // Path: the `Path` line, empty when absent
-ReadEpicBoundaries(epic string) []EpicBoundary // reads text, never a file
-
-type BoundaryReason string // NoMode, UnknownMode, ConflictingModes, NoPath, InvalidPath, NoBoundary, ReadOnlyTouched
-type BoundaryFailure struct { Subject string; Reason BoundaryReason; Value string; Files []string }
-type BoundariesInput struct { Dir, Epic, Base string }
-var ErrNoEpic, ErrSeveralEpics, ErrNotEpic, ErrNoBase error
-(BoundaryFailure) Line() string
-CheckBoundaries(in BoundariesInput) ([]BoundaryFailure, error) // empty: pass
+var ErrNoEpic, ErrSeveralEpics, ErrNotEpic, ErrNoBase error // epic of the branch absent or ambiguous, not an epic, no base
 
 type Status string // DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED
 type ReportRuling struct { Decided, Why string; CostIfWrong Cost; Origin string }

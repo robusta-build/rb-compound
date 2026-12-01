@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -164,8 +165,8 @@ func TestPrepareReplayBuildsTheCloneAtTheRef(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(state.Presets, []string{"atw"}) || state.Batch != "replay" {
-		t.Fatalf("state presets %v batch %q", state.Presets, state.Batch)
+	if !reflect.DeepEqual(state.Presets, []string{"atw"}) || state.Target != "demo" {
+		t.Fatalf("state presets %v target %q", state.Presets, state.Target)
 	}
 	if tags := git(t, rep.Clone, "tag"); tags != "" {
 		t.Fatalf("tags %q, want none", tags)
@@ -292,14 +293,14 @@ func excludeOf(t *testing.T, dir string) string {
 func TestPrepareReplayDoesNotTouchTheSource(t *testing.T) {
 	src := newRepo(t)
 	git(t, src, "symbolic-ref", "HEAD", "refs/heads/main")
-	mkdirs(t, filepath.Join(src, "e"))
-	putFile(t, src, "e/x.epic.md", "x\n")
+	mkdirs(t, filepath.Join(src, "features", "e"))
+	putFile(t, src, "features/e/x.epic.md", "x\n")
 	git(t, src, "add", "-A")
 	git(t, src, "commit", "-q", "-m", "base")
 	before, exclude := git(t, src, "for-each-ref"), excludeOf(t, src)
 	plugin := newRepo(t)
 	commitFile(t, plugin, "p", "p", "p")
-	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "e", "x.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir(), Budget: 3.5})
+	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "features", "e", "x.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir(), Budget: 3.5})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -433,7 +434,7 @@ func TestTranscriptQuestions(t *testing.T) {
 		askTool(t, nil, "Which   preset\nnow?", "Second one?"),
 		askTool(t, "toolu_sub", "A sub-agent asks?"),
 		assistantText(t, "toolu_sub", "Sub text with a question?"),
-		assistantText(t, nil, "Plan done.\n\nShall I continue with batch two?"),
+		assistantText(t, nil, "Plan done.\n\nShall I continue with step two?"),
 		stopHook(t), stopHook(t), resultEvent(t),
 		assistantText(t, nil, "Stopped: motive 7 — s — budget spent, what now?"),
 		resultEvent(t),
@@ -454,7 +455,7 @@ func TestTranscriptQuestions(t *testing.T) {
 	if !reflect.DeepEqual(got[ChannelQuestionTool], []string{"Which preset now?", "Second one?"}) {
 		t.Errorf("question-tool %v", got[ChannelQuestionTool])
 	}
-	if !reflect.DeepEqual(got[ChannelEndOfTurn], []string{"Shall I continue with batch two?"}) {
+	if !reflect.DeepEqual(got[ChannelEndOfTurn], []string{"Shall I continue with step two?"}) {
 		t.Errorf("end-of-turn %v", got[ChannelEndOfTurn])
 	}
 	if r.Asked[0].At != "transcript:1" {
@@ -495,14 +496,14 @@ func TestFileQuestionsAreCountedOnceEvenWhenFolded(t *testing.T) {
 func TestEntriesAlreadyAtTheRefAreNotQuestions(t *testing.T) {
 	src := newRepo(t)
 	git(t, src, "symbolic-ref", "HEAD", "refs/heads/develop")
-	mkdirs(t, filepath.Join(src, "f"))
-	putFile(t, src, "f/d.design.md", rloqEntry("OQ-OLD-1", "old", "true"))
-	putFile(t, src, "f/d.epic.md", "x\n")
+	mkdirs(t, filepath.Join(src, "features", "f"))
+	putFile(t, src, "features/f/d.design.md", rloqEntry("OQ-OLD-1", "old", "true"))
+	putFile(t, src, "features/f/d.epic.md", "x\n")
 	git(t, src, "add", "-A")
 	git(t, src, "commit", "-q", "-m", "base")
 	plugin := newRepo(t)
 	commitFile(t, plugin, "p", "p", "p")
-	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "f", "d.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir()})
+	rep, err := PrepareReplay(ReplayInput{Epic: filepath.Join(src, "features", "f", "d.epic.md"), Ref: "HEAD", PluginRoot: plugin, TempDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -683,5 +684,56 @@ func TestCompareReplay(t *testing.T) {
 	other.Epic = "other"
 	if _, err := CompareReplay(before, other); !errors.Is(err, ErrOtherEpic) || err.Error() != "other epics: demo other" {
 		t.Fatalf("%v", err)
+	}
+}
+
+func TestReportCountsTheRunStopAndEveryStoryStop(t *testing.T) {
+	w := newReplayWorld(t)
+	putStory(t, w.rep.Clone, "demo", "a", "ACTIVE", "")
+	putStory(t, w.rep.Clone, "demo", "b", "ACTIVE", "a")
+	putStory(t, w.rep.Clone, "demo", "c", "ACTIVE", "")
+	st, err := Open(w.rep.Clone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Launch(LaunchRequest{Preset: ATW, Target: "demo", Reset: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.StopStory("a", Stop{BrokenPlan, "plan broke on a"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.StopStory("c", Stop{EscalationBudgetExhausted, "review RLOQ OQ-C-1"}); err != nil {
+		t.Fatal(err)
+	}
+	w.transcript(t, assistantText(t, nil, "Done."), resultEvent(t))
+	r := w.report(t)
+	if !r.Complete {
+		t.Fatal("no story runs: the replay is complete")
+	}
+	var got []string
+	for _, a := range r.Asked {
+		got = append(got, string(a.Channel)+" "+a.At+" "+strconv.Itoa(int(a.Motive)))
+	}
+	if want := []string{"stop state:a 4", "stop state:c 7"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v", got)
+	}
+	if err := st.Stop(Stop{UndelegatedOutsideEffect, "pr"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.report(t); len(got.Asked) != 3 || got.Asked[0].At != "state" {
+		t.Fatalf("run stop first: %+v", got.Asked)
+	}
+}
+
+func TestReplayWithARunningStoryIsNotComplete(t *testing.T) {
+	w := newReplayWorld(t)
+	putStory(t, w.rep.Clone, "demo", "a", "ACTIVE", "")
+	st, _ := Open(w.rep.Clone)
+	if _, err := st.Launch(LaunchRequest{Preset: ATW, Target: "demo", Reset: true}); err != nil {
+		t.Fatal(err)
+	}
+	w.transcript(t, assistantText(t, nil, "working"))
+	if w.report(t).Complete {
+		t.Fatal("a story still runs")
 	}
 }

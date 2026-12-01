@@ -13,17 +13,17 @@ import (
 )
 
 const atwFile = `{
-  "version": 2,
+  "version": 3,
   "presets": [
     "atw"
   ],
-  "batch": "B6",
+  "target": "B6",
+  "stories": [],
   "settings": {
     "rloqAnswer": "boss",
     "stopRight": "stop-list",
     "workBranch": "feature",
-    "pullRequest": true,
-    "review": "full"
+    "pullRequest": true
   },
   "delivery": {
     "branch": "",
@@ -77,13 +77,13 @@ func TestPmfAndAtwShareFieldsAndDifferByValues(t *testing.T) {
 		return out
 	}
 	atw, pmf := newState(ATW, "B6"), newState(PMF, "B6")
-	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 10 {
+	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 11 {
 		t.Fatalf("fields differ: %v %v", keys(atw), keys(pmf))
 	}
 	if strings.Join(pmf.Presets, ",") != "atw,pmf" {
 		t.Errorf("presets %v", pmf.Presets)
 	}
-	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "current", PullRequest: false, Review: "light"}
+	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "current", PullRequest: false}
 	if pmf.Settings != want || pmf.Delivery.Tidy || pmf.Delivery.Merge != "none" || pmf.Delivery.Branch != "" {
 		t.Errorf("pmf %+v %+v", pmf.Settings, pmf.Delivery)
 	}
@@ -97,7 +97,7 @@ func TestDecodeRoundTrip(t *testing.T) {
 }
 
 func TestOlderFileTakesDefaults(t *testing.T) {
-	s, err := decodeFor(t, `{"version":2,"presets":["atw"],"batch":"B1","budgets":{"fixRounds":2}}`)
+	s, err := decodeFor(t, `{"version":3,"presets":["atw"],"target":"B1","budgets":{"fixRounds":2}}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,18 +109,25 @@ func TestOlderFileTakesDefaults(t *testing.T) {
 }
 
 func TestRefusals(t *testing.T) {
-	head := `{"version":1,"presets":["atw"],"batch":"B1",`
+	head := `{"version":1,"presets":["atw"],"target":"B1",`
 	cases := map[string]struct{ text, field string }{
 		"fractional budget": {head + `"budgets":{"fixRounds":2.5}}`, "budgets.fixRounds"},
 		"negative budget":   {head + `"budgets":{"fixRounds":-1}}`, "budgets.fixRounds"},
 		"negative counter":  {head + `"counters":{"hookRelaunches":-1}}`, "counters.hookRelaunches"},
 		"unknown field":     {head + `"colour":"red"}`, "colour"},
-		"version above 2":   {`{"version":3,"presets":["atw"],"batch":"B1"}`, "version"},
-		"missing version":   {`{"presets":["atw"],"batch":"B1"}`, "version"},
-		"missing presets":   {`{"version":1,"batch":"B1"}`, "presets"},
-		"missing batch":     {`{"version":1,"presets":["atw"]}`, "batch"},
-		"empty batch":       {`{"version":1,"presets":["atw"],"batch":""}`, "batch"},
-		"closed set review": {head + `"settings":{"review":"deep"}}`, "settings.review"},
+		"version above 3":   {`{"version":4,"presets":["atw"],"target":"B1"}`, "version"},
+		"batch key":         {`{"version":2,"presets":["atw"],"batch":"B1"}`, "batch"},
+		"batch and target":  {`{"version":3,"presets":["atw"],"target":"B1","batch":"B1"}`, "batch"},
+		"unknown story key": {head + `"stories":[{"story":"a","status":"running","colour":"red"}]}`, "colour"},
+		"bad story status":  {head + `"stories":[{"story":"a","status":"waiting"}]}`, "stories[0].status"},
+		"stopped no stop":   {head + `"stories":[{"story":"a","status":"stopped"}]}`, "stories[0].stop"},
+		"running with stop": {head + `"stories":[{"story":"a","status":"running","stop":{"motive":4,"detail":"x"}}]}`, "stories[0].stop"},
+		"skipped no cause":  {head + `"stories":[{"story":"a","status":"skipped"}]}`, "stories[0].cause"},
+		"running cause":     {head + `"stories":[{"story":"a","status":"running","cause":"b"}]}`, "stories[0].cause"},
+		"story stop motive": {head + `"stories":[{"story":"a","status":"stopped","stop":{"motive":9,"detail":"x"}}]}`, "stories[0].stop"},
+		"missing version":   {`{"presets":["atw"],"target":"B1"}`, "version"},
+		"missing presets":   {`{"version":1,"target":"B1"}`, "presets"},
+		"missing target":    {`{"version":1,"presets":["atw"]}`, "target"},
 		"closed set merge":  {head + `"delivery":{"merge":"force"}}`, "delivery.merge"},
 		"closed set right":  {head + `"settings":{"stopRight":"never"}}`, "settings.stopRight"},
 		"motive 9":          {head + `"stop":{"motive":9,"detail":"x"}}`, "stop.motive"},
@@ -140,8 +147,22 @@ func TestRefusals(t *testing.T) {
 	}
 }
 
+func TestStoryRunsRoundTripWithTheirStopAndCause(t *testing.T) {
+	text := `{"version":3,"presets":["atw"],"target":"e","stories":[` +
+		`{"story":"a","dependsOn":[],"status":"stopped","stop":{"motive":4,"detail":"x"}},` +
+		`{"story":"b","dependsOn":["a"],"status":"skipped","cause":"a"},{"story":"c","status":"running"}]}`
+	s, err := decodeFor(t, text)
+	if err != nil || len(s.Stories) != 3 || s.Stories[0].Stop.Motive != BrokenPlan || s.Stories[1].Cause != "a" || s.Stories[2].DependsOn == nil {
+		t.Fatalf("%v %+v", err, s)
+	}
+	out := string(encodeState(s))
+	if strings.Contains(out, `"cause": ""`) || !strings.Contains(out, `"dependsOn": []`) {
+		t.Errorf("got %s", out)
+	}
+}
+
 func TestStopIsReadAsWritten(t *testing.T) {
-	s, err := decodeFor(t, `{"version":1,"presets":["atw"],"batch":"B1","stop":{"motive":3,"detail":"pr to open"},"finished":true}`)
+	s, err := decodeFor(t, `{"version":1,"presets":["atw"],"target":"B1","stop":{"motive":3,"detail":"pr to open"},"finished":true}`)
 	if err != nil || s.Stop == nil || s.Stop.Motive != UndelegatedOutsideEffect || s.Stop.Detail != "pr to open" || !s.Finished {
 		t.Fatalf("%v %+v", err, s)
 	}
@@ -196,18 +217,18 @@ func TestPackageImportsOnlyFrontmatter(t *testing.T) {
 	}
 }
 
-func TestVersionOneFileDropsFixRoundsAndReadsAsVersionTwo(t *testing.T) {
-	s, err := decodeFor(t, `{"version":1,"presets":["atw"],"batch":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`)
+func TestVersionOneFileDropsFixRoundsAndReadsAsVersionThree(t *testing.T) {
+	s, err := decodeFor(t, `{"version":1,"presets":["atw"],"target":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Version != 2 || s.Counters.HookRelaunches != 2 || s.Counters.FixRounds == nil || len(s.Counters.FixRounds) != 0 || s.Attempts == nil {
+	if s.Version != 3 || s.Counters.HookRelaunches != 2 || s.Counters.FixRounds == nil || len(s.Counters.FixRounds) != 0 || s.Attempts == nil {
 		t.Fatalf("got %+v", s)
 	}
 }
 
 func TestVersionTwoRefusalsNameTheirPath(t *testing.T) {
-	head := `{"version":2,"presets":["atw"],"batch":"B1",`
+	head := `{"version":3,"presets":["atw"],"target":"B1",`
 	cases := map[string]struct{ text, field string }{
 		"fixRounds integer": {head + `"counters":{"fixRounds":3}}`, "counters.fixRounds"},
 		"negative round":    {head + `"counters":{"fixRounds":{"FIX-X-1":-1}}}`, "counters.fixRounds.FIX-X-1"},
@@ -229,12 +250,25 @@ func TestVersionTwoRefusalsNameTheirPath(t *testing.T) {
 }
 
 func TestNullFixRoundsAndAttemptsReadAsEmptyAndWriteAsObjectAndList(t *testing.T) {
-	s, err := decodeFor(t, `{"version":2,"presets":["atw"],"batch":"B1","counters":{"fixRounds":null},"attempts":null}`)
+	s, err := decodeFor(t, `{"version":3,"presets":["atw"],"target":"B1","counters":{"fixRounds":null},"attempts":null}`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	out := string(encodeState(s))
 	if !strings.Contains(out, `"fixRounds": {}`) || !strings.Contains(out, `"attempts": []`) || strings.Contains(out, `"fixRounds": null`) || strings.Contains(out, `"attempts": null`) {
 		t.Fatalf("got %s", out)
+	}
+}
+
+func TestLegacyReviewSettingDecodesAndIsDropped(t *testing.T) {
+	for _, value := range []string{`"full"`, `"light"`, `"deep"`, `3`, `null`} {
+		text := `{"version":3,"presets":["atw"],"target":"B1","settings":{"review":` + value + `,"workBranch":"current"}}`
+		s, err := decodeFor(t, text)
+		if err != nil {
+			t.Fatalf("review %s: %v", value, err)
+		}
+		if s.Settings.WorkBranch != "current" || strings.Contains(string(encodeState(s)), "review") {
+			t.Errorf("review %s: %+v", value, s.Settings)
+		}
 	}
 }

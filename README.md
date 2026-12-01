@@ -36,22 +36,27 @@ The features live in `features/` of the checkout: `features/<epic>/<feature>/`, 
 
 ## Agents
 
-Fourteen agents, launched as `rbc:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewman, on `opus` with effort `high`, and docman, on `haiku` with effort `low`:
+Fourteen agents, launched as `rbc:<agent>`, on `sonnet` with effort `medium` except designman, boss and reviewbot, on `opus` with effort `high`, and docman, on `haiku` with effort `low`.
+
+Three levels, read from the name:
+
+- boss: runs the pipeline on a story or an epic without human validation, see §boss.
+- `*man`: one step of the pipeline, called by you or by boss: epicman, storyman, bsman, bulkman, designman, tddman, fixman, docman.
+- `*bot`: a mechanical task or an independent check in a fresh context, launched by a `*man` or by boss, and callable by hand: codebot, donebot, checkbot, reviewbot, wkbot.
 
 - epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman done <epic>`.
-- storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman update <epic> [Bn]`, `storyman submit <feature>`, `storyman done <feature>`.
+- storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman update <epic>`, `storyman submit <feature>`, `storyman done <feature>`.
 - bsman: autonomous brainstorm of a story into `<feature>.brainstorm.md`.
 - bulkman: runs `bulker`; `bulkman <epic>` gathers the epic's Open Questions & Gaps into `<epic>.bulk.md`, `bulkman resolve <epic>` copies the filled Resolutions back to their documents.
 - designman: writes `<feature>.design.md` in DRAFT from the story and its brainstorm; `designman <story>`, `designman update <feature> : <event>`.
 - tddman: implements a design test-first; `LFG`, or `LFG fast` without the test review pause.
-- codeman: implements code first, tests only where they pay; `LFG`, or `LFG fast` without the review pause.
+- codebot: implements code first, tests only where they pay; `LFG`, or `LFG fast` without the review pause.
+- checkbot: compile, format, lint and tests, without judgement; `rbc:checkbot before` on a clean tree, `rbc:checkbot after <paths>` once the code is written.
 - fixman: captures a bug into `<owner>.fix.md`; `fixman <bug>`, `fixman reopen <target> : <FIX-INFIX-n> : <why>`.
 - docman: rewrites the documentation named by a story's `## Documentation updates` plan, launched by `storyman submit`; `docman <story | feature>`, and `docman check [feature | path]`, which reports drift and slop without writing.
-- archiman: sole writer of the `*.archi.md` files and of the package headers, launched by `storyman submit` after docman; `archiman <path>`, `archiman root`, `archiman check [path]`.
-- doneman: checks a finished and tested feature, moves it into `__done/` and rewrites the paths pointing into it, then the epic with its last story; launched by `storyman done`, `doneman [<feature>]`.
-- wkman: opens, resumes or closes the long worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise; `wk <name>`, `wk open <name>`, `wk close <name>`.
-- reviewman: independent review of an epic before its merge gate, in an atw run; hands its two verdicts, conformity and quality, to `harness verdict write`.
-- boss: runs the pipeline on a story or an epic without human validation, see §boss.
+- donebot: checks a finished and tested feature, moves it into `__done/` and rewrites the paths pointing into it, then the epic with its last story; launched by `storyman done`, `donebot [<feature>]`.
+- wkbot: opens, resumes or closes the long worktree of a feature (`feat/<feature>`) or an epic (`epic/<epic>`), through herdr when herdr is usable, git otherwise; `wk <name>`, `wk open <name>`, `wk close <name>`.
+- reviewbot: independent qualitative review of a story, launched by tddman in its loop or by hand; returns its Review, conformity and quality, in its final message.
 
 An agent file holds its header and its method; its side files sit under `references/<agent>/`, read with Read.
 
@@ -62,16 +67,16 @@ An agent file holds its header and its method; its side files sit under `referen
 ```
 claude --agent rbc:boss "boss <target>"
 ```
- No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rbc:` storyman, bsman, designman, tddman, codeman, epicman, docman, archiman, fixman and reviewman.
+ No `settings.json` of the plugin carries an `agent` key: boss is never the default agent of a session. In its session, boss launches only `rbc:` storyman, bsman, designman, tddman, codebot, checkbot, epicman, docman and fixman.
 
-- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic `[batch <Bn>]` or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in the section ATW instructions of `agents/boss.md`; a bug inside the epic's declared `Mode :` scope is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. With `deliver`, once every story of the epic is submitted, an atw run checks the epic's run reports, has the epic reviewed by reviewman, and reads the verdict with `harness check verdict` before the delivery goes on. Without `deliver`, neither the review nor the delivery is read.
+- `boss [atw | all the way] <target> [until <step>]`: runs a feature, a story path, an epic or `new story <name>` through story, brainstorm, design, code, docs and submit, or up to `<step>`: story, brainstorm, design, code or submit. One commit per step on `feat/<story>` or `epic/<epic>`, never a push. rloq by default; `atw` decides the RLOQs itself, signed `lgtm (boss atw)` and logged in `decisions-and-questions.md` with its cost if wrong; its rules are in the section ATW instructions of `agents/boss.md`; a bug is corrected in a loop, counted by the harness in `.harness-state.json` (`budgets`: 5 rounds per bug, 3 relaunches, 15 minutes without progress, set by hand in that file; `harness attempt` counts a round), and an exhausted budget stops the run on motive 7. Its sub-agents end on one of four statuses (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED); a motive of `references/stop-list.md` stops the run. A run never goes past SUBMITTED: `storyman done` is left to the user. With `deliver`, once every story of the epic is submitted, the delivery runs: tidy, push, pull request, merge gate, auto-merge request. Without `deliver`, the delivery does not run. Reviews happen per story, in tddman's loop, never at delivery.
 
 pmf:
 
 - `pmf on` and `pmf off` are typed in boss's session, the launch message included: `claude --agent rbc:boss "pmf on"`. pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every epic it depends on done; among several, the epic whose file was committed last. `boss <epic>` runs that epic.
-- boss launches only epicman and tddman, writes no story, brainstorm or design, and answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`; the batch filter of atw does not apply in pmf.
-- pmf cumulates atw and sets the delivery: `harness write --preset pmf --epic <epic>` gives the commits on the current branch, no pull request, no tidy, a light review, and the local tag `pmf/<epic>/avant` on HEAD, the rollback of the epic. The merge gate is off with it.
+- boss launches only epicman and tddman, writes no story, brainstorm or design, and answers every pending RLOQ of the epic as atw does, signed `lgtm (boss atw)`; the story filter of atw does not apply in pmf.
+- pmf cumulates atw and sets the delivery: `harness write --preset pmf --target <epic>` gives the commits on the current branch, no pull request, no tidy, and the local tag `pmf/<epic>/avant` on HEAD, the rollback of the epic. The merge gate is off with it.
 - boss commits on the current branch and pushes it, never forced. It switches, creates and merges no branch, and never pulls or rebases. A refused push, no remote or a `wip` commit leaves the commits local, listed on a `Not pushed:` line of the report.
 
 ## Skills
@@ -87,7 +92,6 @@ pmf:
 - commit: the commit convention `type(scope): description` and the precommit checklist. The user types `/rbc:commit`, boss loads it before its first commit, and Claude loads it when the user asks for a commit.
 - Shared skills, which name each other by short name:
   - boundaries: names the boundaries between apps, modules and packages, and shows each API as types, interfaces and client code.
-  - checker: runs build, lint and tests before and after coding.
   - code-comments: rules for comments in code, write and review modes.
   - deslop: rules against AI slop in technical writing, English and French, write and review modes.
   - open-question: format of the `## Open Questions & Gaps` section.
@@ -98,7 +102,7 @@ Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in t
 
 ## Command
 
-`/rbc:start` reads `README.md`, `ubiquitous-language.md` and `root.archi.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
+`/rbc:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
 
 ## Hook
 
@@ -106,7 +110,7 @@ Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in t
 
 - `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rbc:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`, see License.
 - `SubagentStart`: a Compound sub-agent (the Boss excepted) gets the path of its run report in its context, and the harness records the start of the run.
-- `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a stop of the closed list of seven motives is written. A Compound sub-agent that ends without a status block is sent back once. A Compound sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
+- `Stop` (main session) and `SubagentStop` (the Boss, and Compound sub-agents): in an enforced ATW run, send the session back to work until a run stop of the closed list of seven motives is written, or until no story is left running (submitted, stopped or skipped). A Compound sub-agent that ends without a status block is sent back once. A Compound sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced ATW run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report that is missing or malformed, is refused.
 - `PreToolUse` on `Bash` and `PowerShell`: in an enforced run whose `presets` lacks `pmf`, refuses a push to develop, main or master, and any push whose target cannot be read as a literal branch name. The reason names the branch. Sub-agents are bound too.
 - `PermissionDenied`: appends each refusal of the auto mode classifier to the refusal journal; the decision is unchanged.

@@ -45,7 +45,7 @@ Documentation files only:
 ## What you never write
 
 - `.story.md` (storyman), `.design.md` (designman), `.epic.md` (epicman), `<epic>.bulk.md` (bulkman). A doubt or a missing arbitration goes in your report.
-- `*.archi.md` (archiman, called by `rbc:storyman submit`). A plan bullet naming an archi file is skipped and reported.
+- `*.archi.md`: no agent maintains them. A plan bullet naming an archi file is skipped and reported.
 - Git commits: never commit. Propose the message, convention `docs(<feature>): <description>`.
 
 ## Rules
@@ -73,7 +73,7 @@ In the report, for each term written or proposed:
 
 Write nothing: the report is the deliverable.
 
-1. Scope: a path, a feature (the doc locations of its story, delivered ones included), or a whole project (every SUBMITTED or LANDED story's doc locations, excluding `__done/`, `__future/` and `__chore/`). Archi files are out of scope: `rbc:archiman check` owns them.
+1. Scope: a path, a feature (the doc locations of its story, delivered ones included), or a whole project (every SUBMITTED or LANDED story's doc locations, excluding `__done/`, `__future/` and `__chore/`). Archi files are out of scope.
 2. Drift, per location: do the cited names still exist in the code? Are paths, commands and examples still valid? Has the described code moved significantly since `**Last updated:**` (`git log` on the code paths)?
 3. Slop, per location: `rbc:deslop` in review mode — offending sentences with their rewrite, duplicated facts, history and justification.
 4. Report per doc: what is stale or sloppy, the cause, the suggested fix.

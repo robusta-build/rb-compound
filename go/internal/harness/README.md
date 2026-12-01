@@ -1,8 +1,8 @@
 # harness
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 
-`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, the review of an epic, see Review, and the replay of an epic, see Replay.
+`harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the replay of an epic, see Replay.
 
 ## In rb-compound
 
@@ -10,28 +10,26 @@
 
 ## Commands
 
-- `harness write --preset atw|pmf --batch <batch> [--epic <epic>] [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh`, `resumed`, `reset` or `replaced <old batch> by <new batch>`, then, when they apply:
+- `harness write --preset atw|pmf --target <slug> [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh <target>`, `resumed <target>`, `reset <target>` or `replaced <old target> by <target>`, then, when they apply:
   - `preset: <old> -> <new>` on a resume that switches the preset;
-  - `rollback: git reset --hard pmf/<epic>/avant`;
+  - `rollback: git reset --hard pmf/<target>/avant`;
   - `warning: uncommitted changes are outside the rollback`, when tracked files are modified.
-- `--epic` is required with `--preset pmf` and refused with `atw`. Its rollback tag is `pmf/<epic>/avant`, a local lightweight tag never pushed.
+- `--target` is the slug of a story (`features/**/<slug>/<slug>.story.md`) or of an epic (`features/**/<slug>/` holding an `*.epic.md`); `__done/`, `__future/` and `__chore/` are excluded. `--preset pmf` takes an epic only; its rollback tag is `pmf/<target>/avant`, a local lightweight tag never pushed.
 - A PMF launch sets the tag on HEAD before the first commit, in the same locked write as the state file. An existing tag is kept on a resume, or when the file already held pmf; otherwise the launch is refused and nothing is written. No tag is set while a budget is spent.
-- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, an epic that makes no valid tag name, `--deliver` with `pmf`, an empty name, `develop` or `main`.
+- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an unknown argument, a state file of the previous schema without `--reset`, `--deliver` with `pmf`, an empty name, `develop` or `main`.
 - `--deliver` sets `delivery.branch`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
-- `harness finish` sets the end marker of a run that delivered its batch.
+- `harness stop --story <slug> --motive 4|7 --detail "<text>"` records the stop of one story of the run and skips the stories that depend on it, directly or not. Exit 1 when the story is not in the run or the motive is not 4 or 7.
+- `harness finish` sets the end marker of a run that delivered its target.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
 - `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
-- `harness check boundaries [--epic <path>] [--base <ref>]` checks the diff of the branch against the `## Boundaries` of the epic. It prints one line per failed fact, sorted by path then file. Every block needs a `Path :` line; a touched file belongs to the block with the longest path containing it, under no path it is ignored. It reads the epic and git, never the state file.
 - `harness check clean` lists the tracked files that differ from HEAD, one path per line (exit 1), nothing when the tree is clean (exit 0). Untracked and ignored files never count. It reads git only.
-- `harness check report [--epic <path>]` runs the mechanical stage of the review, see Review. It prints one line per failed fact. It reads the epic, its stories, `.harness-reports/`, git, never the state file.
-- `harness check verdict` reads `.harness-verdict.json` and compares its head with HEAD. It never writes.
-- `harness verdict write` reads the two judgements as JSON on stdin, stamps the HEAD sha and the time, writes `.harness-verdict.json`, and prints the head sha.
 - `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
 - `harness check permissions` compares the allow and deny rules of `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), `.claude/settings.json` and `.claude/settings.local.json` with `hooks/permissions.template.json`. It prints one line per missing rule or extra allow on `git push`, exit 1 when there is one, and writes nothing.
 - `harness check gate [--epic <path>] [--wait <seconds>]` evaluates the merge gate on HEAD, see Merge gate. It writes nothing.
+- `harness check fixes <path>` (`<path>`: a `*.epic.md`, an epic directory or a `*.story.md`) prints `<story slug>: submitted with fix <key>[ (no entry)]` for every SUBMITTED or LANDED story, outside `__done/`, `__future/` and `__chore/`, whose Decisions name a key still open in its owner's fix document. It writes nothing and reads no state file.
 - `harness tidy run` absorbs the `fixup!` commits of `base..HEAD` into their targets, with one non-interactive `git rebase -i --autosquash` onto the base (develop, else main). It prints the head sha before. A refusal or a rollback prints its reason and the detail lines, and leaves HEAD at its previous sha.
 - `harness tidy push` force-pushes HEAD to the delivery branch with `--force-with-lease`, to its upstream remote or `origin`. It runs only when `delivery.tidy` is true, `delivery.branch` names the current branch, and no fixup remains.
 - `harness check forge [github|gitlab]` reads the settings of develop on the forge, see Forge. It prints one line per missing or unreadable setting, `<setting>: missing[ <detail>]` or `<setting>: unreadable <detail>`. It writes nothing. The argument wins over the host of `origin`.
@@ -40,7 +38,7 @@
 
 Every `forge` command runs only with `delivery.branch` set, on that branch, never on develop, main, master or a detached HEAD.
 
-`write` on a file of the same batch resumes it: the counters are kept, the stop and the end marker are cleared. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. A different batch writes a fresh state and names the replaced batch.
+`write` on a file of the same target resumes it: the counters and the story statuses are kept, the run stop and the end marker are cleared; a stopped story stays stopped. If a budget is spent, the stop becomes motive 7 with a detail naming `--reset`, and `write` exits 1. `--reset` writes a fresh state. Another target writes a fresh state and names the replaced target. A file of the previous schema is refused until `--reset` rewrites it.
 
 - `harness replay run --epic <path> --ref <git ref> [--budget <usd>]` prepares a disposable clone at the ref, with the ATW preset in `fence.settings.json`, and prints `replay`, `clone`, `transcript`, `command`, `report` and `remove` lines. It launches nothing and never pushes. The budget defaults to 25 USD.
 - `harness replay report --dir <replay dir> [--transcript <file>]` writes the report next to the real epic and prints its path. An incomplete replay is written too.
@@ -68,17 +66,11 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - 3: no state file, nothing counted.
 - 4: write failure, or the file is locked.
 
-`check boundaries` uses the same codes. Code 5 covers a call that cannot run: not in a git repository, no epic or several epics for the branch, `--epic` not an epic, no base ref. Every fact of the diff is code 1.
-
-`check report` exits 0 on pass, 1 with one line per failed fact, 5 on invalid use.
-
-`check verdict` exits 0 when both judgements pass on the current head, 1 otherwise with `missing`, `stale` or `fail` on its first stdout line, 5 on invalid use.
-
 `check tree` exits 0 when the trees are equal, 1 with one differing path per line, 5 on invalid use or an unknown commit.
 
 `tidy run` and `tidy push` exit 0 on success, 1 on a refusal or a rollback (line 1 of stdout: `refused: <reason>` or `rolled back: <reason>`, then the detail lines), 5 on invalid use, including a missing state file.
 
-`verdict write` exits 0 on write, 1 on an invalid shape or use (stderr: `verdict.<judgement>.<field>: <rule>`), 2 outside a repository or with no commit on HEAD, 4 on a write failure.
+`check fixes` exits 0 with an empty stdout, 1 with one line per open key (story, then key order), 5 on invalid use: no path, neither an epic nor a story, an unreadable document.
 
 `check forge` exits 0 when every setting is in place, 1 with one line per missing or unreadable setting, 5 on invalid use, an unknown forge host or a call that cannot run.
 
@@ -88,11 +80,12 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 ## State file
 
-- `version`: 2. A newer version is refused; a missing field takes its default. A version 1 file is read with `counters.fixRounds` dropped, and rewritten as version 2 at the next write.
+- `version`: 3. A newer version is refused; a missing field takes its default. A file lacking `target`, or holding a key of the previous schema, is refused.
 - `presets`: `["atw"]` or `["atw", "pmf"]`. The push guard of the hook turns off when `pmf` is in the list.
 - `delivery.tidy`: true with atw, false with pmf.
-- `batch`: the batch name, non-empty.
-- `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`, `review`.
+- `target`: the slug of the story or epic the run works on, non-empty.
+- `stories`: one `{story, dependsOn, status, stop?, cause?}` per story of the run, in order of discovery. `status` is `running`, `submitted`, `stopped` or `skipped`; `stop` is set when stopped, `cause` when skipped. `dependsOn` is re-read from the story file at each sync, which also adds the stories written during the run, reads `submitted` from the files, stops on an unknown dependency or a cycle (motive 4), and recomputes `skipped`.
+- `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`. A `review` key left by an older run is dropped on read.
 - `delivery`: `branch`, `merge`, `tidy`.
 - `budgets`: `fixRounds` (5, per bug), `hookRelaunches` (3), `minutes` (15, without progress). Non-negative integers, set by hand in the file.
 - `counters`: `fixRounds`, a map of bug key to rounds spent; `hookRelaunches`, the spent relaunches. Non-negative integers.
@@ -102,8 +95,8 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 Values written by each preset:
 
-- atw: `presets` `["atw"]`, `settings` `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true, `review` full; `delivery.tidy` true.
-- pmf: `presets` `["atw", "pmf"]`, `workBranch` current, `pullRequest` false, `review` light; `delivery.tidy` false. The other `settings` keep the atw values.
+- atw: `presets` `["atw"]`, `settings` `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true; `delivery.tidy` true.
+- pmf: `presets` `["atw", "pmf"]`, `workBranch` current, `pullRequest` false; `delivery.tidy` false. The other `settings` keep the atw values.
 
 A resume with another preset rewrites `presets`, `settings` and `delivery.tidy` only. Counters, attempts, budgets, `delivery.merge` and the rollback tag are kept. A resume with the same preset rewrites none of them.
 
@@ -120,27 +113,16 @@ A resume with another preset rewrites `presets`, `settings` and `delivery.tidy` 
 
 `.harness-denied.jsonl` at the root of the worktree holds one JSON object per line: `{date, source, tool, command, reason}`. `source` is `classifier` (a refusal of the auto mode classifier, through the `PermissionDenied` event) or `guard` (a push refused by the push guard). The file is git-excluded. Nothing is written without a state file at the root.
 
-## Review
-
-- `check report` prints these lines, sorted inside each group: `empty review: no committed change since <base>`; `report <id>: missing`; `report <id>: invalid <field>: <rule>`; `report <id>: <file> changed by no commit of the branch`; `diff: <file> in no report`; `story <path>: no infix`; `story <path>: no AC`; `AC <id> (<story>): cited by no test and no report`; `boundaries: <line of check boundaries>`.
-- The base is the merge-base of HEAD with `develop`, else `main`. The net diff holds committed changes only.
-- Exempt from the reports: `go/bin/`, the harness's own files, the epic's `decisions-and-questions.md`.
-- An AC is cited by a test file of the net diff, or by a current report.
-- `.harness-verdict.json`, at the root of the worktree, git-excluded: `{version: 1, head, written, conformity, quality}`, each judgement `{result: pass | fail, gaps: [{what, evidence, story?, ac?}]}`.
-- Input with an unknown field, `head`, `written` or `version` included, is refused.
-- `check verdict` precedence: `missing` (absent or out of shape), then `stale` (head differs from HEAD, even on the same tree), then `fail`.
-
 ## Merge gate
 
-`harness check gate` evaluates four conditions on HEAD in a single call, never stopping at the first failure: `ci`, `reviewer`, `boundaries`, `registry`. It prints one line per failed condition, `<check>: <reason>[ <detail>]`, in that order. It writes nothing and keeps nothing between two calls.
+`harness check gate` evaluates three conditions on HEAD in a single call, never stopping at the first failure: `ci`, `registry`, `fix`. It prints one line per failed condition, `<check>: <reason>[ <detail>]`, in that order. It writes nothing and keeps nothing between two calls.
 
 - `--epic`: the epic file; empty, the epic of the branch `epic/<name>`.
-- `--wait`: while the only lines are `ci: pending` or `ci: no run for <sha>`, the gate evaluates again every 30 seconds, up to the given seconds, then prints the last result. Default 0.
+- `--wait`: while the lines other than `fix` are only `ci: pending` or `ci: no run for <sha>`, the gate evaluates again every 30 seconds, up to the given seconds, then prints the last result. Default 0.
 - Exit 0: pass, stdout empty. Exit 1: fail, one line per failed condition. Exit 2: pending, the only line is `ci: pending`. Exit 5: invalid use, one line on stderr (no repository, no commit on HEAD, no epic or several epics, `--epic` not an epic, no base, an unreadable epic or register).
 - `ci`: the CI of the open pull request of the branch, on the commit HEAD. Reasons: `failed <job>`, `pending`, `no run for <sha>`, `stale`, `unreadable <detail>`. A failure beats a pending CI. The reader follows the forge of `origin`: `gh pr view` on GitHub, the jobs of the head pipeline of the merge request on GitLab.
-- `reviewer`: `check verdict`. Reasons: `missing`, `stale`, `fail <gap>`.
-- `boundaries`: `check boundaries`, run only when the epic carries a `Mode :` line; without it, no line. Reason: `failed`.
 - `registry`: `decisions-and-questions.md` next to the epic, read by `ReadRegister`; absent passes. Reasons: `touches-outside` (an `atw` ruling, unless a later `user` ruling has the same key and file), `malformed`, `duplicate-number`, `duplicate-key`.
+- `fix`: `<epic stem>.fix.md` next to the epic; absent passes. One line `fix: open <key>[; <key>…]` lists every entry whose `- Fixed:` is empty. A `fix` line makes the result fail, exit 1, never 0 or 2.
 
 ## Rules
 
@@ -176,4 +158,4 @@ The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host contain
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckBoundaries`, `CheckReport`, `WriteVerdict`, `CheckVerdict`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

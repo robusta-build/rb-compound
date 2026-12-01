@@ -201,7 +201,7 @@ func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error
 	if err != nil {
 		return Replay{}, err
 	}
-	if _, err := store.Launch(LaunchRequest{Preset: ATW, Batch: "replay"}); err != nil {
+	if _, err := store.Launch(LaunchRequest{Preset: ATW, Target: filepath.Base(filepath.Dir(src.epicPath))}); err != nil {
 		return Replay{}, err
 	}
 	budget := in.Budget

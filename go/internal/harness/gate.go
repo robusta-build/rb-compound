@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -12,10 +13,9 @@ import (
 type GateCheck string
 
 const (
-	GateCI         GateCheck = "ci"
-	GateReviewer   GateCheck = "reviewer"
-	GateBoundaries GateCheck = "boundaries"
-	GateRegistry   GateCheck = "registry"
+	GateCI       GateCheck = "ci"
+	GateRegistry GateCheck = "registry"
+	GateFix      GateCheck = "fix"
 )
 
 type GateResult string
@@ -61,7 +61,7 @@ func (l GateLine) String() string {
 	return strings.NewReplacer("\r", " ", "\n", " ").Replace(line)
 }
 
-// CheckGate evaluates ci, reviewer, boundaries and registry on HEAD; writes nothing, keeps nothing.
+// CheckGate evaluates ci, registry then fix on HEAD; writes nothing, keeps nothing.
 func CheckGate(in GateInput) (Gate, error) {
 	for elapsed := time.Duration(0); ; elapsed += gateInterval {
 		gate, err := evaluateGate(in)
@@ -76,7 +76,18 @@ func gateWaits(g Gate) bool {
 	if g.Result == GatePending {
 		return true
 	}
-	return len(g.Lines) == 1 && g.Lines[0].Check == GateCI && g.Lines[0].Reason == "no run for"
+	rest := withoutFix(g.Lines)
+	return len(rest) == 1 && rest[0].Check == GateCI && (rest[0].Reason == "no run for" || rest[0].Reason == "pending")
+}
+
+func withoutFix(lines []GateLine) []GateLine {
+	var rest []GateLine
+	for _, l := range lines {
+		if l.Check != GateFix {
+			rest = append(rest, l)
+		}
+	}
+	return rest
 }
 
 func evaluateGate(in GateInput) (Gate, error) {
@@ -84,39 +95,21 @@ func evaluateGate(in GateInput) (Gate, error) {
 	if err != nil {
 		return Gate{}, err
 	}
-	epicFile, _, err := resolveEpic(BoundariesInput{Dir: in.Dir, Epic: in.Epic}, top)
-	if err != nil {
-		return Gate{}, err
-	}
-	epicText, err := os.ReadFile(epicFile)
+	epicFile, _, err := resolveEpic(in.Dir, in.Epic, top)
 	if err != nil {
 		return Gate{}, err
 	}
 	var lines []GateLine
 	lines = append(lines, ciLines(in.CI, top, head)...)
-	reviewer, err := reviewerLines(in.Dir)
-	if err != nil {
-		return Gate{}, err
-	}
-	lines = append(lines, reviewer...)
-	if epicCarriesMode(string(epicText)) {
-		failures, err := CheckBoundaries(BoundariesInput{Dir: in.Dir, Epic: in.Epic})
-		if err != nil {
-			return Gate{}, err
-		}
-		var items []string
-		for _, failure := range failures {
-			items = append(items, failure.Line())
-		}
-		if len(items) > 0 {
-			lines = append(lines, GateLine{GateBoundaries, "failed", strings.Join(items, "; ")})
-		}
-	}
 	registry, err := registryLines(filepath.Join(filepath.Dir(epicFile), registerFile))
 	if err != nil {
 		return Gate{}, err
 	}
-	return gateOf(append(lines, registry...)), nil
+	fix, err := fixLines(filepath.Join(filepath.Dir(epicFile), strings.TrimSuffix(filepath.Base(epicFile), ".epic.md")+fixSuffix))
+	if err != nil {
+		return Gate{}, err
+	}
+	return gateOf(append(append(lines, registry...), fix...)), nil
 }
 
 func gateOf(lines []GateLine) Gate {
@@ -127,6 +120,14 @@ func gateOf(lines []GateLine) Gate {
 		return Gate{Result: GatePending, Lines: lines}
 	}
 	return Gate{Result: GateFail, Lines: lines}
+}
+
+func fixLines(file string) ([]GateLine, error) {
+	keys, err := openFixKeys(file)
+	if err != nil || len(keys) == 0 {
+		return nil, err
+	}
+	return []GateLine{{GateFix, "open", strings.Join(keys, "; ")}}, nil
 }
 
 func ciLines(reader CIReader, top, head string) []GateLine {
@@ -172,16 +173,16 @@ func ciLines(reader CIReader, top, head string) []GateLine {
 	return nil
 }
 
-func reviewerLines(dir string) ([]GateLine, error) {
-	check, err := CheckVerdict(dir)
+func headOfWorktree(dir string) (top, head string, err error) {
+	top, err = runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return nil, err
+		return "", "", fmt.Errorf("%w: %s", ErrNotRepository, dir)
 	}
-	if check.State == VerdictPassed {
-		return nil, nil
+	head, err = runGit(top, "rev-parse", "--verify", "--quiet", "HEAD")
+	if err != nil || head == "" {
+		return "", "", fmt.Errorf("%w: no commit on HEAD", ErrNotRepository)
 	}
-	lines := check.Lines()
-	return []GateLine{{GateReviewer, lines[0], strings.Join(lines[1:], "; ")}}, nil
+	return top, head, nil
 }
 
 func registryLines(file string) ([]GateLine, error) {

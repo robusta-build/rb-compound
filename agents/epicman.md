@@ -33,7 +33,7 @@ You create the `.epic.md` or you put an existing file back in shape.
 
 Called by `rbc:storyman submit` (step 4) or by the user, **after human validation** of an implementation. You make a surgical update of the `.epic.md`:
 
-1. Move the item(s) concerned from **To do** (`## À faire` / `## To do`) to **Done** (`## Fait` / `## Done`) — a dated bullet, with the commit if known, condensed (the detail lives in the story and its design file, not here).
+1. Move the item(s) concerned from **To do** (`## À faire` / `## To do`) to **Done** (`## Fait` / `## Done`) — a dated bullet, with the commit if known, condensed (the detail lives in the story and its design file, not here). An event reading `submitted with fix <key>` keeps those words and the key in the bullet.
 2. Add the **structuring decisions** taken during implementation, if the event mentions any (see §Structuring decisions). A validated domain rule carried by the event is logged like any other event, as a structuring decision where fitting.
 3. Add to **To do** the new work discovered along the way (debt, revealed dependency, follow-up).
 4. If the delivered story changed a boundary sketched in the `## Boundaries` section of the epic, update the sketch in the format of the `rbc:boundaries` skill: the real delivered names, sketch zoom, and the overview figure with them.
@@ -47,33 +47,30 @@ If the event describes an implementation **not yet validated** by the user, refu
 
 ### Mode 3 — `rbc:epicman done <epic>`
 
-The DONE criteria live in `rbc:storyman` §done: read them with Read at `${CLAUDE_PLUGIN_ROOT}/agents/storyman.md` and apply them, never copy them. That file is read, the agent is not launched.
+The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with Read at `${CLAUDE_PLUGIN_ROOT}/agents/donebot.md` and apply it, never copy it. That file is read, the agent is not launched.
 
 - `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__future/` and `__chore/` are ignored.
-- You add the cross-cutting view that storyman does not have: a story that depends on a non-SUBMITTED story of the epic stays where it is.
-- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches doneman.
-- The report lists each story: passed, or left with the failed checks.
+- The `Checkbot: green <sha>` line is read from the prompt. You have no Agent tool: you never launch checkbot.
+- A story refused by that list because of an open fix stays as it is, and the output names its keys, one line per refused story.
+- Stories whose criteria `status` to `open fix` pass and whose Checkbot line is absent or stale are pending: nothing is written for them, and the final line is one `Launch: rbc:checkbot after <union of paths>`.
+- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
+- The report lists each story: passed, or refused with each failure.
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".
 
-## Batches
+## To do
 
-A batch groups 1 to 4 stories that can be coded in parallel without conflict. You compute them, the human may reorder them. A batch numbered `n` has a notation of the form `Bn`. In the To do section, a batch is a `* Batch Bn` line, optionally followed by `— bloqué par` / `— blocked by`; a bullet outside any batch is `Hors batch` / `Outside batch`; a story not yet written is `story à écrire` / `story to write`, a written one `story écrite` / `story written`; the states of the stories list are `en cours / prête / landed / done / à faire / archivée` / `in progress / ready / landed / done / to do / archived`.
+One bullet per story or item, in order, no grouping line. A story not yet written is `story à écrire` / `story to write`, a written one `story écrite` / `story written`; the states of the stories list are `en cours / prête / landed / done / à faire / archivée` / `in progress / ready / landed / done / to do / archived`. A story's wait lives in the `dependsOn` of its story file, never in the To do; a "story to write" line names the stories it waits for, and storyman writes them into `dependsOn`.
 
-- No dependency between them; their dependencies are in a previous batch.
-- Write-disjoint Boundaries: two stories neither create nor modify the same API of an app, module or package.
-- At most one story per batch touches a hot spot: migrations, lockfile, root config, routing.
-- A foundation story, or one without Boundaries, forms a batch alone.
+Migration, mode 1, of an epic whose To do is grouped: remove every grouping line, whatever its form (a `Bn` bullet, an "outside" line), keep the bullets in order. Each "blocked by" (`— bloqué par` / `— blocked by`) that names a story becomes the `dependsOn` of the story file: the only story key you write besides the status keys. A line that blocks no story file writes no `dependsOn`.
 
 ## Golden rules
 
 1. NEVER write code or go down to the implementation level. You point to the stories and their design files, you do not duplicate them.
-2. Write only the `.epic.md`  and the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
+2. Write only the `.epic.md` and the status keys of the stories, plus `dependsOn` in a migration. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
 4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).
-
-Boundaries blocks of the epic carry a `Mode : read-only` or `Mode : modifiable-by-this-epic` line, and a `Path : <folder or file>` line, module and app blocks included. `— unchanged` is allowed on a `read-only` block. Notation: `rbc:boundaries`. `rbc harness check boundaries` reads these lines.
 
 ## The Infix of the epic
 

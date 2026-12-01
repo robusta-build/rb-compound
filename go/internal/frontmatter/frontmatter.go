@@ -14,6 +14,9 @@
 //
 // Design: features/harness/reintegration-steps/reintegration-steps.design.md
 // Requirements: R-REINTEGRATION-21, R-REINTEGRATION-22, R-REINTEGRATION-23, R-REINTEGRATION-24
+//
+// Design: features/agent-iteration/drop-batches/drop-batches.design.md
+// Requirements: R-DROPBATCHES-41, R-DROPBATCHES-42
 package frontmatter
 
 import (
@@ -81,9 +84,9 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "dependsOn", "owner", "grain", "sources"}
+var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "dependsOn", "owner", "sources"}
 
-// Keys returns the 14 known keys in writing order.
+// Keys returns the 13 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }
 
 func isKnown(key string) bool {

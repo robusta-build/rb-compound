@@ -16,9 +16,8 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 - `commit`: 7 to 40 lowercase hex characters.
 - `status`: one word of the kind's set (see Status sets).
 - `version`: `POC`, `MVP`, `V1`, `V2`.
-- `grain`: `BATCH`, `SINGLE`.
 - `feature`, `epic`, `infix`, `branch`, `owner`: one-line text.
-- `dependsOn`: epic ids joined by `, `.
+- `dependsOn`: on an `.epic`, epic ids; on a `.story`, feature slugs; items without space or comma, joined by `, `.
 - `sources`: relative markdown links joined by `, `; free text may follow them.
 
 ## Status sets
@@ -31,16 +30,16 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 ## Presence per kind
 
 - `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `dependsOn`.
-- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `reintegration` with any status. A status without its date is valid.
+- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `dependsOn` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `reintegration` with any status. A status without its date is valid.
 - `.design`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
 - `.brainstorm`: required `lastUpdate`, `infix`; optional `feature`.
-- `.fix`: required `lastUpdate`, `owner`, `infix`, `status`, `grain`.
+- `.fix`: required `lastUpdate`, `owner`, `infix`, `status`.
 - A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `status` in an epic.
 
 ## Writing
 
-- The writer knows the 14 keys whatever the kind of the document.
-- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `dependsOn`, `owner`, `grain`, `sources`, then the unknown keys in read order.
+- The writer knows the 13 keys whatever the kind of the document.
+- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
 - Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch`, `reintegration` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `reintegration` stays.
 - An unknown key read without repair is kept byte for byte.
@@ -70,7 +69,7 @@ Status note: validated by the human, four arbitrations folded
 Only the header zone counts: the lines before the first `## ` heading. A marker outside it is body text. A marker matches with zero or one space before the colon, a no-break space included. The first occurrence of a key wins; a later one stays in the body. A bold marker absent from this list is body text.
 
 - `**Dernière mise à jour :**`, `**Last update :**`, `**Date :**` (brainstorm): `lastUpdate`.
-- `**Feature :**`, `**Epic :**`, `**Infix :**`, `**Version :**`, `**Owner :**`, `**Grain :**`: the key of the same name.
+- `**Feature :**`, `**Epic :**`, `**Infix :**`, `**Version :**`, `**Owner :**`: the key of the same name.
 - `**Depends on :**`: `dependsOn`.
 - `**Sources:**`: `sources`.
 - `**Status :** <WORD>`: `status`.
