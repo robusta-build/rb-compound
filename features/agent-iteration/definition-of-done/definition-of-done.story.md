@@ -79,6 +79,8 @@ interface DefinitionOfDone {
 - change la lecture des critères DONE et du critère tests dans `agents/epicman.md` — why : elle pointe vers donebot et rend `Launch: rbc:checkbot after <paths>` sans la ligne `Checkbot`
 - change la ligne de proposition de submit dans `skills/commit/SKILL.md` — why : la soumission dépend des AC
 - change les règles d'écriture des AC dans `agents/storyman.md` — why : une section Definition of done reçue devient des AC
+- change l'étape 8 (Done) dans `skills/compound-routine/SKILL.md` — why : elle recopie en partie les critères DONE (refus sur fix ouvert) ; elle pointe vers donebot §1
+- change la règle de dépendance de `done` dans `agents/epicman.md` (« a story that depends on a non-SUBMITTED story of the epic stays where it is ») — why : retirée, la liste unique de donebot ne la porte pas, les trois sorties rendent le même verdict (Réf : Gap-DEFINITIONDONE-3)
 - create l'entrée Definition of Done, distincte d'Acceptance Criteria, dans `skills/compound-routine/references/ubiquitous-language.md` — why : terme confondu aujourd'hui
 
 ## Dependencies
