@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: definition-of-done
 infix: DEFINITIONDONE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: '77039ff'
 sources: '[story](definition-of-done.story.md), [brainstorm](definition-of-done.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

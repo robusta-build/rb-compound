@@ -62,7 +62,7 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [drop-archiman](drop-archiman/drop-archiman.story.md) — retirer l'agent archiman ; les fichiers `*.archi.md` ne sont plus tenus par personne — landed
 - [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — tddman fait vérifier chaque story par checkbot puis relire par reviewbot, et discute les objections ; plus de revue à la livraison — landed
 - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — landed
-- [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — à faire
+- [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — landed
 - [drop-batches](drop-batches/drop-batches.story.md) — supprimer les batchs ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît — à faire
 
 ## Boundaries
@@ -141,13 +141,11 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-12-01 — drop-archiman : l'agent archiman est supprimé, plus aucun agent ne tient les fichiers `*.archi.md` ; l'étape 1 du submit est docman seul. Validé par le boss (atw), commit 68c86a4, SUBMITTED. Débloque le lot B9.
 - 2026-12-01 — tdd-review-loop : tddman discute les objections de reviewbot story par story ; la revue d'epic est retirée (Phase 7 bis du Boss, reviewbot en mode epic, `harness check verdict`, `harness verdict write`, `harness check report`, condition de la porte reviewer, `settings.review`). Validé par le boss (atw), commit da41eb6, SUBMITTED. Débloque le lot B10.
 - 2026-12-01 — submit-with-fix : en atw, une story arrêtée au motif 7 avec checkbot vert est soumise SUBMITTED avec un fix ouvert et le run continue ; un fix ouvert bloque son DONE et la porte de merge (`fix: open <key>`). Validé par le boss (atw), commit b0a987d, SUBMITTED. Débloque le lot B11.
+- 2026-12-01 — definition-of-done : une seule Definition of Done, tenue par donebot §1 ; `storyman done` et `epicman done` la lisent sans la recopier ; le submit se fonde sur les Acceptance Criteria. Validé par le boss (atw), commit 77039ff, SUBMITTED. Débloque le lot B12 (drop-batches).
 
 ## À faire
 
-* Batch B11
-    - [definition-of-done](definition-of-done/definition-of-done.story.md) — story écrite
-
-* Batch B12 — bloqué par definition-of-done
+* Batch B12
     - [drop-batches](drop-batches/drop-batches.story.md) — story écrite ; en dernier : son implémentation retire les lignes `Batch Bn` de cette epic, que le Boss du run lit pour avancer
 
 * Hors batch
@@ -184,6 +182,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — Une seule Definition of Done, commune à toutes les stories, dans `agents/doneman.md` §Finished and tested ; storyman done et epicman done la lisent sans la recopier. La story ne porte que ses Acceptance Criteria ; le submit se fonde sur les AC (Nicolas). Porté par [definition-of-done](definition-of-done/definition-of-done.story.md).
 - 2026-11-30 — Les batchs disparaissent de Compound, sans alias : une story part quand les stories de son `dependsOn` (clé ajoutée au frontmatter des stories) sont SUBMITTED ou DONE ; un arrêt ne touche que la story et ses dépendantes ; entre stories indépendantes, l'ordre de À faire. La cible du run (l'epic, ou la story) identifie le run pour la reprise ; le fichier d'état garde par story son statut (en cours, soumise, arrêtée avec son motif, sautée) ; un `harness write` sur la même cible reprend, sur une autre il remplace (OQ-DROPBATCHES-4). La clé `grain` des fix est supprimée : un seul document `<owner>.fix.md`, un bug complexe devient une story (Nicolas). Porté par [drop-batches](drop-batches/drop-batches.story.md), livré en dernier dans le run qui l'implémente.
 
+- 2026-12-01 — Livré par definition-of-done (77039ff) : la Definition of Done vit dans `agents/donebot.md` §1 (anciennement doneman §Finished and tested) ; la story ne porte que ses Acceptance Criteria.
 - 2026-12-01 — Livré par submit-with-fix (b0a987d) : un fix ouvert bloque le DONE de la story et la porte de merge (`fix: open <key>`) ; la soumission avec fix ouvert au motif 7 ne vaut qu'en atw.
 - 2026-12-01 — Livré par tdd-review-loop (da41eb6) : la revue vit dans la boucle de tddman ; `harness check verdict`, `harness verdict write`, `harness check report` et `settings.review` n'existent plus.
 - 2026-11-30 — Livré par remove-boundaries-gate (96d29e2) : la recherche d'epic du harnais vit dans `go/internal/harness/epic.go` ; le motif d'arrêt 5 ne vaut plus que pour une correction qui exige de changer le code d'une autre epic.
