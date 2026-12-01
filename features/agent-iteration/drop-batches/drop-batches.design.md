@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-01'
 feature: drop-batches
 infix: DROPBATCHES
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-01'
+commit: '9868268'
 sources: '[story](drop-batches.story.md), [brainstorm](drop-batches.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 
