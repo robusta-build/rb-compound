@@ -178,30 +178,22 @@ submit <feature> — stopped at step 2 of 5
 
 ### done — `rbc:storyman done <feature>`
 
-The Definition of Done, then the archiving. This paragraph is the only definition of the criteria: `rbc:epicman done` applies them, and `rbc:donebot` redoes the same list before archiving — duplication accepted.
+The Definition of Done, then the archiving. The list lives in `${CLAUDE_PLUGIN_ROOT}/agents/donebot.md` §1 Finished and tested: read it with Read and apply it whole, never copy it. That file is read, the agent is not launched for the list.
 
 Precondition: the story is `SUBMITTED` or `LANDED`. A `DONE` story still outside `__done/` → you launch donebot only. Otherwise nothing changes, and the output says so ("story ACTIVE, not SUBMITTED").
 
-The integration branch is read in the project's CLAUDE.md if it names it; otherwise `develop`, then `main`, then `master`, the first that exists.
-
-Here is the list of conditions to accept that the story moves to the DONE status
-
-- the commit of the SUBMITTED or LANDED Status is on the integration branch (`git merge-base --is-ancestor <sha> <branch>`); a commit present only on an unmerged branch fails;
-- the tests are green: launch `rbc:checkbot after <paths>` by Agent (fresh context) on the code the feature touched; red, the story stays SUBMITTED;
-- the documentation is delivered: all the bullets of `## Documentation updates` are in the past tense;
-- no open fix: every key of a `submitted with fix <key>` line of `## Decisions` / `## Décisions` has an entry of the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`) with a filled `- Fixed:`; a key without an entry reads open, named `<key> (no entry)`. `rbc harness check fixes <story path>` computes it. Applies to SUBMITTED and LANDED only: a DONE story is never refused for a fix.
-
-Everything passes → `status: DONE`, `statusDate`, `commit` and `branch` (a story without a block keeps its bold line, written `DONE (YYYY-MM-DD, commit abc1234 on <branch>)`, `DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document), the only lines written, then launch the archiving by Agent:
+1. Apply donebot §1, criteria `status` to `open fix`. One or more fail → the story stays SUBMITTED (or LANDED), donebot is not launched, and the output names each failure.
+2. `tests`: the prompt carries `Checkbot: green <sha>` and it is fresh → it passes. Otherwise launch `rbc:checkbot after <paths>` by Agent (fresh context) on the code the feature touched; red, the failure is `tests red` and the story stays SUBMITTED. Without the Agent tool: the final line is `Launch: rbc:checkbot after <paths>`, nothing written.
+3. Everything passes → `status: DONE`, `statusDate`, `commit` and `branch` (a story without a block keeps its bold line, written `DONE (YYYY-MM-DD, commit abc1234 on <branch>)`, `DONE (AAAA-MM-JJ, commit abc1234 sur <branche>)` in a French document), the only lines written, then launch the archiving by Agent:
 
 ```
 rbc:donebot <feature>
 Checkbot: green <HEAD sha>
 ```
 
-A check fails → the story stays SUBMITTED (or LANDED), donebot is not launched, and the output names the failed checks. A refusal from donebot leaves DONE written: the output gives its reason, and a `rbc:storyman done` relaunched once the reason is lifted only redoes the archiving. Without the Agent tool: DONE is written, and the output returns the `rbc:donebot <feature>` call for the calling agent to launch; it is never proposed to the human.
+Without the Agent tool: DONE is written, and the output returns the `rbc:donebot <feature>` call for the calling agent to launch; it is never proposed to the human.
 
-Other open entries naming the feature in a `*.fix.md` are named in the output and block nothing. An open key refuses the DONE: the story stays SUBMITTED or LANDED, donebot is not launched, the output names the keys.
-DONE can be forced afterwards, if the user asks; the output then names the open keys.
+DONE can be forced, if the user asks: DONE is written whatever fails, the output names each failure, and donebot archives the story.
 
 ### Bulk
 
@@ -254,6 +246,8 @@ Use your knowledge of the project to fill the gaps. Explore **quickly and in a t
 The AC are the product owner's expectations, written in the story; bsman or the `rbc:brainstorm` skill challenge them (the QA role), designman cites them without writing any. From 1 to 7 AC, numbered `AC-<INFIX>-n` with the Infix of the story, in Given/When/Then and in business language: observable results, not the list of technical actions.
 
 A single AC exposes the main business edge cases, grouped: an order cancelled after shipping, a closed account receiving a transfer — never an input error. A removed AC number is never reassigned.
+
+A Definition of done section, in a raw text or an existing story: each bullet becomes an AC in Given/When/Then, or joins Context & goal or Boundaries when it is not an expectation; the section is never rewritten.
 
 A domain rule is an AC like any other expectation: no identifier of its own is added to it, and a citation already present in a document stays as it is.
 

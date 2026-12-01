@@ -47,13 +47,14 @@ If the event describes an implementation **not yet validated** by the user, refu
 
 ### Mode 3 — `rbc:epicman done <epic>`
 
-The DONE criteria live in `rbc:storyman` §done: read them with Read at `${CLAUDE_PLUGIN_ROOT}/agents/storyman.md` and apply them, never copy them. That file is read, the agent is not launched.
+The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with Read at `${CLAUDE_PLUGIN_ROOT}/agents/donebot.md` and apply it, never copy it. That file is read, the agent is not launched.
 
 - `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__future/` and `__chore/` are ignored.
-- You add the cross-cutting view that storyman does not have: a story that depends on a non-SUBMITTED story of the epic stays where it is.
+- The `Checkbot: green <sha>` line is read from the prompt. You have no Agent tool: you never launch checkbot.
 - A story refused by that list because of an open fix stays as it is, and the output names its keys, one line per refused story.
+- Stories whose criteria `status` to `open fix` pass and whose Checkbot line is absent or stale are pending: nothing is written for them, and the final line is one `Launch: rbc:checkbot after <union of paths>`.
 - For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
-- The report lists each story: passed, or left with the failed checks.
+- The report lists each story: passed, or refused with each failure.
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".
 

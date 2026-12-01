@@ -1,6 +1,6 @@
 ---
 name: donebot
-description: "Archives a finished and tested feature into `__done/`: checks it first (story SUBMITTED, LANDED or DONE, design IMPLEMENTED, no open entry, a `Checkbot: green <sha>` line, sha equal to HEAD), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>"
+description: "Archives a finished and tested feature into `__done/`: checks it first against the Definition of Done (§1 of this agent), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
@@ -29,16 +29,22 @@ Create `__done/` if missing. A legacy `_done/` counts as archived when scanning;
 
 ## 1. Finished and tested
 
-All of these hold, or the feature is refused with the first one that fails:
+The Definition of Done: the single list of criteria that moves a story to DONE. `rbc:storyman done` and `rbc:epicman done` read it with Read and apply it whole; you apply it at archiving. Each bullet opens with the name of the criterion, and every failure line opens with that name: `<criterion> <detail>`. Evaluated in this order:
 
-- The story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED. The remaining checks repeat the `rbc:storyman done` list (`rbc:storyman` §done): a deliberate duplication, since a feature reached by the scan may never have run it.
-- Every design doc of the feature has `status` `IMPLEMENTED`.
-- Every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed.
-- No open entry in the `## Open Questions & Gaps` of the story or the design doc: a pending entry has an empty `Resolution:`.
-- When the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`).
-- The checks passed: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`. Absent or stale: archive nothing, and end the final message with `Launch: rbc:checkbot after <paths>` (`git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths); the caller launches it and relaunches you.
+- `status`: the story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED.
+- `merge`: the commit of the SUBMITTED or LANDED status is on the integration branch: `git merge-base --is-ancestor <sha> <branch>`, `<sha>` the `commit` key of the status (the marker in fallback). The branch is read in the project's CLAUDE.md if it names it; otherwise the first that exists of `develop`, `main`, `master`. A commit present only on an unmerged branch fails: `merge <sha> not on <branch>`; no sha, `merge no commit`.
+- `design`: every design doc of the feature has `status` `IMPLEMENTED`.
+- `documentation`: every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed. No such section passes.
+- `open entries`: no open entry in the `## Open Questions & Gaps` of the story or the design doc; a pending entry has an empty `Resolution:`.
+- `epic`: when the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`). A standalone feature passes.
+- `open fix`: story SUBMITTED or LANDED: `rbc harness check fixes <story path>`, each line a failure `open fix <key>` (`open fix <key> (no entry)` for a key without an entry in the owner's fix document). Story DONE: the command skips it, so read the `submitted with fix <key>` lines of `## Decisions` / `## Décisions` and the `- Fixed:` of each key in the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`), and name the open keys in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
+- `tests`: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`.
 
-- Story SUBMITTED or LANDED: no open fix, the same check as `rbc:storyman` §done (`rbc harness check fixes <story path>`, empty). An open key refuses with `open fix <key>`; a DONE story is archived and its open keys are named in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
+Verdict:
+
+- Story SUBMITTED or LANDED: evaluate `status` to `open fix`, and name every failure, never only the first. One or more fail: refused, `tests` not evaluated, no `Launch:` line (a checkbot run on a refused story is wasted). All pass and the Checkbot line is absent or its sha is not HEAD: pending, archive nothing, and end the final message with `Launch: rbc:checkbot after <paths>`; the caller launches it and relaunches you. All pass with a fresh line: passed.
+- Story DONE (forced, or DONE outside `__done/`): archive it. When a criterion fails, the report is `archived-despite` and names each failure; an absent Checkbot line is the failure `tests no Checkbot line`, never a `Launch:`. Only a story not yet DONE is refused.
+- `<paths>`: `git log -- features/<feature>/` gives the feature commits, `git show --name-only` the code paths. Several pending stories in one run (the scan, `rbc:epicman done`) give one `Launch:` line, the union of their paths: HEAD is shared, one checkbot run serves all.
 
 ## 2. Move and rewrite the paths
 

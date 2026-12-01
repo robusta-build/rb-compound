@@ -50,6 +50,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
   - design doc DRAFT → APPROVED → IMPLEMENTED: implementation starts on APPROVED only, and `storyman submit` alone writes IMPLEMENTED.
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
   - An epic has no Status: it reads the Status of its stories. A brainstorm has none either: it is disposable.
+- Definition of Done — the single list of criteria that moves a story to DONE, common to every story: `agents/donebot.md` §1 Finished and tested, read by storyman done and epicman done, applied by donebot. Distinct from the Acceptance Criteria, which are the story's own and gate submit. A story carries no Definition of done section.
 - Grain — a fix document's BATCH or SINGLE: several independent fixes handled in one pass, or one complex bug with a document to itself.
 - done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all three when they scan `features/`.
 

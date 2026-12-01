@@ -22,7 +22,7 @@ the files related to your task you have done in your context.
 
 - list files concerned by your task
 - ensure all tests of that task pass
-- If the feature has a `{feature}.story.md`, tell the user when its Definition of done looks met, and suggest `rbc:storyman submit {feature}`
+- If the feature has a `{feature}.story.md`, tell the user when its Acceptance Criteria look met, and suggest `rbc:storyman submit {feature}`
 - Legacy projects: a `{feature}.prd.md` still carrying a progress table gets it updated, and that change is part of the commit
 
 ## Rules
