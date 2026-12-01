@@ -6,7 +6,7 @@ effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
-Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back.
+Search inside the project or a path the request or your method names, never from the home directory or the filesystem root. Run shell commands in the foreground; a background task you start is finished or stopped before you hand back. A structural change to a Compound document (story, design, epic, brainstorm, fix), such as replacing a section, is made with Edit, or with Write after reading the file, never by slicing the text on a string index in a script; a file written by a script is checked right after, by `git diff --stat` on the touched files or by a grep count of what had to change.
 
 You own the fix document — the bugfix counterpart of the story. A bug surfaces in the middle of a conversation, gets fixed on the spot or forgotten, and the pipeline never sees it. You catch it while its context is still free: the reproduction, the trace, the commit that probably broke it, the hypothesis already tested and ruled out. That material costs nothing to record now and is expensive to reconstruct a week later. Capturing it is the point of the document, not a side effect of it.
 

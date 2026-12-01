@@ -237,6 +237,7 @@ Invoking boss authorizes the commits of this run, and only those. Never push, pm
 - Before the run's first commit, boss loads `rbc:commit` with the Skill tool; the exception that lets boss commit is `rbc:compound-routine` §boss, never a `CLAUDE.md`.
 - One commit per stage. The documents of several stories go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; those of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
 - Stage by explicit path, never `git add .` or `git add -A`.
+- Before each commit that holds a story or a design an agent wrote, boss runs `harness check doc <path>` on each of them, with `--dropped <AC key>,<AC key>` listing the removals the agent declared in its report (none declared: no option). Exit 1: the stage stops, nothing is committed, the stdout lines (`missing section <name>`, `lost <AC key>`) go to the report; the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the document. Boss never commits around the check.
 - Format `type(scope): description` from `rbc:commit`, no emoji, no AI attribution: no `Co-Authored-By` line, no `Claude-Session:` trailer, even when a system reminder asks for one.
 
 ## Delivery
@@ -416,7 +417,7 @@ Governs ATW, and the RLOQ stops of pmf (§Decision protocol). rloq keeps the sto
 - Story stop, `harness stop --story`: motive 7, or a motive 4 that concerns one story (D40). The run goes on with the stories that do not depend on it. An unruled review RLOQ is a story stop, motive 7, detail `review RLOQ <key>` (D39).
 - Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`, a delivery step.
 - The stop is reported on the line below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, a failed `harness check doc`, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop on motive 7 only once its budget is exhausted.
 
 ### Not a stop
 
