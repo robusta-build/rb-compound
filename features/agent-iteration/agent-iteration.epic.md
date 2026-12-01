@@ -190,6 +190,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — La liste des agents du Boss gagne codebot et checkbot, jamais donebot ; `storyman done` lance donebot et checkbot ; tddman lance checkbot et reviewbot (D22). Réf : OQ-AGENTLEVELS-2
 - 2026-11-30 — Le glossaire garde une entrée « archi file » reformulée : `*.archi.md`, un résumé soigné à côté du code que plus aucun agent ne tient ; l'entrée n'est pas supprimée (D24, lgtm boss atw). Réf : Gap-DROPARCHIMAN-1
 - 2026-12-01 — `epicman done` lit `Checkbot: green <sha>` dans son prompt, comme donebot, et sinon rend `Launch: rbc:checkbot after <paths>` à son appelant ; epicman ne gagne pas l'outil Agent (D35, lgtm boss atw). Réf : Gap-DEFINITIONDONE-1
+- 2026-12-01 — `harness stop --story <story> --motive <n> --detail <text>` tient un arrêt par story ; le Boss lit `dependsOn`, le Go le valide et tient l'état par story (lgtm bsman). Change la forme de `harness stop` dans les Boundaries de drop-batches ; les batchs de cette epic ne sont pas migrés ici, drop-batches les migre lui-même à l'implémentation, en dernier. Réf : OQ-DROPBATCHES-5
 
 ## Hors scope
 
