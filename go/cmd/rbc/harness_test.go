@@ -1393,3 +1393,42 @@ func TestHarnessStopStory(t *testing.T) {
 		t.Error("the run stop keeps working")
 	}
 }
+
+func TestHarnessCheckDocExitCodes(t *testing.T) {
+	const story = "# Story : S\n\n## Story\n\nx\n\n## Context & goal\n\nc\n\n## Acceptance Criteria\n\n- AC-X-1 : a\n- AC-X-2 : b\n\n## Boundaries\n\nb\n"
+	dir := t.TempDir()
+	run := func(args ...string) (int, string, string) { return runHarness(dir, args...) }
+	for _, args := range [][]string{{"init", "-q"}} {
+		if out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
+			t.Fatal(err, string(out))
+		}
+	}
+	path := filepath.Join(dir, "x.story.md")
+	write := func(text string) {
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(story)
+	for _, args := range [][]string{{"add", "-A"}, {"-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "c"}} {
+		if out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
+			t.Fatal(err, string(out))
+		}
+	}
+	if code, out, _ := run("check", "doc", "x.story.md"); code != 0 || out != "" {
+		t.Fatalf("whole: %d %q", code, out)
+	}
+	write(strings.Replace(story, "- AC-X-2 : b\n", "", 1))
+	if code, out, _ := run("check", "doc", "x.story.md"); code != 1 || out != "x.story.md: lost AC-X-2\n" {
+		t.Fatalf("lost: %d %q", code, out)
+	}
+	if code, out, _ := run("check", "doc", "x.story.md", "--dropped", "AC-X-2,AC-X-9"); code != 0 || out != "" {
+		t.Fatalf("dropped: %d %q", code, out)
+	}
+	if code, _, errOut := run("check", "doc"); code != 5 || errOut == "" {
+		t.Fatalf("no path: %d", code)
+	}
+	if code, _, _ := run("check", "doc", "x.epic.md"); code != 5 {
+		t.Fatalf("epic: %d", code)
+	}
+}

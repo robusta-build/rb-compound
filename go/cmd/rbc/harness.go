@@ -342,7 +342,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path>"
+const checkUsage = "usage: harness check reintegration <story path> | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -360,6 +360,8 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkForge(args[1:], stdio)
 	case args[0] == "fixes":
 		return c.checkFixes(args[1:], stdio)
+	case args[0] == "doc":
+		return c.checkDoc(args[1:], stdio)
 	case args[0] != "reintegration":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
@@ -388,6 +390,35 @@ func (c harnessCommand) dir() string {
 	}
 	dir, _ := os.Getwd()
 	return dir
+}
+
+func (c harnessCommand) checkDoc(args []string, stdio cli.Stdio) int {
+	if len(args) == 0 {
+		return harnessFail(stdio, exitCheckUsage, checkUsage)
+	}
+	f, err := flags(args[1:], []string{"--dropped"}, nil)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	given, path := args[0], args[0]
+	if c.Cwd != "" && !filepath.IsAbs(path) {
+		path = filepath.Join(c.Cwd, path)
+	}
+	var dropped []string
+	if f["--dropped"] != "" {
+		dropped = strings.Split(f["--dropped"], ",")
+	}
+	failures, err := harness.CheckDoc(path, dropped)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, x := range failures {
+		fmt.Fprintf(stdio.Out, "%s: %s\n", given, x.Reason)
+	}
+	if len(failures) > 0 {
+		return exitCheckFailed
+	}
+	return 0
 }
 
 func (c harnessCommand) checkFixes(args []string, stdio cli.Stdio) int {
