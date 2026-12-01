@@ -190,6 +190,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — wkman devient wkbot dans agent-levels, avec codebot, donebot et reviewbot ; aucun alias de l'ancien nom (lgtm boss atw, D21). Réf : Gap-AGENTLEVELS-1
 - 2026-11-30 — La liste des agents du Boss gagne codebot et checkbot, jamais donebot ; `storyman done` lance donebot et checkbot ; tddman lance checkbot et reviewbot (D22). Réf : OQ-AGENTLEVELS-2
 - 2026-11-30 — Le glossaire garde une entrée « archi file » reformulée : `*.archi.md`, un résumé soigné à côté du code que plus aucun agent ne tient ; l'entrée n'est pas supprimée (D24, lgtm boss atw). Réf : Gap-DROPARCHIMAN-1
+- 2026-12-01 — `epicman done` lit `Checkbot: green <sha>` dans son prompt, comme donebot, et sinon rend `Launch: rbc:checkbot after <paths>` à son appelant ; epicman ne gagne pas l'outil Agent (D35, lgtm boss atw). Réf : Gap-DEFINITIONDONE-1
 
 ## Hors scope
 
