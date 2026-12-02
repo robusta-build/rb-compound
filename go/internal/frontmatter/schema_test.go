@@ -108,6 +108,7 @@ func TestValidate(t *testing.T) {
 		{"story", "dependsOn", "a", true, ""},
 		{"story", "dependsOn", "a, b", true, ""},
 		{"epic", "dependsOn", "a, b", true, ""},
+		{"epic", "dependsOn", "epic-a, story-b, epic-c", true, ""},
 		{"story", "dependsOn", "a b", false, BadValue},
 		{"story", "dependsOn", "a,b", false, BadValue},
 		{"story", "dependsOn", "a,  b", false, BadValue},

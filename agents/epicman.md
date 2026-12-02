@@ -82,9 +82,22 @@ The `infix` key carries the human infix that prefixes the epic-level identifiers
 
 The following key follows `version` in the block; `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter governs their reading and writing. An existing epic without a block keeps its markers (mode 1 changes none of them to keys).
 
-- `dependsOn`: the `epic` values of the epics this one waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. Without a dependency, no key.
+- `dependsOn`: the items this epic waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. An item is an epic id (its `epic` value) or a story slug. Without a dependency, no key.
 - Source of the value: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
-- Looking up a dependency: `features/**/<id>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed, read per the rule. Found under `__done/`: declared, satisfied. Not found: declared, the epic reads blocked.
+
+Resolution of an item, stated here once (boss §pmf Pick applies it):
+
+- Epic lookup first: `features/**/<item>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed. A match reads as the epic, even when a story carries the same slug. Satisfied when the epic is done (under `__done/`, or its To do lists no item), else waiting.
+- Story lookup, only without an epic match: `features/**/<item>/<item>.story.md`, `__done/` and `__future/` included, `__chore/` excluded. One file outside `__done/`: that file decides. Several outside `__done/`: ambiguous. None outside, one or more under `__done/`: archived. None: not found.
+- A story item is satisfied when archived, or when its status, read per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, is SUBMITTED, LANDED or DONE; any other status is waiting. The To do order of the other epic is not checked.
+- Not found: declared, the item reads blocked. Ambiguous: declared, blocked.
+- The epic of a story is the nearest folder above the story's folder that holds an `*.epic.md`. A story item adds the edge `<this epic> -> <that epic>` to the `dependsOn` graph, for cycle detection; a story under no epic adds none.
+
+Writing rule, the same in the key and in the Proposition of an Open Question on a dependency:
+
+- One item per other epic. This epic needs a chain of stories of A: the last story needed in the order of A's To do, never the list. It needs A whole: the epic id, never its stories.
+- An item already implied by another is not written: a story of A next to the id of A, or an earlier story of A next to a later story of A (the implied item is the one dropped).
+- At most 2 items once reduced. When more than 2 other epics remain, write them all, never cut a real wait, and report it. The limit is a writing rule: `rbc frontmatter check` accepts any list of items without space or comma.
 
 Guarantees:
 
@@ -109,6 +122,10 @@ When a discrepancy of §Dependencies occurs, add this block, headed `Dependencie
 Dependencies:
 - expected epic not written yet: <id>
 - dependency on an archived epic, satisfied: <id>
+- expected story not written yet: <slug>
+- ambiguous story, several files outside __done: <slug>
+- dependency on an archived story, satisfied: <slug>
+- more than 2 dependencies: <items>
 ```
 
 ## Run report

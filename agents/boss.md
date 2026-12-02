@@ -298,7 +298,7 @@ pmf off: boss never pushes.
 
 While pmf is on, §Input, §Pipeline Overview and Phases 1 to 8 do not apply; this section does, with §Sorting Open Questions and §Commits:
 
-- `boss` alone runs the epic that Pick gives; `boss <epic>` runs that epic, refused when blocked: `boss refused: <epic> waits for <ids>.`
+- `boss` alone runs the epic that Pick gives; `boss <epic>` runs that epic, refused when blocked: `boss refused: <epic> waits for <items>.`
 - A story target, `new story` or `until`: `boss refused: pmf runs epics, run boss, boss <epic> or pmf off.`
 
 Without pmf, or after `pmf off`, `boss` alone gets `I need a feature name : story or epic`, nothing written, and no run pushes.
@@ -307,11 +307,13 @@ Pick, read only, one epic per run:
 
 - the epics are the `features/**/*.epic.md` outside `__done/`, `__future/` and `__chore/`;
 - an epic is done when it lies under `__done/`, or when its To do lists no item;
-- each id of its `dependsOn` resolves as `rbc:epicman` §Dependencies says; an id found nowhere reads blocked;
-- an epic is unblocked when it is not done, lies on no `dependsOn` cycle, and every id it depends on is done;
+- each item of its `dependsOn`, an epic id or a story slug, resolves as `rbc:epicman` §Dependencies says; an item not found or ambiguous reads blocked;
+- an epic is unblocked when it is not done, lies on no `dependsOn` cycle, and every item is satisfied: an epic id and a story of the same epic must both hold;
+- a cycle runs through epic items and through the edges of story items; an epic waiting for a story of itself is a cycle on itself alone;
+- Pick reads the files once, at the start of a run: a story reopened after an epic started does not stop that epic, the next Pick reads it waiting;
 - among several unblocked epics, the one whose file was committed last (`git log -1 --format=%ct -- <path>`), ties in path byte order.
 
-Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <ids>[; …]`. Both write nothing and push nothing.
+Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <items>[; …]`. `<items>` are the unsatisfied items in `dependsOn` order, joined by `, `, each `<item>`, `<item> (not found)` or `<item> (ambiguous)`. Both write nothing and push nothing.
 
 Launch, after `harness check clean` and Pick, before step 1: `harness write --preset pmf --target <epic>`. Exit 1: the run stops and the report carries the stderr line.
 
