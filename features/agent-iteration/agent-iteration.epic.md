@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-01'
+lastUpdate: '2026-12-02'
 epic: agent-iteration
 infix: AGENTITERATION
 version: MVP
@@ -143,6 +143,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-12-01 — submit-with-fix : en atw, une story arrêtée au motif 7 avec checkbot vert est soumise SUBMITTED avec un fix ouvert et le run continue ; un fix ouvert bloque son DONE et la porte de merge (`fix: open <key>`). Validé par le boss (atw), commit b0a987d, SUBMITTED. Débloque le lot B11.
 - 2026-12-01 — definition-of-done : une seule Definition of Done, tenue par donebot §1 ; `storyman done` et `epicman done` la lisent sans la recopier ; le submit se fonde sur les Acceptance Criteria. Validé par le boss (atw), commit 77039ff, SUBMITTED. Débloque le lot B12 (drop-batches).
 - 2026-12-01 — drop-batches : les batchs de Compound sont supprimés, sans alias ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît, un seul document `<owner>.fix.md`. Validé par le boss (atw), commit 9868268, SUBMITTED.
+- 2026-12-02 — epic-story-deps : le `dependsOn` d'une epic accepte des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments vit dans `agents/epicman.md`. Validé par Nicolas (boss atw), commit 843782d, SUBMITTED.
 
 ## À faire
 
@@ -188,6 +189,7 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-11-30 — Le glossaire garde une entrée « archi file » reformulée : `*.archi.md`, un résumé soigné à côté du code que plus aucun agent ne tient ; l'entrée n'est pas supprimée (D24, lgtm boss atw). Réf : Gap-DROPARCHIMAN-1
 - 2026-12-01 — `epicman done` lit `Checkbot: green <sha>` dans son prompt, comme donebot, et sinon rend `Launch: rbc:checkbot after <paths>` à son appelant ; epicman ne gagne pas l'outil Agent (D35, lgtm boss atw). Réf : Gap-DEFINITIONDONE-1
 - 2026-12-01 — `harness stop --story <story> --motive <n> --detail <text>` tient un arrêt par story ; le Boss lit `dependsOn`, le Go le valide et tient l'état par story (lgtm bsman). Change la forme de `harness stop` dans les Boundaries de drop-batches ; les batchs de cette epic ne sont pas migrés ici, drop-batches les migre lui-même à l'implémentation, en dernier. Réf : OQ-DROPBATCHES-5
+- 2026-12-02 — Le `dependsOn` d'une epic accepte aussi des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments est dans `agents/epicman.md` (Nicolas). Livré par epic-story-deps (843782d).
 
 ## Hors scope
 

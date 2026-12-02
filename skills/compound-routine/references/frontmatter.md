@@ -1,6 +1,6 @@
 # Frontmatter of the Compound documents
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-02
 
 Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
 
@@ -17,7 +17,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 - `status`: one word of the kind's set (see Status sets).
 - `version`: `POC`, `MVP`, `V1`, `V2`.
 - `feature`, `epic`, `infix`, `branch`, `owner`: one-line text.
-- `dependsOn`: on an `.epic`, epic ids; on a `.story`, feature slugs; items without space or comma, joined by `, `.
+- `dependsOn`: on an `.epic`, epic ids or story slugs; on a `.story`, feature slugs; items without space or comma, joined by `, `.
 - `sources`: relative markdown links joined by `, `; free text may follow them.
 
 ## Status sets

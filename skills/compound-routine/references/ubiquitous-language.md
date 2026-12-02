@@ -13,8 +13,8 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## Documents
 
-- story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`. Its frontmatter may declare `dependsOn`: the feature slugs of the stories that must be SUBMITTED before its code starts; a story waits on those and on none other.
-- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares the epics it waits for, the `dependsOn` key. Owner `epicman`.
+- story — `<feature>.story.md`. The heartbeat: one feature, one story. Owner `storyman`. Its frontmatter may declare `dependsOn`: the feature slugs of the stories that must be SUBMITTED before its code starts; a story waits on those and on none other. An epic's `dependsOn` may name it.
+- epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares what it waits for, the `dependsOn` key: epic ids or story slugs. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.

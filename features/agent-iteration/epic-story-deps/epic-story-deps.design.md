@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-02'
 feature: epic-story-deps
 infix: EPICSTORYDEPS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-02'
+commit: '843782d'
 sources: '[story](epic-story-deps.story.md), [brainstorm](epic-story-deps.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

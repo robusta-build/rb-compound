@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-02'
 feature: epic-story-deps
 infix: EPICSTORYDEPS
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-02'
+commit: '843782d'
 reintegration: '2026-12-02'
 ---
 
@@ -14,18 +16,25 @@ En tant que Nicolas, je veux qu'une epic puisse attendre une story d'une autre e
 
 ## Contexte & objectif
 
-Le `dependsOn` d'une epic n'accepte aujourd'hui que des ids d'epic : B n'est débloquée que lorsque A est entièrement faite. Quand B ne dépend que d'une partie de A, les agents écrivent de longues listes (2026-12-02, un autre projet : une Proposition d'OQ d'epicman listait sept stories d'une autre epic comme dépendances). Le `dependsOn` d'une story accepte déjà des slugs de story, résolus dans tout le dépôt (`features/`, `__done`, `__future`) et satisfaits à SUBMITTED, LANDED ou DONE (`go/internal/harness/stories.go`) ; l'epic n'a pas cette forme.
+Le `dependsOn` d'une epic n'acceptait que des ids d'epic : B n'était débloquée que lorsque A était entièrement faite. Il accepte désormais des slugs de story, résolus comme ceux du `dependsOn` d'une story, et satisfaits à SUBMITTED, LANDED, DONE ou archivés. Risque accepté : si l'humain livre les stories de A dans le désordre, B peut partir trop tôt.
 
-Décisions de Nicolas, 2026-12-02, tenues pour exigences :
+## Livré
 
-- Le `dependsOn` d'une epic accepte des slugs de story en plus des ids d'epic.
-- Un item story est satisfait dès que cette story est SUBMITTED, LANDED ou DONE, ou archivée (registre D45). Les stories qui la précèdent dans l'ordre de À faire de l'autre epic ne sont pas vérifiées. Risque accepté : si l'humain livre les stories de A dans le désordre, B peut partir trop tôt.
-- Règle d'écriture, pour epicman et pour la Proposition d'une Open Question sur une dépendance : 2 items au plus ; pour une chaîne de stories, nommer seulement la dernière story nécessaire, dans l'ordre de À faire de l'autre epic, jamais la liste entière.
-- La limite de 2 est une règle d'écriture, pas une erreur de `rbc frontmatter check`.
-- Un id qui est à la fois un id d'epic et un slug de story se lit comme l'epic (le sens actuel de la clé).
-- Un slug porté par plusieurs fichiers story hors `__done` est ambigu : l'item se lit bloqué, comme le fait le harnais.
+### Requirements
 
-## Acceptance Criteria
+- R-EPICSTORYDEPS-01 : An item of an epic `dependsOn` is an epic id or a story slug; the epic lookup runs first, and a match reads as the epic.
+- R-EPICSTORYDEPS-02 : Without an epic match, the story lookup covers `features/`, `__done/` and `__future/`; one file outside `__done/` decides, several outside `__done/` read ambiguous, files only under `__done/` read archived, none reads not found.
+- R-EPICSTORYDEPS-03 : A story item is satisfied when archived or SUBMITTED, LANDED or DONE; otherwise waiting; the To do order of the other epic is never checked.
+- R-EPICSTORYDEPS-04 : A story item adds an edge to the epic whose folder holds the story, for cycle detection; a story under no epic adds none.
+- R-EPICSTORYDEPS-05 : epicman's `Dependencies:` report names a story not written yet, an ambiguous story, an archived story and a `dependsOn` of more than 2 items, one line each.
+- R-EPICSTORYDEPS-21 : An epic is unblocked when it is not done, on no cycle, and every item, epic or story, is satisfied.
+- R-EPICSTORYDEPS-22 : `boss refused:` and `pmf: no unblocked epic` name the unsatisfied items in `dependsOn` order, suffixed `(not found)` or `(ambiguous)` when so.
+- R-EPICSTORYDEPS-23 : Pick reads once per run; a reopened story never stops an epic already running.
+- R-EPICSTORYDEPS-41 : In an epic `dependsOn` and in the Proposition of an Open Question on a dependency, epicman writes one item per other epic: its last needed story in that epic's To do order, or the epic id. At most 2 items; more only when more than 2 other epics remain, all written and reported.
+- R-EPICSTORYDEPS-42 : The 2-item limit is a writing rule: `rbc frontmatter check` keeps accepting any list of items without space or comma, mixed kinds and more than 2 items included.
+- R-EPICSTORYDEPS-61 : Module `go` is unchanged; the only Go addition is a `schema_test.go` case pinning an epic `dependsOn` of 3 mixed items as valid.
+
+### Acceptance Criteria
 
 - AC-EPICSTORYDEPS-1 : Given une epic B dont le `dependsOn` nomme une story de l'epic A, When Pick cherche l'epic suivante, Then B est débloquée dès que cette story est SUBMITTED, LANDED ou DONE, même si A compte encore des items À faire.
 - AC-EPICSTORYDEPS-2 : Given une epic B qui attend une story de A encore ACTIVE, ou rouverte après avoir été SUBMITTED, When Pick cherche l'epic suivante, Then B est bloquée et le message nomme la story attendue ; une B déjà lancée n'est pas arrêtée.
@@ -37,15 +46,21 @@ Décisions de Nicolas, 2026-12-02, tenues pour exigences :
 
 ## Boundaries
 
-Aucune API de code touchée : le texte des agents et des références change. Le schéma Go accepte déjà tout item sans espace ni virgule ; il n'est modifié que si la lecture d'un `dependsOn` d'epic y exige un id d'epic.
+Aucune API de code touchée : le texte des agents (`agents/epicman.md` §Dependencies, `agents/boss.md` Pick) et des références change. Le schéma Go accepte déjà tout item sans espace ni virgule ; seul un cas de `schema_test.go` le fige.
+
+## Décisions
+
+- 2026-12-02 — Un item story est satisfait à SUBMITTED, LANDED, DONE ou archivé, sans contrôle de l'ordre de À faire de l'autre epic. Why: risque accepté par Nicolas.
+- 2026-12-02 — La limite de 2 items est une règle d'écriture, pas une erreur de `rbc frontmatter check`. Why: le schéma ne lit pas la nature des items.
+- 2026-12-02 — Un id à la fois d'epic et de slug de story se lit comme l'epic. Why: sens actuel de la clé.
 
 ## Documentation updates
 
-- change la ligne `dependsOn` de `.epic` in skills/compound-routine/references/frontmatter.md — why: ids d'epic ou slugs de story
-- change les entrées story et epic in skills/compound-routine/references/ubiquitous-language.md — why: l'epic peut attendre une story
-- change §Dependencies in agents/epicman.md — why: résolution des items, règle des 2 items, id ambigu lu comme l'epic
-- change Pick (pmf) in agents/boss.md — why: une epic est débloquée quand ses items epic sont done et ses items story SUBMITTED ou DONE
-- change la ligne `boss` seul in README.md — why: même règle de déblocage
+- changed la ligne `dependsOn` de `.epic` in skills/compound-routine/references/frontmatter.md
+- changed les entrées story et epic in skills/compound-routine/references/ubiquitous-language.md
+- changed §Dependencies in agents/epicman.md
+- changed Pick (pmf) in agents/boss.md
+- changed la ligne `boss` seul in README.md
 
 ## Dependencies
 
