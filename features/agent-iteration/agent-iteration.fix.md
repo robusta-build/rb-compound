@@ -1,8 +1,8 @@
 ---
-lastUpdate: '2026-12-01'
+lastUpdate: '2026-12-02'
 owner: agent-iteration.epic.md
 infix: AGENTITERATION
-status: CLOSED
+status: OPEN
 ---
 
 # Fix : agent-iteration, Revenir à de simples agents Claude Code, sous le préfixe rbc
@@ -59,3 +59,28 @@ Avant de commiter une story ou un design écrit par un agent, un contrôle déte
 - Contrainte : l'échec arrête l'étape et ne commite rien, le Boss ne le contourne pas en prose
 
 - Fixed: 2026-12-01
+
+## FIX-AGENTITERATION-3 — wkbot cherche un Status d'epic qui n'existe pas à la fermeture (P4)
+
+### Problem
+
+À la fermeture du worktree d'un epic, wkbot doit rendre son rapport au format fixe. Il lit un Status dans le fichier epic, ne le trouve pas et ajoute une note hors format.
+
+### Context
+
+Reproduction, 2026-12-02, `wk close agent-iteration` depuis le checkout principal (worktree `develop`, branche `epic/agent-iteration`, workspace herdr wH). Issue `closed`, correcte, mais le rapport portait :
+
+    note: epic status not found in .../features/agent-iteration/agent-iteration.epic.md; branch kept, nothing merged
+
+Le glossaire dit : « An epic has no Status: it reads the Status of its stories. » La lecture du Status pour la fermeture (agents/wkbot.md:87) et la note de l'étape 8.4 (agents/wkbot.md:246) visent « the story or epic file ». La liste fixe des notes du Report (agents/wkbot.md:268) ne contient que `story status <status>`. La note ne bloque jamais, mais chaque fermeture d'epic produit cette fausse alerte.
+
+### Intended fix
+
+Fermer un epic n'émet aucune note de status : seule la fermeture d'une story en note un. Pas d'agrégat des stories de l'epic, car un epic peut avoir livré toutes ses stories et rester ouvert en attendant les suivantes.
+
+### Resolution proposal
+
+- Retenu (Nicolas, 2026-12-02) : restreindre la lecture du Status et la note de l'étape 8.4 à une story, les variantes bash et PowerShell restent inchangées
+- Écarté : résumer le Status des stories de l'epic en une note, ce résumé ne dit rien d'un epic qui attend ses prochaines stories
+
+- Fixed:
