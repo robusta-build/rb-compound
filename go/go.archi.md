@@ -167,7 +167,7 @@ type Budgets struct { FixRounds, HookRelaunches, Minutes int }
 type Counters struct { FixRounds map[string]int; HookRelaunches int } // FixRounds: rounds spent per bug key
 type Attempt struct { Bug string; Round int; Model, Changed, At string }
 type StoryRun struct { Story string; DependsOn []string; Status StoryStatus; Stop *Stop; Cause string } // Status: running, submitted, stopped, skipped
-type State struct { Version int; Presets []string; Target string; Stories []StoryRun; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 3
+type State struct { Version int; Presets []string; Target string; Owner string; Stories []StoryRun; Settings Settings; Delivery Delivery; Budgets Budgets; Counters Counters; Attempts []Attempt; Stop *Stop; Finished bool } // Version 4
 RunOver(s State) bool // finished, a valid run stop, or at least one story and none running
 type FieldError struct { Field, Reason string }
 var ErrAbsent, ErrNotRepository, ErrBudgetExhausted, ErrLocked error

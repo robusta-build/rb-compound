@@ -90,7 +90,7 @@ func TestEpicTargetListsActiveAndReadyStoriesInDiscoveryOrder(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v", got)
 	}
-	if st, _ := s.Read(); st.Version != 3 || st.Target != "e" {
+	if st, _ := s.Read(); st.Version != schemaVersion || st.Target != "e" {
 		t.Fatalf("got %+v", st)
 	}
 }

@@ -42,6 +42,7 @@ type Scope struct {
 	Store   harness.StateStore
 	State   harness.State
 	Caller  Caller
+	Session string // session_id of the event, empty when the payload has none
 	Root    string
 	Reports func() (harness.ReportStore, error) // opened on Event.Cwd on first use; nil lets the report guards through
 	Now     time.Time
@@ -102,7 +103,12 @@ func decide(deps Deps, ev Event) (Verdict, error) {
 	if err != nil {
 		return Verdict{}, err
 	}
-	scope := Scope{Store: store, State: state, Caller: classify(ev), Root: rootOf(deps), Reports: reportsOf(deps, ev.Cwd), Now: nowOf(deps)}
+	if _, watched := guards[ev.HookEventName]; watched {
+		if state, err = claimRun(store, state, ev.SessionID); err != nil {
+			return Verdict{}, err
+		}
+	}
+	scope := Scope{Store: store, State: state, Caller: classify(ev), Session: ev.SessionID, Root: rootOf(deps), Reports: reportsOf(deps, ev.Cwd), Now: nowOf(deps)}
 	for _, g := range guards[ev.HookEventName] {
 		verdict, err := g(ev, scope)
 		if err != nil {
@@ -165,8 +171,27 @@ func outputOf(event string, verdict Verdict) any {
 	return map[string]string{"decision": "block", "reason": reason}
 }
 
+// claimRun gives an ownerless enforced run to the session of the event, the first to act after the launch.
+func claimRun(store harness.StateStore, state harness.State, session string) (harness.State, error) {
+	if session == "" || !state.Enforced() || state.Owner != "" {
+		return state, nil
+	}
+	err := store.Update(func(s *harness.State) error {
+		if s.Owner == "" {
+			s.Owner = session
+		}
+		state = *s
+		return nil
+	})
+	return state, err
+}
+
+// isBound is true for the main session and the Boss of the session that owns the run; an ownerless run, or an event without session_id, binds as before.
 func isBound(scope Scope) bool {
-	return scope.State.Enforced() && (scope.Caller == MainSession || scope.Caller == Boss)
+	if !scope.State.Enforced() || (scope.Caller != MainSession && scope.Caller != Boss) {
+		return false
+	}
+	return scope.State.Owner == "" || scope.Session == "" || scope.State.Owner == scope.Session
 }
 
 // atwTurnEnd sends the main session and the Boss back to work until the run is over: finished, a run stop, or no story left running.

@@ -176,7 +176,7 @@ func (s *store) nextState(req LaunchRequest, old State, absent bool) (State, Lau
 	case old.Target != req.Target:
 		return newState(req.Preset, req.Target), Launch{Outcome: Replaced, OldTarget: old.Target}
 	}
-	old.Stop, old.Finished = nil, false
+	old.Stop, old.Finished, old.Owner = nil, false, ""
 	old.Delivery.Branch = ""
 	if presetOf(old) != req.Preset {
 		applyPreset(&old, req.Preset)

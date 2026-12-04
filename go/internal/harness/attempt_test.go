@@ -210,11 +210,11 @@ func TestBumpRefusesFixRoundsAndMinutes(t *testing.T) {
 	}
 }
 
-func TestVersionOneFileIsRewrittenAsVersionThreeByTheNextAttempt(t *testing.T) {
+func TestVersionOneFileIsRewrittenAsTheCurrentVersionByTheNextAttempt(t *testing.T) {
 	s, dir, _ := clockedRepo(t)
 	old := `{"version":1,"presets":["atw"],"target":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`
 	writeRaw(t, dir, old)
-	if got, _ := s.Read(); got.Version != 3 || got.Counters.HookRelaunches != 2 {
+	if got, _ := s.Read(); got.Version != schemaVersion || got.Counters.HookRelaunches != 2 {
 		t.Fatalf("got %+v", got)
 	}
 	if string(readFile(t, dir)) != old {
@@ -224,7 +224,7 @@ func TestVersionOneFileIsRewrittenAsVersionThreeByTheNextAttempt(t *testing.T) {
 		t.Fatalf("got %d", got)
 	}
 	out := string(readFile(t, dir))
-	if !strings.Contains(out, `"version": 3`) || !strings.Contains(out, `"hookRelaunches": 2`) {
+	if !strings.Contains(out, `"version": 4`) || !strings.Contains(out, `"hookRelaunches": 2`) {
 		t.Fatalf("got %s", out)
 	}
 }

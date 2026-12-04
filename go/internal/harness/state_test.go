@@ -13,11 +13,12 @@ import (
 )
 
 const atwFile = `{
-  "version": 3,
+  "version": 4,
   "presets": [
     "atw"
   ],
   "target": "B6",
+  "owner": "",
   "stories": [],
   "settings": {
     "rloqAnswer": "boss",
@@ -77,7 +78,7 @@ func TestPmfAndAtwShareFieldsAndDifferByValues(t *testing.T) {
 		return out
 	}
 	atw, pmf := newState(ATW, "B6"), newState(PMF, "B6")
-	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 11 {
+	if len(keys(atw)) != len(keys(pmf)) || len(keys(atw)) != 12 {
 		t.Fatalf("fields differ: %v %v", keys(atw), keys(pmf))
 	}
 	if strings.Join(pmf.Presets, ",") != "atw,pmf" {
@@ -115,7 +116,7 @@ func TestRefusals(t *testing.T) {
 		"negative budget":   {head + `"budgets":{"fixRounds":-1}}`, "budgets.fixRounds"},
 		"negative counter":  {head + `"counters":{"hookRelaunches":-1}}`, "counters.hookRelaunches"},
 		"unknown field":     {head + `"colour":"red"}`, "colour"},
-		"version above 3":   {`{"version":4,"presets":["atw"],"target":"B1"}`, "version"},
+		"version above 4":   {`{"version":5,"presets":["atw"],"target":"B1"}`, "version"},
 		"batch key":         {`{"version":2,"presets":["atw"],"batch":"B1"}`, "batch"},
 		"batch and target":  {`{"version":3,"presets":["atw"],"target":"B1","batch":"B1"}`, "batch"},
 		"unknown story key": {head + `"stories":[{"story":"a","status":"running","colour":"red"}]}`, "colour"},
@@ -217,12 +218,12 @@ func TestPackageImportsOnlyFrontmatter(t *testing.T) {
 	}
 }
 
-func TestVersionOneFileDropsFixRoundsAndReadsAsVersionThree(t *testing.T) {
+func TestVersionOneFileDropsFixRoundsAndReadsAsTheCurrentVersion(t *testing.T) {
 	s, err := decodeFor(t, `{"version":1,"presets":["atw"],"target":"B1","counters":{"fixRounds":3,"hookRelaunches":2}}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Version != 3 || s.Counters.HookRelaunches != 2 || s.Counters.FixRounds == nil || len(s.Counters.FixRounds) != 0 || s.Attempts == nil {
+	if s.Version != schemaVersion || s.Counters.HookRelaunches != 2 || s.Counters.FixRounds == nil || len(s.Counters.FixRounds) != 0 || s.Attempts == nil {
 		t.Fatalf("got %+v", s)
 	}
 }

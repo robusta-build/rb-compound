@@ -18,7 +18,7 @@ import (
 // StateFile is the name of the state file at the root of a worktree.
 const StateFile = ".harness-state.json"
 
-const schemaVersion = 3
+const schemaVersion = 4
 
 type Preset string
 
@@ -76,11 +76,12 @@ type Attempt struct {
 	At      string `json:"at"`
 }
 
-// State is the content of the state file; the field order is the file order.
+// State is the content of the state file; the field order is the file order. Owner is the session_id of the session that launched the run, empty until a hook claims it.
 type State struct {
 	Version  int        `json:"version"`
 	Presets  []string   `json:"presets"`
 	Target   string     `json:"target"`
+	Owner    string     `json:"owner"`
 	Stories  []StoryRun `json:"stories"`
 	Settings Settings   `json:"settings"`
 	Delivery Delivery   `json:"delivery"`

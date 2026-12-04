@@ -566,3 +566,80 @@ func TestQuestionReasonCitesBossSections(t *testing.T) {
 		t.Errorf("questionReason cites the old references: %s", got)
 	}
 }
+
+func owned(e ev, session string) ev {
+	e["session_id"] = session
+	return e
+}
+
+func ownerOf(t *testing.T, store harness.StateStore) string {
+	t.Helper()
+	st, err := store.Read()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return st.Owner
+}
+
+// Scenario: session A launches the run, session B (a fork) works in the same worktree on another epic.
+func TestOnlyTheSessionThatActsFirstAfterTheLaunchIsBound(t *testing.T) {
+	dir, store := enforcedRepo(t)
+	_, out, _ := run(t, dir, owned(turnEnd(nil), "A"))
+	blocked(t, out)
+	if got := ownerOf(t, store); got != "A" {
+		t.Fatalf("owner %q, want A", got)
+	}
+	for i := 0; i < 5; i++ {
+		assertSilent(t, dir, owned(turnEnd(nil), "B"))
+	}
+	assertSilent(t, dir, owned(tool("AskUserQuestion", ev{}), "B"))
+	if n := relaunches(t, store); n != 1 {
+		t.Errorf("counter %d, want 1: B must not touch it", n)
+	}
+	if got := ownerOf(t, store); got != "A" {
+		t.Errorf("owner %q, want A", got)
+	}
+}
+
+func TestTheOwnerSessionStaysBoundOnItsQuestionAndItsBoss(t *testing.T) {
+	dir, store := enforcedRepo(t)
+	run(t, dir, owned(turnEnd(nil), "A"))
+	_, out, _ := run(t, dir, owned(tool("AskUserQuestion", ev{}), "A"))
+	denied(t, out)
+	_, out, _ = run(t, dir, owned(boss(turnEnd(ev{"hook_event_name": "SubagentStop", "stop_hook_active": true})), "A"))
+	blocked(t, out)
+	if n := relaunches(t, store); n != 2 {
+		t.Errorf("counter %d, want 2", n)
+	}
+}
+
+func TestAnotherSessionNormalStopDoesNotResetTheOwnerCounter(t *testing.T) {
+	dir, store := enforcedRepo(t)
+	run(t, dir, owned(turnEnd(nil), "A"))
+	assertSilent(t, dir, owned(turnEnd(ev{"stop_hook_active": false}), "B"))
+	if n := relaunches(t, store); n != 1 {
+		t.Errorf("counter %d, want 1", n)
+	}
+}
+
+func TestARunLaunchedAgainIsClaimedAgain(t *testing.T) {
+	dir, store := enforcedRepo(t)
+	run(t, dir, owned(turnEnd(nil), "A"))
+	launchOn(t, store, "s1")
+	if got := ownerOf(t, store); got != "" {
+		t.Fatalf("owner %q after relaunch, want empty", got)
+	}
+	run(t, dir, owned(turnEnd(nil), "C"))
+	if got := ownerOf(t, store); got != "C" {
+		t.Errorf("owner %q, want C", got)
+	}
+}
+
+func TestAnEventWithoutSessionIdClaimsNothingAndBindsAsBefore(t *testing.T) {
+	dir, store := enforcedRepo(t)
+	_, out, _ := run(t, dir, turnEnd(nil))
+	blocked(t, out)
+	if got := ownerOf(t, store); got != "" {
+		t.Errorf("owner %q, want empty", got)
+	}
+}

@@ -181,7 +181,7 @@ func TestHarnessReadPrintsTheFileLayoutWithDefaults(t *testing.T) {
 	dir := harnessRepo(t)
 	_ = os.WriteFile(filepath.Join(dir, ".harness-state.json"), []byte(`{"version":1,"presets":["atw"],"target":"B1"}`), 0o644)
 	code, out, _ := runHarness(dir, "read")
-	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 3,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
+	if code != 0 || !strings.HasPrefix(out, "{\n  \"version\": 4,\n  \"presets\": [\n    \"atw\"\n  ],") || !strings.Contains(out, `"minutes": 15`) || !strings.HasSuffix(out, "}\n") {
 		t.Fatalf("%d %s", code, out)
 	}
 }

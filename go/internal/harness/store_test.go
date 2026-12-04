@@ -395,3 +395,17 @@ func TestStateStoreWithoutFileRefusesToUpdate(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestResumedLaunchClearsTheOwnerOfThePreviousRun(t *testing.T) {
+	s, _ := openRepo(t)
+	launch(t, s, ATW, "B6", false)
+	if err := s.Update(func(st *State) error { st.Owner = "A"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if l := launch(t, s, ATW, "B6", false); l.Outcome != Resumed {
+		t.Fatalf("got %+v", l)
+	}
+	if st, _ := s.Read(); st.Owner != "" {
+		t.Errorf("owner %q", st.Owner)
+	}
+}

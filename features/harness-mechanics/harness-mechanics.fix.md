@@ -1,8 +1,8 @@
 ---
-lastUpdate: '2026-12-02'
+lastUpdate: '2026-12-04'
 owner: harness-mechanics.epic.md
 infix: HARNESSMECH
-status: OPEN
+status: CLOSED
 ---
 
 # Fix : La mécanique du harnais ATW
@@ -49,4 +49,4 @@ Le run enregistre la session qui l'a lancé, et seuls cette session et son Boss 
 - Contrainte : `atwQuestion` et la remise à zéro du compteur passent par le même filtre.
 - Point ouvert : un ancien état sans propriétaire ne lie personne ou garde le comportement actuel, non tranché.
 
-- Fixed:
+- Fixed: 2026-12-04

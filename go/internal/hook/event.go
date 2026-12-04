@@ -5,6 +5,7 @@ import "encoding/json"
 // Event is the hook input, read once from stdin; a field of another type than expected reads as its zero value.
 type Event struct {
 	HookEventName        string
+	SessionID            string
 	Cwd                  string
 	AgentID              string
 	AgentType            string
@@ -30,6 +31,7 @@ func parseEvent(stdin string) Event {
 	}
 	ev := Event{
 		HookEventName:        text("hook_event_name"),
+		SessionID:            text("session_id"),
 		Cwd:                  text("cwd"),
 		AgentID:              text("agent_id"),
 		AgentType:            text("agent_type"),

@@ -81,10 +81,11 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 ## State file
 
-- `version`: 3. A newer version is refused; a missing field takes its default. A file lacking `target`, or holding a key of the previous schema, is refused.
+- `version`: 4. A newer version is refused; a missing field takes its default. A file lacking `target`, or holding a key of the previous schema, is refused.
 - `presets`: `["atw"]` or `["atw", "pmf"]`. The push guard of the hook turns off when `pmf` is in the list.
 - `delivery.tidy`: true with atw, false with pmf.
 - `target`: the slug of the story or epic the run works on, non-empty.
+- `owner`: the `session_id` of the session that launched the run. Empty at each `write`; the first hook event with a `session_id` on an enforced run sets it. Only that session and its Boss are bound by the turn-end and question guards; any other session of the worktree passes and leaves the counter alone. A file without `owner` (version 3) is claimed the same way.
 - `stories`: one `{story, dependsOn, status, stop?, cause?}` per story of the run, in order of discovery. `status` is `running`, `submitted`, `stopped` or `skipped`; `stop` is set when stopped, `cause` when skipped. `dependsOn` is re-read from the story file at each sync, which also adds the stories written during the run, reads `submitted` from the files, stops on an unknown dependency or a cycle (motive 4), and recomputes `skipped`.
 - `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`. A `review` key left by an older run is dropped on read.
 - `delivery`: `branch`, `merge`, `tidy`.
