@@ -11,12 +11,6 @@ The plugin is written in English. Stories and epics follow the project language,
 /plugin install rbc@robusta-build
 ```
 
-The Business Rules plugin of the same marketplace installs on its own:
-
-```
-/plugin install rb-business-rules@robusta-build
-```
-
 One session without installing:
 
 ```

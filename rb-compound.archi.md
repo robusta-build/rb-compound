@@ -10,7 +10,7 @@
 
 ## Overview
 
-`rbc` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rbc` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists two plugins: `rbc` (source `./`) and `rb-business-rules` (source github `robusta-build/rb-business-rules`, outside this repository). It ships fifteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codebot, the quality gate agent checkbot, the bug capture agent fixman, the closing agents docman, archiman and donebot, the worktree agent wkbot, boss, which runs the routine without human validation as the session agent, and reviewbot, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rbc:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rbc`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
+`rbc` is Compound, the documentation-first workflow of Robusta Build, as a Claude Code plugin. The repository is both the plugin `rbc` (`.claude-plugin/plugin.json`) and the marketplace `robusta-build` (`.claude-plugin/marketplace.json`), which lists the single plugin `rbc` (source `./`). It ships fifteen agents, each carrying its method as body: the planning agents epicman, storyman, bsman and bulkman, the design agent designman, the implementation agents tddman and codebot, the quality gate agent checkbot, the bug capture agent fixman, the closing agents docman, archiman and donebot, the worktree agent wkbot, boss, which runs the routine without human validation as the session agent, and reviewbot, the independent reviewer of an epic in an ATW run. It also ships the interactive skill `brainstorm`, the routine skill `compound-routine`, eight shared skills, the skill `frontmatter`, the command `/rbc:start`, the hook registrations of package `hooks`, the optional `license_number` option, and the module `go`, the Go sources and the committed binaries of the executable `rbc`, called by the skill `frontmatter`, by the agents bulkman and boss and by the hooks.
 
 ## Apps, modules, packages
 
@@ -121,7 +121,6 @@ Client code: a Claude Code user.
 claude plugin configure rbc@robusta-build --values-stdin
 /plugin marketplace add robusta-build/rb-compound
 /plugin install rbc@robusta-build
-/plugin install rb-business-rules@robusta-build
 claude --plugin-dir <path-to-checkout>
 /rbc:start
 /rbc:commit
@@ -179,6 +178,6 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker --help | --version
 
 ## Dependencies
 
-- Depends on: github `robusta-build/rb-business-rules`, only as the source of the marketplace entry `rb-business-rules`; Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rbc`, for the skill `frontmatter`, the agents bulkman, boss and reviewbot and the hooks; no Node; `git`, for wkbot and the commits of boss, and `herdr` when usable, with its config file, for wkbot.
+- Depends on: Claude Code (plugin loading, Skill and Agent tools, `SessionStart` hooks, `${CLAUDE_PLUGIN_ROOT}`); the executable `go/bin/rbc`, for the skill `frontmatter`, the agents bulkman, boss and reviewbot and the hooks; no Node; `git`, for wkbot and the commits of boss, and `herdr` when usable, with its config file, for wkbot.
 - Module `go` depends on: `go.yaml.in/yaml/v3` and `golang.org/x/text`.
 - Used by: Claude Code sessions that install `rbc@robusta-build`.
