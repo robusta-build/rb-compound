@@ -41,6 +41,7 @@ ACCEPT: `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi l
 ```
 boss [atw | all the way] <target> [on <branch>] [deliver] [until <step>]
 boss update <target> [on <branch>]
+boss prepare [<target>] [with <path>, <path>]
 
 <target> ::= <feature>[, <feature>…] | <story path>
            | <epic>                            # a directory holding a *.epic.md, or its path
@@ -49,6 +50,7 @@ boss update <target> [on <branch>]
 ```
 
 - `boss update robusta-v2`: only Phase 1, Target, the update chain (§Update) and its commit, then the report; no `harness write`, no push, no story phase, in any mode. A mode word, `until`, `deliver` or `new story` gets `boss refused: update takes a target and on <branch> only.`
+- `boss prepare [<target>] [with <path>, <path>]`: §Prepare. A mode word, `until`, `deliver`, `new story` or `on <branch>` gets `boss refused: prepare takes [<target>] [with <path>, <path>] only.`, nothing written.
 - `boss landing-page`, or `boss <path/to/story.md>`: runs the story to submit
 - `boss landing-page until design`: stops once the design is written, DRAFT
 - `boss seo, landing-page and deploy jusqu'au brainstorm`: three brainstorms
@@ -153,7 +155,7 @@ The stop is `<stop>`, `submit` by default. In rloq, a story carrying a pending R
 
 ## Update
 
-Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → branch → `harness write` (atw, pmf) → update → Pick → phases. pmf: Pick of the epic first, read only, then the same order, the update once, on the picked epic, before step 1. `boss update <target>` stops after the commit and the report.
+Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → branch → `harness write` (atw, pmf) → update → Pick → phases. pmf: Pick of the epic first, read only, then the prepare commits (§Prepare steps 1 to 6) and the same order, the update once, on the picked epic, before step 1. `boss update <target>` stops after the commit and the report.
 
 Boss runs `bulker` itself and writes no bulk. The update sorts and signs no entry: entries born in its folds wait for the phases of their story. In atw, the prompts of its storyman and designman carry `Mode: atw` on line 1; a `Concerns:` key they return is decided when its story advances.
 
@@ -180,6 +182,57 @@ Update: nothing to integrate
 Update: storyman, designman landing-page, epicman — commit 4f2a9c1
 Update stopped: bulker exit 3 — <first refused key and label> — nothing committed
 ```
+
+## Prepare
+
+`boss prepare` makes the repository ready for boss runs. Phase 1 does not run: it commits on the current branch whatever it is, and never switches, creates or merges one, never stashes, checks out, resets or pushes, never calls `harness write`. `<target>` is resolved as Phase 2 Target, an epic or a story; without it, every epic.
+
+Every commit is `git commit --only -m <message> -- <paths>`, explicit paths: files staged by another session stay staged and out of the commit. Load `rbc:commit` before the first one. In order:
+
+1. `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc harness check clean [--target <target paths>] --classify`. An `unsafe <reason>` line: stop, nothing committed. Exit 5: stop with the stderr line. Output lines are `<class> <path>`.
+2. `target` paths: `docs(<target>): prepare`, `<target>` the epic or story slug.
+3. Each `epic:<slug>` group, in slug order: `docs(<slug>): prepare`.
+4. Each `story:<slug>` group, in slug order: `docs(<slug>): prepare`, reported `no epic`.
+5. The `with` paths that step 1 listed, whatever their class and not yet committed: `chore(<target>): prepare confirmed paths`, `chore: prepare confirmed paths` without target. `with` splits on `, `, paths matched verbatim, no global word. A `with` path step 1 did not list is reported `Ignored, not modified: <path>` and committed by nothing. Boss keeps no memory of an earlier stop.
+6. `other` paths still unconfirmed: stop after the commits above, no update; the report lists them and the relaunch line `boss prepare [<target>] with <path>, <path>`.
+
+No stop and a target: the update chain of §Update steps 1 to 7 on the target, without Phase 1. Without a target no update runs. `harness check doc` does not run: no agent wrote the committed documents. A clean tree commits nothing, a second run right after commits nothing.
+
+Report, the last message:
+
+```
+boss prepare agent-iteration — epic/agent-iteration
+Commits:
+    - 4f2a9c1 docs(agent-iteration): prepare
+    - 9b3e1f0 docs(lonely-page): prepare — no epic
+    - 3b9e1a4 chore(agent-iteration): prepare confirmed paths — go/cmd/rbc/harness.go
+Ignored, not modified: go/go.mod
+Update: storyman, designman boss-prepare — commit 8d02f7c
+Epics:
+    - agent-iteration: ready
+    - billing: blocked by drop-nxt, invoices (not found)
+    - invoices: pending RLOQ OQ-INVOICES-2, Gap-INVOICES-1
+    - search: blocked by billing; pending RLOQ OQ-SEARCH-4
+```
+
+```
+boss prepare agent-iteration — epic/agent-iteration
+Commits:
+    - 4f2a9c1 docs(agent-iteration): prepare
+Stopped: code or config modified, nothing committed for:
+    - go/cmd/rbc/harness.go
+Relaunch to commit them: boss prepare agent-iteration with go/cmd/rbc/harness.go
+```
+
+```
+boss prepare agent-iteration — detached HEAD
+boss stopped: detached HEAD, nothing committed.
+```
+
+- Header: the target, or `all epics`, and `git branch --show-current`, `detached HEAD` when empty.
+- `Commits: none` on a clean tree. The `Update:` line is §Update's.
+- `Epics:` one line per epic of `features/**/*.epic.md` outside `__done/`, `__future/`, `__chore/`, done epics omitted; with a target, the line of its epic only, or `<story>: no epic`.
+- `blocked by <items>`: the unsatisfied `dependsOn` items, worded as §pmf (`<item>`, `<item> (not found)`, `<item> (ambiguous)`), a cycle reads blocked. `pending RLOQ <keys>`: the entries carrying `- Rloq: true` and an empty `Resolution:` in the epic document and in the story, brainstorm and design documents under its folder; a keyless entry shows its file name. Both facts on one line, joined by `; `. Neither: `ready`.
 
 ## Sorting Open Questions
 
@@ -347,7 +400,9 @@ Pick, read only, one epic per run:
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <items>[; …]`. `<items>` are the unsatisfied items in `dependsOn` order, joined by `, `, each `<item>`, `<item> (not found)` or `<item> (ambiguous)`. Both write nothing and push nothing.
 
-Launch, after `harness check clean --target <epic folder>` and Pick, before the update and step 1: `harness write --preset pmf --target <epic>`. Exit 1: the run stops and the report carries the stderr line.
+Order of a run: Pick of the epic (read only) → the prepare commits on the picked epic (§Prepare steps 1 to 6, no update) → `harness check clean --target <epic folder>` → `harness write --preset pmf --target <epic>` → update → step 1. A prepare stop ends the run before `harness write`: the rollback tag never covers the prepare commits. `boss prepare` runs the same with pmf on, without pushing.
+
+Launch, after the prepare commits, `harness check clean --target <epic folder>` and Pick, before the update and step 1: `harness write --preset pmf --target <epic>`. Exit 1: the run stops and the report carries the stderr line.
 
 Run on the epic: outside the update (§Update), boss launches `rbc:epicman` and `rbc:tddman` only, and writes no story, brainstorm, design or other epic.
 

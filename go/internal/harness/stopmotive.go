@@ -53,6 +53,9 @@
 //
 // Design: features/agent-iteration/boss-update/boss-update.design.md
 // Requirements: R-BOSSUPDATE-21, R-BOSSUPDATE-22, R-BOSSUPDATE-23, R-BOSSUPDATE-24
+//
+// Design: features/agent-iteration/boss-prepare/boss-prepare.design.md
+// Requirements: R-BOSSPREPARE-01, R-BOSSPREPARE-02, R-BOSSPREPARE-03, R-BOSSPREPARE-04, R-BOSSPREPARE-05
 
 package harness
 

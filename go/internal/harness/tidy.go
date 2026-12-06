@@ -354,14 +354,7 @@ func dirtyFailure(top string) *TidyFailure {
 	status, _ := runGit(top, "status", "--short", "--untracked-files=no")
 	lines := nonEmptyLines(status)
 	for _, marker := range []string{"rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD"} {
-		path, err := runGit(top, "rev-parse", "--git-path", marker)
-		if err != nil {
-			continue
-		}
-		if !filepath.IsAbs(path) {
-			path = filepath.Join(top, path)
-		}
-		if _, err := os.Stat(path); err == nil {
+		if gitPathExists(top, marker) {
 			lines = append(lines, marker+" in progress")
 		}
 	}

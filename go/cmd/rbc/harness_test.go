@@ -1473,3 +1473,48 @@ func TestHarnessCheckDocExitCodes(t *testing.T) {
 		t.Fatalf("epic: %d", code)
 	}
 }
+
+func TestHarnessCheckCleanClassifyPrintsClassAndPath(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	for _, name := range []string{"features/e/e.epic.md", "features/e/s/s.story.md", "src.txt"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitCmd(t, dir, "add", "-A")
+	gitCmd(t, dir, "commit", "-q", "-m", "docs")
+	if code, out, errOut := runHarness(dir, "check", "clean", "--classify"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("clean: %d %q %q", code, out, errOut)
+	}
+	for _, name := range []string{"features/e/s/s.story.md", "src.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("changed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := "target features/e/s/s.story.md\nother src.txt\n"
+	if code, out, errOut := runHarness(dir, "check", "clean", "--classify", "--target", "features/e/s/s.story.md"); code != 1 || out != want || errOut != "" {
+		t.Fatalf("target: %d %q %q", code, out, errOut)
+	}
+	want = "epic:e features/e/s/s.story.md\nother src.txt\n"
+	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != want {
+		t.Fatalf("no target: %d %q", code, out)
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean", "--classify", "--target", "src.txt"); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+		t.Fatalf("bad target: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckCleanClassifyUnsafePrintsOnlyReasons(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	gitCmd(t, dir, "checkout", "-q", "--detach")
+	if err := os.WriteFile(filepath.Join(dir, "x.txt"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitCmd(t, dir, "add", "x.txt")
+	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != "unsafe detached HEAD\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
