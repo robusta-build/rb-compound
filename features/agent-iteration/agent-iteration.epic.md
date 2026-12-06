@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-02'
+lastUpdate: '2026-12-06'
 epic: agent-iteration
 infix: AGENTITERATION
 version: MVP
@@ -64,6 +64,10 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — landed
 - [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — landed
 - [drop-batches](drop-batches/drop-batches.story.md) — supprimer les batchs ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît — landed
+- [epic-story-deps](epic-story-deps/epic-story-deps.story.md) — le `dependsOn` d'une epic accepte des slugs de story, résolus comme celui d'une story — landed
+- [boss-update](boss-update/boss-update.story.md) — boss intègre seul les réponses de l'utilisateur (bulk, stories, designs, epic) avant chaque run — prête
+- [boss-prepare](boss-prepare/boss-prepare.story.md) — `boss prepare` commite les documents Compound en attente et rend l'arbre propre avant `boss atw` ou `boss pmf` — prête
+- [drop-nxt](drop-nxt/drop-nxt.story.md) — sortir `nxt` du plugin, raccourci personnel dont les règles divergent de celles du Boss — prête
 
 ## Boundaries
 
@@ -147,6 +151,9 @@ rbc harness check <clean-tree>                             // new; name fixed by
 
 ## À faire
 
+- boss-update : story écrite, pas commencée
+- boss-prepare : story écrite, pas commencée
+- drop-nxt : story écrite, pas commencée
 - Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
 - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
 - Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.

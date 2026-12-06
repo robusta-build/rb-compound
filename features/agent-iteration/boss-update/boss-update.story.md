@@ -1,0 +1,82 @@
+---
+lastUpdate: '2026-12-06'
+feature: boss-update
+infix: BOSSUPDATE
+status: ACTIVE
+---
+
+# Story : Boss intègre seul les réponses de l'utilisateur avant chaque run
+
+## Story
+
+En tant que Nicolas, je veux taper seulement `boss <epic>` (ou `boss update <epic>`) pour que mes réponses aux Open Questions soient copiées, intégrées et commitées, afin de ne plus lancer à la main `rbc:bulkman resolve`, `rbc:storyman update`, `rbc:designman update` et `rbc:epicman update`.
+
+## Contexte & objectif
+
+Aujourd'hui une réponse écrite dans `<epic>.bulk.md` est ignorée par boss tant que l'utilisateur n'a pas lancé `rbc:bulkman resolve` ; boss ne lance jamais bulkman ni bulker. Les réponses écrites à la main dans les documents laissent l'arbre sale et bloquent `harness check clean`.
+
+Cette story ajoute à boss une étape update, lancée avant chaque run : lancer boss vaut « j'ai fini de répondre ». Elle précède `boss-prepare` (nettoyage de l'arbre), qui en dépend.
+
+Chaîne de `boss update <epic>` :
+
+- `rbc bulker resolve <epic> --if-exists`, appelé directement (bulkman n'est qu'un wrapper : retrouver l'épique, résumer) ; bulk absent, sortie 0 et rien d'écrit ; aujourd'hui `resolve` sans bulk en crée un à partir des sources, c'est le défaut corrigé
+- `rbc:storyman update <epic> with brainstorms` : réponses des stories et des brainstorms
+- `rbc:designman update <story>` pour chaque design qui porte une Resolution remplie
+- `rbc:epicman update <epic> : fold the resolved entries`
+- commit `docs(<epic>): ...`
+
+## Acceptance Criteria
+
+- AC-BOSSUPDATE-1 : Given un bulk dont des Resolutions sont remplies, When `boss <epic>` démarre, en rloq, en atw ou en pmf (pmf : pour chaque épique choisie, avant ses stories), Then la chaîne update tourne avant tout autre travail : réponses copiées dans les stories, brainstorms, designs et l'épique, intégrées dans les stories (brainstorms compris), les designs concernés et l'épique, puis un commit `docs(<epic>): ...`.
+- AC-BOSSUPDATE-2 : Given une épique sans bulk, When la chaîne update tourne, Then `bulker resolve --if-exists` sort 0 sans rien écrire ni créer de bulk, et le reste de la chaîne traite les réponses écrites directement dans les documents.
+- AC-BOSSUPDATE-3 : Given des réponses écrites à la main et non commitées dans les documents Compound de la cible, When boss démarre, Then `harness check clean` ne les refuse pas et le commit update les inclut ; tout autre chemin modifié reste refusé comme aujourd'hui.
+- AC-BOSSUPDATE-4 : Given `boss update <epic>` seul, When il tourne, Then seule la chaîne update et son commit s'exécutent, aucune story n'est lancée.
+- AC-BOSSUPDATE-5 : Given un run rloq arrêté sur une question, When l'utilisateur répond dans le bulk puis relance la même requête, Then la réponse est comptée dès ce run, sans `rbc:bulkman resolve` lancé par l'utilisateur.
+- AC-BOSSUPDATE-6 : Given le plugin, When on lit `agents/boss.md` et `skills/compound-routine/SKILL.md`, Then ils ne disent plus que boss ne lance ni bulkman ni bulker, qu'une réponse du bulk compte après le resolve de l'utilisateur, ni que bulkman est un agent que boss nomme sans lancer.
+- AC-BOSSUPDATE-7 : Given les cas limites, When ils sont rejoués, Then rien à intégrer, pas de commit ; un bulk où seules certaines Resolutions sont remplies copie celles-ci et laisse les autres en attente ; un bulk illisible (sortie 3) arrête boss avec la cause, rien d'intégré ensuite ; une cible story suit OQ-BOSSUPDATE-1.
+
+## Boundaries
+
+```
+  Arrow = depends on, from client code to the API it uses.
+  Zoom: the packages of the plugin. No loop.
+
+  package `agents`  [modified: boss-update]
+      │ CLI
+      └───────────────→ package `go`  [modified: boss-update]
+```
+
+### CLI API of package `go` — modified
+
+```
+rbc bulker resolve <target> --if-exists [--json] [--dry-run]
+  bulk absent : exit 0, nothing written, no bulk created
+  bulk present : as today
+
+rbc harness check clean
+  dirty Compound documents of the target (story, brainstorm, design, epic, bulk) : tolerated
+  any other dirty path : refused as today
+```
+
+### Boss update — modified
+
+`boss update <epic>` : the chain of §Context & goal, run by `agents/boss.md` before every run, rloq, atw and pmf included.
+
+## Open Questions & Gaps
+
+- OQ-BOSSUPDATE-1 : Sur une cible story et non épique, que lance update ?
+- Proposition : pas de bulker (il est propre à l'épique) ; `rbc:storyman update <story> with brainstorm`, `rbc:designman update <story>` si le design porte une Resolution remplie, puis le commit.
+- Rationale : le bulk et l'épique n'existent qu'au niveau de l'épique ; le reste de la chaîne s'applique tel quel.
+- Rloq : false
+- Resolution : lgtm (storyman)
+
+## Documentation updates
+
+- change la section update et les règles retirées dans `agents/boss.md` (lignes sur bulkman et bulker, comptage de la réponse du bulk, liste des agents nommés sans lancer) — why : boss lance désormais la chaîne
+- change la phrase sur boss et bulkman dans `skills/compound-routine/SKILL.md` — why : la règle est retirée
+- change `go/internal/bulker/README.md` — why : option `--if-exists`
+- change `agents/bulkman.md` si son option est citée — why : cohérence avec la commande
+
+## Dependencies
+
+- Aucune. `boss-prepare` dépend de cette story.
