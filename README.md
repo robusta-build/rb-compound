@@ -75,7 +75,7 @@ pmf:
 
 ## Skills
 
-- compound-routine: the Compound routine, `nxt`, pmf mode, the boss launch and its exception for commits, and the words `nxt`, `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
+- compound-routine: the Compound routine, pmf mode, the boss launch and its exception for commits, and the words `oq`, `rloq`, `atw`, `wk`, `lgtm`, `pmf`. The hook injects it into every main session, `claude --agent` included; a subagent does not receive it. Its rules apply on an explicit call to Compound only: `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the Compound glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
   - `references/fix-loop.md`: the correction loop, read by fixman and boss.
@@ -96,7 +96,7 @@ Agents name every skill `rbc:<skill>`. An agent or a skill of the same name in t
 
 ## Command
 
-`/rbc:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then runs `nxt`. A missing file is named on one line and not created.
+`/rbc:start` reads `README.md` and `ubiquitous-language.md` at the root of the project, loads `rbc:compound-routine` only when the hook did not inject it, then prints the purpose of the project. It reads nothing in `features/`. A missing file is named on one line and not created.
 
 ## Hook
 

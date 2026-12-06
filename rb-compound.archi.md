@@ -1,6 +1,6 @@
 # Architecture: rb-compound
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-06
 **Kind:** app
 
 ## Children
@@ -18,7 +18,7 @@
 - package `agents` — `agents/{epicman,storyman,bsman,bulkman,designman,tddman,codebot,checkbot,fixman,docman,archiman,donebot,wkbot,boss,reviewbot}.md`, one file per agent: its frontmatter (`name`, `description`, `model`, `effort`, `tools`; boss's `tools` ends with `Agent(...)` naming the agents it launches) and its method as body; boss also holds the ATW instructions, the stop list, the decision register and the replay procedure
 - package `references` — `references/<agent>/`, the side files of an agent, read with Read through `${CLAUDE_PLUGIN_ROOT}/references/<agent>/<file>`: `boss` (`delivery.md`, tidy, pull request, review, merge gate and auto-merge of an ATW delivery, read only when `delivery.branch` is set), `designman` (`design.template.md`, `bulk.md`, the bulk contract, read only when the epic has a bulk), `epicman` (`epic.template.md`), `storyman` (`story.template.md`); no README, no agent, no skill
 - package `brainstorm` — the interactive product brainstorm, launched by the user as `/rbc:brainstorm`
-- package `compound-routine` — the Compound routine, `nxt`, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, `references/fix-loop.md`, the correction loop, and `references/headers.md`, the French and English series of document headers
+- package `compound-routine` — the Compound routine, pmf, the boss launch and commit exception, and the routine words, injected into the session by package `hooks`, its rules applied on an explicit Compound call only; `references/ubiquitous-language.md`, the Compound glossary, `references/progress.md`, the grammar of a design's `## Progress` block, `references/fix-loop.md`, the correction loop, and `references/headers.md`, the French and English series of document headers
 - package `frontmatter` — `skills/frontmatter/SKILL.md`, no agent: runs `go/bin/rbc frontmatter migrate` and `check` on a directory of the Claude project; the schema is `compound-routine`, `references/frontmatter.md`
 - package `start` — `commands/start.md`, the command `/rbc:start`
 - package `hooks` — `hooks/hooks.json`, `hooks/hooks.json` alone, the registrations of `SessionStart` (startup, `/clear`, compaction), `Stop`, `SubagentStart`, `SubagentStop`, `PreToolUse` and `PermissionDenied`, which run `go/bin/rbc hook`; `hooks/permissions.template.json` and `hooks/README.md` document the permission model; the logic, the session context, the free-version reminder and the ATW guards, is in package `internal/hook` of module `go`, [hooks.archi.md](hooks/hooks.archi.md)
@@ -106,8 +106,7 @@ Client code: the user, the session, and the agents and command of the plugin.
 
 - `/rbc:brainstorm` — interactive, from a story's Acceptance Criteria to `<feature>.brainstorm.md`.
 - `/rbc:frontmatter` — `migrate <target> [--dry-run] [--json]` and `check <target> [--json]` on a directory of the Claude project, through the executable of module `go`.
-- `rbc:compound-routine` — injected into the session context by the hook of package `hooks`; without the hook, loaded by its description. Its rules apply on an explicit Compound signal only (`nxt`, `boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document). `/rbc:start` loads it when the hook did not inject it.
-  - `nxt` writes nothing and prints 1 to 3 options `<n>. <item> — <stage> — <single next action>`.
+- `rbc:compound-routine` — injected into the session context by the hook of package `hooks`; without the hook, loaded by its description. Its rules apply on an explicit Compound signal only (`boss`, `pmf on|off`, `wk`, the name of a Compound agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document). `/rbc:start` loads it when the hook did not inject it.
   - `boss <target>`, with or without the `rbc:` prefix, launches the agent `rbc:boss` in the background and reports its result.
   - Read paths: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/ubiquitous-language.md` and `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`.
 - `rbc:<skill>` for `boundaries`, `code-comments`, `commit`, `deslop`, `open-question`, `relevant-oq`, `schematic`; agents name them in full, shared skills name each other by short name.
@@ -128,7 +127,7 @@ claude --agent rbc:boss "<request>"
 ```
 
 - `userConfig.license_number` (`plugin.json`): optional, `sensitive`, no `required`, no `default`; a string `RBC-XXXXX-XXXXX-XXXXX-C`, case, spaces and dashes ignored. Claude Code stores it (Keychain, else its credentials file) and passes it to the hook as `CLAUDE_PLUGIN_OPTION_LICENSE_NUMBER`, from the next session; unset, the variable is absent. The plugin writes no file for it.
-- `/rbc:start`, no argument: reads `README.md`, `ubiquitous-language.md` and `root.archi.md` at the root of the working directory, loads `rbc:compound-routine` once, only when the context does not hold the header line of package `hooks`, runs `nxt`. Stdout: the project's purpose in at most 3 lines, one line `<file>: absent` per missing file, then the `nxt` output. Writes nothing, creates no missing file.
+- `/rbc:start`, no argument: reads `README.md` and `ubiquitous-language.md` at the root of the working directory, loads `rbc:compound-routine` once, only when the context does not hold the header line of package `hooks`; reads nothing in `features/`. Stdout: the project's purpose in at most 3 lines, one line `<file>: absent` per missing file. Writes nothing, creates no missing file.
 - `/rbc:commit`: commits the files of the current task, `type(scope): description`, no AI attribution, no emoji; a build or test known broken stops it.
 - `claude --agent rbc:boss "<request>"`: boss as the session agent; in any other session, `compound-routine` §boss launches `rbc:boss` as a background agent. Requests, in the launch message or later in the session:
 

@@ -210,7 +210,7 @@ Ignored, not modified: go/go.mod
 Update: storyman, designman boss-prepare — commit 8d02f7c
 Epics:
     - agent-iteration: ready
-    - billing: blocked by drop-nxt, invoices (not found)
+    - billing: blocked by tax-rates, invoices (not found)
     - invoices: pending RLOQ OQ-INVOICES-2, Gap-INVOICES-1
     - search: blocked by billing; pending RLOQ OQ-SEARCH-4
 ```
