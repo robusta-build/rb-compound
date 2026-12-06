@@ -56,9 +56,10 @@ rbc bulker resolve <target> --if-exists [--json] [--dry-run]
   bulk absent : exit 0, nothing written, no bulk created
   bulk present : as today
 
-rbc harness check clean
-  dirty Compound documents of the target (story, brainstorm, design, epic, bulk) : tolerated
-  any other dirty path : refused as today
+rbc harness check clean [--target <path>[,<path>…]]
+  story target : its story, brainstorm, design and fix documents : tolerated
+  epic target : the story, brainstorm, design, fix, epic and bulk documents of the epic : tolerated
+  no --target, or any other dirty path : refused as today
 ```
 
 ### Boss update — modified
@@ -71,6 +72,9 @@ rbc harness check clean
 - change la phrase sur boss et bulkman dans `skills/compound-routine/SKILL.md` — why : la règle est retirée
 - change `go/internal/bulker/README.md` — why : option `--if-exists`
 - change `agents/bulkman.md` si son option est citée — why : cohérence avec la commande
+- change `skills/compound-routine/references/ubiquitous-language.md` §Workflow verbs : `resolve` dit « lancé par l'humain » — why : boss le lance
+- change `skills/compound-routine/SKILL.md` : nxt dit à l'utilisateur d'intégrer ses réponses avant tout run de boss — why : boss intègre seul
+- change `go/go.archi.md`, `go/cmd/rbc/rbc.archi.md`, `go/internal/harness/README.md` et `go/internal/harness/harness.archi.md` — why : `check clean --target`, `--if-exists`, boss appelle bulker
 
 ## Dependencies
 
