@@ -155,7 +155,7 @@ The stop is `<stop>`, `submit` by default. In rloq, a story carrying a pending R
 
 ## Update
 
-Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → branch → `harness write` (atw, pmf) → update → Pick → phases. pmf: Pick of the epic first, read only, then the prepare commits (§Prepare steps 1 to 6) and the same order, the update once, on the picked epic, before step 1. `boss update <target>` stops after the commit and the report.
+Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → branch → `harness write` (atw, pmf) → update → Pick → phases. pmf: Pick of the epic first, read only, then the prepare commits, then the update on the picked epic, before step 1 (§pmf). `boss update <target>` stops after the commit and the report.
 
 Boss runs `bulker` itself and writes no bulk. The update sorts and signs no entry: entries born in its folds wait for the phases of their story. In atw, the prompts of its storyman and designman carry `Mode: atw` on line 1; a `Concerns:` key they return is decided when its story advances.
 
@@ -319,6 +319,7 @@ Invoking boss authorizes the commits of this run, and only those. Never push, pm
 
 - Before the run's first commit, boss loads `rbc:commit` with the Skill tool; the exception that lets boss commit is `rbc:compound-routine` §boss, never a `CLAUDE.md`.
 - The update (§Update) has its own commit, `docs(<epic>): integrate answers`, before the stages below.
+- `boss prepare` commits its groups (§Prepare), on the current branch whatever it is, and nothing else.
 - One commit per stage. The documents of several stories go together: `docs(<epic>): brainstorm seo, landing-page, deploy`; those of a single story: `docs(<story>): design <story>`. Code and submit go per story: `feat(<story>): ...`, then submit's closing commit.
 - Stage by explicit path, never `git add .` or `git add -A`.
 - Before each commit that holds a story or a design an agent wrote, boss runs `harness check doc <path>` on each of them, with `--dropped <AC key>,<AC key>` listing the removals the agent declared in its report (none declared: no option). Exit 1: the stage stops, nothing is committed, the stdout lines (`missing section <name>`, `lost <AC key>`) go to the report; the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the document. Boss never commits around the check.

@@ -53,7 +53,7 @@ Named with or without the `rbc:` prefix, each launches its agent with the reques
 
 rloq is the default of `rbc:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 
-Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. `boss prepare` is also that request: it commits the dirty Compound documents per owner, and the code paths the user confirmed by name, on the current branch, whatever it is. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
+Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. `boss prepare` commits on the current branch, whatever it is: the dirty Compound documents per owner, and the code paths the user confirmed by name. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
 
 ## pmf
 

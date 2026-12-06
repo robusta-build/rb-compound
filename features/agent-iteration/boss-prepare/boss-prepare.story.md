@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-06'
 feature: boss-prepare
 infix: BOSSPREPARE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-06'
+commit: 'a59e10a'
 dependsOn: boss-update
 reintegration: '2026-12-06'
 ---
@@ -15,17 +17,34 @@ En tant que Nicolas, je veux `boss prepare [<cible>]`, qui commite les documents
 
 ## Contexte & objectif
 
-Proposer `boss atw` ne sert à rien si le dépôt n'est pas prêt : boss refuse de démarrer sur un arbre sale (`harness check clean`, Phase 1 de `agents/boss.md`). Les documents Compound modifiés à la main (réponses aux RLOQs, stories éditées) sont la cause courante.
+`boss prepare` classe les fichiers suivis modifiés (classement fait par le Go, `harness check clean --classify`), commite les documents Compound un commit par propriétaire, puis, avec une cible, lance `boss update` sur elle. Il commite sur la branche courante sans en changer, sans stash, checkout ni reset. `prepare` n'a qu'un sens : rendre le dépôt prêt pour boss, distinct de l'ancien `prepare` roadmap supprimé.
 
-`boss prepare` ne lance pas le pipeline. Il classe les fichiers suivis modifiés, commite ce qui est sûr, puis, avec une cible, lance `boss update` (story boss-update) sur elle. Sans cible, il commite et rapporte, sans update. Le classement est fait par le Go, pas jugé par l'agent. Les documents de la cible sont commités par prepare (`docs(<epic>): prepare`, ou `docs(<story>): prepare` pour une story) avant que `boss update` ne replie les réponses : l'édition à la main et le repli restent deux commits distincts.
+## Livré
 
-Il commite sur la branche courante, quelle qu'elle soit, sans en changer : ni création ni fusion, et changer de branche emporterait des fichiers modifiés d'une autre session. HEAD détaché : boss s'arrête sans rien commiter, un commit y se perd facilement. Jamais de stash, checkout ni reset : le travail d'une autre session en parallèle ne doit pas disparaître, et au pire tout est dans l'historique Git.
+### Requirements
 
-Enchaînement : `boss atw` fait un `boss update` avant son run (déjà en place depuis boss-update) ; pmf fait prepare puis update.
+- R-BOSSPREPARE-01 : `harness check clean --classify` prints `<class> <path>` per dirty tracked path, classes and rules of §Boundaries; without `--classify` the output and exits are those of today.
+- R-BOSSPREPARE-02 : with `--classify`, a detached HEAD, or a merge, rebase, cherry-pick or revert in progress, prints one `unsafe <reason>` line per fact and no path, exit 1, even on a clean tree.
+- R-BOSSPREPARE-03 : `target` holds exactly the paths `--target` tolerates; with a story target, a sibling story of the same epic is `epic:<slug>`.
+- R-BOSSPREPARE-04 : an unmerged path is `other`; a deleted Compound document is classified by its folder; untracked and ignored files never appear.
+- R-BOSSPREPARE-05 : `--classify` works with or without `--target`; it reads git and the file system and writes nothing.
+- R-BOSSPREPARE-21 : `boss prepare` runs the prepare commits of §Boundaries in order, one commit per owner, every commit by `git commit --only -- <paths>`, never `git add .`, stash, checkout, reset or push.
+- R-BOSSPREPARE-22 : an `unsafe` line or a `check clean` exit 5 stops prepare before any commit; the report names the cause.
+- R-BOSSPREPARE-23 : `other` paths not confirmed by `with` are never committed; prepare stops after the document commits, runs no update, lists the paths and prints the relaunch line `boss prepare [<target>] with <path>, <path>`.
+- R-BOSSPREPARE-24 : `with` takes paths only, no global word; a confirmed path dirty at this run is committed in the `chore(...)` commit and listed in the report, a confirmed path not dirty is reported ignored.
+- R-BOSSPREPARE-25 : prepare commits on the current branch whatever it is, never switches, creates or merges one, and its report names the branch (D49).
+- R-BOSSPREPARE-26 : after the commits, with a target and no stop, prepare runs the update chain of §Update on the target, without Phase 1; without a target it runs none.
+- R-BOSSPREPARE-27 : the report gives the commits, the ignored paths, the update line, then one line per epic: `ready`, `blocked by <items>`, `pending RLOQ <keys>`, or both facts on one line.
+- R-BOSSPREPARE-28 : a clean tree gives no commit and the report alone; a second run right after commits nothing.
+- R-BOSSPREPARE-29 : prepare writes no state file and no document; `harness check doc` does not run, no agent wrote the committed documents.
+- R-BOSSPREPARE-30 : `boss prepare` with a mode word, `until`, `deliver`, `new story` or `on <branch>` is refused, nothing written; it runs the same with pmf on, without pushing.
+- R-BOSSPREPARE-31 : `<target>` is an epic or a story, resolved as Phase 2 Target; a story target commits its documents in `docs(<story>): prepare` and runs the update on the story.
+- R-BOSSPREPARE-41 : pmf runs the prepare commits on the picked epic before `harness check clean --target`, `harness write` and the update; a prepare stop ends the pmf run before `harness write`.
+- R-BOSSPREPARE-42 : atw and rloq runs keep Phase 1 and its refusal on a dirty tree; their update keeps running before the phases.
+- R-BOSSPREPARE-61 : `ubiquitous-language.md` gains the entry `prepare`, one line: makes the repository ready for boss runs; the roadmap `prepare` removed by drop-roadmap-prepare is another word, and the Go comments citing that design refer to it.
+- R-BOSSPREPARE-62 : the commit sentence of `skills/compound-routine/SKILL.md` §boss names `boss prepare`, which commits on the current branch.
 
-Vocabulaire : `prepare` prend ici un seul sens, rendre le dépôt prêt pour boss. L'ancien `boss prepare` (carte de modules `roadmap.yaml`) est supprimé par `drop-roadmap-prepare` et ne revient pas. L'entrée du glossaire `ubiquitous-language.md` le dit en une ligne, pour que les 4 commentaires Go qui citent le design de `drop-roadmap-prepare` ne se lisent pas comme le nouveau `prepare`.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-BOSSPREPARE-1 : Given seuls des documents Compound de la cible sont modifiés, When `boss prepare <epic>` tourne, Then ils sont commités (`docs(<epic>): prepare`), puis `boss update` replie les réponses dans son propre commit, l'arbre est propre et le rapport nomme les commits
 - AC-BOSSPREPARE-2 : Given des documents Compound d'autres épiques sont modifiés, When `boss prepare` tourne, Then un commit séparé par épique les enregistre et le rapport les nomme ; une story sœur de la cible compte comme document de son épique, pas de la cible ; une story sans épique a son propre commit, nommé d'après elle, et le rapport dit qu'elle n'a pas d'épique ; un document suivi supprimé (bulk consommé) est commité avec les documents de son épique
@@ -39,13 +58,14 @@ Vocabulaire : `prepare` prend ici un seul sens, rendre le dépôt prêt pour bos
 
 ### CLI API of package `go` — modified
 
-`harness check clean --target` existe déjà et sa sortie (un chemin par ligne) reste inchangée : boss Phase 1 et §Update la lisent. Un nouveau drapeau, additif, classe chaque chemin modifié. Le nom du drapeau et les étiquettes sont fixés par designman.
+`harness check clean --target` existe déjà et sa sortie (un chemin par ligne) reste inchangée : boss Phase 1 et §Update la lisent. Le drapeau additif `--classify` classe chaque chemin modifié ; il signale aussi `unsafe <raison>` (HEAD détaché, fusion, rebase, cherry-pick ou revert en cours).
 
 ```
-harness check clean --target <epic|story path> <classify flag>
+harness check clean [--target <epic|story path>] --classify
 stdout: one line per dirty path, `<class> <path>`
   class: target (Compound document of the target)
        | epic:<slug> (Compound document of another epic, sibling stories included)
+       | story:<slug> (Compound document of a story with no epic)
        | other (code, config, anything else)
 exit: 0 clean, 1 dirty, 5 error (as today)
 ```
@@ -63,13 +83,18 @@ report: commits, branch, then per epic: ready | blocked by <dependsOn> | pending
 
 Client code: Nicolas, ou boss lui-même en tête d'un run (atw : update seul ; pmf : prepare puis update).
 
+## Décisions
+
+- 2026-12-06 — `harness check clean --classify` est le drapeau de classement ; sa sortie sans le drapeau reste inchangée. Pourquoi : boss Phase 1 et §Update la lisent.
+- 2026-12-06 — les chemins de code ne sont commités que confirmés par `with <chemin>, <chemin>`, par `git commit --only`. Pourquoi : les fichiers indexés par une autre session restent indexés.
+
 ## Documentation updates
 
-- change §prepare, §Input, §Commits, Phase 1 et §pmf in agents/boss.md — why: la grammaire `boss prepare [<cible>]`, le commit sur toute branche et l'enchaînement avec `boss update`
-- add l'entrée `prepare` in skills/compound-routine/references/ubiquitous-language.md — why: aucune n'existe ; sens unique, distinct de l'ancien `prepare` roadmap supprimé
-- change les mots de boss in skills/compound-routine/SKILL.md, dont sa phrase de commit de §boss ("sur epic/<epic> ou feat/<story> seulement") — why: `boss prepare [<cible>]` commite sur la branche courante (D49)
-- change `harness check clean` in go/internal/harness/README.md — why: le drapeau de classement et les étiquettes, sortie par défaut inchangée
+- changé §prepare, §Input, §Commits, Phase 1 et §pmf in agents/boss.md
+- créé l'entrée `prepare` in skills/compound-routine/references/ubiquitous-language.md
+- changé les mots de boss in skills/compound-routine/SKILL.md
+- changé `harness check clean` in go/internal/harness/README.md
 
-## Dependencies
+## Dépendances
 
 - Dep 1: boss-update — `boss prepare` lance `boss update` après ses commits.
