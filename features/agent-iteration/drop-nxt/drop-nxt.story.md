@@ -57,3 +57,6 @@ Aucune API touchée : des fichiers de prose du plugin, et le texte de la command
 
 - changé la section nxt, les Words et la description en `skills/compound-routine/SKILL.md` — why: `nxt` quitte la routine
 - changé `README.md` et `rb-compound.archi.md` (lignes 110 et 131) — why: ni package ni commande ne cite plus `nxt` ; `/rbc:start` s'arrête au but du projet, sans `root.archi.md`
+- changé `commands/start.md` — why: `/rbc:start` s'arrête au but du projet ; la description et l'en-tête ne citent plus `nxt`, l'étape 3 (lancer `nxt`) est supprimée, l'étape 1 ne lit rien dans `features/`
+- changé `agents/boss.md` — why: l'exemple `drop-nxt` d'une story bloquée devient `tax-rates`, la recherche `nxt` de l'AC-DROPNXT-1 reste littérale (D55)
+- changé `agents/designman.md` — why: la phrase disant que `nxt` lit le jeton IMPLEMENTED est supprimée, `nxt` quitte le plugin
