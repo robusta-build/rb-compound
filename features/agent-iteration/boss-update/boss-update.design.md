@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-06'
 feature: boss-update
 infix: BOSSUPDATE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-06'
+commit: 'b223d21'
 sources: '[story](boss-update.story.md), [brainstorm](boss-update.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 

@@ -1,6 +1,6 @@
 # bulker
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-06
 
 `bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into a single `<epic>.bulk.md`, and copies the Resolutions a human filled there back into the documents they came from.
 
@@ -11,12 +11,12 @@
 ## Commands
 
 - `bulker <target> [--json] [--dry-run]` gathers the entries into `<epic>.bulk.md`. It reads every document of the epic and writes exactly one file, the bulk.
-- `bulker resolve <target> [--json] [--dry-run]` copies each filled Resolution of the bulk into the empty `Resolution:` line of its source entry, then rebuilds the bulk from the sources.
+- `bulker resolve <target> [--json] [--dry-run] [--if-exists]` copies each filled Resolution of the bulk into the empty `Resolution:` line of its source entry, then rebuilds the bulk from the sources.
 - `bulker --help` and `bulker --version` print and exit 0.
 
 The round trip is `bulker <target>`, then arbitration by hand in the bulk, then `bulker resolve <target>`.
 
-With no bulk on disk, `resolve` copies nothing, gathers the bulk from the sources and says so.
+With no bulk on disk, `resolve` copies nothing and gathers the bulk from the sources, saying so. With `--if-exists`, it exits 0 and writes nothing.
 
 Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries a Resolution. A bulk left with no entry is deleted.
 
@@ -49,6 +49,7 @@ A document whose doubts sit under a legacy heading, `## Open Questions` or `## G
 
 - `--json` prints the report as one JSON object, `version: 2`. Script against this form; the prose form is for humans.
 - `--dry-run` computes the whole run and writes nothing. The report is the one the real run would have produced.
+- `--if-exists` (`resolve` only) returns at once when no bulk is on disk.
 
 ## Exit codes
 

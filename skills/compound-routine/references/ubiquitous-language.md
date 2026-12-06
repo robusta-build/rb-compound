@@ -66,7 +66,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.
 - `bulkman <epic>` — run by the human: gathers the epic's pending entries into `<epic>.bulk.md`. No Status moves. Hidden alias: `refresh`.
-- resolve — `bulkman resolve <epic>`, run by the human: copies each filled Resolution into its source, then rebuilds the bulk. No Status moves.
+- resolve — `bulkman resolve <epic>`, run by the human or by `boss` (`rbc bulker resolve --if-exists`): copies each filled Resolution into its source, then rebuilds the bulk. No Status moves.
 
 ## Actors
 
