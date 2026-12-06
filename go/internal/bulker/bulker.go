@@ -2,6 +2,9 @@
 //
 // Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
 // Requirements: R-FRONTBULKER-01, R-FRONTBULKER-02, R-FRONTBULKER-03, R-FRONTBULKER-04, R-FRONTBULKER-21, R-FRONTBULKER-22, R-FRONTBULKER-23, R-FRONTBULKER-24, R-FRONTBULKER-41, R-FRONTBULKER-42, R-FRONTBULKER-43, R-FRONTBULKER-44, R-FRONTBULKER-61, R-FRONTBULKER-62, R-FRONTBULKER-63, R-FRONTBULKER-81, R-FRONTBULKER-82, R-FRONTBULKER-83, R-FRONTBULKER-85
+//
+// Design: features/agent-iteration/boss-update/boss-update.design.md
+// Requirements: R-BOSSUPDATE-01, R-BOSSUPDATE-02, R-BOSSUPDATE-03
 package bulker
 
 import (
@@ -14,6 +17,8 @@ type Options struct {
 	Cwd    string
 	Today  string // YYYY-MM-DD
 	DryRun bool
+	// IfExists makes Resolve return at once when no bulk is on disk.
+	IfExists bool
 }
 
 // Phase of a report: a gathering is "refresh", the copy of the Resolutions is "resolve".
@@ -77,11 +82,11 @@ func newRunner(opts Options) runner {
 	if today == "" {
 		today = time.Now().UTC().Format("2006-01-02")
 	}
-	return runner{env: hostEnv(cwd), today: today, dryRun: opts.DryRun}
+	return runner{env: hostEnv(cwd), today: today, dryRun: opts.DryRun, ifExists: opts.IfExists}
 }
 
 // Gather rebuilds <epic>.bulk.md from the sources; it never opens a source for writing.
 func Gather(target string, opts Options) Report { return newRunner(opts).refresh(target) }
 
-// Resolve copies the filled Resolutions of the bulk into their sources, then rebuilds the bulk.
+// Resolve copies the filled Resolutions of the bulk into their sources, then rebuilds the bulk; IfExists with no bulk on disk reads and writes nothing.
 func Resolve(target string, opts Options) Report { return newRunner(opts).resolve(target) }

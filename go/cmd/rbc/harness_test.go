@@ -569,6 +569,47 @@ func TestHarnessCheckCleanInvalidUsesExitFive(t *testing.T) {
 	}
 }
 
+func TestHarnessCheckCleanTargetToleratesTheCompoundDocumentsOfTheTarget(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	for _, name := range []string{"features/e/e.epic.md", "features/e/s/s.story.md", "features/e/s/s.design.md", "src.txt"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitCmd(t, dir, "add", "-A")
+	gitCmd(t, dir, "commit", "-q", "-m", "docs")
+	for _, name := range []string{"features/e/s/s.story.md", "features/e/s/s.design.md", "src.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("changed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
+		t.Fatalf("story: %d %q %q", code, out, errOut)
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target=features/e,features/e/s/s.story.md"); code != 1 || out != "src.txt\n" || errOut != "" {
+		t.Fatalf("epic: %d %q %q", code, out, errOut)
+	}
+	gitCmd(t, dir, "checkout", "src.txt")
+	if code, out, errOut := runHarness(dir, "check", "clean", "--target", "features/e"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("clean: %d %q %q", code, out, errOut)
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean"); code != 1 || strings.Count(out, "\n") != 2 || errOut != "" {
+		t.Fatalf("no target: %d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckCleanBadTargetIsExitFiveWithOneStderrLine(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	for _, args := range [][]string{{"check", "clean", "--target", "t.txt"}, {"check", "clean", "--target"}, {"check", "clean", "--target="}, {"check", "clean", "--target", ""}} {
+		if code, out, errOut := runHarness(dir, args...); code != 5 || out != "" || strings.Count(errOut, "\n") != 1 {
+			t.Errorf("%v: %d %q %q", args, code, out, errOut)
+		}
+	}
+}
+
 func TestHarnessCheckUsageListsClean(t *testing.T) {
 	if _, _, errOut := runHarness(t.TempDir(), "check"); !strings.Contains(errOut, "harness check clean") {
 		t.Fatalf("%q", errOut)

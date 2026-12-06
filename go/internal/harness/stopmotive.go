@@ -50,6 +50,9 @@
 //
 // Design: ./features/agent-iteration/tdd-review-loop/tdd-review-loop.design.md
 // Requirements: R-TDDREVIEW-81, R-TDDREVIEW-82, R-TDDREVIEW-83, R-TDDREVIEW-84
+//
+// Design: features/agent-iteration/boss-update/boss-update.design.md
+// Requirements: R-BOSSUPDATE-21, R-BOSSUPDATE-22, R-BOSSUPDATE-23, R-BOSSUPDATE-24
 
 package harness
 

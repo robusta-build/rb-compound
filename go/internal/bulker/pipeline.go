@@ -6,9 +6,10 @@ import (
 )
 
 type runner struct {
-	env    targetEnv
-	today  string
-	dryRun bool
+	env      targetEnv
+	today    string
+	dryRun   bool
+	ifExists bool
 }
 
 type loaded struct {
@@ -182,6 +183,11 @@ func (r runner) resolve(input string) Report {
 	t, ref := r.resolveTarget(input)
 	if ref != nil {
 		return refusalReport("resolve", input, ref)
+	}
+	if r.ifExists && !r.env.exists(t.bulkPath) {
+		report := newReport("resolve", t.dir)
+		report.Bulk = BulkOutcome{t.bulkPath, "none"}
+		return report
 	}
 	l := r.loadSources(t)
 	existing, perr := r.loadBulk(t)

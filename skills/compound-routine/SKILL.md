@@ -29,7 +29,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 
 Every document is optional. Brainstorm and bulk are throwable.
 
-Epic: optional. Its To do lists its stories in order; a story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` never runs `rbc:bulkman`.
+Epic: optional. Its To do lists its stories in order; a story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` resolves the bulk at the start of every run (`rbc bulker resolve <epic> --if-exists`), then integrates the answers and commits them.
 
 Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codebot` implements and stamps `Fixed:` once `rbc:checkbot` is green (tddman launches checkbot only on a fix); the main agent runs `rbc:docman` on the doc lines reported stale and proposes one commit.
 
@@ -65,7 +65,7 @@ On from `pmf on` to `pmf off`, never inferred: off until `pmf on` is typed. In p
 
 Current story: from the session's modified files, else the last commits. A finished task gets the commit; otherwise the routine's next step, or what stopped the work: an answered entry, a blocker, the context in one sentence.
 
-- A filled Resolution not yet folded: option 1 is its integration, before any run of `rbc:boss`: `rbc:storyman update`, `rbc:epicman update` or `rbc:designman update` on its document; for a bulk, `rbc:bulkman resolve <epic>` then `rbc:storyman update <epic>`.
+- A filled Resolution not yet folded: option 1 is its integration: `rbc:boss <target>` or `rbc:boss update <target>`, which resolves the bulk and folds the answers, or `rbc:storyman update`, `rbc:epicman update` or `rbc:designman update` on its document.
 - A SUBMITTED story whose branch is not merged: one option is always push and merge, by the user, and ends there: QA first, done is the user's call. No option names `rbc:storyman done`, even after the merge.
 - A finished epic: the next one, read from the epics and git.
 - No `features/`: print the line `No Compound work is open here.` word for word, then one option, writing a story with `rbc:storyman`.
