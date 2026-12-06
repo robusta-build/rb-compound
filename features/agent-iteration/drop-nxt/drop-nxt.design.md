@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-06'
 feature: drop-nxt
 infix: DROPNXT
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-06'
+commit: '4309057'
 sources: '[story](drop-nxt.story.md), [brainstorm](drop-nxt.brainstorm.md), [epic](../agent-iteration.epic.md)'
 ---
 
@@ -115,7 +116,7 @@ Package `compound-routine`:
 
 Package `start`:
 
-- R-DROPNXT-21: `commands/start.md` has the description `Load the purpose of this project and the Compound routine.`; its header comment names no `nxt` and adds `Design: drop-nxt` with the requirements R-DROPNXT-21 to R-DROPNXT-23.
+- R-DROPNXT-21: `commands/start.md` has the description `Load the purpose of this project and the Compound routine.`; its header comment names no `nxt` and no `Design: drop-nxt` line (the slug would match the search of R-DROPNXT-82); it adds the line `Requirements: R-DROPNXT-21, R-DROPNXT-22, R-DROPNXT-23`.
 - R-DROPNXT-22: step 3 leaves; step 1 keeps its two reads and its `No *.archi.md`, and adds that nothing in `features/` is read.
 - R-DROPNXT-23: the printed list holds the purpose and the `<file>: absent` lines only; no option, no `nxt` output.
 
@@ -149,11 +150,3 @@ Edge cases to test:
 - A project with only `README.md`: the purpose, then `ubiquitous-language.md: absent`.
 - The archi bullet of `/rbc:start` and `commands/start.md` name the same reads and the same output.
 - A story of `features/` still in progress that cites `nxt` (this one included) stays as it is.
-
-## Open Questions & Gaps
-
-- OQ-DROPNXT-1: reviewbot holds an objection on commands/start.md:12 (the header line `Design: drop-nxt` matches the search of R-DROPNXT-82): keep the code as written or change it as asked?
-- Proposition: keep the code: R-DROPNXT-21 imposes the line `Design: drop-nxt`; the clash with R-DROPNXT-82 is a design matter, designman exempts the slug from the search or changes R-DROPNXT-21.
-- Rationale: reviewbot: `grep -w` matches `nxt` inside `drop-nxt`, so AC-DROPNXT-1 is not met; tddman: the design asks for both the line and an empty search, and every form of the design name contains `drop-nxt`.
-- Rloq: true
-- Resolution: lgtm (boss atw) : change the code, the header of commands/start.md drops `Design: drop-nxt` and keeps the R-DROPNXT-21 to 23 Requirements line

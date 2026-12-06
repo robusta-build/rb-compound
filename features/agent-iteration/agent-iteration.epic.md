@@ -67,7 +67,7 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [epic-story-deps](epic-story-deps/epic-story-deps.story.md) — le `dependsOn` d'une epic accepte des slugs de story, résolus comme celui d'une story — landed
 - [boss-update](boss-update/boss-update.story.md) — boss intègre seul les réponses de l'utilisateur (bulk, stories, designs, epic) avant chaque run — landed
 - [boss-prepare](boss-prepare/boss-prepare.story.md) — `boss prepare` commite les documents Compound en attente et rend l'arbre propre avant `boss atw` ou `boss pmf` — landed
-- [drop-nxt](drop-nxt/drop-nxt.story.md) — sortir `nxt` du plugin, raccourci personnel dont les règles divergent de celles du Boss — prête
+- [drop-nxt](drop-nxt/drop-nxt.story.md) — sortir `nxt` du plugin, raccourci personnel dont les règles divergent de celles du Boss — landed
 
 ## Boundaries
 
@@ -152,10 +152,10 @@ rbc harness check clean --classify                         // new (boss-prepare)
 - 2026-12-02 — epic-story-deps : le `dependsOn` d'une epic accepte des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments vit dans `agents/epicman.md`. Validé par Nicolas (boss atw), commit 843782d, SUBMITTED.
 - 2026-12-06 — boss-update : le Boss intègre seul les réponses de l'utilisateur avant chaque run (boss, rloq, atw, pmf, et `boss update <target>` seul) : `bulker resolve --if-exists`, puis intégrateurs des seuls documents à Resolution remplie, puis un commit `docs(<epic>): integrate answers` qui reprend tout document Compound modifié de la cible ; `harness check clean --target` ne refuse que les chemins hors de cet ensemble. Validé par Nicolas (boss atw), commit b223d21, SUBMITTED, 7 critères d'acceptation sur 7.
 - 2026-12-06 — boss-prepare : `boss prepare [<cible>]` commite les documents Compound en attente, un commit par propriétaire classé par `harness check clean --classify`, lance `boss update` sur sa cible et rapporte chaque epic ; commits sur la branche courante. Validé par Nicolas (boss atw), commit a59e10a, SUBMITTED, 7 critères d'acceptation sur 7.
+- 2026-12-06 — drop-nxt : `nxt` est sorti du plugin ; `/rbc:start` s'arrête au but du projet et aux fichiers absents. Validé par Nicolas (boss atw drop-nxt), commit 4309057, SUBMITTED.
 
 ## À faire
 
-- drop-nxt : story écrite, pas commencée
 - Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
 - Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
 - Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
