@@ -3,6 +3,7 @@ lastUpdate: '2026-12-06'
 feature: boss-update
 infix: BOSSUPDATE
 status: ACTIVE
+reintegration: '2026-12-06'
 ---
 
 # Story : Boss intègre seul les réponses de l'utilisateur avant chaque run
@@ -23,17 +24,19 @@ Chaîne de `boss update <epic>` :
 - `rbc:storyman update <epic> with brainstorms` : réponses des stories et des brainstorms
 - `rbc:designman update <story>` pour chaque design qui porte une Resolution remplie
 - `rbc:epicman update <epic> : fold the resolved entries`
-- commit `docs(<epic>): ...`
+- commit `docs(<epic>): ...`, qui inclut tout document Compound modifié de la cible, même sans réponse ; une étape en échec : pas de commit, la cause est rapportée, les changements restent dans l'arbre
+
+Sur une cible story : pas de bulker (le bulk et l'épique n'existent qu'au niveau de l'épique) ; `rbc:storyman update <story> with brainstorm`, `rbc:designman update <story>` si le design porte une Resolution remplie, puis le commit.
 
 ## Acceptance Criteria
 
 - AC-BOSSUPDATE-1 : Given un bulk dont des Resolutions sont remplies, When `boss <epic>` démarre, en rloq, en atw ou en pmf (pmf : pour chaque épique choisie, avant ses stories), Then la chaîne update tourne avant tout autre travail : réponses copiées dans les stories, brainstorms, designs et l'épique, intégrées dans les stories (brainstorms compris), les designs concernés et l'épique, puis un commit `docs(<epic>): ...`.
 - AC-BOSSUPDATE-2 : Given une épique sans bulk, When la chaîne update tourne, Then `bulker resolve --if-exists` sort 0 sans rien écrire ni créer de bulk, et le reste de la chaîne traite les réponses écrites directement dans les documents.
-- AC-BOSSUPDATE-3 : Given des réponses écrites à la main et non commitées dans les documents Compound de la cible, When boss démarre, Then `harness check clean` ne les refuse pas et le commit update les inclut ; tout autre chemin modifié reste refusé comme aujourd'hui.
+- AC-BOSSUPDATE-3 : Given des documents Compound de la cible modifiés et non commités (story, brainstorm, design, fix pour une cible story ; ceux de l'épique, bulk et épique compris, pour une cible épique), When boss démarre, Then `harness check clean` ne les refuse pas et le commit update les inclut tous, même celui qui ne contient aucune réponse ; tout autre chemin modifié reste refusé, et seul lui est nommé.
 - AC-BOSSUPDATE-4 : Given `boss update <epic>` seul, When il tourne, Then seule la chaîne update et son commit s'exécutent, aucune story n'est lancée.
 - AC-BOSSUPDATE-5 : Given un run rloq arrêté sur une question, When l'utilisateur répond dans le bulk puis relance la même requête, Then la réponse est comptée dès ce run, sans `rbc:bulkman resolve` lancé par l'utilisateur.
 - AC-BOSSUPDATE-6 : Given le plugin, When on lit `agents/boss.md` et `skills/compound-routine/SKILL.md`, Then ils ne disent plus que boss ne lance ni bulkman ni bulker, qu'une réponse du bulk compte après le resolve de l'utilisateur, ni que bulkman est un agent que boss nomme sans lancer.
-- AC-BOSSUPDATE-7 : Given les cas limites, When ils sont rejoués, Then rien à intégrer, pas de commit ; un bulk où seules certaines Resolutions sont remplies copie celles-ci et laisse les autres en attente ; un bulk illisible (sortie 3) arrête boss avec la cause, rien d'intégré ensuite ; une cible story suit OQ-BOSSUPDATE-1.
+- AC-BOSSUPDATE-7 : Given les cas limites, When ils sont rejoués, Then rien à intégrer : aucun agent lancé, pas de commit, et un second run juste après ne change rien ; un bulk où seules certaines Resolutions sont remplies copie celles-ci et laisse les autres en attente ; une Resolution remplie à la fois dans le bulk et dans le document, avec deux textes, garde celle du document et abandonne l'entrée du bulk ; une entrée du bulk dont la question a disparu de sa source quitte le bulk sans rien copier ; un bulk illisible (sortie 3) arrête boss avec la cause, rien d'intégré ensuite ; une étape de la chaîne en échec : pas de commit, cause rapportée, changements laissés dans l'arbre ; en pmf sur plusieurs épiques, chacune a son update et son commit avant ses stories.
 
 ## Boundaries
 
@@ -61,14 +64,6 @@ rbc harness check clean
 ### Boss update — modified
 
 `boss update <epic>` : the chain of §Context & goal, run by `agents/boss.md` before every run, rloq, atw and pmf included.
-
-## Open Questions & Gaps
-
-- OQ-BOSSUPDATE-1 : Sur une cible story et non épique, que lance update ?
-- Proposition : pas de bulker (il est propre à l'épique) ; `rbc:storyman update <story> with brainstorm`, `rbc:designman update <story>` si le design porte une Resolution remplie, puis le commit.
-- Rationale : le bulk et l'épique n'existent qu'au niveau de l'épique ; le reste de la chaîne s'applique tel quel.
-- Rloq : false
-- Resolution : lgtm (storyman)
 
 ## Documentation updates
 
