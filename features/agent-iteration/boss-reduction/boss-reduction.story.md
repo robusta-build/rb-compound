@@ -41,7 +41,7 @@ Lot B5 de l'épique agent-iteration. `agents/boss.md` passe de 9 933 à 6 728 mo
 - R-BOSSREDUCTION-82 : When the examples block of §Decision register goes, `TestReferenceExamplesReadAsRulings` (`go/internal/harness/register_test.go`) is adapted in the same commit: it reads the template line of the section, fills its placeholders once keyed (`atw OQ-DEMO-1`) and once keyless (`atw`), and `ReadRegister` returns two rulings and no problem. `TestReferenceLevelsMatchCostConstants` and `TestStopListFileMatchesConstants` stay as they are.
 - R-BOSSREDUCTION-83 : `go test ./...` and the checker are green; `grep` finds no `boss prepare`, `boss roadmap`, `rb-compound:` or absolute home path in `agents/boss.md` and `references/boss/`.
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-BOSSREDUCTION-1 : Given `agents/boss.md` réduit, When on compte `wc -w` de l'agent et des fichiers de `references/boss/` qu'il lit, Then le total est inférieur à 7 574 mots, et le rapport de run donne le chiffre avant (9 933 à 24bf058) et après.
 - AC-BOSSREDUCTION-2 : Given une règle classée Go ou en partie par l'audit, When on la lit dans le Boss, Then elle se réduit à l'appel de la commande (plus la part restée en prose pour `en partie`), sauf une ligne de format et les noms de valeurs pour ce que le Boss écrit et que le Go valide après ; chaque doublon de l'audit est supprimé ; le rapport rattache chaque coupe à une ligne de l'audit (`<id> : mots avant -> après`), ou la nomme "hors audit" avec ses mots avant et après.

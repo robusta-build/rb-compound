@@ -47,7 +47,7 @@ La sous-commande `frontmatter` n'imprimait que son usage ; elle porte maintenant
 - R-FRONTMIGRATE-82 : README §Skills lists the skill, README §Compatibility no longer says no skill calls the executable.
 - R-FRONTMIGRATE-83 : `go/bin/` is rebuilt with the new sources and `go run ./cmd/build check` exits 0.
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-FRONTMIGRATE-1 : Given un projet dont les epics, stories, designs, brainstorms et fixes portent des marqueurs gras, séries française et anglaise mêlées, `__done/` et `__future/` compris, When `migrate` le traite, Then chaque document porte le frontmatter de son type avec ce qui existe (une clé requise absente n'est pas inventée), les lignes de marqueurs migrées ont quitté l'en-tête, le corps est inchangé, et le rapport liste chaque fichier écrit
 - AC-FRONTMIGRATE-2 : Given un second `migrate` sur un projet déjà migré, ou des fichiers qui portent à la fois un frontmatter et des marqueurs gras, When `migrate` les traite, Then un projet déjà migré n'écrit aucun fichier et sort à 0 ; les lignes grasses de même valeur sont retirées ; un fichier à valeur différente reste intact, les autres sont migrés, le run sort à 3 et le rapport nomme chaque conflit

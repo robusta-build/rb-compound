@@ -38,7 +38,7 @@ Le Boss a grossi à côté du Go qui devait porter sa mécanique. Le rapport d'a
 - R-AUDITBOSS-62: The reverse list holds every command and subcommand, derived from the code, not from the prose: the `Name()` of each command registered by `go/cmd/rb-compound` (`version`, `hook`, `harness`, `bulker`, `frontmatter`), then the dispatch of each `Run`, the eight `harness check` kinds and the three `harness replay` subcommands included. Callers are searched in live `skills/` and `agents/`, hooks in `hooks/hooks.json`.
 - R-AUDITBOSS-81: The audit writes only the report. Extracts and helper scripts stay in the session scratchpad. Afterwards `git status --short -- skills agents go hooks` is empty.
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-AUDITBOSS-1 : Given la prose du Boss, When l'audit la parcourt, Then chaque règle (une phrase ou une puce qui porte une obligation) tient en une ligne : son énoncé, son emplacement (fichier et section), sa classe (Go, en partie, prose seule) et son poids en mots dans le Boss.
 - AC-AUDITBOSS-2 : Given une règle classée Go ou en partie, When on lit sa ligne, Then elle nomme la commande ou le hook qui l'applique et le fichier de test qui le couvre, le rapport dit quelle part de la règle reste en prose, et, pour une règle réduite à l'appel d'une commande, les mots qui restent une fois réduite. Un hook compte comme une commande : la ligne le nomme avec son test.

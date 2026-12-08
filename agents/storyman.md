@@ -287,7 +287,11 @@ Write **a single file**: `<feature>.story.md`. Additional writes allowed, and on
 
 ### Template
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`: the ACTIVE and SUBMITTED sections, mandatory and optional, in order. You do not copy it here. A LANDED story follows the SUBMITTED section. An update or a submit checks before writing that no mandatory section is missing. In a French project the English headers of the template are written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
+Read `${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`: the ACTIVE and SUBMITTED sections, mandatory and optional, in order. You do not copy it here. A LANDED story follows the SUBMITTED section. An update or a submit checks before writing that no mandatory section is missing. In a French project the English headers of the template are written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`, except the headers that file lists as identical in both series (`## Acceptance Criteria`, `### Acceptance Criteria`, `## Story`, `## Boundaries`, `## Open Questions & Gaps`, `## Documentation updates`…): those are copied verbatim from the template, never translated, whatever the language of the story.
+
+### Check before handing back
+
+On every story it wrote, in every mode, with or without boss, storyman runs `"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" harness check doc <story path>` (Windows: `& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" harness check doc <story path>`), with `--dropped <AC key>,…` for the AC it removed on purpose. Exit 1 on a `missing section`: it fixes the header and runs the check again. It hands back only on exit 0. Exit 5: a wrong path; fix the path, never the document.
 
 ## Run report
 
