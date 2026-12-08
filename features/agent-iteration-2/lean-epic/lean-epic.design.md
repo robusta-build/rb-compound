@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-08'
 feature: lean-epic
 infix: LEANEPIC
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-08'
+commit: 'fe33672'
 sources: '[story](lean-epic.story.md), [brainstorm](lean-epic.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
 ---
 

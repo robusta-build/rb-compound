@@ -1,6 +1,6 @@
 # Headers — the French and English series
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-08
 
 Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
 
