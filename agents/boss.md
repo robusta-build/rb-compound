@@ -479,7 +479,7 @@ Status: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
 Concerns: <key>, <key>          (last line, DONE_WITH_CONCERNS with keys only)
 ```
 
-- DONE: the Boss still sorts the documents the agent wrote (§Sorting Open Questions) and decides any pending `Rloq: true` entry. The status alone is never trusted: the trust goes to the report, and a tddman report with a green checkbot is read per Phase 6 step 5, without a recheck.
+- DONE: the Boss still sorts the documents the agent wrote (§Sorting Open Questions) and decides any pending `Rloq: true` entry. The status alone is never trusted: a tddman report with a green checkbot is read per Phase 6 step 5.
 - DONE_WITH_CONCERNS: each key of `Concerns:` is decided by §Decision protocol; a key absent from the document changes nothing, the Boss sorts the document itself. Without a `Concerns:` line, the reservation becomes a keyless `atw` line of the register, no stop.
 - NEEDS_CONTEXT: the Boss answers from the story, the epic or the code and relaunches with the answer in the prompt, or ties it to a motive 1 to 7 and stops.
 - BLOCKED: the Boss removes the cause, or ties it to a motive and stops. For tddman facing a signature that cannot hold: `rbc:designman update <story> : <cause>`, then the relaunch.

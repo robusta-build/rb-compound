@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-08'
 feature: lean-reading
 infix: LEANREADING
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-08'
+commit: 'f3f881e'
 sources: '[story](lean-reading.story.md), [brainstorm](lean-reading.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
 ---
 
