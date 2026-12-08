@@ -20,7 +20,7 @@ The skill writes nothing on its own: it shapes a section of the document being w
 - internal code — everything that is not the API.
 - interface — the Java/TypeScript keyword, never a synonym for API.
 
-`component` is not used: it means too many things.
+`component` is not used.
 
 ## No fixed structure
 
@@ -89,7 +89,7 @@ One bullet per boundary created, modified or deleted, its fences unindented belo
 - A deleted boundary is drawn tagged `#deleted`; its head line ends with `: <reason>` and it carries no TS block.
 - A document that touches no API is one line saying so, with no figure and no definition.
 
-Deleted and HTTP examples, a story section written after the change:
+Deleted and HTTP examples:
 
 ````md
 - library API of module `legacy-stats` — deleted: last-race-run replaces it
@@ -121,7 +121,6 @@ interface InvoiceReader {
 }
 ```
 ````
-
 
 Full:
 
@@ -165,9 +164,8 @@ Pseudo code, valid for every language, written in TypeScript.
 
 ## Sketch limitation
 
-When using the sketch, use only type, enum, interface and a minimal of keyword;
-When not mandatory, no `class`, only `interfaces`.
-Never ever `abstract`, `readonly`, that are to sophisticated keywords.
+The sketch uses only `type`, `enum`, `interface` and a minimum of keywords. No `class` unless required, only `interface`.
+Never `abstract` or `readonly`: too sophisticated for a sketch.
 
 ## Types
 
@@ -198,7 +196,7 @@ A CLI, HTTP or MCP API has no type/interface split. It is written as its signatu
 ## Guardrails
 
 - Real names from the code when they already exist.
-- Dependencies go one way, no cycle; nothing depends on an app. The figure makes both visible: an arrow pointing into an app, or a loop, is a design defect, not a drawing one.
+- Dependencies go one way, no cycle; nothing depends on an app. The figure shows both; an arrow into an app or a loop is a design defect.
 - No body, no internal code, no private helper, at any zoom.
 - A boundary LikeC4 cannot express is a Gap in the `open-question` format and the figure omits it, not guessed.
 

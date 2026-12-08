@@ -22,10 +22,10 @@ Aucune frontière créée, modifiée ou supprimée : les trois stories touchent 
 
 - [lean-epic](lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — submitted
 - [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — submitted
+- [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — submitted
 
 ## À faire
 
-- [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — ready
 
 ## Décisions structurantes
 

@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-08'
 feature: boundaries-likec4
 infix: BOUNDARYMAP
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-08'
+commit: 'e9579d6'
 sources: '[story](boundaries-likec4.story.md), [brainstorm](boundaries-likec4.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
 ---
 
