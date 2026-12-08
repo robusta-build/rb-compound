@@ -1,6 +1,6 @@
 ---
 name: boundaries
-description: Notation and guardrails for describing APIs in a technical document (architecture note, spec, design doc, user story). Names the boundaries between apps, modules and packages with precise terms, and shows each API as types, interfaces and client code. Imposes no mapping between a document and a code granularity. Used by the Compound framework.
+description: Notation and guardrails for describing APIs in a technical document (architecture note, spec, design doc, user story). Names the boundaries between apps, modules and packages with precise terms, opens with a LikeC4 overview figure, then gives one definition per boundary created, modified or deleted, each API shown as types, interfaces and client code. Imposes no mapping between a document and a code granularity. Used by the Compound framework.
 ---
 
 # boundaries — describe the boundaries a document crosses
@@ -28,29 +28,81 @@ A document talks about the boundaries it crosses: two apps, two modules, or one 
 
 ## Overview figure
 
-A Boundaries section with two blocks or more opens with one figure, drawn with the `schematic` skill (pattern I, dependency map). An epic always carries one. A single block needs none.
+The figure is one fenced `likec4` block inside the document, never ASCII, never a `.c4` file, with no `views` block. The rules of the `schematic` skill (80 columns) do not apply to it.
 
-- Boxes are the apps, modules and packages the document touches, suffixed `[new]` or `[modified]`, nothing when unchanged but needed to read the picture.
-- An arrow goes from client code to the API it uses, labelled with the API kind: library, CLI, HTTP, MCP.
-- In an epic, each touched box also names the stories that change it: `[modified: race-results, last-race-run]`.
-- One zoom per figure: apps and modules, or the packages of one app or module, never both.
-- The figure summarises the blocks and never replaces them: a name or an arrow absent from the blocks is not in the figure. When they diverge, the blocks win.
+Canonical sample:
 
-## The block
+```likec4
+specification {
+  element app
+  element module
+  element package
+  element external
+  tag new
+  tag modified
+  tag deleted
+}
+model {
+  cli = app {
+    #modified
+  }
+  web = app
+  race-history = module {
+    #new
+  }
+  core = module {
+    #modified
+  }
+  legacy-stats = module {
+    #deleted
+  }
+  fia = external 'FIA results API'
+  cli -> race-history 'library'
+  cli -> legacy-stats 'library'
+  web -> core 'library'
+  race-history -> core 'library'
+  core -> fia 'HTTP'
+}
+```
 
-Each boundary is one block, opened by its head line:
+- Elements are of kind `app`, `module` or `package`; `external` is a client or an API outside the project (a human at a CLI, a third-party HTTP API), always untagged, its title the real name.
+- A changed element carries the tag `#new`, `#modified` or `#deleted`. An untagged element is unchanged, drawn only to read an arrow.
+- An element's id is its real name in the code. When that name is not a LikeC4 identifier (dots, slashes), the id is camelCase and the title carries the real name.
+- An arrow goes from client code to the API it uses, titled with the API kind: `library`, `CLI`, `HTTP` or `MCP`.
+- One zoom per figure: apps and modules, or the packages of one app or module, never both. No loop, nothing points into an app.
+- The figure opens the section when at least one arrow reaches a changed element; otherwise the section is the definitions alone. A function of one package with no relation to draw is a definition the figure omits, not a Gap.
+- In an epic, each tagged element names the stories that change it in its description, on the line after its tag: `description 'race-results, last-race-run'`.
+- The figure summarises the definitions and never replaces them: a name or an arrow absent from the definitions is not in the figure. When they diverge, the definitions win.
+- A document written before this format keeps its ASCII figure until a run changes its `## Boundaries` section; that run rewrites the figure in LikeC4.
+
+## Definitions
+
+One bullet per boundary created, modified or deleted, its fences unindented below it at the zoom chosen:
 
 ```md
-### <kind> API of <app|module|package> `<name>` — new | modified
+- <kind> API of <app|module|package> `<name>` — new | modified | deleted
 ```
 
 - A package is located by its app or module when ambiguous: `package invoices in module billing`.
 - Client code is named on the next line when it matters: `Client code: module orders`.
-- Only what is new or modified. An unchanged API is not listed.
+- A read-only boundary (client code of an unchanged API) is never a definition.
+- A deleted boundary is drawn tagged `#deleted`; its head line ends with `: <reason>` and it carries no TS block.
+- A document that touches no API is one line saying so, with no figure and no definition.
+
+Deleted and HTTP examples, a story section written after the change:
+
+````md
+- library API of module `legacy-stats` — deleted: last-race-run replaces it
+- HTTP API of module `core` — modified
+
+```
+GET /races/{id}/results   200 RaceResult[] | 404
+```
+````
 
 ## Two zooms
 
-Each block picks its zoom. An overview tends to sketch, a spec to full. This is a default, not a rule.
+Each definition picks its zoom. An overview tends to sketch, a spec to full. This is a default, not a rule.
 
 - sketch: types with no attributes, then interfaces with signatures
 - full: types with main attributes, then interfaces with signatures, then client code.
@@ -58,8 +110,7 @@ Each block picks its zoom. An overview tends to sketch, a spec to full. This is 
 Sketch:
 
 ````md
-### library API of module `billing` — modified
-
+- library API of module `billing` — modified
 
 ```ts
 type Invoice, User
@@ -75,7 +126,7 @@ interface InvoiceReader {
 Full:
 
 ````md
-### library API of package `invoices` in module `billing` — new
+- library API of package `invoices` in module `billing` — new
 
 Types:
 
@@ -133,7 +184,7 @@ Never ever `abstract`, `readonly`, that are to sophisticated keywords.
 
 ## Client code
 
-- At most 10 lines, showing a real call from the client code named in the block.
+- At most 10 lines, showing a real call from the client code named in the definition.
 - Its imports reach the entry point of the app, module or package (`index.ts`, the `exports` of `package.json`), never an internal file. That import line is the test of the boundary.
 
 ## Other kinds
@@ -147,9 +198,9 @@ A CLI, HTTP or MCP API has no type/interface split. It is written as its signatu
 ## Guardrails
 
 - Real names from the code when they already exist.
-- Dependencies go one way, no cycle; nothing depends on an app. The overview figure makes both visible: an arrow pointing into an app, or a loop, is a design defect, not a drawing one.
+- Dependencies go one way, no cycle; nothing depends on an app. The figure makes both visible: an arrow pointing into an app, or a loop, is a design defect, not a drawing one.
 - No body, no internal code, no private helper, at any zoom.
-- A boundary the document cannot draw cleanly is raised as an open question, not guessed.
+- A boundary LikeC4 cannot express is a Gap in the `open-question` format and the figure omits it, not guessed.
 
 ## In Compound
 
