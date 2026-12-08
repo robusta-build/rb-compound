@@ -120,27 +120,6 @@ Three rules the example obeys and a curve is worthless without.
 - Choose the scale for the structure, not for the data range. Here the log axis exists because `enf(SPR) = enf(1/(2·SPR))`: on it the curve is exactly symmetric about its minimum, and that symmetry is the point. On a linear axis the same curve looks like a hook and the identity is invisible.
 - Do not put tick labels close enough to collide. The first draft of this figure printed `0.50.7071` where three ticks overlapped; ticks were dropped until the row read cleanly, and the interesting point moved into the plot as an `←` annotation.
 
-## I — A dependency map
-
-When: the overview figure that opens a `## Boundaries` section (`boundaries` skill), in an epic above all: which apps, modules or packages the work touches and who uses whose API.
-
-Prevents: a cycle, or an app something depends on, hidden across several blocks. Both jump out as an arrow going the wrong way.
-
-Rules: boxes are named by kind then name, as in the figure; arrows go from client code down or right to the API, each arrow carries the API kind. One zoom per figure: apps and modules, or the packages of one of them.
-
-```
-  Arrow = depends on, from client code to the API it uses.
-  Nothing points into an app, no loop.
-
-  app `cli` [modified: race-results]      app `web`
-      │                                       │
-      │ library                               │ library
-      ↓                                       ↓
-  module `race-history`  ─────library────→  module `core`
-  [new: last-race-run]                      [modified: race-results,
-                                             last-race-run]
-```
-
 ## Beyond the model — two composed examples
 
 Neither is in the repertoire. Both were assembled from the primitives, and they are here to show that the seven patterns are a starting point rather than a boundary.

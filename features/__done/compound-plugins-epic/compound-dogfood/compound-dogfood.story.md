@@ -44,7 +44,7 @@ Les features et les sweeps de Compound vivent dans `rb-compound/features/`, copi
 - R-COMPOUNDDOGFOOD-82 : The removal stages the deletion of the moved set in the private repo (`git rm -r`); `features/__done/` goes with its last entry. The commits of both repos follow the routine, never the agent (Dep 1).
 - R-COMPOUNDDOGFOOD-83 : After the removal, `~/.claude/features/` holds the « Reste » features and the « Hors migration » folder and `.docx`, and the `robusta-build` entry of `plugins/known_marketplaces.json` names the checkout path.
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-COMPOUNDDOGFOOD-1 : Given la migration faite, When on liste `~/.claude/features/`, Then il ne reste que les features de la liste « Reste », et tout ce qui est parti est dans `rb-compound/features/`. Seuls `decisions-and-questions.md` et la section « Fait » de `compound-plugins.epic.md` peuvent garder une mention personnelle historique.
 - AC-COMPOUNDDOGFOOD-2 : Given une session ouverte dans le checkout `rb-compound`, When Nicolas lance `nxt` ou un agent `rb-compound:*`, Then il lit les features du checkout, et l'entrée `robusta-build` du marketplace se résout vers le chemin du checkout.

@@ -43,7 +43,7 @@ status: ACTIVE
 
 ## Boundaries
 
-<Mandatory. The blocks of the boundaries skill, full zoom by default. No API touched → one line says so.>
+<Mandatory. The LikeC4 figure and the definitions of the boundaries skill, full zoom by default. No API touched → one line says so.>
 
 ## Open Questions & Gaps
 
@@ -104,7 +104,7 @@ commit: 'abc1234'
 
 ## Boundaries
 
-<Mandatory. Carried over from the ACTIVE story, with the real delivered names when known. May stay incomplete, never absent.>
+<Mandatory. The LikeC4 figure and the definitions carried over from the ACTIVE story, with the real delivered names when known. May stay incomplete, never absent.>
 
 ## Decisions
 

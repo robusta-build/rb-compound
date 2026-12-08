@@ -88,7 +88,7 @@ The body of the file belongs to you — from Goal to Open Questions & Gaps. The 
 - `APPROVED` — the human, or `rbc:boss` which self-approves and logs it.
 - `IMPLEMENTED` — `rbc:storyman submit`, at step 3 of its closing sequence, and it alone, `rbc:boss` included since it launches submit. The `## Progress` block disappears in the same edit. Neither `rbc:tddman`, nor `rbc:codebot`, nor the main agent writes the design doc, with one exception: `rbc:tddman` appends review RLOQ entries at the end of `## Open Questions & Gaps`, and you fold them at your next pass.
 
-A single author because the token attests a single bar, the committed code **and** the delivered documentation: `rbc:docman` first, the flip afterwards. `nxt` (`rbc:compound-routine`) reads it to decide whether a feature still needs a human.
+A single author because the token attests a single bar, the committed code **and** the delivered documentation: `rbc:docman` first, the flip afterwards.
 
 You never write APPROVED, never IMPLEMENTED — even in update mode, even if the code already exists.
 

@@ -56,6 +56,9 @@
 //
 // Design: features/harness-tuning/harness-replay/harness-replay.design.md
 // Requirements: R-HARNESSREPLAY-01, R-HARNESSREPLAY-07, R-HARNESSREPLAY-61, R-HARNESSREPLAY-62
+//
+// Design: features/agent-iteration/boss-update/boss-update.design.md
+// Requirements: R-BOSSUPDATE-01, R-BOSSUPDATE-02, R-BOSSUPDATE-03, R-BOSSUPDATE-21, R-BOSSUPDATE-22, R-BOSSUPDATE-23, R-BOSSUPDATE-24
 package main
 
 import (

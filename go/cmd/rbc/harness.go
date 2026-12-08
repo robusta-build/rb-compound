@@ -3,6 +3,12 @@
 // Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
 // Requirements: R-DROPROADMAP-25, R-DROPROADMAP-26
 //
+// Design: features/agent-iteration/boss-update/boss-update.design.md
+// Requirements: R-BOSSUPDATE-21, R-BOSSUPDATE-22, R-BOSSUPDATE-23, R-BOSSUPDATE-24
+//
+// Design: features/agent-iteration/boss-prepare/boss-prepare.design.md
+// Requirements: R-BOSSPREPARE-01, R-BOSSPREPARE-02, R-BOSSPREPARE-03, R-BOSSPREPARE-04, R-BOSSPREPARE-05
+//
 // Design: features/harness-mechanics/atw-state-file/atw-state-file.design.md
 // Requirements: R-ATWSTATEFILE-61, R-ATWSTATEFILE-62, R-ATWSTATEFILE-63
 //
@@ -342,7 +348,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check clean | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
+const checkUsage = "usage: harness check reintegration <story path> | harness check clean [--target <path>[,<path>…]] [--classify] | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -474,10 +480,18 @@ func (c harnessCommand) checkGate(args []string, stdio cli.Stdio) int {
 }
 
 func (c harnessCommand) checkClean(args []string, stdio cli.Stdio) int {
-	if len(args) > 0 {
-		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown argument %q", args[0]))
+	f, err := flags(args, []string{"--target"}, []string{"--classify"})
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
 	}
-	paths, err := harness.CheckClean(c.dir())
+	var targets []string
+	if _, given := f["--target"]; given {
+		targets = strings.Split(f["--target"], ",")
+	}
+	if f["--classify"] == "true" {
+		return c.classifyClean(targets, stdio)
+	}
+	paths, err := harness.CheckClean(c.dir(), targets...)
 	if err != nil {
 		return harnessFail(stdio, exitCheckUsage, err.Error())
 	}
@@ -485,6 +499,23 @@ func (c harnessCommand) checkClean(args []string, stdio cli.Stdio) int {
 		fmt.Fprintln(stdio.Out, path)
 	}
 	if len(paths) > 0 {
+		return exitCheckFailed
+	}
+	return 0
+}
+
+func (c harnessCommand) classifyClean(targets []string, stdio cli.Stdio) int {
+	state, err := harness.ClassifyClean(c.dir(), targets...)
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
+	for _, reason := range state.Unsafe {
+		fmt.Fprintln(stdio.Out, "unsafe "+reason)
+	}
+	for _, p := range state.Paths {
+		fmt.Fprintln(stdio.Out, p.Class+" "+p.Path)
+	}
+	if len(state.Unsafe)+len(state.Paths) > 0 {
 		return exitCheckFailed
 	}
 	return 0

@@ -83,6 +83,7 @@ Produce the `.brainstorm.md` directly (no confirmation step).
 
 - Do NOT write user stories
 - Do NOT propose detailed technical solutions
+- Figures are orders of magnitude ("about a hundred files"); run no probe (`find | wc -l`, `wc -c`, a transcript count); a precise figure already in a document is cited as written
 - Stay at the product/capabilities level; Axis 11 stays at sketch zoom
 - Write the document in English; only its labels follow the project language, read through `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md` §Project language (`**Décision (autonome):**`, `**Problème:**` and `**Options considérées:**` in a French project, `**Decision (autonomous):**`, `**Problem:**` and `**Options considered:**` in an English one)
 

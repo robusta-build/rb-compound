@@ -54,7 +54,7 @@ Le rapport [audit-boss.report.md](../audit-boss/audit-boss.report.md) relevait 2
 - R-DROPROADMAP-86 : `features/harness/harness.epic.md`: the `compound.yaml` item of To do moves to Hors scope with a link to agent-iteration; the Boundaries sentence on the absent `roadmap.yaml` leaves; the dated decisions stay, outside the search of AC-DROPROADMAP-4.
 - R-DROPROADMAP-87 : the search of AC-DROPROADMAP-4 for `boss prepare`, `boss roadmap`, `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` returns nothing over `agents/`, `skills/`, `go/`, `hooks/`, `README.md`, `rb-compound.archi.md` and `features/harness/harness.epic.md` outside its dated decisions; the rest of `features/harness/` stays as it is. Split per the [story §Documentation updates](./drop-roadmap-prepare.story.md#documentation-updates): docman writes `README.md`, `rb-compound.archi.md` and the Go READMEs and archi files after the code; the prose files of R-64 and R-81 to R-86 are codeman's, docman only checks them.
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-DROPROADMAP-1 : Given un dépôt sans `roadmap.yaml` et une épique dont chaque bloc Boundaries, module et app compris, porte une ligne `Path :`, When la porte boundaries tourne, Then elle ne lit aucun fichier de configuration et son verdict ne dépend que du diff et des lignes `Path :` ; un fichier touché sous aucun `Path :` (un document de `features/`, le README racine) est ignoré, seul un fichier touché sous un `Path :` en lecture seule échoue.
 - AC-DROPROADMAP-2 : Given un bloc Boundaries sans ligne `Path :`, y compris un bloc module ou app d'une épique écrite avant cette story, When la porte tourne, Then elle échoue sur ce bloc, nommé, comme elle le fait aujourd'hui pour un chemin absent.

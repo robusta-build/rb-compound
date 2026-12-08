@@ -89,11 +89,15 @@ func CheckTree(dir, before, after string) ([]string, error) {
 	return paths, nil
 }
 
-// CheckClean lists the tracked paths that differ from HEAD, staged or not, unmerged included; empty: clean. Writes nothing.
-func CheckClean(dir string) ([]string, error) {
+// CheckClean lists the tracked paths that differ from HEAD, staged or not, unmerged included, minus the Compound documents of the targets; empty: clean. Writes nothing.
+func CheckClean(dir string, targets ...string) ([]string, error) {
 	top, err := runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
+	}
+	tolerated, err := toleranceOf(dir, top, targets)
+	if err != nil {
+		return nil, err
 	}
 	out, err := rawGit(top, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=no")
 	if err != nil {
@@ -101,11 +105,127 @@ func CheckClean(dir string) ([]string, error) {
 	}
 	var paths []string
 	for _, entry := range strings.Split(out, "\x00") {
-		if len(entry) > 3 {
+		if len(entry) > 3 && (isUnmerged(entry[:2]) || !tolerated(entry[3:])) {
 			paths = append(paths, entry[3:])
 		}
 	}
 	return uniqueSorted(paths), nil
+}
+
+func isUnmerged(xy string) bool {
+	return strings.Contains(xy, "U") || xy == "AA" || xy == "DD"
+}
+
+var compoundSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md"}
+
+var skippedEpicFolders = map[string]bool{"__done": true, "__future": true, "__chore": true}
+
+// toleranceOf is the predicate of the tolerated paths, in the `/` form of git status; a *FieldError when a target is none of a story file, an epic file, an epic folder.
+func toleranceOf(dir, top string, targets []string) (func(string) bool, error) {
+	var predicates []func(string) bool
+	for _, target := range targets {
+		rel, err := relativeToTop(dir, top, target)
+		if err != nil {
+			return nil, &FieldError{"target", fmt.Sprintf("%q: %v", target, err)}
+		}
+		base := rel[strings.LastIndex(rel, "/")+1:]
+		switch {
+		case strings.HasSuffix(base, ".story.md"):
+			predicates = append(predicates, storyTolerance(top, rel))
+		case strings.HasSuffix(base, ".epic.md"):
+			predicates = append(predicates, epicTolerance(rel[:len(rel)-len(base)]))
+		case holdsEpic(filepath.Join(top, filepath.FromSlash(rel))):
+			predicates = append(predicates, epicTolerance(strings.TrimSuffix(rel, "/")+"/"))
+		default:
+			return nil, &FieldError{"target", fmt.Sprintf("%q is not a story file, an epic file or an epic folder", target)}
+		}
+	}
+	return func(path string) bool {
+		for _, ok := range predicates {
+			if ok(path) {
+				return true
+			}
+		}
+		return false
+	}, nil
+}
+
+func relativeToTop(dir, top, target string) (string, error) {
+	if strings.TrimSpace(target) == "" {
+		return "", errors.New("empty")
+	}
+	realDir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		realDir = dir
+	}
+	abs := target
+	if !filepath.IsAbs(abs) {
+		abs = filepath.Join(realDir, target)
+	}
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = real
+	}
+	rel, err := filepath.Rel(top, abs)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", errors.New("outside the repository")
+	}
+	return filepath.ToSlash(rel), nil
+}
+
+func holdsEpic(folder string) bool {
+	matches, _ := filepath.Glob(filepath.Join(folder, "*.epic.md"))
+	return len(matches) > 0
+}
+
+// storyTolerance: the story, its brainstorm and design, and the fix document of its owner.
+func storyTolerance(top, storyRel string) func(string) bool {
+	folder := storyRel[:strings.LastIndex(storyRel, "/")+1]
+	slug := strings.TrimSuffix(storyRel[len(folder):], ".story.md")
+	owned := map[string]bool{
+		folder + slug + ".story.md":      true,
+		folder + slug + ".brainstorm.md": true,
+		folder + slug + ".design.md":     true,
+		fixOwnerPath(top, folder, slug):  true,
+	}
+	return func(path string) bool { return owned[path] }
+}
+
+// fixOwnerPath is `<epic stem>.fix.md` next to the epic that holds the story folder, else `<slug>.fix.md` in the story folder.
+func fixOwnerPath(top, folder, slug string) string {
+	parent := parentFolder(folder)
+	matches, _ := filepath.Glob(filepath.Join(top, filepath.FromSlash(parent), "*.epic.md"))
+	sort.Strings(matches)
+	if len(matches) > 0 {
+		return parent + strings.TrimSuffix(filepath.Base(matches[0]), ".epic.md") + ".fix.md"
+	}
+	return folder + slug + ".fix.md"
+}
+
+// parentFolder of "a/b/" is "a/"; of "a/" is "".
+func parentFolder(folder string) string {
+	trimmed := strings.TrimSuffix(folder, "/")
+	return trimmed[:strings.LastIndex(trimmed, "/")+1]
+}
+
+// epicTolerance: every Compound document under the epic folder, `__done/`, `__future/`, `__chore/` and dotted folders skipped.
+func epicTolerance(folder string) func(string) bool {
+	return func(path string) bool {
+		if !strings.HasPrefix(path, folder) {
+			return false
+		}
+		parts := strings.Split(path[len(folder):], "/")
+		for _, part := range parts[:len(parts)-1] {
+			if skippedEpicFolders[part] || strings.HasPrefix(part, ".") {
+				return false
+			}
+		}
+		for _, suffix := range compoundSuffixes {
+			if strings.HasSuffix(parts[len(parts)-1], suffix) {
+				return true
+			}
+		}
+		return false
+	}
 }
 
 // TidyRun absorbs the fixups of base..HEAD; a *TidyFailure leaves HEAD at Before.
@@ -234,14 +354,7 @@ func dirtyFailure(top string) *TidyFailure {
 	status, _ := runGit(top, "status", "--short", "--untracked-files=no")
 	lines := nonEmptyLines(status)
 	for _, marker := range []string{"rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD"} {
-		path, err := runGit(top, "rev-parse", "--git-path", marker)
-		if err != nil {
-			continue
-		}
-		if !filepath.IsAbs(path) {
-			path = filepath.Join(top, path)
-		}
-		if _, err := os.Stat(path); err == nil {
+		if gitPathExists(top, marker) {
 			lines = append(lines, marker+" in progress")
 		}
 	}

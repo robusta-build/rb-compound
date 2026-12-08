@@ -1,6 +1,6 @@
 # Headers — the French and English series
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-08
 
 Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
 
@@ -45,12 +45,21 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 
 - epicLastUpdate: `**Dernière mise à jour :**` | `**Last update :**`
 - contextArchitecture: `## Contexte & architecture cible` | `## Context & target architecture`
-- storiesOfEpic: `## Stories de l'epic` | `## Stories of the epic`
 - done: `## Fait` | `## Done`
 - todo: `## À faire` | `## To do`
 - structuringDecisions: `## Décisions structurantes` | `## Structuring decisions`
 - todoWord: `À faire` | `To do`
 - outOfScope: `## Hors scope` | `## Out of scope`
+- epicTitle: `<Titre court et parlant>` | `<Short, telling title>`
+- epicVersion: `<POC | MVP | V1 | V2 — version en cours de l'epic>` | `<POC | MVP | V1 | V2 — current version of the epic>`
+- dependsOmitted: `<ids d'epics séparés par des virgules — ligne omise sans dépendance>` | `<epic ids separated by commas — line omitted without a dependency>`
+- dependsBlock: `Dépendances :` | `Dependencies:`
+
+### Legacy markers
+
+Read only (migration by epicman, boss Pick on an old epic), never written; the six line statuses of §Shared replace them.
+
+- storiesOfEpic: `## Stories de l'epic` | `## Stories of the epic`
 - blockedBy: `— bloqué par` | `— blocked by`
 - storyToWrite: `story à écrire` | `story to write`
 - storyWritten: `story écrite` | `story written`
@@ -58,10 +67,6 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 - implementedAwaiting: `implémenté, en attente de validation` | `implemented, awaiting validation`
 - storyWrittenNotStarted: `story écrite, pas commencée` | `story written, not started`
 - blockedByX: `bloqué par X` | `blocked by X`
-- epicTitle: `<Titre court et parlant>` | `<Short, telling title>`
-- epicVersion: `<POC | MVP | V1 | V2 — version en cours de l'epic>` | `<POC | MVP | V1 | V2 — current version of the epic>`
-- dependsOmitted: `<ids d'epics séparés par des virgules — ligne omise sans dépendance>` | `<epic ids separated by commas — line omitted without a dependency>`
-- dependsBlock: `Dépendances :` | `Dependencies:`
 
 ## Fix
 
@@ -121,3 +126,4 @@ Strings identical in both series. The bold markers are read in fallback only, as
 - `ACTIVE`, `SUBMITTED`, `DONE`, `LANDED`, `READY`
 - `- Arbitrage (<user>, <date>) :`
 - `- Fixed:`
+- Epic line statuses, never translated, identical in both series: `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done`; line `- [<slug>](<path>) — <goal, 20 words at most> — <status>`

@@ -12,9 +12,11 @@ const version = "0.6.0"
 
 const usage = `bulker — the Compound bulk round trip, as a deterministic command
 
-  bulker <target> [--json] [--dry-run]           gather the Open Questions & Gaps into <epic>.bulk.md
-  bulker resolve <target> [--json] [--dry-run]   copy filled Resolutions into their sources, then rebuild the bulk
+  bulker <target> [--json] [--dry-run]                         gather the Open Questions & Gaps into <epic>.bulk.md
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]   copy filled Resolutions into their sources, then rebuild the bulk
   bulker --help | --version
+
+--if-exists (resolve only): with no bulk on disk, exit 0 and write nothing.
 
 <target> is required and never inferred: an epic folder, an <epic>.epic.md or an
 <epic>.bulk.md, relative or absolute, with either path separator.
@@ -36,11 +38,12 @@ type Command struct {
 func (Command) Name() string { return "bulker" }
 
 type parsedArgs struct {
-	command string // "refresh", "resolve", "help", "version"
-	target  string
-	json    bool
-	dryRun  bool
-	err     string
+	command  string // "refresh", "resolve", "help", "version"
+	target   string
+	json     bool
+	dryRun   bool
+	ifExists bool
+	err      string
 }
 
 // parseArgs: flags anywhere; a first positional other than `resolve` or `refresh` is the target of a gathering.
@@ -53,6 +56,8 @@ func parseArgs(args []string) parsedArgs {
 			p.json = true
 		case arg == "--dry-run":
 			p.dryRun = true
+		case arg == "--if-exists":
+			p.ifExists = true
 		case arg == "--help" || arg == "-h":
 			if p.command == "" {
 				p.command = "help"
@@ -78,6 +83,10 @@ func parseArgs(args []string) parsedArgs {
 		targets = positional[1:]
 	} else if len(positional) > 0 && positional[0] == "refresh" {
 		targets = positional[1:]
+	}
+	if p.ifExists && p.command != "resolve" {
+		p.err = "--if-exists applies to resolve only"
+		return p
 	}
 	invocation := "bulker"
 	if p.command == "resolve" {
@@ -113,7 +122,7 @@ func (c Command) Run(args []string, stdio cli.Stdio) int {
 		return 1
 	}
 
-	opts := Options{Cwd: c.Cwd, Today: c.Today, DryRun: p.dryRun}
+	opts := Options{Cwd: c.Cwd, Today: c.Today, DryRun: p.dryRun, IfExists: p.ifExists}
 	var report Report
 	if p.command == "resolve" {
 		report = Resolve(p.target, opts)

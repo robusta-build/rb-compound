@@ -26,7 +26,7 @@ sources: '<relative links: story, brainstorm, epic>'
 
 ## Boundaries
 
-<The core. Created or modified contracts: signatures, input/output types, errors, invariants. Group by app, module or package, API kind stated (library, CLI, HTTP, MCP). Real names from the codebase.>
+<The core. The LikeC4 figure and the definitions of the boundaries skill. Created, modified or deleted contracts: signatures, input/output types, errors, invariants. Group by app, module or package, API kind stated (library, CLI, HTTP, MCP). Real names from the codebase.>
 
 ## Technical Constraints
 

@@ -2,8 +2,8 @@
 name: compound-routine
 description: >-
   RB Compound routine, for calls to RB Compound only: epic, story,
-  brainstorm, design, code, submit, done, fix cycle, `nxt`, pmf mode, boss commits,
-  the routine words and the Compound glossary. Load it when the user types `nxt`,
+  brainstorm, design, code, submit, done, fix cycle, pmf mode, boss commits,
+  the routine words and the Compound glossary. Load it when the user types
   `boss`, `pmf on` or `pmf off`, `wk`, names a Compound agent (epicman, storyman,
   bsman, designman, tddman, codebot, checkbot, reviewbot, docman,
   donebot, bulkman, fixman, boss, wkbot) or `/start`, or names or edits a story, epic, brainstorm, design, fix
@@ -29,7 +29,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 
 Every document is optional. Brainstorm and bulk are throwable.
 
-Epic: optional. Its To do lists its stories in order; a story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` never runs `rbc:bulkman`.
+Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted` or `done` (never `landed`): Done holds the last two, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` resolves the bulk at the start of every run (`rbc bulker resolve <epic> --if-exists`), then integrates the answers and commits them.
 
 Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codebot` implements and stamps `Fixed:` once `rbc:checkbot` is green (tddman launches checkbot only on a fix); the main agent runs `rbc:docman` on the doc lines reported stale and proposes one commit.
 
@@ -53,30 +53,11 @@ Named with or without the `rbc:` prefix, each launches its agent with the reques
 
 rloq is the default of `rbc:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 
-Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
+Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. `boss prepare` commits on the current branch, whatever it is: the dirty Compound documents per owner, and the code paths the user confirmed by name. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
 
 ## pmf
 
 On from `pmf on` to `pmf off`, never inferred: off until `pmf on` is typed. In pmf, `rbc:boss` works from the epic files only, with `rbc:epicman` and `rbc:tddman`, skipping `rbc:bsman`, the brainstorm, `rbc:designman`, design docs and `rbc:docman`. Epic files stay updated. It commits on the current branch and pushes it, never forced, switching and merging nothing. It picks the next epic itself and skips a blocked one. Without `pmf on`, `rbc:boss` never pushes.
-
-## nxt
-
-`nxt` writes nothing. It reads only `features/`, skipping `__done/`, `__future/` and `__chore/`: the `status` of each story and design (§Frontmatter, both formats in the same project), the `À faire`/`To do` section of each epic, the Resolutions of the Open Questions sections, the fix documents; and git: the session's modified files, last commits, the branches merged into the integration branch.
-
-Current story: from the session's modified files, else the last commits. A finished task gets the commit; otherwise the routine's next step, or what stopped the work: an answered entry, a blocker, the context in one sentence.
-
-- A filled Resolution not yet folded: option 1 is its integration, before any run of `rbc:boss`: `rbc:storyman update`, `rbc:epicman update` or `rbc:designman update` on its document; for a bulk, `rbc:bulkman resolve <epic>` then `rbc:storyman update <epic>`.
-- A SUBMITTED story whose branch is not merged: one option is always push and merge, by the user, and ends there: QA first, done is the user's call. No option names `rbc:storyman done`, even after the merge.
-- A finished epic: the next one, read from the epics and git.
-- No `features/`: print the line `No Compound work is open here.` word for word, then one option, writing a story with `rbc:storyman`.
-
-Options, usually in this order: a run of `rbc:boss` to finish the story or the epic, the next action of the routine, a cleanup or a pending fix. Output, 1 to 3 options, one may end with `(recommended)`:
-
-```
-<one line recalling where the work stands, optional>
-1. <item> — <stage: story | brainstorm | design | code | submit | done | fix> — <single next action>
-2. …
-```
 
 ## Frontmatter
 
@@ -93,7 +74,6 @@ The metadata of a `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` document
 
 Never implicit, each acts only when typed:
 
-- `nxt`: §nxt.
 - `oq`: the Open Questions and Gaps.
 - `rloq`: work until only relevant Open Questions or Gaps are left.
 - `atw`: all the way, `boss atw <target>`.

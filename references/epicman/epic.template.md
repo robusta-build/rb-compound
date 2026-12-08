@@ -6,7 +6,7 @@ Owner: `rbc:epicman`. The agent reads this file at every write and never copies 
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 - `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
-- Done and To do are always two separate sections, never a mixed checkbox list.
+- Done and To do are always two separate sections, never a mixed checkbox list. The epic is an index: no `## Stories of the epic`, no delivery history.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
 
@@ -31,28 +31,25 @@ dependsOn: <epic ids>
 
 <Optional. The minimum to understand the epic without opening the stories: the problem, the target architecture (a short ASCII diagram if useful), the major constraints. Condense as the epic moves forward — what is delivered no longer needs to be justified here.>
 
-## Stories of the epic
-
-<List of the stories of the folder, one bullet each: relative link, goal in one line, status in one word: in progress / ready / landed / done / to do / archived (the `status` of the story is authoritative). Never the requirements — they live in the landed story and the design file. This is the table of contents of the epic. An archived story lives in `__done/` of the epic folder: its link points to `__done/<story>/…`.> ; Likewise, an ignored story lives in `__future/`: it is really ignored 
-
-
 ## Boundaries
 
-<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the overview figure (`rbc:schematic` skill, pattern I). No mapping imposed between the epic and a module.>
+<Mandatory. The boundaries the epic crosses, in the format of the `rbc:boundaries` skill (load it before writing), at sketch zoom by default, opened by the LikeC4 figure, tagged elements naming their stories. No mapping imposed between the epic and a module.>
 
 
 ## Done
 
-<What is implemented AND validated. Dated bullets, chronological order, condensed: the what, the date, the commit if known, the pointer to the story. Never implementation detail.>
+<One line per story submitted or done, in delivery order. Grammar, the same in both series, the status words never translated: `- [<slug>](<path>) — <goal, 20 words at most> — <status>`. Status `submitted` or `done`, derived from the story, which is authoritative. An archived story links `__done/<slug>/<slug>.story.md`. No date, no commit, no history: they live in the story.>
+
+- [schema](schema/schema.story.md) — Relational schema of the catalog, migrations included — done
 
 ## To do
 
-<What remains, by priority order. One bullet per story or item, in order, no grouping line, with the link to the story if it exists and the progress state in parentheses if nuanced ("implemented, awaiting validation", "story written, not started"). A story's wait lives in its `dependsOn`, never here; a "story to write" line names the stories it waits for.>
+<One line per story still to deliver, in run order, same grammar. Status `not-ready`, `ready`, `brainstorm` or `design-file`. A story to write has no link: `- <slug> — <goal> — not-ready`; a hand-off or pmf detail longer than 20 words goes in indented sub-bullets under it. A story's wait lives in its `dependsOn`, never here.>
 
-* [schema](schema/schema.story.md) — story written
-* [landing-page](landing-page/landing-page.story.md)
-* [seo](seo/seo.story.md)
-* story to write: prospection, after seo
+- [landing-page](landing-page/landing-page.story.md) — Public landing page with the pricing block — design-file
+- [seo](seo/seo.story.md) — Meta tags and sitemap of the landing page — ready
+- prospection — Outbound mailing to the first customers — not-ready
+  - Hand-off: reuse the contact list exported by schema.
 
 
 ## Open Questions & Gaps

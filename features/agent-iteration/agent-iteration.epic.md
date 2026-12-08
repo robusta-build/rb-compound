@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-02'
+lastUpdate: '2026-12-06'
 epic: agent-iteration
 infix: AGENTITERATION
 version: MVP
@@ -64,6 +64,10 @@ Les numéros de lot de cette épique (B1 à B12) lui sont propres, sans lien ave
 - [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — une story bloquée au motif 7 est soumise avec un fix ouvert au lieu d'arrêter le run ; un fix ouvert bloque DONE — landed
 - [definition-of-done](definition-of-done/definition-of-done.story.md) — une seule Definition of Done, tenue par doneman, distincte des Acceptance Criteria — landed
 - [drop-batches](drop-batches/drop-batches.story.md) — supprimer les batchs ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît — landed
+- [epic-story-deps](epic-story-deps/epic-story-deps.story.md) — le `dependsOn` d'une epic accepte des slugs de story, résolus comme celui d'une story — landed
+- [boss-update](boss-update/boss-update.story.md) — boss intègre seul les réponses de l'utilisateur (bulk, stories, designs, epic) avant chaque run — landed
+- [boss-prepare](boss-prepare/boss-prepare.story.md) — `boss prepare` commite les documents Compound en attente et rend l'arbre propre avant `boss atw` ou `boss pmf` — landed
+- [drop-nxt](drop-nxt/drop-nxt.story.md) — sortir `nxt` du plugin, raccourci personnel dont les règles divergent de celles du Boss — landed
 
 ## Boundaries
 
@@ -122,7 +126,9 @@ Couvre `cmd`, `internal/harness` et `internal/frontmatter`. Une nouvelle vérifi
 ```
 rbc <command>           // was rb-compound; prefix rb-compound: -> rbc: in messages, tests, fixtures
 // rbc harness check boundaries: removed (remove-boundaries-gate)
-rbc harness check <clean-tree>                             // new; name fixed by the story; refuses a dirty working directory
+rbc harness check clean [--target <path>...]               // delivered (drop-roadmap-prepare, boss-update); with --target refuses only paths outside the tolerated Compound documents
+rbc bulker resolve --if-exists                             // new (boss-update); exit 0 without a bulk, run by boss at the start of every run
+rbc harness check clean --classify                         // new (boss-prepare); sorts modified tracked files by owner, used by boss prepare
 ```
 
 ### library API of package `hooks` — modified
@@ -144,6 +150,9 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-12-01 — definition-of-done : une seule Definition of Done, tenue par donebot §1 ; `storyman done` et `epicman done` la lisent sans la recopier ; le submit se fonde sur les Acceptance Criteria. Validé par le boss (atw), commit 77039ff, SUBMITTED. Débloque le lot B12 (drop-batches).
 - 2026-12-01 — drop-batches : les batchs de Compound sont supprimés, sans alias ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît, un seul document `<owner>.fix.md`. Validé par le boss (atw), commit 9868268, SUBMITTED.
 - 2026-12-02 — epic-story-deps : le `dependsOn` d'une epic accepte des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments vit dans `agents/epicman.md`. Validé par Nicolas (boss atw), commit 843782d, SUBMITTED.
+- 2026-12-06 — boss-update : le Boss intègre seul les réponses de l'utilisateur avant chaque run (boss, rloq, atw, pmf, et `boss update <target>` seul) : `bulker resolve --if-exists`, puis intégrateurs des seuls documents à Resolution remplie, puis un commit `docs(<epic>): integrate answers` qui reprend tout document Compound modifié de la cible ; `harness check clean --target` ne refuse que les chemins hors de cet ensemble. Validé par Nicolas (boss atw), commit b223d21, SUBMITTED, 7 critères d'acceptation sur 7.
+- 2026-12-06 — boss-prepare : `boss prepare [<cible>]` commite les documents Compound en attente, un commit par propriétaire classé par `harness check clean --classify`, lance `boss update` sur sa cible et rapporte chaque epic ; commits sur la branche courante. Validé par Nicolas (boss atw), commit a59e10a, SUBMITTED, 7 critères d'acceptation sur 7.
+- 2026-12-06 — drop-nxt : `nxt` est sorti du plugin ; `/rbc:start` s'arrête au but du projet et aux fichiers absents. Validé par Nicolas (boss atw drop-nxt), commit 4309057, SUBMITTED.
 
 ## À faire
 
@@ -190,6 +199,8 @@ rbc harness check <clean-tree>                             // new; name fixed by
 - 2026-12-01 — `epicman done` lit `Checkbot: green <sha>` dans son prompt, comme donebot, et sinon rend `Launch: rbc:checkbot after <paths>` à son appelant ; epicman ne gagne pas l'outil Agent (D35, lgtm boss atw). Réf : Gap-DEFINITIONDONE-1
 - 2026-12-01 — `harness stop --story <story> --motive <n> --detail <text>` tient un arrêt par story ; le Boss lit `dependsOn`, le Go le valide et tient l'état par story (lgtm bsman). Change la forme de `harness stop` dans les Boundaries de drop-batches ; les batchs de cette epic ne sont pas migrés ici, drop-batches les migre lui-même à l'implémentation, en dernier. Réf : OQ-DROPBATCHES-5
 - 2026-12-02 — Le `dependsOn` d'une epic accepte aussi des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments est dans `agents/epicman.md` (Nicolas). Livré par epic-story-deps (843782d).
+- 2026-12-06 — Livré par boss-update (b223d21) : boss appelle `rbc bulker resolve --if-exists` directement au début de chaque run, sans lancer bulkman ; la réponse d'un bulk compte dès le run suivant sans `bulkman resolve` de l'utilisateur ; `harness check clean --target` tolère les documents Compound de la cible, et le commit update les inclut même sans réponse. Précise la décision du 2026-11-29 sur l'arbre propre (seuls les documents de la cible sont tolérés). `go/go.archi.md` reste à revoir.
+- 2026-12-06 — Livré par boss-prepare (a59e10a) : `boss prepare [<cible>]` commite les documents Compound en attente, un commit par propriétaire, sur la branche courante (ni stash, ni checkout, ni reset) ; le classement est fait par le Go (`harness check clean --classify`), pas par la prose ; avec une cible, il lance `boss update` dessus et rapporte chaque epic. Le nom `prepare` revient avec ce seul sens, distinct de l'ancien `prepare` roadmap supprimé par drop-roadmap-prepare (Nicolas).
 
 ## Hors scope
 

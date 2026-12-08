@@ -1,6 +1,6 @@
 ---
 name: schematic
-description: Draw an ASCII schematic in a markdown document — a range as density pieces on the [0,1] strength axis, two ranges facing, a threshold cut into zones, the strategy regions an equilibrium produces, an action tree, a pipeline, a value ladder, a dependency map between apps, modules and packages, or a figure composed from scratch when none of those fit. Use whenever a document needs a monospace drawing of structure rather than a chart of measured data. Enforces 80 columns, English labels and ubiquitous-language.md symbols.
+description: Draw an ASCII schematic in a markdown document — a range as density pieces on the [0,1] strength axis, two ranges facing, a threshold cut into zones, the strategy regions an equilibrium produces, an action tree, a pipeline, a value ladder, or a figure composed from scratch when none of those fit. Use whenever a document needs a monospace drawing of structure rather than a chart of measured data. Enforces 80 columns, English labels and ubiquitous-language.md symbols.
 ---
 
 # schematic
@@ -77,7 +77,7 @@ No trailing whitespace on any line — it makes width checks and diffs lie.
 
 ## The repertoire
 
-Nine patterns, in `references/patterns.md`. Read that file when actually drawing; it holds a worked example of each that doubles as the template.
+Eight patterns, A to H, in `references/patterns.md`. Read that file when actually drawing; it holds a worked example of each that doubles as the template.
 
 - A, range as density pieces on the strength axis
 - B, two ranges facing
@@ -87,7 +87,8 @@ Nine patterns, in `references/patterns.md`. Read that file when actually drawing
 - F, an action tree or betting line
 - G, a pipeline or dependency chain
 - H, the curve of a closed form
-- I, a dependency map between apps, modules and packages, the overview figure of the `boundaries` skill
+
+A dependency map between apps, modules and packages is not drawn here: it is the LikeC4 figure of the `boundaries` skill.
 
 The list is a starting point, not a menu. It is where to look first, not the boundary of what may be drawn.
 

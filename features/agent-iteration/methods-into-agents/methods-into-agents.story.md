@@ -18,7 +18,7 @@ Décision de l'épique [agent-iteration](../agent-iteration.epic.md) : le corps 
 
 ## Livré
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-METHODSAGENTS-1 : Given les quatorze agents, When on lit `agents/<agent>.md`, Then le corps est celui de l'ancienne skill `<agent>-method`, copié sans réécriture hors des chemins, et le frontmatter ne précharge plus aucune skill de méthode ; `skills/*-method/` n'existe plus.
 - AC-METHODSAGENTS-2 : Given `agents/boss.md`, When on le lit, Then il porte le contenu d'`atw.md`, `stop-list.md`, `decision-register.md` et `replay.md`, sans `boss prepare` ni `boss roadmap`, et `references/boss/` n'existe pas.

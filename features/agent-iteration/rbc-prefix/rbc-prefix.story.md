@@ -18,7 +18,7 @@ Décision de l'épique [agent-iteration](../agent-iteration.epic.md), lot B4, li
 
 ## Livré
 
-### Critères d'acceptation
+### Acceptance Criteria
 
 - AC-RBCPREFIX-1 : Given le dépôt vivant (hors `__done`), When on cherche `rb-compound:`, Then il ne reste aucune occurrence du préfixe d'agent, de skill ou de commande (agents, skills, références, messages et tests Go, fixtures, README, CLAUDE.md), et `.claude-plugin/plugin.json` nomme le plugin `rbc`.
 - AC-RBCPREFIX-2 : Given le dossier `go`, When on le lit, Then `go/cmd/rb-compound` est devenu `go/cmd/rbc`, les binaires de `go/bin/` s'appellent `rbc-*` (et `rbc`, `rbc.exe`), les scripts et tests de `go/cmd/build` et `go/cmd/launch` suivent, les tests Go et le checker passent.
