@@ -43,7 +43,8 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 
 Before starting any implementation, gather architectural context:
 
-1. **Read the design file** - If a design file path is provided in the prompt, read it first. If not provided, search for `*.design.md` files in the relevant directory, and the `*.story.md` next to it for the intent. Implementation starts on an APPROVED design file; a DRAFT means it is still awaiting validation.
+1. **Read the design file** - If a design file path is provided in the prompt, read it first. If not provided, search for `*.design.md` files in the relevant directory, and the `*.story.md` next to it for the intent. Implementation starts on an APPROVED design file; a DRAFT means it is still awaiting validation. Read the design by its sections: headings by Grep `^## `, then each section by line range.
+2. **Reading rule** - Code and documents are read by Grep (with context lines) or by a line range (Read with offset/limit, `sed -n 'a,bp'`). A file under 50 lines may be read whole; a larger file is never read whole: no `cat`, no Read without limit, no `sed` without range.
 
 ### Boundaries
 

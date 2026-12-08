@@ -136,7 +136,7 @@ Recognition: the `status` of the story.
 
 If already `SUBMITTED` or `LANDED` → you still re-check the doc bullets, and if nothing changed, you report "already done". A LANDED story is not rewritten.
 
-Otherwise, write the story to the SUBMITTED template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`), with `status: SUBMITTED`, `statusDate` and `commit` (a story without a block keeps its bold line, written `SUBMITTED (YYYY-MM-DD, commit abc1234)`, `SUBMITTED (AAAA-MM-JJ, commit abc1234)` in a French document).
+Otherwise, write the story to the SUBMITTED template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`), copying its figures as written and correcting none (rounded, remeasured, or different from the code), with `status: SUBMITTED`, `statusDate` and `commit` (a story without a block keeps its bold line, written `SUBMITTED (YYYY-MM-DD, commit abc1234)`, `SUBMITTED (AAAA-MM-JJ, commit abc1234)` in a French document).
 
 On an `Open fix: <key>` line of the prompt, also append to `## Decisions` / `## Décisions` the line `- YYYY-MM-DD — submitted with fix <key>. Why: <head line of the entry>.`; the marker `submitted with fix <key>` stays in English whatever the project language, `harness check fixes` reads it. In that case the `<sha>` of the entry condition is the commit `fix(<story>): <key> left open`.
 
@@ -234,7 +234,9 @@ If the input is empty → stop with a short message: "story: nothing to clarify.
 
 Goal: turn the implicit into the explicit, **without bloating the story**.
 
-Use your knowledge of the project to fill the gaps. Explore **quickly and in a targeted way** (tight budget):
+Use your knowledge of the project to fill the gaps. Figures are orders of magnitude ("about a hundred files"): run no probe (a command run only to count, as `find | wc -l`, `wc -c` or a transcript count); a precise figure already in a document is copied as written; measure only when the human's request asks for it.
+
+Explore **quickly and in a targeted way** (tight budget):
 
 1. Search the services / tables / keywords cited in the story (e.g. `gam-service`, `prod_clini`, dumps, Harbor…) with Grep/Glob to understand what exists and the real dependencies.
 2. Read the `*.story.md`, `*.brainstorm.md`, `*.design.md` or docs if they already exist in the feature directory.
