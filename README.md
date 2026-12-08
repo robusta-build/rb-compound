@@ -21,7 +21,7 @@ claude --plugin-dir <path-to-checkout>
 
 One step each:
 
-- Epic: `epicman <epic>` writes `<epic>.epic.md`.
+- Epic: `epicman <epic>` writes `<epic>.epic.md`, an index: Done and To do hold one line per story, `[<slug>](<path>) — <goal> — <status>`, the status being `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted` or `done` (no `landed`), derived from the story.
 - Story: `storyman <feature>` writes `<feature>.story.md`.
 - Design: `designman <story>` writes `<feature>.design.md` in DRAFT. Set its `status` key to `APPROVED` and add `statusDate`.
 - Test-first: `rbc:tddman` implements the design; `LFG` starts it.

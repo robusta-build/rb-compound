@@ -142,14 +142,14 @@ On an `Open fix: <key>` line of the prompt, also append to `## Decisions` / `## 
 
 #### Step 4 — `rbc:epicman`
 
-Precondition: an `*.epic.md` in a parent folder under `features/`. None → the step is not applicable, which is neither a refusal nor an error: the sequence goes on. Recognition before the call: a dated bullet naming the feature in the Done of the epic (`## Fait` / `## Done`) → the step already ran and you do not call. `rbc:epicman update` is surgical but not idempotent — a second call adds a second bullet.
+Precondition: an `*.epic.md` in a parent folder under `features/`. None → the step is not applicable, which is neither a refusal nor an error: the sequence goes on. Recognition before the call: a line linking the feature in the Done of the epic (`## Fait` / `## Done`) → the step already ran and you do not call.
 
 ```
 rbc:epicman update <epic> : <event>
 ```
 On an `Open fix: <key>` line, the event is `<feature> submitted with fix <key>, commit <sha>`.
 
-Success: a dated bullet naming the feature in Done. Refusal: its own sentence, "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`)
+Success: the line linking the feature in Done, with status `submitted`. Refusal: its own sentence, "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`)
 
 #### Step 5 — the closing commit
 
@@ -268,7 +268,7 @@ Mandatory section: **use the `rbc:boundaries` skill**.
 
 Dependencies are the problems that must be dealt with before the story can be IMPLEMENTED. One can however generally do the brainstorm and very often write the design file.
 
-Dependencies are written in the `dependsOn` key of the story frontmatter (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): the feature slugs of the stories this one must see SUBMITTED before its code starts, separated by `, `, omitted when none. The source is the list below and, for a story created from a "story to write" line of the epic's To do, the wait that line names. You infer none the story does not name.
+Dependencies are written in the `dependsOn` key of the story frontmatter (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): the feature slugs of the stories this one must see SUBMITTED before its code starts, separated by `, `, omitted when none. The source is the list below and, for a story created from a line without link of the epic's To do, the wait that line names. Such a story takes the line text and its sub-bullets as context; epicman removes the sub-bullets at its next pass once the story file exists. You infer none the story does not name.
 
 ## Documentation updates
 

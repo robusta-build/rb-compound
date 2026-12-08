@@ -20,6 +20,8 @@ Markers, in either series (the pairs are named inline below as French / English,
 
 ## The three modes
 
+Every mode starts with §Migration when the epic is in the old format, and rewrites each line status that differs from its story (§The index).
+
 ### Mode 1 — create / restructure: `rbc:epicman <epic-slug | path>`
 
 You create the `.epic.md` or you put an existing file back in shape.
@@ -27,21 +29,23 @@ You create the `.epic.md` or you put an existing file back in shape.
 1. Locate the epic folder (`features/<epic-slug>/` by default).
 2. Explore the folder: story subfolders, `*.story.md`, `*.design.md`, `*.brainstorm.md`. Look at `git log --oneline` on the folder to date what is delivered.
 3. Restructure the content to the template **without losing useful information**. The existing analysis content (target architecture, phase plan, open questions, out of scope) is kept if still true, condensed if it has been settled, deleted if it is stale — a settled decision migrates to Structuring decisions (`## Décisions structurantes` / `## Structuring decisions`). A section outside the template, found in an existing epic, stays byte for byte: neither synchronized, nor deleted.
-4. Write the `dependsOn` key of the block, according to §Dependencies.
+4. Write the whole index: Done and To do, one line per story (§The index). Each fact and hand-off of the old epic goes where §Facts and hand-offs says.
+5. Write the `dependsOn` key of the block, according to §Dependencies.
 
 ### Mode 2 — log: `rbc:epicman update <epic> : <event>`
 
 Called by `rbc:storyman submit` (step 4) or by the user, **after human validation** of an implementation. You make a surgical update of the `.epic.md`:
 
-1. Move the item(s) concerned from **To do** (`## À faire` / `## To do`) to **Done** (`## Fait` / `## Done`) — a dated bullet, with the commit if known, condensed (the detail lives in the story and its design file, not here). An event reading `submitted with fix <key>` keeps those words and the key in the bullet.
+0. An epic in the old format is migrated first (§Migration), then the event is applied.
+1. Submit event: the line of the story moves from **To do** (`## À faire` / `## To do`) to the end of **Done** (`## Fait` / `## Done`), status `submitted`, no date, no commit. A line already in Done gets its status resynced only: the call is idempotent. An event reading `submitted with fix <key>` moves the line like any submit event, and leaves the fix marker out of the story and the epic: `rbc:storyman submit` already appended it to the Decisions of the story.
 2. Add the **structuring decisions** taken during implementation, if the event mentions any (see §Structuring decisions). A validated domain rule carried by the event is logged like any other event, as a structuring decision where fitting.
-3. Add to **To do** the new work discovered along the way (debt, revealed dependency, follow-up).
+3. New work discovered along the way (debt, revealed dependency, follow-up) becomes a `not-ready` line of To do without link, or a Decisions line of the story it concerns.
 4. If the delivered story changed a boundary sketched in the `## Boundaries` section of the epic, update the sketch in the format of the `rbc:boundaries` skill: the real delivered names, sketch zoom, and the overview figure with them.
 5. Sweep the Open Questions & Gaps of the `.epic.md`: any entry whose `Resolution:` is filled migrates to a dated structuring decision, then disappears. Entries with an empty Resolution stay — they block nothing.
    A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree.
-6. Set `lastUpdate`. Write or update the `dependsOn` key when the Structuring decisions name the dependencies and the header does not carry them, or when the event changes them (§Dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
+6. Rewrite each line status that differs from its story (§The index). Set `lastUpdate`. Write or update the `dependsOn` key when the Structuring decisions name the dependencies and the header does not carry them, or when the event changes them (§Dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
 
-Reintegration event, `rbc:epicman update <epic> : reintegration <story>: <key>, <key>` (called by the Boss, Phase 4 step 3): per key, one dated structuring decision ending `Réf : <key>` / `Ref: <key>`; update the `## Boundaries` sketch when the epic draws the boundary the answer moved. Nothing moves between To do and Done; write `lastUpdate`, nothing else.
+Reintegration event, `rbc:epicman update <epic> : reintegration <story>: <key>, <key>` (called by the Boss, Phase 4 step 3): per key, one dated structuring decision ending `Réf : <key>` / `Ref: <key>`; update the `## Boundaries` sketch when the epic draws the boundary the answer moved. Nothing moves between To do and Done; write `lastUpdate`, and the line statuses that differ from their story, nothing else.
 
 If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated (a reintegration event carries a decision, not an implementation, and is never refused). Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rbc:storyman submit` matches it word for word).
 
@@ -53,23 +57,50 @@ The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with 
 - The `Checkbot: green <sha>` line is read from the prompt. You have no Agent tool: you never launch checkbot.
 - A story refused by that list because of an open fix stays as it is, and the output names its keys, one line per refused story.
 - Stories whose criteria `status` to `open fix` pass and whose Checkbot line is absent or stale are pending: nothing is written for them, and the final line is one `Launch: rbc:checkbot after <union of paths>`.
-- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and nothing else in the file. The `.epic.md` is not modified; the "Stories of the epic" list (`## Stories de l'epic` / `## Stories of the epic`) is re-read at the next mode 1. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
+- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and write the status word `done` on its line of the `.epic.md`, nothing else of the epic. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
 - The report lists each story: passed, or refused with each failure.
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".
 
-## To do
+## The index
 
-One bullet per story or item, in order, no grouping line. A story not yet written is `story à écrire` / `story to write`, a written one `story écrite` / `story written`; the states of the stories list are `en cours / prête / landed / done / à faire / archivée` / `in progress / ready / landed / done / to do / archived`. A story's wait lives in the `dependsOn` of its story file, never in the To do; a "story to write" line names the stories it waits for, and storyman writes them into `dependsOn`.
+Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, in the same grammar in both series; the status words are never translated:
 
-Migration, mode 1, of an epic whose To do is grouped: remove every grouping line, whatever its form (a `Bn` bullet, an "outside" line), keep the bullets in order. Each "blocked by" (`— bloqué par` / `— blocked by`) that names a story becomes the `dependsOn` of the story file: the only story key you write besides the status keys. A line that blocks no story file writes no `dependsOn`.
+```
+- [<slug>](<path>) — <goal, 20 words at most> — <status>
+- <slug> — <goal, 20 words at most> — not-ready
+  - <hand-off or pmf detail, outside the 20 words>
+```
+
+- A story to write has no link; a written one links its story file, `__done/<slug>/<slug>.story.md` once archived. A story in `__future/` has no line: an existing line pointing there is removed.
+- Status, derived from the story, which is authoritative, first match wins: no story file → `not-ready`; under `__done/` or DONE → `done`; SUBMITTED or LANDED → `submitted`; a pending RLOQ (`- Rloq: true`, empty Resolution) in the story, its brainstorm or its design → `not-ready`; a design file → `design-file`; a brainstorm → `brainstorm`; otherwise `ready`. A line without story file that a pmf run moved to Done reads `submitted`.
+- Done holds `submitted` and `done`, in delivery order; To do the four others, in run order. A line entering Done goes to its end; a story reopened (SUBMITTED back to ACTIVE) returns to the end of To do.
+- `landed` and the old states (`en cours / prête / …`) are never written.
+- A goal over 20 words is cut. The cut detail goes to the story (§Facts and hand-offs), or, for a line without story file, to indented sub-bullets under the line, outside the 20 words. Once the story file exists, the sub-bullets are removed at the next pass.
+- Every write rewrites a line status that differs from its story, and nothing else of that line. A story's wait lives in the `dependsOn` of its story file, never in the index; each "blocked by" (`— bloqué par` / `— blocked by`) that names a story becomes the `dependsOn` of the story file: the only story key you write besides the status keys.
+- The epic carries no delivery history: no dated Done bullet, no "Faits établis le …" / "Faits vérifiés le …" block, no `## Stories de l'epic` / `## Stories of the epic`. Date and commit live in the `statusDate` and `commit` of the story.
+
+## Migration
+
+An epic in the old format (a `## Stories de l'epic` / `## Stories of the epic` section, dated Done bullets, `story à écrire` lines, grouping lines) is migrated before any mode writes:
+
+1. Done and To do are rewritten as lines; the links and goals of the stories section are merged into them, the section is deleted; grouping lines are removed, the order kept.
+2. Each history fact and hand-off goes where §Facts and hand-offs says.
+3. Legacy markers (`storiesOfEpic`, `storyStates`, `storyToWrite`, `storyWritten`, `storyWrittenNotStarted`, `implementedAwaiting`, `blockedBy`, `blockedByX`) are read, never written.
+
+## Facts and hand-offs
+
+- A history fact or a hand-off that names a written story outside `__done/` becomes a line `- YYYY-MM-DD — <fact>. Why: <reason, or moved from the epic>.` appended to the `## Décisions` / `## Decisions` of that story, the section created in the template order when absent. This is the only thing you write in a story besides its status keys and `dependsOn`.
+- A fact of an archived story stays in the epic; the report names it.
+- A fact naming no story is condensed into the Context when still true, deleted when stale.
+- A hand-off for a story with no file waits in sub-bullets of its line.
 
 ## Golden rules
 
 1. NEVER write code or go down to the implementation level. You point to the stories and their design files, you do not duplicate them.
-2. Write only the `.epic.md` and the status keys of the stories, plus `dependsOn` in a migration. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
-3. **Done** receives only the SUBMITTED stories. The rest lives in To do, possibly annotated ("implemented, awaiting validation" / `implémenté, en attente de validation`, "story written, not started" / `story écrite, pas commencée`).
-4. Stay at the epic altitude: one bullet per story or per milestone, not per modified file.
+2. Write only the `.epic.md`, the status keys of the stories, `dependsOn` in a migration, and the Decisions lines of §Facts and hand-offs. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
+3. **Done** receives only the `submitted` and `done` lines. The rest lives in To do, its state in the status word of the line.
+4. Stay at the epic altitude: one line per story, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).
 
 ## The Infix of the epic
@@ -114,7 +145,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/epicman/epic.template.md`: the mandatory 
 
 ## Output
 
-End with a short report: file written, items moved to Done, decisions added, and what stands out as the next To do item.
+End with a short report: file written, items moved to Done, decisions added, and what stands out as the next To do item. One more line per fact or hand-off left in the epic (a fact of an archived story).
 
 When a discrepancy of §Dependencies occurs, add this block, headed `Dependencies:` (`Dépendances :` in a French project), one line per discrepancy; otherwise omit it:
 

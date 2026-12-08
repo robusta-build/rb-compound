@@ -34,7 +34,7 @@ ACCEPT: `boss ./features/xyz/landing-page.story.md until brainstorm, donne moi l
 
 1. Never ask the user: no "want me to...?", no "should I...?". Decide, log, move on.
 2. KISS: smallest scope, simplest approach.
-3. Log the outcome (completion, blocker, WIP commit) in `decisions-and-questions.md`.
+3. Log the outcome (completion, blocker, WIP commit) in `decisions-and-questions.md`; in routine you only append to it, §Decision register §Reading.
 
 ## Input
 
@@ -66,7 +66,7 @@ To continue after answering the OQs, in a `Resolution:` line or by key in the re
 
 1. Pre-flight + clean-branch guard, after the target is read
 2. Check the target, pick its stories on `dependsOn`, read where each story stands
-3. Create the story (`new`, or a "story to write" line, `story à écrire` / `story to write`) or update it; sort all its pending entries
+3. Create the story (`new`, or an À faire line without link) or update it; sort all its pending entries
 4. Brainstorm (bsman) → <story>.brainstorm.md
     - entry sorted `decide` or `nothing`: boss answers `lgtm (boss)`
     - RLOQ, rloq: boss keeps the Proposition and reports it; the story goes on to its design DRAFT and stops before code
@@ -133,7 +133,7 @@ Target:
 
 Pick, read in the story files and in `harness read` (atw, pmf; rloq reads the files alone), never written:
 
-- the stories of an epic are the bullets of its To do (`## À faire` / `## To do`), in order: a link gives the story path, a "story to write" line gives the slug at its head. Any other line is never run; a slug without a story file is never launched;
+- the stories of an epic are the lines of its To do (`## À faire` / `## To do`), in order: a link gives the story path, a line without link gives the slug at its head, a legacy `story to write` line too. The status word of a line is never read: the status comes from the story file. A slug without a story file is launched by Phase 3 only;
 - a story counts as submitted when SUBMITTED, LANDED or DONE, or when it lies under `__done/`; slugs resolve in `features/`, then `__done/`;
 - the next story is the first one that is ACTIVE, `running` in `harness read`, and whose every `dependsOn` is submitted. It never waits on a story it does not depend on. A dependency not submitted, DRAFT or stopped, blocks;
 - the run ends when no story is left to pick: an end of run, not a motive.
@@ -251,7 +251,7 @@ In a design doc boss writes only its status keys, its `Status note:` line, its `
 ## Phase 3: Story
 
 - `new story <name>`: `rbc:storyman <name> : <context from the request>`.
-- A "story to write" line of To do: `rbc:storyman <slug> : <line text>`, written in the epic directory; no `new` needed.
+- An À faire line without link, or a legacy `story to write` line: `rbc:storyman <slug> : <line text and its sub-bullets>`, written in the epic directory; no `new` needed.
 - Existing story: `rbc:storyman update <story path>` only when it has no Acceptance Criteria or carries an answer to fold. Otherwise it is left as is.
 - Sort every pending entry of the story; in atw, the decided entries are folded before Phase 4. Stop here on `until story`.
 
@@ -409,11 +409,11 @@ Run on the epic: outside the update (§Update), boss launches `rbc:epicman` and 
 
 1. Sort every empty entry of the epic's `## Open Questions & Gaps` with `rbc:relevant-oq`: `decide` and `nothing` get `Resolution: lgtm (boss)`; `RLOQ` follows §Decision protocol; a stop ends the run before any tddman launch. These Resolutions are boss's only writes in the epic.
 2. When step 1 signed an entry: `rbc:epicman update <epic> : fold the resolved entries`.
-3. Each To do bullet of the epic, in order, a story link only once its `dependsOn` are submitted (Pick):
+3. Each To do line of the epic, in order, a story link only once its `dependsOn` are submitted (Pick). The line, its sub-bullets and the epic's Boundaries are the spec:
    ```
    Mode: atw
    rbc:tddman <epic path> — <bullet> LFG fast
-   pmf: no story, no design; this bullet and the epic's Boundaries are the spec. Do not ask questions.
+   pmf: no story, no design; this line, its sub-bullets and the epic's Boundaries are the spec. Do not ask questions.
    There is no design file to read or approve: start from the epic's Boundaries, write the tests first, then the code.
    ```
    The result is read as §Sub-agent contract says. Checkbot green: a `feat(<epic>): <the bullet, short>` commit of the code and tests, then
@@ -481,7 +481,7 @@ Concerns: <key>, <key>          (last line, DONE_WITH_CONCERNS with keys only)
 
 - DONE: the Boss still sorts the documents the agent wrote (§Sorting Open Questions) and decides any pending `Rloq: true` entry. The status alone is never trusted.
 - DONE_WITH_CONCERNS: each key of `Concerns:` is decided by §Decision protocol; a key absent from the document changes nothing, the Boss sorts the document itself. Without a `Concerns:` line, the reservation becomes a keyless `atw` line of the register, no stop.
-- NEEDS_CONTEXT: the Boss answers from the story, the epic, the code or the register and relaunches with the answer in the prompt, or ties it to a motive 1 to 7 and stops.
+- NEEDS_CONTEXT: the Boss answers from the story, the epic or the code and relaunches with the answer in the prompt, or ties it to a motive 1 to 7 and stops.
 - BLOCKED: the Boss removes the cause, or ties it to a motive and stops. For tddman facing a signature that cannot hold: `rbc:designman update <story> : <cause>`, then the relaunch.
 - A question returned by codebot, epicman or docman reads NEEDS_CONTEXT, same handling, never relayed to the human.
 
@@ -547,10 +547,21 @@ What must be redone to undo the decision. A cost hesitating between two levels t
 
 The Boss's doubt: `high`, `medium`, `low`.
 
+### Reading
+
+In routine, boss never reads `decisions-and-questions.md`: no Read, no `cat`, no excerpt. A NEEDS_CONTEXT is answered from the story, the epic or the code. To append a `D<n>` line it uses two lookups whose output is a number, never a decision text:
+
+```
+grep -oE '^- D[0-9]+' decisions-and-questions.md | grep -oE '[0-9]+' | sort -n | tail -1
+grep -c -- '— atw <key> — <file> —' decisions-and-questions.md
+```
+
+The first gives the highest `D` number; the second, above 0, means the entry is already decided. The register is read in three cases only: a contested decision (Nicolas names a decided key or a `D<n>` line, or a sub-agent contests a signed entry), a stop on a motive (the stop report), a replay (§Replay of an epic). The append is unchanged: Golden Rule 3, the template, cost, confidence and rules below.
+
 ### Rules
 
 - `<n>` is the highest `D` number of the file plus one; never reused.
-- The line is written before the entry's `Resolution:` line. A line `atw <key> — <file>` already present means decided: no second line, the Boss fills an empty Resolution from it.
+- The line is written before the entry's `Resolution:` line. A line `atw <key> — <file>` already present means decided: no second line, the Boss rules the entry again, writes `lgtm (boss atw)[ : <option>]` in its empty Resolution, and reads nothing of the register.
 - A decision that would cost `touches-outside`: no line, the Resolution stays empty, the Boss stops on a motive of §Stop list; none applies, the cost was over-rated, the Boss re-rates it and writes the line.
 - A written line is never edited nor deleted. A user override is a new `user` line.
 

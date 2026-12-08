@@ -36,7 +36,7 @@ The Definition of Done: the single list of criteria that moves a story to DONE. 
 - `design`: every design doc of the feature has `status` `IMPLEMENTED`.
 - `documentation`: every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed. No such section passes.
 - `open entries`: no open entry in the `## Open Questions & Gaps` of the story or the design doc; a pending entry has an empty `Resolution:`.
-- `epic`: when the feature belongs to an epic, its `.epic.md` lists it in Done (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`). A standalone feature passes.
+- `epic`: when the feature belongs to an epic, a line in Done of its `.epic.md` (`## Fait` / `## Done`, either series, `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`) links the feature, status `submitted` or `done`. A standalone feature passes.
 - `open fix`: story SUBMITTED or LANDED: `rbc harness check fixes <story path>`, each line a failure `open fix <key>` (`open fix <key> (no entry)` for a key without an entry in the owner's fix document). Story DONE: the command skips it, so read the `submitted with fix <key>` lines of `## Decisions` / `## Décisions` and the `- Fixed:` of each key in the owner's fix document (`<epic stem>.fix.md` next to the epic, else `<feature>.fix.md`), and name the open keys in the report. Other open entries naming the feature in a `*.fix.md` are named and block nothing.
 - `tests`: the prompt carries the line `Checkbot: green <sha>` and `<sha>` equals `git rev-parse HEAD`.
 
@@ -54,7 +54,7 @@ Verdict:
    - relative links in `*.epic.md`, `*.story.md`, `*.design.md`, `*.fix.md` and `*.archi.md`;
    - `README.md` and `docs/**`.
 
-   Rewrite the path only, nothing else on the line.
+   Rewrite the path only, nothing else on the line. On the epic line of the story, the same edit rewrites the link to `__done/<story>/<story>.story.md` and its status word to `done`.
 3. Keep the brainstorm. The bulk belongs to the epic: it stays until the epic is archived.
 4. Keep every `*.fix.md`, open or closed: one inside the feature directory moves with it, one at the epic level stays until the epic itself moves. A fix document is never deleted.
 
