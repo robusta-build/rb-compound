@@ -16,7 +16,7 @@ Mesure sur une autre epic (`resolveur`, 274 transcriptions de sous-agents) : le 
 
 Hors périmètre : les leviers propres à `resolveur` (le lancer en pmf, geler ses documents de théorie), qui relèvent de l'usage du projet.
 
-## Critères d'acceptation
+## Acceptance Criteria
 
 - AC-LEANREADING-1 : Given une story ou un brainstorm, When on cherche des chiffres, Then ce sont des ordres de grandeur (« une centaine de fichiers ») ; aucune sonde n'est lancée pour mesurer, et submit ne corrige aucun chiffre.
 - AC-LEANREADING-2 : Given tddman, When il lit un fichier de code ou de document, Then il passe par grep ou par une plage de lignes, et ne fait pas de `cat` d'un fichier entier.

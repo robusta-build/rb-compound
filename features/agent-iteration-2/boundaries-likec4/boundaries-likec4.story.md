@@ -14,22 +14,14 @@ En tant que Nicolas, je veux que la section Boundaries d'une story ou d'un desig
 
 Les designs pèsent de 40 à 45 Ko et sont relus à chaque tour ; l'ASCII des Boundaries y tient une bonne part. Le LikeC4 est plus court à lire, et la liste de définitions ne garde que ce que la story change.
 
-## Critères d'acceptation
+## Acceptance Criteria
 
-- AC-BOUNDARYMAP-1 : Given une story ou un design avec une frontière créée, modifiée ou supprimée, When on lit sa section Boundaries, Then le schéma est du LikeC4 et non de l'ASCII, suivi d'une liste de définitions des frontières créées, modifiées ou supprimées ; les usages en lecture seule n'y figurent pas.
+- AC-BOUNDARYMAP-1 : Given une story ou un design avec une frontière créée, modifiée ou supprimée, When on lit sa section Boundaries, Then le schéma est un bloc de code ```likec4 dans le document (pas de fichier `.c4` à côté), et non de l'ASCII, suivi d'une liste de définitions des frontières créées, modifiées ou supprimées ; les usages en lecture seule n'y figurent pas.
 - AC-BOUNDARYMAP-2 : Given les cas limites, When ils sont rejoués, Then aucune frontière en lecture seule n'entre dans la liste ; une frontière que le LikeC4 ne sait pas dessiner devient un Gap ; aucun test n'est modifié et la suite reste verte.
 
 ## Boundaries
 
 Aucune API touchée : des fichiers de prose du plugin (skills, gabarits) et le format de la section Boundaries.
-
-## Open Questions & Gaps
-
-- OQ-BOUNDARYMAP-1 : Où vit le LikeC4 : un bloc de code dans le document, ou un fichier `.c4` à côté ?
-- Proposition: un bloc de code ```likec4 dans le document.
-- Rationale: un seul fichier à lire et à tenir, comme l'ASCII qu'il remplace.
-- Rloq: false
-- Resolution: lgtm (storyman)
 
 ## Documentation updates
 

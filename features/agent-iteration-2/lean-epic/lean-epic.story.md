@@ -23,7 +23,7 @@ Deux leviers : une epic courte, et `decisions-and-questions.md` (écrit par le h
 - Plus d'historique de livraison dans l'epic (« Faits établis le … », « Faits vérifiés le … ») ni de section `## Stories de l'epic` qui double Fait et À faire.
 - Les hand-offs, aujourd'hui dans les lignes À faire, vont dans la story concernée.
 
-## Critères d'acceptation
+## Acceptance Criteria
 
 - AC-LEANEPIC-1 : Given une epic, When epicman l'écrit ou la met à jour, Then Fait et À faire portent une ligne par story avec lien, 20 mots au plus et un statut parmi `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted`, `done`, et la section `## Stories de l'epic` n'existe plus.
 - AC-LEANEPIC-2 : Given `decisions-and-questions.md`, When boss tourne en routine, Then il ne le lit pas ; il ne le lit que pour une décision contestée, un arrêt ou un rejeu.
