@@ -3,6 +3,7 @@ lastUpdate: '2026-12-09'
 feature: answer-resolve
 infix: ANSWERRESOLVE
 status: ACTIVE
+reintegration: '2026-12-09'
 ---
 # Story : Answer et resolve, un seul verbe
 
@@ -35,7 +36,7 @@ Empreinte: `Resolution` apparaît dans une centaine de fichiers (agents, skills,
 
 ## Acceptance Criteria
 
-- AC-ANSWERRESOLVE-1 : Given une entrée d'Open Questions & Gaps, When un agent l'écrit ou le bulker la lit, Then la ligne s'appelle `Answer:` et `Resolution:` n'existe plus nulle part (agents, skills, references, README, Go, tests), et `Answer` figure dans le langage commun comme mot-clé.
+- AC-ANSWERRESOLVE-1 : Given une entrée d'Open Questions & Gaps, When un agent l'écrit ou le bulker la lit, Then la ligne s'appelle `Answer:` et `Resolution:` n'existe plus dans le plugin (agents, skills, references, README, Go, tests), et `Answer` figure dans le langage commun comme mot-clé. Seules exceptions: les documents sous `features/`, qui gardent leur historique, et la fixture de test d'ancien format qui prouve qu'une ligne `Resolution:` n'est pas une réponse (AC-ANSWERRESOLVE-7).
 - AC-ANSWERRESOLVE-2 : Given une entrée, When elle passe de pending à answered à resolved, Then « answered » veut dire `Answer:` remplie, « resolved » veut dire réponse portée et entrée retirée, et `fold`, `integrator` et « entrées résolues » au sens de « remplies » ont disparu de la prose du plugin.
 - AC-ANSWERRESOLVE-3 : Given un bulk avec des Answers, When `bulkman resolve <epic>` tourne, Then chaque Answer est copiée verbatim dans l'entrée source, le bulk est reconstruit sans elle, et une `Answer:` déjà remplie dans le document gagne sur le bulk.
 - AC-ANSWERRESOLVE-4 : Given un document avec des entrées answered, When `storyman resolve`, `designman resolve` ou `epicman resolve` tourne, Then chaque réponse est réécrite dans le corps puis l'entrée est supprimée, et les entrées pending restent.
@@ -48,8 +49,9 @@ Empreinte: `Resolution` apparaît dans une centaine de fichiers (agents, skills,
 
 Client code: `bulkman`, `boss`.
 
-- `rbc bulker resolve <epic>`: signature, codes de sortie et sortie inchangés.
+- `rbc bulker resolve <epic>`: signature et codes de sortie inchangés; la forme de la sortie reste la même et son texte suit le renommage (`filled Answer`).
 - Le format qu'il lit et écrit change: la ligne d'une entrée est `Answer:` au lieu de `Resolution:`.
+- L'ancien label `Note:` reste lu par le bulker, sans changement.
 
 Le reste du plugin (agents, skills, references) est de la prose, sans API.
 
