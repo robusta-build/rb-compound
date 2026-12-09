@@ -1,6 +1,6 @@
 # bulker
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-09
 
 `bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into a single `<epic>.bulk.md`, and copies the Answers a human filled there back into the documents they came from.
 

@@ -2,8 +2,9 @@
 lastUpdate: '2026-12-09'
 feature: answer-resolve
 infix: ANSWERRESOLVE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-09'
+commit: '25a5955'
 sources: '[story](answer-resolve.story.md), [brainstorm](answer-resolve.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
 ---
 

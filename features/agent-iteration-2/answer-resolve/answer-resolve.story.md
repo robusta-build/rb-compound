@@ -2,7 +2,9 @@
 lastUpdate: '2026-12-09'
 feature: answer-resolve
 infix: ANSWERRESOLVE
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-09'
+commit: '25a5955'
 reintegration: '2026-12-09'
 ---
 # Story : Answer et resolve, un seul verbe
@@ -13,28 +15,39 @@ En tant que Nicolas, je veux que la ligne `Resolution:` devienne `Answer:` et qu
 
 ## Context & goal
 
-Le mot « résolution » désigne la réponse ET l'action de la porter dans le document; trois verbes (`resolve`, `fold`, `update`) couvrent la même idée. `Answer` (A majuscule) entre dans le langage commun (`ubiquitous-language.md`) comme mot-clé. Version 0.1: le passé ne pèse pas, aucune compatibilité avec `Resolution:`.
+`Answer` remplace `Resolution:` dans le bulker, ses tests et toute la prose du plugin. Une entrée passe de pending (`Answer:` vide) à answered (`Answer:` remplie) puis resolved (réponse portée, entrée retirée); `resolve` est le seul verbe, `fold` et `integrator` disparaissent. `boss resolve <target>` remplace `boss update <target>` et répond aussi aux entrées vides.
 
-Cycle d'une entrée de `## Open Questions & Gaps`:
+## Delivered
 
-- pending: `Answer:` vide
-- answered: `Answer:` remplie, par Nicolas ou, en atw, par boss (`lgtm (boss atw)`)
-- resolved: la réponse portée et intégrée par le bon document rbc, l'entrée retirée du document
+### Requirements
 
-Un seul verbe, une seule définition: resolve un document = porter chaque entrée answered de ce document là où elle va, puis la retirer du document. `fold` se fond dans cette définition; le nom d'acteur `integrator` disparaît, les agents sont nommés tels quels. « entrées résolues » au sens de « remplies » devient « entrées answered ».
+- R-ANSWERRESOLVE-01: The bulker reads and writes the field `Answer` where it read and wrote `Resolution`, in the sources and in the bulk, with the render order Proposition, Rationale, Rloq, Route, Answer.
+- R-ANSWERRESOLVE-02: A `- Resolution:` line inside an entry is an unrecognised field: its document is reported unparsable at that line; gathering skips the document and exits 0, `resolve` aborts with exit 3 and writes nothing. No compatibility reading: an old pending entry is renamed by hand before `bulker resolve`.
+- R-ANSWERRESOLVE-03: The legacy `Note:` label keeps its behaviour: read as an empty Answer, never rendered.
+- R-ANSWERRESOLVE-04: The report values change per §Boundaries: skip reason `empty-answer`, summary line, help line, follow-up verbs; JSON version, field names and exit codes stay.
+- R-ANSWERRESOLVE-05: Every Go test and fixture of `internal/bulker` and `internal/harness` writes `Answer:`; the goldens are regenerated. One fixture file under `internal/bulker/testdata/` keeps the old format, and its test proves both outcomes of R-ANSWERRESOLVE-02 without the word `Resolution` in any `.go` file.
+- R-ANSWERRESOLVE-06: The homonyms are reworded so the word check stays exact: the test `TestTargetResolutionRefusals` (target lookup, not an entry field) and `Resolution of an item` in `agents/epicman.md`.
+- R-ANSWERRESOLVE-07: The binaries of `go/bin/` and `fingerprint.txt` are rebuilt from the renamed sources.
+- R-ANSWERRESOLVE-21: `skills/open-question/SKILL.md` defines once the field `Answer`, its three writers, and the cycle of an entry: pending (`Answer:` empty), answered (`Answer:` filled), resolved (the answer carried into the body, the entry deleted). The other files cite it.
+- R-ANSWERRESOLVE-22: `ubiquitous-language.md` lists `Answer` among the fields of an entry and `resolve` under Workflow verbs with the single definition of R-ANSWERRESOLVE-41; the entries `fold` and `integrator` are removed.
+- R-ANSWERRESOLVE-23: Outside `features/` and the fixture of R-ANSWERRESOLVE-05, no tracked file contains `Resolution` or `Resolutions`: agents, skills, references, `README.md`, `rb-compound.archi.md`, `go/go.archi.md`, `go/internal/bulker/README.md`, Go sources, tests and testdata.
+- R-ANSWERRESOLVE-24: The Markdown prose of the plugin, outside `features/` and Go testdata, no longer uses `fold`, `folds`, `folded`, `folding`, `integrator`, `integrators`, nor "resolved entries" / « entrées résolues » for filled entries. The poker action `fold` in `skills/schematic/references/patterns.md` is another word and stays.
+- R-ANSWERRESOLVE-41: To resolve a document: carry each answered entry where it goes, then delete it from the document. Pending entries stay. A document with no answered entry is not written. An `Answer: lgtm (<agent>)` resolves like a human answer.
+- R-ANSWERRESOLVE-42: Every run of an owner agent (create, update, resolve) resolves the answered entries of its own document first. `update` names only an entry coming from outside the document: an event, a delivery, a brainstorm.
+- R-ANSWERRESOLVE-43: `storyman resolve <story> [epic entries: <key>, …]` resolves the story's answered entries and writes the passed epic answers into its body; it takes the place of the integration-only form and keeps its one-line output (`integrated | pending | designman resolve | epicman resolve`). It writes no `reintegration` key.
+- R-ANSWERRESOLVE-44: `storyman resolve <epic>` takes the place of `storyman update <epic> [with brainstorms]`: per ACTIVE story of the epic folder, one call, `storyman update <story> with brainstorm` when its brainstorm carries an answered entry, else `storyman resolve <story>` when the story carries one or an answered epic entry names it. Candidate rules, exclusions and the return without Agent tool are those of the replaced form.
+- R-ANSWERRESOLVE-45: `designman resolve <feature>` and `epicman resolve <epic>` resolve their document: a design whose resolved answer changes a contract goes back to DRAFT; an epic answer becomes a dated structuring decision. They replace `update … : fold the resolved entries`.
+- R-ANSWERRESOLVE-46: `bulkman resolve <epic>` keeps its mechanics; its epic line proposes `storyman resolve <epic>`, and it passes the follow-ups of R-ANSWERRESOLVE-04 as `rbc:<agent> resolve …`.
+- R-ANSWERRESOLVE-61: `boss resolve <epic> [on <branch>]` takes the place of `boss update <target>`: same branch, clean-tree, commit and report rules as the replaced §Update, its section renamed `## Resolve`.
+- R-ANSWERRESOLVE-62: Source of the Answers: a bulk on disk → `rbc bulker resolve <epic folder> --json` first, an exit other than 0 stops the run; no bulk → the Answers in place. The report names the source.
+- R-ANSWERRESOLVE-63: Empty entries of the epic and of its stories' story, brainstorm and design documents are answered per boss §Decision protocol, the atw scope filter aside: `Rloq: true` gets `lgtm (boss atw)[ : <option>]` in atw and stays empty outside atw, listed in the report's RLOQs block; any other empty entry gets `Answer: lgtm (boss)`.
+- R-ANSWERRESOLVE-64: Then the chain: `storyman resolve <epic>` (epic answers passed to the stories they name), `designman resolve <story>` per design carrying an answered entry, `epicman resolve <epic>` last, `rbc bulker <epic folder>` when a bulk exists. Boss writes no body itself.
+- R-ANSWERRESOLVE-65: `boss resolve <story>` runs R-ANSWERRESOLVE-63 and R-ANSWERRESOLVE-64 on that story's documents only, with no bulker; an Answer left in the bulk is counted by the next `boss resolve <epic>`.
+- R-ANSWERRESOLVE-66: The step every boss run takes before Pick runs the chain of R-ANSWERRESOLVE-62 and R-ANSWERRESOLVE-64 and answers no empty entry: empty entries stay with the phases' §Decision protocol and its atw scope filter.
+- R-ANSWERRESOLVE-67: The removed forms are gone from the plugin: `storyman update <epic>`, the integration-only form, `designman update <feature> : fold the resolved entries`, `epicman update <epic> : fold the resolved entries`, `boss update <target>`; `boss refused: update takes a target…` becomes `boss refused: resolve takes a target and on <branch> only.`
+- R-ANSWERRESOLVE-81: From `go/`, `go test ./...` passes and `go run ./cmd/build check` exits 0; the greps of R-ANSWERRESOLVE-23, R-ANSWERRESOLVE-24 and R-ANSWERRESOLVE-67 return nothing outside their exceptions.
 
-Empreinte: `Resolution` apparaît dans une centaine de fichiers (agents, skills, references, README, package Go `bulker`, tests du harnais). Le parseur du bulker lit `Answer:`.
-
-## Verbes resolve
-
-- `bulkman resolve <epic>`: les Answers du bulk reviennent à leurs entrées sources, le bulk est reconstruit sans elles. Mécanique (`rbc bulker resolve`, nom inchangé).
-- `storyman resolve <story|epic>`, `designman resolve <feature>`, `epicman resolve <epic>`: les entrées answered sont réécrites dans le corps du document puis supprimées. Jugement.
-- `boss resolve <epic>`: résout les questions de l'epic et de toutes ses stories; `boss resolve <story>`: les questions de cette story. Une question answered est intégrée dans le bon document rbc: boss juge ce que la réponse y modifie. Une question vide: boss y répond, puis l'intègre de la même façon. Seule exception: hors atw, une RLOQ vide reste à l'ingénieur. Les Answers viennent du bulk s'il existe (boss lance bulker resolve lui-même, sans `bulkman resolve` séparé), sinon des documents rbc de l'epic, ce que son rapport indique. Remplace `boss update <target>` (story boss-update).
-- Formes remplacées: `storyman update <epic>`, `storyman update <story>` en intégration seule, `designman update <feature> : fold the resolved entries`, `epicman update <epic> : fold the resolved entries`, `boss update <target>`.
-- `update` garde son sens: une entrée venue de l'extérieur du document (événement, livraison, brainstorm): `storyman update <feature>`, `storyman update <story> with brainstorm`, `epicman update <epic> : <event>`, `designman update <feature> : <event>`.
-- Inchangés: `bulkman <epic>` (gather), `submit`, `done`, `prepare`, `fixman reopen`.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-ANSWERRESOLVE-1 : Given une entrée d'Open Questions & Gaps, When un agent l'écrit ou le bulker la lit, Then la ligne s'appelle `Answer:` et `Resolution:` n'existe plus dans le plugin (agents, skills, references, README, Go, tests), et `Answer` figure dans le langage commun comme mot-clé. Seules exceptions: les documents sous `features/`, qui gardent leur historique, et la fixture de test d'ancien format qui prouve qu'une ligne `Resolution:` n'est pas une réponse (AC-ANSWERRESOLVE-7).
 - AC-ANSWERRESOLVE-2 : Given une entrée, When elle passe de pending à answered à resolved, Then « answered » veut dire `Answer:` remplie, « resolved » veut dire réponse portée et entrée retirée, et `fold`, `integrator` et « entrées résolues » au sens de « remplies » ont disparu de la prose du plugin.
@@ -43,6 +56,7 @@ Empreinte: `Resolution` apparaît dans une centaine de fichiers (agents, skills,
 - AC-ANSWERRESOLVE-5 : Given une epic avec ou sans bulk, When `boss resolve <epic>` tourne, Then chaque question answered de l'epic et de ses stories est intégrée dans le bon document rbc, chaque question vide reçoit une réponse de boss puis est intégrée, sauf une RLOQ vide hors atw, laissée à l'ingénieur; les Answers du bulk sont prises s'il existe, sinon boss lit les Answers en place et le dit dans son rapport; `boss resolve <story>` ne traite que cette story.
 - AC-ANSWERRESOLVE-6 : Given les anciennes formes, When on lit le plugin, Then `storyman update <epic>`, l'intégration seule de `storyman update`, `designman`/`epicman update : fold the resolved entries` et `boss update <target>` n'existent plus, et `update` ne désigne que l'entrée venue de l'extérieur du document.
 - AC-ANSWERRESOLVE-7 : Given les cas limites, When ils sont rejoués, Then une story sans entrée answered ne change pas ; un document ancien portant `Resolution:` n'est pas lu comme une réponse ; une entrée `decide` signée `Answer: lgtm (<agent>)` se résout comme une réponse humaine ; une epic sans story answered résout seulement son propre document ; les tests Go du bulker et du harnais restent verts.
+
 ## Boundaries
 
 ### CLI API of package `internal/bulker` (module `go`) — modified
@@ -55,13 +69,15 @@ Client code: `bulkman`, `boss`.
 
 Le reste du plugin (agents, skills, references) est de la prose, sans API.
 
+## Decisions
+
+- 2026-12-09 — `boss resolve` accepte le mot de mode juste après `boss` (`boss atw resolve <target>`); `until`, `deliver` et `new story` restent refusés. Why: sans cela sa branche atw ne pouvait pas tourner (OQ-ANSWERRESOLVE-1, réponse `lgtm (boss atw)`).
+
 ## Documentation updates
 
-- change `Resolution` en `Answer`, le cycle pending / answered / resolved et le verbe `resolve` dans `skills/open-question/SKILL.md`, `skills/relevant-oq/SKILL.md`, `skills/compound-routine/SKILL.md` — why: une seule définition du verbe et de la ligne
-- change `Answer` (mot-clé), `resolve` et la fin de `fold` / `integrator` dans `skills/compound-routine/references/ubiquitous-language.md` — why: langage commun
-- change les modes `resolve` et les formes remplacées dans `agents/storyman.md`, `agents/designman.md`, `agents/epicman.md`, `agents/bulkman.md`, `agents/boss.md` — why: un verbe par agent
-- change `README.md` (commandes, cycle des entrées) et `go/internal/bulker/README.md` — why: le parseur lit `Answer:`
-- change `Resolution` et `fold` dans `go/go.archi.md` et `rb-compound.archi.md` — why: les notes d'architecture décrivent le package `internal/bulker` et le cycle des entrées
-- change `Resolution` et `fold` dans `references/designman/bulk.md`, `references/storyman/story.template.md`, `references/epicman/epic.template.md` — why: les gabarits et la référence du bulk écrivent la ligne d'une entrée
-- change `Resolution` et `fold` dans `skills/brainstorm/SKILL.md` et `skills/compound-routine/references/frontmatter.md` — why: une seule définition de la ligne et du verbe
-- change `Resolution` et `fold` dans `agents/bsman.md`, `agents/donebot.md`, `agents/fixman.md`, `agents/tddman.md` — why: ces agents lisent ou écrivent des entrées d'Open Questions & Gaps
+- changed `Resolution` en `Answer`, le cycle pending / answered / resolved et le verbe `resolve` in `skills/open-question/SKILL.md`, `skills/relevant-oq/SKILL.md`, `skills/compound-routine/SKILL.md`
+- changed `Answer` (mot-clé) et `resolve`, retiré `fold` / `integrator` in `skills/compound-routine/references/ubiquitous-language.md`
+- changed les modes `resolve` et les formes remplacées in `agents/storyman.md`, `agents/designman.md`, `agents/epicman.md`, `agents/bulkman.md`, `agents/boss.md`
+- changed `README.md` (commandes) et `go/internal/bulker/README.md`; le cycle des entrées vit dans `skills/open-question/SKILL.md`, pas dans le README
+- changed `Resolution` et `fold` in `references/designman/bulk.md`, `references/storyman/story.template.md`, `references/epicman/epic.template.md`, `skills/brainstorm/SKILL.md`, `skills/compound-routine/references/frontmatter.md`, `agents/bsman.md`, `agents/donebot.md`, `agents/fixman.md`, `agents/tddman.md`
+- change `Resolution` et `fold` dans `go/go.archi.md` et `rb-compound.archi.md` — why: notes d'architecture jamais relues par docman, wording non vérifié
