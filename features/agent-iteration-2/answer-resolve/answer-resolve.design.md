@@ -147,3 +147,11 @@ Edge cases to test:
 ## Dependencies
 
 - Replaces the `boss update <target>` delivered by [boss-update](../../agent-iteration/boss-update/boss-update.story.md).
+
+## Open Questions & Gaps
+
+- OQ-ANSWERRESOLVE-1: reviewbot holds an objection on agents/boss.md:167 (the atw branch of `boss resolve` step 2 cannot run, since `boss resolve` refuses every mode word and §pmf has no `boss resolve` form): keep the code as written or change it as asked?
+- Proposition: keep the code: the prose follows R-ANSWERRESOLVE-63 and R-ANSWERRESOLVE-67 as written, designman reconciles them.
+- Rationale: reviewbot: the atw branch is dead as long as `boss resolve` takes no `atw`; tddman: the contradiction sits between two requirements of the approved design, not in the prose.
+- Rloq: true
+- Answer: lgtm (boss atw) : `boss resolve` accepts the mode word right after `boss` (`boss atw resolve <target>`, `boss all the way resolve <target>`) so its atw branch runs; `until`, `deliver` and `new story` stay refused; R-ANSWERRESOLVE-67's refusal line follows

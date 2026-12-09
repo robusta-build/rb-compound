@@ -6,7 +6,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 ## Acting on files and code
 
-- edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Resolution:` line receiving the answer. The code already carries the word: `go/internal/bulker/edit.go`.
+- edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Answer:` line receiving the answer. The code already carries the word: `go/internal/bulker/edit.go`.
 - write — putting bytes on disk, and the half of the read/write contrast that matters for safety. "`bulkman <epic>` never opens a source for writing" is a claim about write, not about edit.
 - step — a named stage of the pipeline with a single owner: submit writes IMPLEMENTED on the design doc, docman executes the documentation plan. A step has an owner; an edit has a target. When two documents claim the same step, that is a defect to arbitrate, not a redundancy to tolerate.
 - gesture is banned, a calque of the French *geste*. Every occurrence resolves to edit, write or step, or to nothing: "submit carries the IMPLEMENTED gesture" becomes "submit owns writing IMPLEMENTED".
@@ -17,7 +17,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - epic — `<epic>.epic.md`. Optional, and only when several stories form one larger body of work. Its frontmatter declares what it waits for, the `dependsOn` key: epic ids or story slugs. Owner `epicman`.
 - design doc — `<feature>.design.md`. The engineering handoff: ubiquitous language, interfaces created or modified, platform constraints. Frozen once written: the code is the reference. Owner `designman`. It is not a PRD; a legacy `.prd.md` reads as a design doc.
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
-- bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Resolution, the bulk carries a Resolution until it is copied. Written by the `bulker` command.
+- bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied. Written by the `bulker` command.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
@@ -33,10 +33,8 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 
 - Gap — something missing or contradictory upstream: an absent rule, an undefined term, two requirements that disagree.
 - Open Question — a real choice to arbitrate, or a call made autonomously and signed `lgtm (<agent>)`.
-- RLOQ — relevant Open Question: an entry `relevant-oq` sorts for an arbitration, because its answer steers the feature. It carries `Rloq: true` and a Resolution born empty, answered by the human or, in atw and pmf, by boss (`lgtm (boss atw)[ : <option>]`). The other entries are sorted `decide` and signed by their agent.
-- Proposition, Rationale, Rloq, Route, Resolution — the fields of an entry. Rloq is the author's `relevant-oq` sort, `true` for `RLOQ`, `false` for `decide`, absent read false, written once with the entry and never rewritten. Route, optional, is read and copied as is; its value routes nothing. Resolution is born empty; three writers fill it (`open-question` §Rules): the human; boss in atw or pmf, on an RLOQ, `lgtm (boss atw)[ : <option>]`; the entry's writer, on a `decide` choice, `lgtm (<agent>)`. `lgtm` means the Proposition is accepted as written.
-- fold — to turn an arbitrated entry into a plain assertion in the document body and delete the entry. The question disappears, the decision remains, git keeps the history.
-- integrator — an agent that folds the filled Resolutions of the document it owns into its body: `storyman`, `designman`, `epicman`. The bulk is never its input; an integrator never writes the bulk.
+- RLOQ — relevant Open Question: an entry `relevant-oq` sorts for an arbitration, because its answer steers the feature. It carries `Rloq: true` and an Answer born empty, answered by the human or, in atw and pmf, by boss (`lgtm (boss atw)[ : <option>]`). The other entries are sorted `decide` and signed by their agent.
+- Proposition, Rationale, Rloq, Route, Answer — the fields of an entry. Rloq is the author's `relevant-oq` sort, `true` for `RLOQ`, `false` for `decide`, absent read false, written once with the entry and never rewritten. Route, optional, is read and copied as is; its value routes nothing. Answer is born empty; three writers fill it (`open-question` §Rules): the human; boss in atw or pmf, on an RLOQ, `lgtm (boss atw)[ : <option>]`; the entry's writer, on a `decide` choice, `lgtm (<agent>)`. `lgtm` means the Proposition is accepted as written.
 - preflight — the pass a command runs over everything it would touch before writing anything, aborting the whole run rather than writing partially.
 - Mode: atw — line 1 of the prompt sent to storyman, bsman, designman or tddman in an ATW run, pmf included.
 - Concerns — line 2 of a sub-agent's final message, `Concerns: <key>, <key>`, after `Status: DONE_WITH_CONCERNS`. It lists the RLOQ keys the Boss decides.
@@ -58,7 +56,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 `<agent> <target>` creates, `<agent> update <target>` iterates; the other verbs move a Status or carry a decision.
 
 - create — `<agent> <target>`, run by the human or `boss`: `storyman <feature>`, `designman <feature>`, `epicman <epic>`. A story is born ACTIVE, a design doc DRAFT. On an existing document, same as update.
-- update — `<agent> update <target> [: event]`, run by the human or a calling agent. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. `storyman update <epic>` runs one update per story carrying a filled Resolution. Hidden alias: `refine`.
+- update — `<agent> update <target> [: event]`, run by the human or a calling agent, names only an entry coming from outside the document: an event, a delivery, a brainstorm. A story whose scope or contracts change returns to ACTIVE, a design doc to DRAFT. Hidden alias: `refine`.
 - approve — no command: the human, or `boss`, writes `status: APPROVED` and `statusDate` on the design doc.
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
 - prepare — `boss prepare [<target>] [with <path>, …]`: makes the repository ready for boss runs, by committing the dirty Compound documents per owner, then updating the target. Not the roadmap `prepare` removed by drop-roadmap-prepare.
@@ -67,7 +65,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.
 - `bulkman <epic>` — run by the human: gathers the epic's pending entries into `<epic>.bulk.md`. No Status moves. Hidden alias: `refresh`.
-- resolve — `bulkman resolve <epic>`, run by the human or by `boss` (`rbc bulker resolve --if-exists`): copies each filled Resolution into its source, then rebuilds the bulk. No Status moves.
+- resolve — carry each answered entry (`Answer:` filled, `lgtm (<agent>)` included) where it goes, then delete it from the document; pending entries stay, a document with no answered entry is not written. Defined once in `open-question` §Lifecycle. One mode per owner: `storyman resolve <story|epic>`, `designman resolve <feature>`, `epicman resolve <epic>` (judgement); `bulkman resolve <epic>`, run by the human or by `boss` (`rbc bulker resolve --if-exists`), copies each filled Answer into its source then rebuilds the bulk (mechanical); `boss resolve <epic|story>` chains them and answers the empty entries. No Status moves.
 
 ## Actors
 

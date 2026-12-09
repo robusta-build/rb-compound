@@ -88,10 +88,10 @@ The `## Boundaries` section of the design file (or of the story when there is no
      - Proposition: keep the code: <your position, one line>
      - Rationale: reviewbot: <its reason and evidence>; tddman: <your argument>.
      - Rloq: true
-     - Resolution:
+     - Answer:
      ```
    - An unreadable bot answer (checkbot without a result, reviewbot out of the grammar of its final message) is relaunched once, then you are BLOCKED, the bot named.
-   - Launched with `Rulings: <keys>`, or finding a review RLOQ of your design with a filled Resolution: apply each ruling (`lgtm`: the Proposition; otherwise the option written), run checkbot when the code changed, launch no reviewbot: the ruling closed the exchange.
+   - Launched with `Rulings: <keys>`, or finding a review RLOQ of your design with a filled Answer: apply each ruling (`lgtm`: the Proposition; otherwise the option written), run checkbot when the code changed, launch no reviewbot: the ruling closed the exchange.
 10. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and checkbot is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file; `lastUpdate` is set with the status.
 11. Make a summary in a simple report. Documentation and the epic belong to `rbc:storyman submit`, or to the main agent's doc pass for a fix: never write them.
 
@@ -166,7 +166,7 @@ Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is mi
 
 ## Final Report (to the main agent)
 
-Your last message is a handoff, not a message to the user: the main agent reads it and acts on it. Keep it to what it will use — files changed, tests passing, decisions taken, and the Progress counts below. You never touch the design doc, except the review RLOQ entries of step 9 appended at the end of its `## Open Questions & Gaps`, never its body, status, `## Progress` nor another entry; designman folds them at its next pass. The `## Progress` block belongs to the main agent, and you hand back only the numbers it needs. Counting is yours, rendering is not — the gauge grammar and arithmetic live in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`, cited here, never read.
+Your last message is a handoff, not a message to the user: the main agent reads it and acts on it. Keep it to what it will use — files changed, tests passing, decisions taken, and the Progress counts below. You never touch the design doc, except the review RLOQ entries of step 9 appended at the end of its `## Open Questions & Gaps`, never its body, status, `## Progress` nor another entry; designman resolves them at its next pass. The `## Progress` block belongs to the main agent, and you hand back only the numbers it needs. Counting is yours, rendering is not — the gauge grammar and arithmetic live in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`, cited here, never read.
 
 On a story task the report carries checkbot's result, the last Review, the ignored objections (without evidence) and `Review RLOQ: <key>, <key>` when you wrote one; in atw that makes the status `DONE_WITH_CONCERNS` with the same keys on `Concerns:`. No story task is reported done without a green checkbot and a Review.
 

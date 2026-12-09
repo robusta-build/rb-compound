@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - OQ-LEGACYPRD-1: prd read as a design?
-- Resolution:
+- Answer:
 
 ## After
 

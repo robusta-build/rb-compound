@@ -38,11 +38,11 @@ Three levels, read from the name:
 - `*man`: one step of the pipeline, called by you or by boss: epicman, storyman, bsman, bulkman, designman, tddman, fixman, docman.
 - `*bot`: a mechanical task or an independent check in a fresh context, launched by a `*man` or by boss, and callable by hand: codebot, donebot, checkbot, reviewbot, wkbot.
 
-- epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman done <epic>`.
-- storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman update <epic>`, `storyman submit <feature>`, `storyman done <feature>`.
+- epicman: writes and maintains `<epic>.epic.md`; `epicman <epic>`, `epicman update <epic> : <event>`, `epicman resolve <epic>`, `epicman done <epic>`.
+- storyman: writes and maintains `<feature>.story.md`; `storyman <feature>`, `storyman update <feature>`, `storyman resolve <story|epic>`, `storyman submit <feature>`, `storyman done <feature>`.
 - bsman: autonomous brainstorm of a story into `<feature>.brainstorm.md`.
-- bulkman: runs `bulker`; `bulkman <epic>` gathers the epic's Open Questions & Gaps into `<epic>.bulk.md`, `bulkman resolve <epic>` copies the filled Resolutions back to their documents.
-- designman: writes `<feature>.design.md` in DRAFT from the story and its brainstorm; `designman <story>`, `designman update <feature> : <event>`.
+- bulkman: runs `bulker`; `bulkman <epic>` gathers the epic's Open Questions & Gaps into `<epic>.bulk.md`, `bulkman resolve <epic>` copies the filled Answers back to their documents.
+- designman: writes `<feature>.design.md` in DRAFT from the story and its brainstorm; `designman <story>`, `designman update <feature> : <event>`, `designman resolve <feature>`.
 - tddman: implements a design test-first; `LFG`, or `LFG fast` without the test review pause.
 - codebot: implements code first, tests only where they pay; `LFG`, or `LFG fast` without the review pause.
 - checkbot: compile, format, lint and tests, without judgement; `rbc:checkbot before` on a clean tree, `rbc:checkbot after <paths>` once the code is written.

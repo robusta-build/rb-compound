@@ -57,16 +57,16 @@ var stemSuffixRe = regexp.MustCompile(`\.(epic|story|brainstorm|design|prd)\.md$
 
 type span struct{ start, end int }
 
-// entry is one Gap or Open Question block; resolution is "" when absent or empty.
+// entry is one Gap or Open Question block; answer is "" when absent or empty.
 type entry struct {
-	key        *entryKey
-	head       string // verbatim head line without its bullet
-	question   string // head text plus its continuation lines
-	resolution string
-	span       span
-	headLine   *labelledLine
-	fields     []*labelledLine // in source order
-	line       int             // 1-based, of the head line
+	key      *entryKey
+	head     string // verbatim head line without its bullet
+	question string // head text plus its continuation lines
+	answer   string
+	span     span
+	headLine *labelledLine
+	fields   []*labelledLine // in source order
+	line     int             // 1-based, of the head line
 }
 
 type docSection struct {

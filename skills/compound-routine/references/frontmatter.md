@@ -61,7 +61,7 @@ Form in the body: `**Status :** <WORD> (<date>, commit <sha>[ on|sur <branch>])`
 - A rest beyond this grammar is kept whole as a note line where the status line stood:
 
 ```
-Status note: validated by the human, four arbitrations folded
+Status note: validated by the human, four arbitrations resolved
 ```
 
 ## Markers to keys

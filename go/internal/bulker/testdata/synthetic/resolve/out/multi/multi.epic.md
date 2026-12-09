@@ -7,10 +7,10 @@
 - Gap-MULTIEPIC-1: epic gap one?
 - Proposition: yes
 - Rationale: because
-- Resolution: lgtm
+- Answer: lgtm
 
 - OQ-MULTIEPIC-2 : epic question, French spacing ?
 continued on a second line
 - Proposition : oui
-- Resolution : oui, avec
+- Answer : oui, avec
 deux lignes

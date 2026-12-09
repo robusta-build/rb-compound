@@ -31,7 +31,7 @@ func TestIfExistsWithNoBulkReadsAndWritesNothing(t *testing.T) {
 }
 
 func TestIfExistsWithNoBulkDoesNotReadAnUnparsableSource(t *testing.T) {
-	f := newFeature(t, map[string]string{"feat.story.md": "# Story\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: a\n- Resolution: x\n- Resolution: y\n"})
+	f := newFeature(t, map[string]string{"feat.story.md": "# Story\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: a\n- Answer: x\n- Answer: y\n"})
 	if report := bulker.Resolve(f.dir, ifExists(f)); report.ExitCode != 0 || len(report.Unparsable) != 0 || len(report.Warnings) != 0 {
 		t.Fatalf("%+v", report)
 	}
@@ -42,7 +42,7 @@ func TestIfExistsWithABulkResolvesAsToday(t *testing.T) {
 	bulker.Gather(f.dir, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	report := bulker.Resolve(f.dir, ifExists(f))
-	if report.ExitCode != 0 || len(report.Applied) != 1 || !strings.Contains(f.read("feat.story.md"), "- Resolution: oui") {
+	if report.ExitCode != 0 || len(report.Applied) != 1 || !strings.Contains(f.read("feat.story.md"), "- Answer: oui") {
 		t.Fatalf("%+v", report)
 	}
 }
@@ -51,7 +51,7 @@ func TestIfExistsWithAnUnreadableBulkKeepsExit3(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
 	bulker.Gather(f.dir, f.opts())
 	text := f.read("feat.bulk.md")
-	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Resolution:", "- Surprise: x\n- Resolution:", 1))
+	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Answer:", "- Surprise: x\n- Answer:", 1))
 	if report := bulker.Resolve(f.dir, ifExists(f)); report.ExitCode != 3 {
 		t.Fatalf("exit %d", report.ExitCode)
 	}

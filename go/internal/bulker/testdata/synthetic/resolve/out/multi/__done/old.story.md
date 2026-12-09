@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - OQ-OLDDONE-1: archived?
-- Resolution:
+- Answer:
 
 ## After
 

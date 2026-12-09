@@ -15,14 +15,14 @@ func slugOf(sourcePath string) string {
 	return stemSuffixRe.ReplaceAllString(normalised[strings.LastIndex(normalised, "/")+1:], "")
 }
 
-func integrator(kind docKind, slug string) string {
+func followUpCommand(kind docKind, slug string) string {
 	switch kind {
 	case kindEpic:
-		return "epicman update " + slug
+		return "epicman resolve " + slug
 	case kindStory:
-		return "storyman update " + slug
+		return "storyman resolve " + slug
 	case kindDesign:
-		return "designman update " + slug
+		return "designman resolve " + slug
 	}
 	return "storyman update " + slug + " avec brainstorm"
 }
@@ -32,7 +32,7 @@ func followUpOf(kind docKind, path string, count int) string {
 	if count != 1 {
 		entries = fmt.Sprintf("%d entries", count)
 	}
-	return fmt.Sprintf("%s — %s resolved in %s", integrator(kind, slugOf(path)), entries, path)
+	return fmt.Sprintf("%s — %s answered in %s", followUpCommand(kind, slugOf(path)), entries, path)
 }
 
 type resolvePlan struct {
@@ -59,11 +59,11 @@ func sameKey(a, b *entry) bool {
 }
 
 func toApply(doc *bulkDoc, e *entry, lookup lookupFunc) bool {
-	if !isFilled(e.resolution) {
+	if !isFilled(e.answer) {
 		return false
 	}
 	source := lookup(doc, e)
-	return source == nil || !isFilled(source.resolution)
+	return source == nil || !isFilled(source.answer)
 }
 
 func preflight(bulk *bulkFile, lookup lookupFunc, unparsable []ParseError) *preflightFailure {
@@ -88,7 +88,7 @@ func preflight(bulk *bulkFile, lookup lookupFunc, unparsable []ParseError) *pref
 	return nil
 }
 
-// planResolve copies only into an empty source Resolution, after a preflight over the entries to apply.
+// planResolve copies only into an empty source Answer, after a preflight over the entries to apply.
 func planResolve(bulk *bulkFile, sources []*sourceDoc, relativise func(string) string, unparsable []ParseError) (resolvePlan, *preflightFailure) {
 	byPath := map[string]*sourceDoc{}
 	for _, s := range sources {
@@ -113,12 +113,12 @@ func planResolve(bulk *bulkFile, sources []*sourceDoc, relativise func(string) s
 
 	plan := resolvePlan{}
 	for _, doc := range bulk.docs {
-		var copies []resolutionCopy
+		var copies []answerCopy
 		for _, e := range doc.entries {
 			ref := refOf(e, doc.sourcePath)
-			if !isFilled(e.resolution) {
+			if !isFilled(e.answer) {
 				plan.pending = append(plan.pending, ref)
-				plan.skipped = append(plan.skipped, SkippedEntry{ref, "empty-resolution"})
+				plan.skipped = append(plan.skipped, SkippedEntry{ref, "empty-answer"})
 				continue
 			}
 			source := lookup(doc, e)
@@ -127,16 +127,16 @@ func planResolve(bulk *bulkFile, sources []*sourceDoc, relativise func(string) s
 				continue
 			}
 			// The rebuild drops it and names it when the answers differ: one reporter only.
-			if isFilled(source.resolution) {
+			if isFilled(source.answer) {
 				continue
 			}
-			var resolution *labelledLine
+			var answer *labelledLine
 			for _, f := range e.fields {
-				if f.label == "Resolution" {
-					resolution = f
+				if f.label == "Answer" {
+					answer = f
 				}
 			}
-			copies = append(copies, resolutionCopy{source, resolution})
+			copies = append(copies, answerCopy{source, answer})
 			plan.applied = append(plan.applied, ref)
 		}
 		if len(copies) == 0 {

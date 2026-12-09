@@ -29,7 +29,7 @@ A story is one feature, `features/<feature>/<feature>.story.md`:
 
 Every document is optional. Brainstorm and bulk are throwable.
 
-Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted` or `done` (never `landed`): Done holds the last two, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Resolutions back, then `rbc:storyman update <epic>`. `rbc:boss` resolves the bulk at the start of every run (`rbc bulker resolve <epic> --if-exists`), then integrates the answers and commits them.
+Epic: optional, an index. Its Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one line per story, `[<slug>](<path>) — <goal, 20 words at most> — <status>`, a story to write without link. The status, derived from the story, is `not-ready`, `ready`, `brainstorm`, `design-file`, `submitted` or `done` (never `landed`): Done holds the last two, To do the others in run order. Delivery history and hand-offs live in the stories' `## Décisions` / `## Decisions`. A story waits on the stories of its `dependsOn`. A long epic codes in a worktree (`wk`). `rbc:bulkman <epic>` gathers the open entries into `<epic>.bulk.md`, `rbc:bulkman resolve <epic>` copies the filled Answers back, then `rbc:storyman resolve <epic>`. `rbc:boss resolve <epic>` does both, answers the empty entries, and `rbc:boss` resolves the bulk at the start of every run (`rbc bulker resolve <epic> --if-exists`), then carries the answers into their documents and commits them.
 
 Fix cycle, for a delivered bug: `rbc:fixman` captures the entry in `<owner>.fix.md`; the user arbitrates there; `rbc:tddman` or `rbc:codebot` implements and stamps `Fixed:` once `rbc:checkbot` is green (tddman launches checkbot only on a fix); the main agent runs `rbc:docman` on the doc lines reported stale and proposes one commit.
 
@@ -78,7 +78,7 @@ Never implicit, each acts only when typed:
 - `rloq`: work until only relevant Open Questions or Gaps are left.
 - `atw`: all the way, `boss atw <target>`.
 - `wk`: `wk <feature|epic>` opens or resumes its worktree, `wk close <name>` removes it, through `rbc:wkbot`.
-- `lgtm`: do the thing just discussed; as a Resolution, the Proposition accepted as written.
+- `lgtm`: do the thing just discussed; as an Answer, the Proposition accepted as written.
 - `pmf`: §pmf.
 
 Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.

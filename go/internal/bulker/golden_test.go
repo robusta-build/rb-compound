@@ -120,7 +120,7 @@ func TestResolveRefusedByAnUnparsableDocumentWritesNothing(t *testing.T) {
 	copyDir(t, "testdata/synthetic/in/multi", dir)
 	runCLI(root, dir, "--json")
 	bulkPath := filepath.Join(dir, "multi.bulk.md")
-	write(t, bulkPath, strings.Replace(read(t, bulkPath), "- Resolution:", "- Resolution: x", 1))
+	write(t, bulkPath, strings.Replace(read(t, bulkPath), "- Answer:", "- Answer: x", 1))
 	before := snapshot(t, dir)
 
 	got := runCLI(root, "resolve", dir, "--json")

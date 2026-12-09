@@ -65,7 +65,7 @@ func TestUnknownTargetIsAUsageRefusalWithItsWarningOnStderr(t *testing.T) {
 func TestRefreshIsAHiddenAliasOfTheGathering(t *testing.T) {
 	root := newProject(t)
 	dir := filepath.Join(root, "features", "x")
-	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Resolution:\n")
+	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	plain := runCLI(root, dir, "--json", "--dry-run")
 	alias := runCLI(root, "refresh", dir, "--json", "--dry-run")
 	eq(t, "alias", alias.out, plain.out)
@@ -77,7 +77,7 @@ func TestRefreshIsAHiddenAliasOfTheGathering(t *testing.T) {
 func TestFlagsMayComeAnywhere(t *testing.T) {
 	root := newProject(t)
 	dir := filepath.Join(root, "features", "x")
-	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Resolution:\n")
+	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	a := runCLI(root, "--dry-run", "resolve", "--json", dir)
 	b := runCLI(root, "resolve", dir, "--json", "--dry-run")
 	eq(t, "order", a.out, b.out)
@@ -89,7 +89,7 @@ func TestFlagsMayComeAnywhere(t *testing.T) {
 func TestProseReportNamesInvocationAndDryRun(t *testing.T) {
 	root := newProject(t)
 	dir := filepath.Join(root, "features", "x")
-	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Resolution:\n")
+	write(t, filepath.Join(dir, "x.story.md"), "# S\n\n## Open Questions & Gaps\n\n- OQ-ABCDEF-1: q?\n- Answer:\n")
 	got := runCLI(root, "resolve", dir, "--dry-run")
 	want := "bulker resolve --dry-run — " + dir + "\n" +
 		"bulk: written (" + filepath.Join(dir, "x.bulk.md") + ")\n" +

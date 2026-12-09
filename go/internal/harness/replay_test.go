@@ -139,7 +139,7 @@ func resultEvent(t *testing.T) string {
 }
 
 func rloqEntry(key, head, rloq string) string {
-	return "- " + key + ": " + head + "\n- Proposition: p\n- Rationale: r\n- Rloq: " + rloq + "\n- Resolution:\n\n"
+	return "- " + key + ": " + head + "\n- Proposition: p\n- Rationale: r\n- Rloq: " + rloq + "\n- Answer:\n\n"
 }
 
 func TestPrepareReplayBuildsTheCloneAtTheRef(t *testing.T) {
@@ -477,7 +477,7 @@ func TestFileQuestionsAreCountedOnceEvenWhenFolded(t *testing.T) {
 	w.finish(t)
 	doc := "features/demo/demo.design.md"
 	w.commitInClone(t, doc, "## Open Questions\n\n"+rloqEntry("OQ-DEMO-1", "Which store?", "true")+rloqEntry("OQ-DEMO-2", "decided alone", "false"))
-	w.commitInClone(t, doc, "## Open Questions\n\n- OQ-DEMO-1: Which store?\n- Resolution: lgtm (boss)\n")
+	w.commitInClone(t, doc, "## Open Questions\n\n- OQ-DEMO-1: Which store?\n- Answer: lgtm (boss)\n")
 	putFile(t, w.rep.Clone, "features/demo/other.story.md", rloqEntry("Gap-DEMO-3", "Missing term", "true"))
 	w.transcript(t, resultEvent(t))
 	r := w.report(t)

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-06
 
-`bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into a single `<epic>.bulk.md`, and copies the Resolutions a human filled there back into the documents they came from.
+`bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into a single `<epic>.bulk.md`, and copies the Answers a human filled there back into the documents they came from.
 
 ## In rb-compound
 
@@ -11,14 +11,14 @@
 ## Commands
 
 - `bulker <target> [--json] [--dry-run]` gathers the entries into `<epic>.bulk.md`. It reads every document of the epic and writes exactly one file, the bulk.
-- `bulker resolve <target> [--json] [--dry-run] [--if-exists]` copies each filled Resolution of the bulk into the empty `Resolution:` line of its source entry, then rebuilds the bulk from the sources.
+- `bulker resolve <target> [--json] [--dry-run] [--if-exists]` copies each filled Answer of the bulk into the empty `Answer:` line of its source entry, then rebuilds the bulk from the sources.
 - `bulker --help` and `bulker --version` print and exit 0.
 
 The round trip is `bulker <target>`, then arbitration by hand in the bulk, then `bulker resolve <target>`.
 
 With no bulk on disk, `resolve` copies nothing and gathers the bulk from the sources, saying so. With `--if-exists`, it exits 0 and writes nothing.
 
-Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries a Resolution. A bulk left with no entry is deleted.
+Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries an Answer. A bulk left with no entry is deleted.
 
 `resolve` computes the copy and the rebuild before writing anything, then writes the sources, then the bulk.
 
@@ -39,9 +39,9 @@ The infix of a document is read from its frontmatter key `infix`, when the front
 An entry is a head line followed by field lines, `- <label>: <text>`, continuation lines included.
 
 - Head: a key, `Gap-<INFIX>-n` or `OQ-<INFIX>-n`, or a legacy `Gap n` or `Open Question n`.
-- Fields: `Proposition`, `Rationale`, `Rloq`, `Route`, `Resolution`, and a legacy `Note`, read as an empty Resolution and never rendered.
+- Fields: `Proposition`, `Rationale`, `Rloq`, `Route`, `Answer`, and a legacy `Note`, read as an empty Answer and never rendered.
 
-Any other `- <Word>:` line inside an entry makes its document unparsable. The bulk renders the fields in the order Proposition, Rationale, Rloq, Route, Resolution.
+Any other `- <Word>:` line inside an entry makes its document unparsable, an old-format answer line included: it is renamed by hand. The bulk renders the fields in the order Proposition, Rationale, Rloq, Route, Answer.
 
 A document whose doubts sit under a legacy heading, `## Open Questions` or `## Gaps / Open Questions`, yields no entry and is reported as a warning.
 
@@ -69,8 +69,8 @@ The source documents are the truth and the bulk is disposable.
 - Gathering writes exactly one file, the bulk, deletion included. It never opens a source for writing.
 - `resolve` runs a read-only preflight over everything it would touch. A failing preflight aborts with exit 3 and zero writes.
 - Each file is written to a temporary sibling and renamed over its target.
-- `resolve` makes one edit per applied entry: the empty `Resolution:` line receives the bulk Resolution verbatim. An entry with no `Resolution:` line receives one as its last field line. Everything else in the file stays untouched bytes.
-- A source Resolution already filled is never overwritten.
+- `resolve` makes one edit per applied entry: the empty `Answer:` line receives the bulk Answer verbatim. An entry with no `Answer:` line receives one as its last field line. Everything else in the file stays untouched bytes.
+- A source Answer already filled is never overwritten.
 - Line endings are kept per file, CRLF included, and a BOM survives.
 - The output is deterministic: sorted scans, no locale, no wall clock. The CLI passes the date in.
 - A keyless entry is gathered on its legacy identity, source path plus question text, and named once in the report. `resolve` refuses it. `bulker` never writes a key into a source.

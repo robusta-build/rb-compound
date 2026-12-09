@@ -8,7 +8,7 @@ import (
 )
 
 var skipLabels = map[string]string{
-	"empty-resolution":   "Resolution still empty",
+	"empty-answer":       "Answer still empty",
 	"not-in-source":      "no longer in its source — typically integrated by its owner",
 	"answered-in-source": "answered differently in its source — never overwritten",
 }

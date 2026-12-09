@@ -105,7 +105,7 @@ func TestStoryTargetIsTheOnlyStoryOfTheRun(t *testing.T) {
 	}
 }
 
-func TestTargetResolutionRefusals(t *testing.T) {
+func TestTargetLookupRefusals(t *testing.T) {
 	s, dir := epicRepo(t)
 	putStory(t, dir, "e", "a", "ACTIVE", "")
 	putStory(t, dir, "e", "both", "ACTIVE", "")

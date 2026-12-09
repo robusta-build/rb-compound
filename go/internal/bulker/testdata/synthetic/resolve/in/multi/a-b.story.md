@@ -9,11 +9,11 @@ prose
 ## Open Questions & Gaps
 
 - Gap-ALPHABETA-1: answered in source
-- Resolution: done
+- Answer: done
 
 - OQ-ALPHABETA-2: open one?
 - Proposition: p
-- Resolution:
+- Answer:
 
 ## After
 

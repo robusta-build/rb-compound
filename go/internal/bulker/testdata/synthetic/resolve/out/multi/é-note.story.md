@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - OQ-ACCENTUPPER-1: accented doc?
-- Resolution: accent answer
+- Answer: accent answer
 
 ## After
 

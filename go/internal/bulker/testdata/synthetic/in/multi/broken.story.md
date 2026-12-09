@@ -10,7 +10,7 @@ prose
 
 - OQ-BROKENDOC-1: question
 - Surprise: not a field
-- Resolution:
+- Answer:
 
 ## After
 

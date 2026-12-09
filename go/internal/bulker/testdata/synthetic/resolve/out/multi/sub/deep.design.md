@@ -4,7 +4,7 @@
 
 - Open Question 1 : keyless question
 - Proposition : p
-- Resolution :
+- Answer :
 
 - Gap 2: keyless gap
-- Resolution:
+- Answer:

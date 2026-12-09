@@ -76,37 +76,37 @@
       "key": "OQ-ALPHAUNDER-1",
       "head": "OQ-ALPHAUNDER-1: underscore doc?",
       "source": "a_b.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-ALPHACAPS-1",
       "head": "OQ-ALPHACAPS-1: capital doc?",
       "source": "B-c.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-PLAINLOWER-1",
       "head": "OQ-PLAINLOWER-1: plain doc?",
       "source": "e-note.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": null,
       "head": "Gap 2: keyless gap",
       "source": "sub/deep.design.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": null,
       "head": "Open Question 1 : keyless question",
       "source": "sub/deep.design.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-KEYFROMKEYS-1",
       "head": "OQ-KEYFROMKEYS-1: infix taken from the first key?",
       "source": "z-last.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     }
   ],
   "refused": [],
@@ -117,10 +117,10 @@
     "keyless entry carried on its legacy identity: `Gap 2: keyless gap` in sub/deep.design.md — key it before `bulker resolve`"
   ],
   "followUps": [
-    "epicman update multi — 2 entries resolved in multi.epic.md",
-    "storyman update a-b — 1 entry resolved in a-b.story.md",
-    "storyman update é-note — 1 entry resolved in é-note.story.md",
-    "storyman update multi avec brainstorm — 1 entry resolved in multi.brainstorm.md",
-    "designman update old — 1 entry resolved in old.prd.md"
+    "epicman resolve multi — 2 entries answered in multi.epic.md",
+    "storyman resolve a-b — 1 entry answered in a-b.story.md",
+    "storyman resolve é-note — 1 entry answered in é-note.story.md",
+    "storyman update multi avec brainstorm — 1 entry answered in multi.brainstorm.md",
+    "designman resolve old — 1 entry answered in old.prd.md"
   ]
 }

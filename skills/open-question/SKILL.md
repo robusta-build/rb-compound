@@ -23,16 +23,16 @@ Two groups, never interleaved: **all Gaps first** (blockers read first), then th
 - Proposition: <how to fill or resolve it>
 - Rationale: <why this resolution>
 - Rloq: true
-- Resolution:
+- Answer:
 
 - OQ-FOO-2: <the question, one line>
 - Proposition: <the single answer you recommend>
 - Rationale: <the shortest argument that carries the decision>
 - Rloq: true
-- Resolution:
+- Answer:
 ```
 
-`- Rloq:` sits between Rationale and Resolution, with the separator of the entry's Rationale line, value `true` or `false`, lowercase: `true` for an entry `relevant-oq` sorted `RLOQ`, `false` for `decide`. Absent, it reads false.
+`- Rloq:` sits between Rationale and Answer, with the separator of the entry's Rationale line, value `true` or `false`, lowercase: `true` for an entry `relevant-oq` sorted `RLOQ`, `false` for `decide`. Absent, it reads false.
 
 If the section grows, `### Gaps` / `### Open Questions` subheadings may mark the two blocks; the order never changes.
 
@@ -45,23 +45,29 @@ The key is what lets an entry be found again by lookup instead of by matching it
 - The same Infix appearing in two documents is accepted. A key identifies an entry inside its own document; the source path tells the documents apart.
 - Entries written before this format have no key, and no sweep migrates them. The owning agent adds the key on its next pass over the document, and no tool ever writes a key into a source document.
 
-The grammar of an entry is the one this skill states: head line, field lines, `Resolution:` states. Authors need nothing beyond the rules above.
+The grammar of an entry is the one this skill states: head line, field lines, `Answer:` states. Authors need nothing beyond the rules above.
 
 ## Rules
 
 - One Proposition — commit to it. A considered alternative fits in one Rationale sentence; never a menu of options without a stance.
-- `Resolution:` is born EMPTY. Three writers fill it: the human, on any entry (see Lifecycle); boss in atw or pmf, on an RLOQ, `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another; the entry's writer, on a `decide` choice, `lgtm (<agent>)`. `lgtm` as a value means "the Proposition is accepted as-is"; anything else is the human's own arbitration. An empty Resolution means pending, nothing more.
-- `- Rloq:` is written once, by the entry's author, when it writes the entry. Nobody rewrites it afterwards: not an answer (the human in the document, a tool that writes the `Resolution:` line, `bulker resolve`), not a signature by boss, not the author's own update. An entry written without the line never gains it; its owner may still add its key.
+- `Answer:` is born EMPTY. Three writers fill it: the human, on any entry (see Lifecycle); boss in atw or pmf, on an RLOQ, `lgtm (boss atw)` for the Proposition, `lgtm (boss atw) : <option, one line>` for another; the entry's writer, on a `decide` choice, `lgtm (<agent>)`. `lgtm` as a value means "the Proposition is accepted as-is"; anything else is the human's own arbitration. An empty Answer means pending, nothing more.
+- `- Rloq:` is written once, by the entry's author, when it writes the entry. Nobody rewrites it afterwards: not an answer (the human in the document, a tool that writes the `Answer:` line, `bulker resolve`), not a signature by boss, not the author's own update. An entry written without the line never gains it; its owner may still add its key.
 - Ownership — a question lives in the document where it was born, and only there. Never copy an open entry from another document (story → brainstorm → design cloning is what made entries meaningless). A doubt that follows from an open upstream entry gets no entry: the body follows that entry's Proposition and cites its key (`OQ-FOO-2` in <path>).
 - Be selective: the `relevant-oq` skill decides whether a doubt opens an entry, and how its head line is worded. Load it before writing the section.
 - Nothing to raise? Omit the section entirely.
 
 ## Lifecycle
 
-An entry is arbitrated when its `Resolution:` is filled. Pending entries (empty Resolution) simply stay: a document with open entries is a normal state, never a blocker for the rest of the workflow.
+An entry has three states:
 
-Folding is the integrators' job (storyman, designman, epicman), on every run, not only at submit time. Sweep the section first: every entry with a filled Resolution is folded into the document body (an assertion, or a dated decision; at epic level a structuring decision, via epicman), then deleted. A brainstorm has no integrator: its answers fold into the story, and storyman deletes the entry from the brainstorm (`storyman update <feature> avec brainstorm`). The question disappears; the decision remains.
+- pending: `Answer:` empty. A document with pending entries is a normal state, never a blocker for the rest of the workflow.
+- answered: `Answer:` filled, by the human; by boss in atw or pmf, on an RLOQ; by the entry's writer, on a `decide` choice (`lgtm (<agent>)`).
+- resolved: the answer carried into the document body (an assertion, or a dated decision; at epic level a structuring decision), the entry deleted. The question disappears; the decision remains.
 
-The human answers in the document, in the epic's bulk, or from a tool that writes the `Resolution:` line. Such a tool writes `lgtm` or the free text into the entry's empty `Resolution:` line, unsigned, like an answer typed in an editor; `bulker resolve` copies a bulk answer verbatim into that same line. The owning agent folds the answer on its next run. A Resolution already filled in the document wins over the bulk.
+`resolve` a document: carry each answered entry where it goes, then delete it from the document. Pending entries stay; a document with no answered entry is not written. An `Answer: lgtm (<agent>)` resolves like a human answer. The owners (storyman, designman, epicman) resolve their own document at every run, not only at submit time: sweep the section first. A brainstorm has no owner agent of its own: its answers are carried into the story and storyman deletes the entry from the brainstorm (`storyman update <feature> with brainstorm`). `update` names only an entry coming from outside the document: an event, a delivery, a brainstorm.
 
-Legacy: a `Note: lgtm` line found in an older document carries no information (it was prefilled by agents) — treat it as an empty `Resolution:`.
+The human answers in the document, in the epic's bulk, or from a tool that writes the `Answer:` line. Such a tool writes `lgtm` or the free text into the entry's empty `Answer:` line, unsigned, like an answer typed in an editor; `bulker resolve` copies a bulk answer verbatim into that same line. An Answer already filled in the document wins over the bulk.
+
+An answer the body cannot absorb (it contradicts an AC or another decision), or free text that redirects the work instead of answering, resolves nothing: the entry stays and the agent's report names it.
+
+Legacy: a `Note: lgtm` line found in an older document carries no information (it was prefilled by agents), treat it as an empty `Answer:`.

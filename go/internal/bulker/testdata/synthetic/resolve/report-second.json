@@ -45,37 +45,37 @@
       "key": "OQ-ALPHAUNDER-1",
       "head": "OQ-ALPHAUNDER-1: underscore doc?",
       "source": "a_b.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-ALPHACAPS-1",
       "head": "OQ-ALPHACAPS-1: capital doc?",
       "source": "B-c.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-PLAINLOWER-1",
       "head": "OQ-PLAINLOWER-1: plain doc?",
       "source": "e-note.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": null,
       "head": "Gap 2: keyless gap",
       "source": "sub/deep.design.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": null,
       "head": "Open Question 1 : keyless question",
       "source": "sub/deep.design.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     },
     {
       "key": "OQ-KEYFROMKEYS-1",
       "head": "OQ-KEYFROMKEYS-1: infix taken from the first key?",
       "source": "z-last.story.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     }
   ],
   "refused": [],

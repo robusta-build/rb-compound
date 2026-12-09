@@ -13,7 +13,7 @@ const version = "0.6.0"
 const usage = `bulker — the Compound bulk round trip, as a deterministic command
 
   bulker <target> [--json] [--dry-run]                         gather the Open Questions & Gaps into <epic>.bulk.md
-  bulker resolve <target> [--json] [--dry-run] [--if-exists]   copy filled Resolutions into their sources, then rebuild the bulk
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]   copy filled Answers into their sources, then rebuild the bulk
   bulker --help | --version
 
 --if-exists (resolve only): with no bulk on disk, exit 0 and write nothing.
