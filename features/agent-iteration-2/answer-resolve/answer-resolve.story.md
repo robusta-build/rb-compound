@@ -45,7 +45,7 @@ Empreinte: `Resolution` apparaît dans une centaine de fichiers (agents, skills,
 - AC-ANSWERRESOLVE-7 : Given les cas limites, When ils sont rejoués, Then une story sans entrée answered ne change pas ; un document ancien portant `Resolution:` n'est pas lu comme une réponse ; une entrée `decide` signée `Answer: lgtm (<agent>)` se résout comme une réponse humaine ; une epic sans story answered résout seulement son propre document ; les tests Go du bulker et du harnais restent verts.
 ## Boundaries
 
-### CLI API of module `bulker` — modified
+### CLI API of package `internal/bulker` (module `go`) — modified
 
 Client code: `bulkman`, `boss`.
 
@@ -61,3 +61,7 @@ Le reste du plugin (agents, skills, references) est de la prose, sans API.
 - change `Answer` (mot-clé), `resolve` et la fin de `fold` / `integrator` dans `skills/compound-routine/references/ubiquitous-language.md` — why: langage commun
 - change les modes `resolve` et les formes remplacées dans `agents/storyman.md`, `agents/designman.md`, `agents/epicman.md`, `agents/bulkman.md`, `agents/boss.md` — why: un verbe par agent
 - change `README.md` (commandes, cycle des entrées) et `go/internal/bulker/README.md` — why: le parseur lit `Answer:`
+- change `Resolution` et `fold` dans `go/go.archi.md` et `rb-compound.archi.md` — why: les notes d'architecture décrivent le package `internal/bulker` et le cycle des entrées
+- change `Resolution` et `fold` dans `references/designman/bulk.md`, `references/storyman/story.template.md`, `references/epicman/epic.template.md` — why: les gabarits et la référence du bulk écrivent la ligne d'une entrée
+- change `Resolution` et `fold` dans `skills/brainstorm/SKILL.md` et `skills/compound-routine/references/frontmatter.md` — why: une seule définition de la ligne et du verbe
+- change `Resolution` et `fold` dans `agents/bsman.md`, `agents/donebot.md`, `agents/fixman.md`, `agents/tddman.md` — why: ces agents lisent ou écrivent des entrées d'Open Questions & Gaps
