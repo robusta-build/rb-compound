@@ -20,7 +20,7 @@
       "key": "OQ-DESIGNDOC-5",
       "head": "OQ-DESIGNDOC-5 : `.claude` doit-il avoir son propre `ROADMAP.md` ?",
       "source": "design-pipeline.epic.md",
-      "reason": "empty-resolution"
+      "reason": "empty-answer"
     }
   ],
   "refused": [],

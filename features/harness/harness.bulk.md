@@ -4,7 +4,7 @@
 **Epic:** harness
 
 1 entry across 1 document: 1 gap, 0 open questions.
-0 filled Resolutions ready for `bulker resolve`, 1 pending.
+0 filled Answers ready for `bulker resolve`, 1 pending.
 
 ## Story BASELINE
 
@@ -16,4 +16,4 @@ Gaps:
 - Proposition : les transcripts de session de Claude Code (`~/.claude/projects/`), le journal ne servant qu'à retrouver les sessions du Boss.
 - Rationale : seuls les transcripts portent le texte des questions et les appels de l'outil de question ; ils vivent hors du dépôt, sur la machine de Nicolas.
 - Rloq : true
-- Resolution:
+- Answer:

@@ -117,7 +117,7 @@ type RunReport struct {
 - Gap-RUNREPORT-20 : le rejeu de bout en bout repose sur trois faits non vérifiés : instants `SubagentStart` / `SubagentStop` d'un sous-agent en arrière-plan, `agent_id` conservé à la reprise, `cwd` d'un sous-agent isolé en worktree.
 - Proposition: rejouer les trois cas dans une vraie session ATW avant B9 (`merge-review`).
 - Rloq: false
-- Resolution: lgtm (storyman)
+- Answer: lgtm (storyman)
 
 ## Documentation updates
 

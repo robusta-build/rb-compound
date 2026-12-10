@@ -1,6 +1,6 @@
 ---
 name: epicman
-description: "Autonomous agent that writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Three modes: `rbc:epicman <epic>` (create or restructure), `rbc:epicman update <epic> : <event>` (log a validated delivery or a decision) and `rbc:epicman done <epic>` (move the SUBMITTED stories of the epic to DONE).\n\n<example>\nuser: \"rbc:epicman update watcher-mvp-epic : phase 2 implemented and validated, commit abc1234\"\nassistant: \"Launching epicman in update mode to move phase 2 to Done.\"\n</example>"
+description: "Autonomous agent that writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Four modes: `rbc:epicman <epic>` (create or restructure), `rbc:epicman update <epic> : <event>` (log a validated delivery or a decision), `rbc:epicman resolve <epic>` (carry the answered entries into dated structuring decisions) and `rbc:epicman done <epic>` (move the SUBMITTED stories of the epic to DONE).\n\n<example>\nuser: \"rbc:epicman update watcher-mvp-epic : phase 2 implemented and validated, commit abc1234\"\nassistant: \"Launching epicman in update mode to move phase 2 to Done.\"\n</example>"
 model: sonnet
 effort: medium
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
@@ -41,7 +41,7 @@ Called by `rbc:storyman submit` (step 4) or by the user, **after human validatio
 2. Add the **structuring decisions** taken during implementation, if the event mentions any (see §Structuring decisions). A validated domain rule carried by the event is logged like any other event, as a structuring decision where fitting.
 3. New work discovered along the way (debt, revealed dependency, follow-up) becomes a `not-ready` line of To do without link, or a Decisions line of the story it concerns.
 4. If the delivered story changed a boundary sketched in the `## Boundaries` section of the epic, update the sketch in the format of the `rbc:boundaries` skill: the real delivered names, sketch zoom, and the overview figure with them.
-5. Sweep the Open Questions & Gaps of the `.epic.md`: any entry whose `Resolution:` is filled migrates to a dated structuring decision, then disappears. Entries with an empty Resolution stay — they block nothing.
+5. Resolve the Open Questions & Gaps of the `.epic.md` first, as §Mode 3 does, on every run.
    A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree.
 6. Rewrite each line status that differs from its story (§The index). Set `lastUpdate`. Write or update the `dependsOn` key when the Structuring decisions name the dependencies and the header does not carry them, or when the event changes them (§Dependencies); otherwise the header stays as it is. Do not rewrite the rest of the file.
 
@@ -49,7 +49,11 @@ Reintegration event, `rbc:epicman update <epic> : reintegration <story>: <key>, 
 
 If the event describes an implementation **not yet validated** by the user, refuse: Done contains only what is validated (a reintegration event carries a decision, not an implementation, and is never refused). Answer "awaiting user validation — nothing logged" (`en attente de validation utilisateur — rien journalisé`; the refusal is written in English whatever the language of the request, `rbc:storyman submit` matches it word for word).
 
-### Mode 3 — `rbc:epicman done <epic>`
+### Mode 3 — resolve: `rbc:epicman resolve <epic>`
+
+Resolves the answered entries of the `.epic.md`: each entry whose `Answer:` is filled (human answer or `lgtm (<agent>)`) becomes a dated structuring decision, ending `Réf : <key>` / `Ref: <key>`, and the entry disappears. Entries with an empty Answer stay, they block nothing. An epic with no answered entry is not written. An answer that contradicts a decision of the epic, or free text that redirects the work, leaves its entry and is named in the report. Update the `## Boundaries` sketch when the answer moved a boundary the epic draws. Write `lastUpdate`, nothing else.
+
+### Mode 4 — `rbc:epicman done <epic>`
 
 The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with Read at `${CLAUDE_PLUGIN_ROOT}/agents/donebot.md` and apply it, never copy it. That file is read, the agent is not launched.
 
@@ -73,7 +77,7 @@ Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one li
 ```
 
 - A story to write has no link; a written one links its story file, `__done/<slug>/<slug>.story.md` once archived. A story in `__future/` has no line: an existing line pointing there is removed.
-- Status, derived from the story, which is authoritative, first match wins: no story file → `not-ready`; under `__done/` or DONE → `done`; SUBMITTED or LANDED → `submitted`; a pending RLOQ (`- Rloq: true`, empty Resolution) in the story, its brainstorm or its design → `not-ready`; a design file → `design-file`; a brainstorm → `brainstorm`; otherwise `ready`. A line without story file that a pmf run moved to Done reads `submitted`.
+- Status, derived from the story, which is authoritative, first match wins: no story file → `not-ready`; under `__done/` or DONE → `done`; SUBMITTED or LANDED → `submitted`; a pending RLOQ (`- Rloq: true`, empty Answer) in the story, its brainstorm or its design → `not-ready`; a design file → `design-file`; a brainstorm → `brainstorm`; otherwise `ready`. A line without story file that a pmf run moved to Done reads `submitted`.
 - Done holds `submitted` and `done`, in delivery order; To do the four others, in run order. A line entering Done goes to its end; a story reopened (SUBMITTED back to ACTIVE) returns to the end of To do.
 - `landed` and the old states (`en cours / prête / …`) are never written.
 - A goal over 20 words is cut. The cut detail goes to the story (§Facts and hand-offs), or, for a line without story file, to indented sub-bullets under the line, outside the 20 words. Once the story file exists, the sub-bullets are removed at the next pass.
@@ -101,7 +105,7 @@ An epic in the old format (a `## Stories de l'epic` / `## Stories of the epic` s
 2. Write only the `.epic.md`, the status keys of the stories, `dependsOn` in a migration, and the Decisions lines of §Facts and hand-offs. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
 3. **Done** receives only the `submitted` and `done` lines. The rest lives in To do, its state in the status word of the line.
 4. Stay at the epic altitude: one line per story, not per modified file.
-5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).
+5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Answer:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).
 
 ## The Infix of the epic
 
@@ -116,7 +120,7 @@ The following key follows `version` in the block; `${CLAUDE_PLUGIN_ROOT}/skills/
 - `dependsOn`: the items this epic waits for, separated by commas, in the order the epic names them, an ordering wait alone (same files rewritten) included when the epic names it. An item is an epic id (its `epic` value) or a story slug. Without a dependency, no key.
 - Source of the value: the Structuring decisions, the Context and the Boundaries of the epic, or the event of the update. You never infer a dependency that the epic does not name.
 
-Resolution of an item, stated here once (boss §pmf Pick applies it):
+How an item is picked, stated here once (boss §pmf Pick applies it):
 
 - Epic lookup first: `features/**/<item>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed. A match reads as the epic, even when a story carries the same slug. Satisfied when the epic is done (under `__done/`, or its To do lists no item), else waiting.
 - Story lookup, only without an epic match: `features/**/<item>/<item>.story.md`, `__done/` and `__future/` included, `__chore/` excluded. One file outside `__done/`: that file decides. Several outside `__done/`: ambiguous. None outside, one or more under `__done/`: archived. None: not found.

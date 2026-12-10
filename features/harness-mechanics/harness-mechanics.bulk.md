@@ -4,7 +4,7 @@
 **Epic:** harness-mechanics
 
 10 entries across 6 documents: 4 gaps, 6 open questions.
-0 filled Resolutions ready for `bulker resolve`, 10 pending.
+0 filled Answers ready for `bulker resolve`, 10 pending.
 
 ## Story ATWSTATEFILE
 
@@ -16,7 +16,7 @@ Open Questions:
 - Proposition: non pour le même batch : le Boss reprend avec ses compteurs et efface seulement l'arrêt traité ; un `--reset` explicite remet tout à zéro, un autre batch écrit un état neuf.
 - Rationale: une relance sans mémoire contournerait les budgets (motif 7) ; Nicolas seul sait s'il veut redonner du crédit après un arrêt.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story ATWSTOPHOOK
 
@@ -28,7 +28,7 @@ Gaps:
 - Proposition: atw-state-file ajoute `state.mjs bump hookRelaunches` et une lecture en bibliothèque ; le hook n'écrit jamais le JSON seul.
 - Rationale: un seul écrivain du fichier garde le schéma exact ; le contrat est celui de la story qui précède.
 - Rloq: true
-- Resolution:
+- Answer:
 
 Open Questions:
 
@@ -36,7 +36,7 @@ Open Questions:
 - Proposition: l'outil reste refusé tant qu'aucun arrêt valide n'est écrit, puis autorisé : la question est alors la forme de l'arrêt.
 - Rationale: Nicolas voit la question sur son téléphone (`psh`), et les décisions ordinaires restent bloquées en amont.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story BOUNDARIESGATE
 
@@ -48,7 +48,7 @@ Gaps:
 - Proposition: la porte résout des modules par `roadmap.yaml` ; une boundary au zoom package porte le chemin du package, et sans `roadmap.yaml` la porte échoue (AC-BOUNDARIESGATE-5).
 - Rationale: suit OQ-HARNESS-10 de l'épique ; un passage silencieux sans module déclaré ferait de la porte un décor.
 - Rloq: true
-- Resolution:
+- Answer:
 
 Open Questions:
 
@@ -56,7 +56,7 @@ Open Questions:
 - Proposition: une ligne `Mode : read-only` ou `Mode : modifiable-by-this-epic` sous le titre du bloc.
 - Rationale: format qu'un autre programme lit ; une ligne se lit par regex et ne change pas le titre déjà utilisé par `boundaries`.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story FIXMANBUDGETS
 
@@ -68,13 +68,13 @@ Gaps:
 - Proposition: oui, `rb-compound:fixman` rejoint les outils de `agents/boss.md`, en ATW seulement.
 - Rationale: sans lui, l'échelon Fixman reste une phrase ; l'ajout change la liste des agents que le Boss lance, donc l'API du plugin.
 - Rloq: true
-- Resolution:
+- Answer:
 
 - Gap-FIXMANBUDGETS-2: L'épique dit que Fixman corrige, mais `fixman-method` répertorie seulement et laisse l'agent d'implémentation remplir `Fixed` : qui applique la correction ?
 - Proposition: Fixman répertorie et enrichit le document fix, tddman (ou codeman) applique, le Boss tient la boucle.
 - Rationale: respecte `fixman-method` (un fichier écrit par Fixman, aucun autre agent appelé) ; l'échelon Fixman devient « réécrire l'entrée avec plus de contexte ».
 - Rloq: true
-- Resolution:
+- Answer:
 
 Open Questions:
 
@@ -82,7 +82,7 @@ Open Questions:
 - Proposition: les modules déclarés modifiables par l'épique (mode de boundary de boundaries-gate) ; tant qu'il n'existe pas, les chemins des stories de l'épique.
 - Rationale: une seule déclaration pour le périmètre et la porte de boundaries ; le format est lu par un script, donc il engage les autres stories.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story REINTCHECK
 
@@ -94,7 +94,7 @@ Open Questions:
 - Proposition: la story seule ; le passage vers l'épique reste une consigne texte de `reintegration-steps`, sans contrôle.
 - Rationale: la ligne du batch ne vise que la story ; un second contrôle ajoute un argument à la CLI que le plan ne demande pas.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story RUNREPORT
 
@@ -106,4 +106,4 @@ Open Questions:
 - Proposition: dans le worktree, ignoré par git, un fichier par exécution de sous-agent.
 - Rationale: un rapport décrit une exécution, pas une décision ; `merge-review` et `harness-replay` le lisent sur le worktree, sans alourdir l'historique.
 - Rloq: true
-- Resolution:
+- Answer:

@@ -4,7 +4,7 @@
 **Epic:** harness-delivery
 
 6 entries across 5 documents: 1 gap, 5 open questions.
-0 filled Resolutions ready for `bulker resolve`, 6 pending.
+0 filled Answers ready for `bulker resolve`, 6 pending.
 
 ## Story FORGEAUTOMERGE
 
@@ -16,7 +16,7 @@ Open Questions:
 - Proposition: arrêt motif 3, avec la liste des réglages manquants dans le détail.
 - Rationale: seul Nicolas peut poser ces réglages ; poursuivre ferait arriver l'épique sans barrière de forge.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story MERGEGATE
 
@@ -28,7 +28,7 @@ Gaps:
 - Proposition: arrêt motif 3 (effet de bord hors du worktree non délégué), le ruling nommé dans le détail de l'arrêt.
 - Rationale: un ruling qui touche l'extérieur sort du périmètre de l'épique ; Fixman ne le corrige pas, et le motif 5 est déjà pris par les boundaries.
 - Rloq: true
-- Resolution:
+- Answer:
 
 Open Questions:
 
@@ -36,7 +36,7 @@ Open Questions:
 - Proposition: oui, code 2 « en attente », distinct du code 1 ; seul le code 1 ouvre Fixman.
 - Rationale: le Boss lit ce code ; sans lui, une CI lente déclenche des corrections inutiles qui brûlent le budget.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story MERGEREVIEW
 
@@ -48,7 +48,7 @@ Open Questions:
 - Proposition: un fichier JSON à côté de l'épique, portant le sha du dernier commit relu ; le verdict d'un autre sha est périmé.
 - Rationale: format lu par un autre programme (`merge-gate`) ; le sha rend le verdict périmé dès qu'un commit s'ajoute.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story MERGEROLLBACK
 
@@ -60,7 +60,7 @@ Open Questions:
 - Proposition: il s'arrête, motif 4, et liste les commits dépendants ; Nicolas choisit entre revert complet à la main et correctif en avant.
 - Rationale: un revert partiel ou en conflit produit un arbre que personne n'a validé, ce que la porte de merge cherche justement à éviter.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story PERMISSIONGUARD
 
@@ -72,4 +72,4 @@ Open Questions:
 - Proposition: dans `hooks/permission-guard.mjs verify`, pour rester dans le périmètre annoncé par l'épique (`hooks/hooks.json` et un script de `hooks/`).
 - Rationale: elle ne lit que des réglages, pas l'état d'une épique ; la déplacer dans `harness/` est possible plus tard.
 - Rloq: true
-- Resolution:
+- Answer:

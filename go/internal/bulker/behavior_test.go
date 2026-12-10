@@ -13,7 +13,7 @@ import (
 
 // Guarantees of bulker/README.md §What you can rely on and the exit codes 0 to 4, replayed on small projects.
 
-const section = "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: faut-il publier ?\n- Proposition : oui\n- Rationale : parce que\n- Resolution:\n"
+const section = "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: faut-il publier ?\n- Proposition : oui\n- Rationale : parce que\n- Answer:\n"
 
 func story(infixLine, sect string) string { return "# Story\n\n" + infixLine + "\n" + sect }
 
@@ -38,8 +38,8 @@ func (f fixture) opts() bulker.Options    { return bulker.Options{Cwd: f.root, T
 func (f fixture) answer(bulk, key, value string) {
 	text := f.read(bulk)
 	at := strings.Index(text, "- "+key)
-	end := strings.Index(text[at:], "- Resolution:") + at
-	write(f.t, f.path(bulk), text[:end]+"- Resolution: "+value+text[end+len("- Resolution:"):])
+	end := strings.Index(text[at:], "- Answer:") + at
+	write(f.t, f.path(bulk), text[:end]+"- Answer: "+value+text[end+len("- Answer:"):])
 }
 
 func TestGatheringIsIdempotentAndKeepsStampAndMtime(t *testing.T) {
@@ -70,20 +70,20 @@ func TestGatheringIsIdempotentAndKeepsStampAndMtime(t *testing.T) {
 	}
 }
 
-func TestGatheringKeepsAFilledBulkResolutionWhileTheSourceIsEmpty(t *testing.T) {
+func TestGatheringKeepsAFilledBulkAnswerWhileTheSourceIsEmpty(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
 	bulker.Gather(f.dir, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 
 	report := bulker.Gather(f.dir, f.opts())
 
-	if !strings.Contains(f.read("feat.bulk.md"), "- Resolution: oui\n") {
+	if !strings.Contains(f.read("feat.bulk.md"), "- Answer: oui\n") {
 		t.Errorf("answer lost:\n%s", f.read("feat.bulk.md"))
 	}
 	if len(report.Pending) != 0 || report.Bulk.Action != "written" {
 		t.Errorf("pending %v, action %s", report.Pending, report.Bulk.Action)
 	}
-	if !strings.Contains(f.read("feat.bulk.md"), "1 filled Resolution ready for `bulker resolve`, 0 pending.") {
+	if !strings.Contains(f.read("feat.bulk.md"), "1 filled Answer ready for `bulker resolve`, 0 pending.") {
 		t.Errorf("the worklist counts the answer:\n%s", f.read("feat.bulk.md"))
 	}
 	if again := bulker.Gather(f.dir, f.opts()); again.Bulk.Action != "unchanged" {
@@ -96,7 +96,7 @@ func TestTheSourceWinsAndTheDroppedAnswerIsNamedOnce(t *testing.T) {
 	bulker.Gather(f.dir, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	src := f.read("feat.story.md")
-	write(t, f.path("feat.story.md"), strings.Replace(src, "- Resolution:", "- Resolution: non", 1))
+	write(t, f.path("feat.story.md"), strings.Replace(src, "- Answer:", "- Answer: non", 1))
 
 	report := bulker.Gather(f.dir, f.opts())
 
@@ -106,18 +106,18 @@ func TestTheSourceWinsAndTheDroppedAnswerIsNamedOnce(t *testing.T) {
 	if report.Bulk.Action != "deleted" || exists(f.path("feat.bulk.md")) {
 		t.Errorf("an empty bulk is deleted: %s", report.Bulk.Action)
 	}
-	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Resolution:", "- Resolution: non", 1))
+	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Answer:", "- Answer: non", 1))
 }
 
 func TestResolveRefusesAKeylessEntryAndWritesNothing(t *testing.T) {
-	legacy := "# S\n\n## Open Questions & Gaps\n\n- Open Question 1 : quoi ?\n- Resolution:\n"
+	legacy := "# S\n\n## Open Questions & Gaps\n\n- Open Question 1 : quoi ?\n- Answer:\n"
 	f := newFeature(t, map[string]string{"feat.story.md": legacy})
 	gathered := bulker.Gather(f.dir, f.opts())
 	if len(gathered.Warnings) != 1 || !strings.Contains(gathered.Warnings[0], "keyless entry carried on its legacy identity: `Open Question 1 : quoi ?` in feat.story.md") {
 		t.Errorf("warnings %v", gathered.Warnings)
 	}
 	text := f.read("feat.bulk.md")
-	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Resolution:", "- Resolution: oui", 1))
+	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Answer:", "- Answer: oui", 1))
 	before := snapshot(t, f.dir)
 
 	report := bulker.Resolve(f.dir, f.opts())
@@ -155,7 +155,7 @@ func TestResolveRefusesADriftedQuestion(t *testing.T) {
 	}
 }
 
-func TestResolveGivesAnEntryWithoutResolutionLineOneAsItsLastField(t *testing.T) {
+func TestResolveGivesAnEntryWithoutAnswerLineOneAsItsLastField(t *testing.T) {
 	src := story("**Infix:** BULKER", "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: sans ligne ?\n- Proposition: oui\n\nSuite de la page.\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
 	bulker.Gather(f.dir, f.opts())
@@ -166,8 +166,8 @@ func TestResolveGivesAnEntryWithoutResolutionLineOneAsItsLastField(t *testing.T)
 	if report.ExitCode != 0 || len(report.Applied) != 1 {
 		t.Fatalf("%+v", report)
 	}
-	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Proposition: oui\n", "- Proposition: oui\n- Resolution: lgtm\n", 1))
-	if len(report.FollowUps) != 1 || report.FollowUps[0] != "storyman update feat — 1 entry resolved in feat.story.md" {
+	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Proposition: oui\n", "- Proposition: oui\n- Answer: lgtm\n", 1))
+	if len(report.FollowUps) != 1 || report.FollowUps[0] != "storyman resolve feat — 1 entry answered in feat.story.md" {
 		t.Errorf("follow-ups %v", report.FollowUps)
 	}
 }
@@ -212,7 +212,7 @@ func TestAnUnreadableBulkIsNeverRebuilt(t *testing.T) {
 func TestAnUnparsableSourceIsSkippedByAGatheringAndAbortsAResolve(t *testing.T) {
 	f := newFeature(t, map[string]string{
 		"feat.story.md":  story("**Infix:** BULKER", section),
-		"other.story.md": "# S\n\n## Open Questions & Gaps\n\n- Resolution: before any head\n",
+		"other.story.md": "# S\n\n## Open Questions & Gaps\n\n- Answer: before any head\n",
 	})
 	gathered := bulker.Gather(f.dir, f.opts())
 	if gathered.ExitCode != 0 || len(gathered.Unparsable) != 1 || len(gathered.Pending) != 1 {
@@ -341,4 +341,21 @@ func TestResultIsDeterministicWhateverTheCreationOrder(t *testing.T) {
 	bulker.Gather(f.dir, f.opts())
 	bulker.Gather(g.dir, g.opts())
 	eq(t, "bulk", f.read("feat.bulk.md"), g.read("feat.bulk.md"))
+}
+
+func TestALegacyLineOfTheOldFormatIsUnparsableAndNeverReadAsAnAnswer(t *testing.T) {
+	legacy := read(t, filepath.Join("testdata", "legacy", "feat.story.md"))
+	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section), "old.story.md": legacy})
+
+	gathered := bulker.Gather(f.dir, f.opts())
+	if gathered.ExitCode != 0 || len(gathered.Unparsable) != 1 || gathered.Unparsable[0].Line != 9 {
+		t.Fatalf("%+v", gathered)
+	}
+	if !strings.Contains(gathered.Unparsable[0].Reason, "unrecognised field line") {
+		t.Errorf("reason %q", gathered.Unparsable[0].Reason)
+	}
+	if got := bulker.Resolve(f.dir, f.opts()); got.ExitCode != 3 {
+		t.Errorf("resolve exit %d", got.ExitCode)
+	}
+	eq(t, "source", f.read("old.story.md"), legacy)
 }

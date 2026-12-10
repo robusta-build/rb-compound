@@ -10,11 +10,11 @@ Three points are settled by the story and taken as given here: phase two is full
 
 ## Goal
 
-Move the two bulk phases out of an opus subagent into `bulker`, a command that parses the `## Open Questions & Gaps` sections of Compound documents, rebuilds `<epic>.bulk.md` from them, and pushes filled Resolutions back into their source document. The command owns everything mechanical; the agent keeps only path resolution and reading the report. Why this matters is in the story.
+Move the two bulk phases out of an opus subagent into `bulker`, a command that parses the `## Open Questions & Gaps` sections of Compound documents, rebuilds `<epic>.bulk.md` from them, and pushes filled Answers back into their source document. The command owns everything mechanical; the agent keeps only path answer and reading the report. Why this matters is in the story.
 
 ## Ubiquitous Language
 
-The vocabulary of the `bulk` and `open-question` skills is used unchanged: source document, bulk, entry, Gap, Open Question, Proposition, Rationale, Resolution, CONFLICT, integrator, garbage collection, Infix. Two terms are introduced here. `.claude` has no `## Ubiquitous Language` section yet, so both are registered when `epicman` bootstraps the glossary under item 6 of the [design-pipeline epic](../design-pipeline-epic/design-pipeline.epic.md) — a dependency of the vocabulary, not a blocker of this feature:
+The vocabulary of the `bulk` and `open-question` skills is used unchanged: source document, bulk, entry, Gap, Open Question, Proposition, Rationale, Answer, CONFLICT, integrator, garbage collection, Infix. Two terms are introduced here. `.claude` has no `## Ubiquitous Language` section yet, so both are registered when `epicman` bootstraps the glossary under item 6 of the [design-pipeline epic](../design-pipeline-epic/design-pipeline.epic.md) — a dependency of the vocabulary, not a blocker of this feature:
 
 - entry key — the stable identity an entry carries in its own head line, `Gap-<INFIX>-n` or `OQ-<INFIX>-n`. Replaces matching on source path plus verbatim question text.
 - preflight — the read-only pass `resolve` runs over every document and entry it would touch, before the first byte is written. It either passes or aborts the whole run.
@@ -58,7 +58,7 @@ legacy       := ("Gap" | "Open Question") " " number
 infix        := [A-Z]{5,15}
 number       := [1-9] [0-9]*
 sep          := ":" | " :"
-field-line   := "- " ("Proposition" | "Rationale" | "Resolution" | "Route") sep [text]
+field-line   := "- " ("Proposition" | "Rationale" | "Answer" | "Route") sep [text]
 ```
 
 `sep` admits the French spacing because it is live: `design-pipeline.epic.md` writes `- Open Question 3 :` and `- Proposition :` while the same repo's stories write `- Open Question 1:`. Both forms are preserved verbatim on the way out. Two documents carrying the same Infix is accepted, per the story.
@@ -70,9 +70,9 @@ field-line   := "- " ("Proposition" | "Rationale" | "Resolution" | "Route") sep 
 - The section is `## Open Questions & Gaps`, at level two, spelled exactly. It runs to the next level-one or level-two heading, or to EOF. `### Gaps` and `### Open Questions` subheadings are tolerated inside it.
 - Legacy headings — `## Open Questions`, `## Gaps / Open Questions`, still present in `features/statusline/` and `features/poste-dev/` — are not sections. Those documents contribute nothing and the report warns once per file. They carry the abandoned `Q1 : … / Note : lgtm` shape, so guessing at them would mean writing into a structure the tool does not model.
 - An entry is a head line followed by its field lines, terminated by a blank line, the next head line, or the end of the section. A field value is the rest of its line plus any following continuation line that is neither blank nor a field line.
-- `Resolution` absent and `Resolution` present-and-empty are distinct states. A `Note: lgtm` line is legacy noise and reads as an empty Resolution.
+- `Answer` absent and `Answer` present-and-empty are distinct states. A `Note: lgtm` line is legacy noise and reads as an empty Answer.
 - These are parse failures for the whole document, never a partial read: two canonical sections in one file, an unrecognised `- Word:` line inside an entry block, a duplicate key, a field line before any head line.
-- Everything outside the section is opaque bytes. Line endings, BOM and the final newline are preserved as found; trailing whitespace is never trimmed, since real Resolutions end with one.
+- Everything outside the section is opaque bytes. Line endings, BOM and the final newline are preserved as found; trailing whitespace is never trimmed, since real Answers end with one.
 
 ### Writes performed on a source document
 
@@ -81,7 +81,7 @@ Two gestures, nothing else:
 - The entry block leaves its section. When the last entry leaves, the `## Open Questions & Gaps` heading and its trailing blank line leave with it.
 - One dated decision line is appended to the document's decision section — `## Décisions` for a story, `## Décisions structurantes` for an epic, `## Decisions` for a design doc — created at the end of the file when absent. A `.brainstorm.md` gets the deletion only; its decision belongs downstream.
 
-The line is assembled mechanically: `- YYYY-MM-DD — <decision>. Pourquoi : <rationale>. Réf : <key>.`, where the decision is the Resolution verbatim, or the Proposition verbatim when the Resolution is exactly `lgtm`, and the rationale is the Rationale verbatim. The connector follows the section that receives it: `Pourquoi :` under `Décisions`, `Why:` under `Decisions`. A design doc whose contracts are touched keeps bulkman's existing consequence — `**Status:**` flipped back to DRAFT and `designman update` recommended in the report.
+The line is assembled mechanically: `- YYYY-MM-DD — <decision>. Pourquoi : <rationale>. Réf : <key>.`, where the decision is the Answer verbatim, or the Proposition verbatim when the Answer is exactly `lgtm`, and the rationale is the Rationale verbatim. The connector follows the section that receives it: `Pourquoi :` under `Décisions`, `Why:` under `Decisions`. A design doc whose contracts are touched keeps bulkman's existing consequence — `**Status:**` flipped back to DRAFT and `designman resolve` recommended in the report.
 
 ### Preflight, and what it refuses
 
@@ -89,7 +89,7 @@ The line is assembled mechanically: `- YYYY-MM-DD — <decision>. Pourquoi : <ra
 
 The keyless entry is the one case the two phases treat asymmetrically. `refresh` accepts it, matches it by the legacy identity — source path plus verbatim question text — and reports it once so it can be keyed by hand. `resolve` refuses it at preflight. What splits them is the write surface, not the parser: `refresh` never opens a source for writing, so a weaker identity is survivable there, while `resolve` rewrites sources, where a wrong match is the single failure mode that destroys real work.
 
-Three cases are skipped and reported rather than refused, because the next `refresh` re-syncs them: an empty Resolution, a CONFLICT flag, and a bulk question that no longer matches its source byte for byte.
+Three cases are skipped and reported rather than refused, because the next `refresh` re-syncs them: an empty Answer, a CONFLICT flag, and a bulk question that no longer matches its source byte for byte.
 
 ### Report
 
@@ -100,16 +100,16 @@ type EntryRef = { key: string | null; head: string; source: string }
 interface Report {
   version: 1
   phase: Phase
-  target: string                    // absolute, after resolution
+  target: string                    // absolute, after answer
   exitCode: 0 | 1 | 2 | 3 | 4
   bulk: { path: string; action: 'written' | 'unchanged' | 'deleted' | 'none' }
   applied: EntryRef[]               // resolve only
   pending: EntryRef[]
-  skipped: (EntryRef & { reason: 'empty-resolution' | 'conflict' | 'drift' })[]
+  skipped: (EntryRef & { reason: 'empty-answer' | 'conflict' | 'drift' })[]
   refused: (EntryRef & { reason: 'no-key' })[]   // resolve only
   unparsable: { path: string; line: number; reason: string }[]
   warnings: string[]
-  followUps: string[]               // e.g. "designman update roadmap-skill"
+  followUps: string[]               // e.g. "designman resolve roadmap-skill"
 }
 ```
 
@@ -126,7 +126,7 @@ interface Entry {
   question: string                  // verbatim
   proposition: string | null
   rationale: string | null
-  resolution: string | null         // null = field absent, '' = present and empty
+  answer: string | null         // null = field absent, '' = present and empty
   route: string | null
   span: { start: number; end: number }   // offsets of the entry block in the source text
 }
@@ -162,7 +162,7 @@ declare function applyEdits(edits: FileEdit[]): Promise<Result<void, IoFailure>>
 - Text handling: UTF-8 in, UTF-8 out. Line endings are preserved per file rather than normalised, which is what makes a CRLF story survive a resolve on Windows 11 with a one-entry diff. A BOM is preserved if present.
 - Determinism: no locale, no wall clock, no filesystem ordering in the output. Directory scans are sorted before use, document order in the bulk is epic first then stories by lexicographic path, entry order follows the source. The date is a parameter of the core; the CLI passes the system date as `YYYY-MM-DD`.
 - Atomicity: the complete edit set is computed in memory before the first write; each file is written to a temporary file in its own directory and renamed over the target, which is atomic on APFS and NTFS for a same-directory rename. A file whose bytes are unchanged is not rewritten, so a no-op refresh leaves mtimes alone.
-- Project boundary: the root is the nearest ancestor of the working directory holding a `CLAUDE.md` or a `.claude/` directory; no root means refusal. Both the root and the target are compared after symlink resolution, case-insensitively and with normalised drive letters on win32. The check runs before any read.
+- Project boundary: the root is the nearest ancestor of the working directory holding a `CLAUDE.md` or a `.claude/` directory; no root means refusal. Both the root and the target are compared after symlink answer, case-insensitively and with normalised drive letters on win32. The check runs before any read.
 - Global install: `@robusta/bulker` declares `"bin": { "bulker": "dist/cli.js" }` with an LF shebang, so the npm-generated `bulker.cmd` and `bulker.ps1` shims work on Windows 11. Build is Vite in library mode to a single ESM bundle; tests are Vitest.
 - Windows 11 cannot be validated from a macOS run — story Dep 2 stands.
 
@@ -180,21 +180,21 @@ declare function applyEdits(edits: FileEdit[]): Promise<Result<void, IoFailure>>
 - R-BULKER-24: two canonical sections in a file, an unrecognised field line inside an entry, a duplicate key or a field line outside any entry fail the whole document, never half of it.
 - R-BULKER-25: bytes outside the section are untouched — line endings, BOM, final newline and trailing whitespace included.
 - R-BULKER-41: `refresh` writes only `<epic>.bulk.md`, and deletes it when no entry remains.
-- R-BULKER-42: questions, propositions and rationales are copied byte for byte from the source; Resolutions already filled in the bulk are preserved; both sides changed yields CONFLICT, never a silent merge.
+- R-BULKER-42: questions, propositions and rationales are copied byte for byte from the source; Answers already filled in the bulk are preserved; both sides changed yields CONFLICT, never a silent merge.
 - R-BULKER-43: `refresh` is idempotent — a second run on unchanged sources yields byte-identical output and does not rewrite the file.
 - R-BULKER-44: a document that fails to parse is reported and skipped by `refresh`, which continues with the others.
 - R-BULKER-45: `refresh` accepts a keyless entry, matches it by source path plus verbatim question text, and reports it once so it can be keyed by hand — the refusal is `resolve`'s alone.
 - R-BULKER-61: `resolve` runs a preflight over everything it would touch and aborts with exit 3 before any write when a document fails to parse, or when an entry to apply carries no key, naming the offenders in the report.
 - R-BULKER-62: `resolve` applies two gestures per entry and no others — the entry block leaves the section, the section heading leaving with the last entry, and one dated decision line is appended to the document's decision section.
-- R-BULKER-63: the decision text is the Resolution verbatim, or the Proposition verbatim when the Resolution is exactly `lgtm`; the rationale is the Rationale verbatim; the line ends with the entry key.
+- R-BULKER-63: the decision text is the Answer verbatim, or the Proposition verbatim when the Answer is exactly `lgtm`; the rationale is the Rationale verbatim; the line ends with the entry key.
 - R-BULKER-64: a `.brainstorm.md` receives the deletion only, never a decision line.
-- R-BULKER-65: an empty Resolution, a CONFLICT flag or a question that drifted from its source is skipped and reported, not a preflight failure.
+- R-BULKER-65: an empty Answer, a CONFLICT flag or a question that drifted from its source is skipped and reported, not a preflight failure.
 - R-BULKER-66: no partial write — the edit set is computed before the first write and each file is replaced atomically.
 - R-BULKER-67: `resolve` writes no registry, no roadmap and no document outside the sources it integrates and the bulk; recording a Business Rule stays with `epicman`.
 - R-BULKER-81: `code/bulker` is a TypeScript ESM project built with Vite and tested with Vitest, its only runtime dependency `@masala/parser` 2.0.0.
 - R-BULKER-82: the package is published as `@robusta/bulker` and exposes the binary `bulker` on macOS and Windows 11, whether installed from the registry or from a local path.
 - R-BULKER-83: the Vitest suite replays both phases on copies of real Compound documents, the French-spaced epic and this feature's own story included.
-- R-BULKER-84: `agents/bulkman.md` keeps only path resolution, the call and the read-back of the report.
+- R-BULKER-84: `agents/bulkman.md` keeps only path answer, the call and the read-back of the report.
 
 ## Acceptance Criteria
 
@@ -204,12 +204,12 @@ Cast: Nadia, the maintainer arbitrating on macOS; Wendel, the same maintainer on
 - AC-BULKER-02: Given Basile passing a target that resolves outside the current Claude project, when `bulker refresh --json` starts, then it exits 2 before reading any file and the report names the refusal.
 - AC-BULKER-03: Given one source document carrying an unrecognised field line inside an entry, when Nadia runs `refresh`, then that document is reported unparsable, the other documents are aggregated normally, and no source has been modified.
 - AC-BULKER-04: Given an epic written with the French spacing `- Open Question 3 :`, when `refresh` runs, then the question, proposition and rationale appear in the bulk byte for byte, spacing included.
-- AC-BULKER-05: Given a bulk where Nadia filled one Resolution and left two empty, when she runs `bulker resolve`, then the filled entry leaves its source with a dated decision appended, and the two pending entries stay in both the bulk and their sources.
-- AC-BULKER-06: Given a bulk entry carrying a `Route` line with a filled Resolution, when `resolve` runs, then the Resolution is copied like any other, the exit code is 0, and the `Route` line stays as it is.
+- AC-BULKER-05: Given a bulk where Nadia filled one Answer and left two empty, when she runs `bulker resolve`, then the filled entry leaves its source with a dated decision appended, and the two pending entries stay in both the bulk and their sources.
+- AC-BULKER-06: Given a bulk entry carrying a `Route` line with a filled Answer, when `resolve` runs, then the Answer is copied like any other, the exit code is 0, and the `Route` line stays as it is.
 - AC-BULKER-07: Given a `resolve` run where one source document fails to parse, when the preflight completes, then no file has been touched, the documents that parse cleanly included.
 - AC-BULKER-08: Given the last pending entry of an epic is resolved, when `resolve` finishes, then the now-empty `## Open Questions & Gaps` heading is gone from its source and the bulk file is deleted.
 - AC-BULKER-09: Given Wendel on Windows 11 with a CRLF story passed as a relative path with backslashes, when `resolve` applies one entry, then the diff holds the entry block and the decision line only, and every line still ends with CRLF.
-- AC-BULKER-10: Given Oksana wrote an entry with no key and Nadia filled its Resolution, when `resolve` reaches its preflight, then the run aborts naming that entry rather than guessing which source it belongs to.
+- AC-BULKER-10: Given Oksana wrote an entry with no key and Nadia filled its Answer, when `resolve` reaches its preflight, then the run aborts naming that entry rather than guessing which source it belongs to.
 - AC-BULKER-11: Given the same keyless entry still pending, when Nadia runs `refresh`, then it reaches the bulk matched on its source path and question text, and the report names it once so she can key it before resolving.
 
 ## Dependencies

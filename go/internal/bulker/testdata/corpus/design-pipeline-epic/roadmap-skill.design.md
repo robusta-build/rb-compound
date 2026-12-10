@@ -161,24 +161,24 @@ Claude Code skill mechanics, and what they cost here:
 - Gap 1: `.claude` has neither a UL glossary section in its README nor a `business-rules.md`, so this doc's vocabulary (skill, agent, roadmap item, delivered, hold) rests on nothing durable.
 - Proposition: epicman bootstraps a `## Ubiquitous Language` section in `README.md` and an empty `business-rules.md` at the repo root, then seeds them with those six terms.
 - Rationale: the epic already assigns the bootstrap of `business-rules.md` to epicman; the glossary follows the same project-level logic.
-- Resolution: lgtm
+- Answer: lgtm
 
 - Gap 2: no story exists for this feature, so there is no `Documentation updates` plan — and `README.md` still presents roadmap under "The specialist agents `boss` calls" with a done signal based on the PRD.
 - Proposition: create the story with a doc plan covering that README section (move it under "The skills `boss` relies on", rewrite the done sentence per R-ROADMAP-23), reusing the Infix ROADMAP verbatim.
 - Rationale: docman executes a plan written by storyman; without a story the README drift ships silently.
-- Resolution: no need for a story
+- Answer: no need for a story
 
 - Open Question 1: delete `agents/roadmap.md`, or soft-deprecate it the way `commands/concept.md` was?
 - Proposition: delete it.
 - Rationale: two routable definitions named `roadmap` make selection ambiguous, and unlike `/concept` no artifact of the agent survives it — git holds the history.
-- Resolution: lgtm
+- Answer: lgtm
 
 - Open Question 2: drop `status: done` from the roadmap vocabulary?
 - Proposition: drop it — a delivered item leaves the file.
 - Rationale: it kills the contradiction between "never remove features" and archive's "the roadmap should only contain future work" at the root, and keeps done as a location; the cost is a documented status disappearing from `README.md`.
-- Resolution: lgtm
+- Answer: lgtm
 
 - Open Question 3: does `storyman land` become the single owner of roadmap removal, docman dropping `ROADMAP.md` from its scope?
 - Proposition: yes.
 - Rationale: routine step 9 and `agents/docman.md:30` currently both claim the gesture, and land is the step that knows the story is LANDED.
-- Resolution: lgtm,  docman should not touch the roadmap
+- Answer: lgtm,  docman should not touch the roadmap

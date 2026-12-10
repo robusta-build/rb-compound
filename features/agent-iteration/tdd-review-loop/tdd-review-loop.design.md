@@ -108,7 +108,7 @@ Review RLOQ, appended by tddman at the end of the design's `## Open Questions & 
 - Proposition: keep the code: <tddman's position, one line>
 - Rationale: reviewbot: <its reason and evidence>; tddman: <its argument>.
 - Rloq: true
-- Resolution:
+- Answer:
 ```
 
 tddman final message, on a story task, adds `Review RLOQ: <key>, <key>` when it wrote one; in atw its status is then `DONE_WITH_CONCERNS` with the same keys on `Concerns:`.

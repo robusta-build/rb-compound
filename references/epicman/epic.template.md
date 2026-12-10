@@ -54,7 +54,7 @@ dependsOn: <epic ids>
 
 ## Open Questions & Gaps
 
-<Optional. The arbitrations still open at epic level, in the format of the `rbc:open-question` skill (an RLOQ's `Resolution:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
+<Optional. The arbitrations still open at epic level, in the format of the `rbc:open-question` skill (an RLOQ's `Answer:` born empty, answered by the human or, in atw, by boss — never an inline marker). A settled question migrates to Structuring decisions.>
 
 ## Out of scope
 

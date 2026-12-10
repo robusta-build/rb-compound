@@ -36,10 +36,10 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 
 Load with the Skill tool:
 
-- **`rbc:open-question`** — the single format of doubts; the `Resolution:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (designman)`, with `- Rloq: false`. No inline marker (`*(to validate)*`, `*(defined autonomously)*`) anywhere. Never a copy of an open entry of the story or the brainstorm: a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
+- **`rbc:open-question`** — the single format of doubts; the `Answer:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (designman)`, with `- Rloq: false`. No inline marker (`*(to validate)*`, `*(defined autonomously)*`) anywhere. Never a copy of an open entry of the story or the brainstorm: a doubt that follows from an upstream entry follows its Proposition in the body and cites its key.
 - **`rbc:relevant-oq`** — always, before writing Open Questions & Gaps: sorts each doubt into `RLOQ`, `decide` or `nothing`, sets the defaults of a Proposition and the wording of the head line.
 - **`rbc:boundaries`** — always: notation of the `## Boundaries` section (types, interfaces, client code). The design doc takes up the blocks of the story at full zoom and adds errors and invariants to them.
-- Read with Read `${CLAUDE_PLUGIN_ROOT}/references/designman/bulk.md`, only if an `<epic>.bulk.md` exists for the epic: contract of the bulk (never read to integrate, never written).
+- Read with Read `${CLAUDE_PLUGIN_ROOT}/references/designman/bulk.md`, only if an `<epic>.bulk.md` exists for the epic: contract of the bulk (never read to resolve, never written).
 
 ## App, module, package
 
@@ -86,7 +86,7 @@ The body of the file belongs to you — from Goal to Open Questions & Gaps. The 
 
 - `DRAFT` — you, at writing, and update mode when the contracts change: the cycle restarts.
 - `APPROVED` — the human, or `rbc:boss` which self-approves and logs it.
-- `IMPLEMENTED` — `rbc:storyman submit`, at step 3 of its closing sequence, and it alone, `rbc:boss` included since it launches submit. The `## Progress` block disappears in the same edit. Neither `rbc:tddman`, nor `rbc:codebot`, nor the main agent writes the design doc, with one exception: `rbc:tddman` appends review RLOQ entries at the end of `## Open Questions & Gaps`, and you fold them at your next pass.
+- `IMPLEMENTED` — `rbc:storyman submit`, at step 3 of its closing sequence, and it alone, `rbc:boss` included since it launches submit. The `## Progress` block disappears in the same edit. Neither `rbc:tddman`, nor `rbc:codebot`, nor the main agent writes the design doc, with one exception: `rbc:tddman` appends review RLOQ entries at the end of `## Open Questions & Gaps`, and you resolve them at your next pass.
 
 A single author because the token attests a single bar, the committed code **and** the delivered documentation: `rbc:docman` first, the flip afterwards.
 
@@ -121,9 +121,11 @@ Invoked with a story path, a feature folder, or a feature name. Before writing:
 
 1. Read the story (`.story.md`), the brainstorm (`.brainstorm.md`) if it exists, the `.epic.md` if the feature belongs to an epic.
 2. Explore the existing code in a targeted way (Grep/Glob): the APIs you modify must be the real ones.
-3. If the design doc already exists, first sweep its Open Questions & Gaps: any entry whose `Resolution:` is filled is folded into the body of the doc, then deleted. Entries with an empty Resolution stay.
+3. If the design doc already exists, first sweep its Open Questions & Gaps: any entry whose `Answer:` is filled is resolved: carried into the body of the doc, then deleted. Entries with an empty Answer stay. This sweep opens every run (create, update, resolve).
 
-Update mode (`rbc:designman update <feature> : <event>`): surgical update of the existing file, status set back to DRAFT if the contracts change. The event may be a `rbc:bulkman resolve`, which copied answers into the `Resolution:` of your design doc: each entry with a filled Resolution is folded into the body, then deleted from your Open Questions & Gaps; entries with an empty Resolution stay pending. The bulk is never an integration input, and you never write it.
+Update mode (`rbc:designman update <feature> : <event>`): surgical update of the existing file, status set back to DRAFT if the contracts change. `update` names only what comes from outside the document: an event, a delivery.
+
+Resolve mode (`rbc:designman resolve <feature>`): resolves the answered entries of the design doc, the ones `rbc:bulkman resolve` copied in, an `Answer: lgtm (designman)` or a human answer: each is carried into the body, then deleted from your Open Questions & Gaps; entries with an empty Answer stay pending, a design with no answered entry is not written. A design whose resolved answer changes a contract goes back to DRAFT. An answer the body cannot absorb, or free text that redirects the work, leaves its entry and is named in the report. The bulk is never an input, and you never write it.
 
 ## File template
 

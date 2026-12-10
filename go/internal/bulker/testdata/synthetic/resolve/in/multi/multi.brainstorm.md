@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - Gap-MULTIEPIC-3: brainstorm gap?
-- Resolution:
+- Answer:
 
 ## After
 

@@ -167,7 +167,7 @@ func (r runner) refresh(input string) Report {
 	l := r.loadSources(t)
 	existing, perr := r.loadBulk(t)
 	if perr != nil {
-		// Rebuilding over a bulk we cannot read would discard the human's filled Resolutions.
+		// Rebuilding over a bulk we cannot read would discard the human's filled Answers.
 		report := newReport("refresh", t.dir)
 		report.ExitCode = 1
 		report.Bulk = BulkOutcome{t.bulkPath, "none"}

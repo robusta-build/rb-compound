@@ -21,7 +21,7 @@ const (
 
 var (
 	headRe    = regexp.MustCompile(`^- (` + keySource + `|` + legacySource + `)( ?:)(` + notEOL + `*)$`)
-	fieldRe   = regexp.MustCompile(`^- (Proposition|Rationale|Resolution|Route|Rloq|Note)( ?:)(` + notEOL + `*)$`)
+	fieldRe   = regexp.MustCompile(`^- (Proposition|Rationale|Answer|Route|Rloq|Note)( ?:)(` + notEOL + `*)$`)
 	unknownRe = regexp.MustCompile(`^- ([A-Za-z][A-Za-z0-9 ]{0,29}?)( ?:)(` + notEOL + `*)$`)
 	keyRe     = regexp.MustCompile(`^` + keySource + `$`)
 )

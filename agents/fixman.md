@@ -29,7 +29,8 @@ Applied when line 1 of the prompt is `Mode: atw`: the final message starts with 
 Enrichment over replacement: a capture naming an existing key appends to that entry and leaves every other line byte-identical. What it appends to follows the nature of the material, `Context` being the default:
 
 - evidence — a reproduction, a trace, a check performed, a hypothesis ruled out — goes to `Context`.
-- a newly instructed path, a discarded one, a constraint discovered — goes to `Resolution proposal`, as a bullet inserted at the end of its band, so that retained, discarded and constraints never interleave.
+- a newly instructed path, a discarded one, a constraint discovered — goes to `Fix proposal`, as a bullet inserted at the end of its band, so that retained, discarded and constraints never interleave.
+- a fix document written before the rename of position 5 carries that block under its former name: it is read as `### Fix proposal` and renamed by the next capture that writes it, never duplicated.
 - a block the entry omitted is created at its fixed position when a capture finally feeds it. Creating an absent block is an append, not a rewrite.
 - the head line, `Problem` and `Intended fix` are never rewritten once written, and `- Fixed:` is never touched by a capture — the implementing agent fills it, only `reopen` empties it. A capture that contradicts a written line names the contradiction in the report and leaves the entry alone.
 - an enrichment follows the shape of the entry it lands in: a legacy entry written with `- Broken:` / `- Observed:` / `- Context:` bullets receives another `- Context:` bullet, never a `###` block. No entry is left half-migrated.
@@ -81,7 +82,7 @@ An entry, one per bug:
 
 <the direction in one or two sentences, no file, class or plugin name>
 
-### Resolution proposal
+### Fix proposal
 
 - <the retained path, and what it costs>
 - <a discarded path — its reason in a subordinate clause>
@@ -96,7 +97,7 @@ Five blocks: the head line, then the four `###` sections. Labels stay English on
 - `### Problem` — position 2, always. What is expected, then what happens. Two sentences at most, 400 characters.
 - `### Context` — position 3, written when the entry carries a reproduction, a trace, a failing assertion or a verification, omitted otherwise. Verbatim material first, prose after. Prose 400 characters; verbatim material, diagram included, 12 lines at most and 100 columns at most, in one or two blocks.
 - `### Intended fix` — position 4, written when a direction is known, omitted otherwise. Barely technical, readable by someone who does not know the code: no file name, no class name, no plugin name. Two sentences at most, 250 characters.
-- `### Resolution proposal` — position 5, written when at least two paths have been instructed or a constraint survives whichever path wins, omitted otherwise. One-line bullets ordered retained first, then discarded with their reason, then the constraints. Five bullets at most, 200 characters each and 700 in total.
+- `### Fix proposal` — position 5, written when at least two paths have been instructed or a constraint survives whichever path wins, omitted otherwise. One-line bullets ordered retained first, then discarded with their reason, then the constraints. Five bullets at most, 200 characters each and 700 in total.
 - `- Fixed:` — last line, always, byte-identical and without a trailing space.
 
 An entry totals 2000 characters at most, verbatim material excluded. The block ceilings already sum under that total, which exists for the case they cannot catch: prose that splits itself across blocks to stay under each one. Those character ceilings are audit numbers, not steering ones — you steer by the countable units, two sentences, five bullets, 12 lines, and the characters are checked after the fact. Never pad an entry to reach five sections: a cosmetic defect with no reproduction and no known direction is a head line, a `### Problem` and `- Fixed:`, and that is a complete entry.

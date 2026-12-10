@@ -53,7 +53,7 @@ status: ACTIVE
 - Proposition: <recommended answer>
 - Rationale: <why, short>
 - Rloq: true
-- Resolution:
+- Answer:
 
 
 ## Documentation updates

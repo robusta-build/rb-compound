@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-08'
+lastUpdate: '2026-12-10'
 epic: agent-iteration-2
 infix: AGENTLEAN
 version: MVP
@@ -16,16 +16,18 @@ Mesure sur une autre epic (17 stories) : l'epic, les designs et le README sont r
 
 ## Boundaries
 
-Aucune frontière créée, modifiée ou supprimée : les trois stories touchent des fichiers de prose du plugin.
+Les trois premières stories touchent des fichiers de prose du plugin ; answer-resolve modifie le format d'entrée CLI du module `bulker` (la ligne `Answer:` remplace `Resolution:`).
 
-## Fait
+## Done
 
 - [lean-epic](lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — submitted
 - [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — submitted
 - [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — submitted
+- [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — submitted
 
-## À faire
+## To do
 
+- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — not-ready
 
 ## Décisions structurantes
 
@@ -33,5 +35,5 @@ Aucune frontière créée, modifiée ou supprimée : les trois stories touchent 
 
 ## Hors scope
 
-- Les tests et le harnais Go ne changent pas.
+- Les tests et le harnais Go ne changent pas, sauf pour answer-resolve (`go/internal/bulker` et ses tests).
 - Les leviers propres à un projet (le lancer en pmf, geler ses documents de théorie).

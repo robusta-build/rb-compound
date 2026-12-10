@@ -26,7 +26,7 @@ func TestHeadLineKeepsTheSeparatorAndTheTextVerbatim(t *testing.T) {
 }
 
 func TestFieldLineReadsTheSixLabelsOnly(t *testing.T) {
-	for _, label := range []string{"Proposition", "Rationale", "Resolution", "Route", "Rloq", "Note"} {
+	for _, label := range []string{"Proposition", "Rationale", "Answer", "Route", "Rloq", "Note"} {
 		for _, sep := range []string{":", " :"} {
 			got := parseFieldLine("- " + label + sep + " v")
 			if got == nil || got.label != label || got.sep != sep || got.text != " v" {
@@ -34,7 +34,7 @@ func TestFieldLineReadsTheSixLabelsOnly(t *testing.T) {
 			}
 		}
 	}
-	for _, line := range []string{"- Resolutions: x", "- resolution: x", "- Proposition x", "Resolution:", "- Surprise: x"} {
+	for _, line := range []string{"- Answers: x", "- answer: x", "- Proposition x", "Answer:", "- Surprise: x"} {
 		if got := parseFieldLine(line); got != nil {
 			t.Errorf("%q is no field: %+v", line, got)
 		}
@@ -81,8 +81,8 @@ func TestKeyIsTheWholeLabelOrNothing(t *testing.T) {
 }
 
 func TestRenderLineGivesTheSourceFormBack(t *testing.T) {
-	l := &labelledLine{label: "Resolution", sep: " :", text: " oui", continuations: []string{"deux", "  trois"}}
-	if got := renderLine(l, "\r\n"); got != "- Resolution : oui\r\ndeux\r\n  trois" {
+	l := &labelledLine{label: "Answer", sep: " :", text: " oui", continuations: []string{"deux", "  trois"}}
+	if got := renderLine(l, "\r\n"); got != "- Answer : oui\r\ndeux\r\n  trois" {
 		t.Errorf("%q", got)
 	}
 }

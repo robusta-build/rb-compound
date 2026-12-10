@@ -1,9 +1,9 @@
 package bulker
 
-// resolutionCopy is one source entry receiving the bulk's Resolution field verbatim.
-type resolutionCopy struct {
-	entry      *entry
-	resolution *labelledLine
+// answerCopy is one source entry receiving the bulk's Answer field verbatim.
+type answerCopy struct {
+	entry  *entry
+	answer *labelledLine
 }
 
 // fieldLines groups the entry's lines by field, head first, as the parser consumed them.
@@ -34,9 +34,9 @@ func fieldLines(lines []textLine, e *entry) []struct {
 	return out
 }
 
-func copySplice(lines []textLine, fallbackEol string, c resolutionCopy) splice {
+func copySplice(lines []textLine, fallbackEol string, c answerCopy) splice {
 	for _, group := range fieldLines(lines, c.entry) {
-		if group.field.label != "Resolution" {
+		if group.field.label != "Answer" {
 			continue
 		}
 		first, last := group.lines[0], group.lines[len(group.lines)-1]
@@ -44,7 +44,7 @@ func copySplice(lines []textLine, fallbackEol string, c resolutionCopy) splice {
 		if lineEol == "" {
 			lineEol = fallbackEol
 		}
-		line := &labelledLine{label: "Resolution", sep: group.field.sep, text: c.resolution.text, continuations: c.resolution.continuations}
+		line := &labelledLine{label: "Answer", sep: group.field.sep, text: c.answer.text, continuations: c.answer.continuations}
 		return splice{first.start, last.start + len(last.text), renderLine(line, lineEol)}
 	}
 	var lastLine textLine
@@ -57,15 +57,15 @@ func copySplice(lines []textLine, fallbackEol string, c resolutionCopy) splice {
 	if lineEol == "" {
 		lineEol = fallbackEol
 	}
-	rendered := renderLine(&labelledLine{label: "Resolution", sep: c.resolution.sep, text: c.resolution.text, continuations: c.resolution.continuations}, lineEol)
+	rendered := renderLine(&labelledLine{label: "Answer", sep: c.answer.sep, text: c.answer.text, continuations: c.answer.continuations}, lineEol)
 	if lastLine.eol == "" {
 		return splice{lastLine.end, lastLine.end, lineEol + rendered}
 	}
 	return splice{lastLine.end, lastLine.end, rendered + lineEol}
 }
 
-// editDocument is the document text with each copy's Resolution written into its entry, every other byte kept.
-func editDocument(doc *sourceDoc, copies []resolutionCopy) string {
+// editDocument is the document text with each copy's Answer written into its entry, every other byte kept.
+func editDocument(doc *sourceDoc, copies []answerCopy) string {
 	if len(copies) == 0 {
 		return doc.text
 	}

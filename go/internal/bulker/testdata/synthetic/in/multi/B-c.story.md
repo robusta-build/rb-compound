@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - OQ-ALPHACAPS-1: capital doc?
-- Resolution:
+- Answer:
 
 ## After
 

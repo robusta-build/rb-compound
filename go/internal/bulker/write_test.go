@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const ioSection = "# S\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: q ?\n- Resolution:\n\n- OQ-BULKER-2: r ?\n- Resolution:\n"
+const ioSection = "# S\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: q ?\n- Answer:\n\n- OQ-BULKER-2: r ?\n- Answer:\n"
 
 func ioProject(t *testing.T) (root, dir string) {
 	t.Helper()
@@ -79,7 +79,7 @@ func TestAFailureOnTheBulkNamesTheSourcesAlreadyReplaced(t *testing.T) {
 	Gather(dir, opts)
 	bulk := filepath.Join(dir, "feat.bulk.md")
 	data, _ := os.ReadFile(bulk)
-	answered := strings.Replace(string(data), "- Resolution:", "- Resolution: oui", 1)
+	answered := strings.Replace(string(data), "- Answer:", "- Answer: oui", 1)
 	os.WriteFile(bulk, []byte(answered), 0o644)
 	failRenameOnto(t, "feat.bulk.md")
 
@@ -93,7 +93,7 @@ func TestAFailureOnTheBulkNamesTheSourcesAlreadyReplaced(t *testing.T) {
 	if last != "already replaced: "+source {
 		t.Errorf("warnings %q", report.Warnings)
 	}
-	if got, _ := os.ReadFile(source); !strings.Contains(string(got), "- Resolution: oui\n") {
+	if got, _ := os.ReadFile(source); !strings.Contains(string(got), "- Answer: oui\n") {
 		t.Errorf("the source is written before the bulk:\n%s", got)
 	}
 	if got, _ := os.ReadFile(bulk); string(got) != answered {

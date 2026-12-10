@@ -203,10 +203,10 @@ func TestResolveEditsASourceWhoseFrontmatterParseRefusesAndLeavesItsBytes(t *tes
 	if len(report.Warnings) != 1 || !strings.Contains(report.Warnings[0], "frontmatter unreadable") {
 		t.Errorf("one warning, from the first read only: %v", report.Warnings)
 	}
-	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Resolution:\n", "- Resolution: oui\n", 1))
+	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Answer:\n", "- Answer: oui\n", 1))
 }
 
-func TestACrlfSourceWithABomAndAFrontmatterChangesOnlyItsResolutionLine(t *testing.T) {
+func TestACrlfSourceWithABomAndAFrontmatterChangesOnlyItsAnswerLine(t *testing.T) {
 	lf := withInfix(t, story("**Infix:** BULKER", section), "BULKER")
 	src := "\xEF\xBB\xBF" + strings.ReplaceAll(lf, "\n", "\r\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
@@ -218,20 +218,20 @@ func TestACrlfSourceWithABomAndAFrontmatterChangesOnlyItsResolutionLine(t *testi
 	if report.ExitCode != 0 || len(report.Applied) != 1 {
 		t.Fatalf("%+v", report)
 	}
-	want := strings.Replace(src, "- Resolution:\r\n", "- Resolution: oui,\r\nsur deux lignes\r\n", 1)
+	want := strings.Replace(src, "- Answer:\r\n", "- Answer: oui,\r\nsur deux lignes\r\n", 1)
 	eq(t, "source", f.read("feat.story.md"), want)
 	if strings.Contains(strings.ReplaceAll(f.read("feat.story.md"), "\r\n", ""), "\n") {
 		t.Error("a bare LF entered a CRLF file")
 	}
 }
 
-func TestACrlfSourceReceivesAResolutionLineWhereNoneExisted(t *testing.T) {
+func TestACrlfSourceReceivesAnAnswerLineWhereNoneExisted(t *testing.T) {
 	src := strings.ReplaceAll(story("**Infix:** BULKER", "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: q ?\n- Proposition: oui"), "\n", "\r\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
 	bulker.Gather(f.dir, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "lgtm")
 	bulker.Resolve(f.dir, f.opts())
-	eq(t, "source", f.read("feat.story.md"), src+"\r\n- Resolution: lgtm")
+	eq(t, "source", f.read("feat.story.md"), src+"\r\n- Answer: lgtm")
 }
 
 func TestABomAloneSurvivesAndHidesNeitherTheMarkerNorTheHeading(t *testing.T) {
@@ -240,7 +240,7 @@ func TestABomAloneSurvivesAndHidesNeitherTheMarkerNorTheHeading(t *testing.T) {
 	bulker.Gather(f.dir, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	bulker.Resolve(f.dir, f.opts())
-	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Resolution:\n", "- Resolution: oui\n", 1))
+	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Answer:\n", "- Answer: oui\n", 1))
 	if _, err := os.Stat(f.path("feat.bulk.md")); err == nil {
 		t.Error("the answered entry leaves the bulk")
 	}
@@ -255,5 +255,5 @@ func TestParseRepairsAreIgnoredAndNoFrontmatterIsEverWritten(t *testing.T) {
 	}
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	bulker.Resolve(f.dir, f.opts())
-	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Resolution:\n", "- Resolution: oui\n", 1))
+	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Answer:\n", "- Answer: oui\n", 1))
 }

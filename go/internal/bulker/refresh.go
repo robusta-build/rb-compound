@@ -25,11 +25,11 @@ type refreshPlan struct {
 
 // bulkEntryOf: the source owns the question, the bulk carries the answer until it is copied.
 func bulkEntryOf(source *entry, previous *entry) *entry {
-	resolution := &labelledLine{label: "Resolution", sep: ":"}
-	if previous != nil && isFilled(previous.resolution) {
+	answer := &labelledLine{label: "Answer", sep: ":"}
+	if previous != nil && isFilled(previous.answer) {
 		for _, f := range previous.fields {
-			if f.label == "Resolution" {
-				resolution = f
+			if f.label == "Answer" {
+				answer = f
 				break
 			}
 		}
@@ -44,13 +44,13 @@ func bulkEntryOf(source *entry, previous *entry) *entry {
 		}
 	}
 	copied := *source
-	copied.resolution = resolution.text
-	copied.fields = append(fields, resolution)
+	copied.answer = answer.text
+	copied.fields = append(fields, answer)
 	return &copied
 }
 
 func answeredDifferently(source, previous *entry) bool {
-	return previous != nil && isFilled(previous.resolution) && trimJS(previous.resolution) != trimJS(source.resolution)
+	return previous != nil && isFilled(previous.answer) && trimJS(previous.answer) != trimJS(source.answer)
 }
 
 // findPrevious: a keyed entry is found by its key; a keyless one falls back to the legacy identity, source path plus verbatim
@@ -90,7 +90,7 @@ func orderSources(sources []*sourceDoc, relativise func(string) string) []*sourc
 	return ordered
 }
 
-// planRefresh drops every source entry whose Resolution is filled and deletes the bulk when nothing remains.
+// planRefresh drops every source entry whose Answer is filled and deletes the bulk when nothing remains.
 func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) refreshPlan {
 	var docs []*bulkDoc
 	plan := refreshPlan{}
@@ -112,7 +112,7 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 		var merged []*entry
 		for _, e := range source.section.entries {
 			previous := findPrevious(previousDoc, e)
-			if isFilled(e.resolution) {
+			if isFilled(e.answer) {
 				if answeredDifferently(e, previous) {
 					plan.answeredInSource = append(plan.answeredInSource, refOf(e, sourcePath))
 				}
@@ -123,7 +123,7 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 			if bulkEntry.key == nil {
 				plan.keyless = append(plan.keyless, ref)
 			}
-			if !isFilled(bulkEntry.resolution) {
+			if !isFilled(bulkEntry.answer) {
 				plan.pending = append(plan.pending, ref)
 			}
 			merged = append(merged, bulkEntry)

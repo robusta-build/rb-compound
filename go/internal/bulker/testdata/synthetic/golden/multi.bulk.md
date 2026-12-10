@@ -4,7 +4,7 @@
 **Epic:** multi
 
 12 entries across 10 documents: 3 gaps, 9 open questions.
-0 filled Resolutions ready for `bulker resolve`, 12 pending.
+0 filled Answers ready for `bulker resolve`, 12 pending.
 2 entries carry no key — key them in their source before `bulker resolve`.
 
 ### Epic OQ (multi.epic.md)
@@ -14,14 +14,14 @@ Gaps:
 - Gap-MULTIEPIC-1: epic gap one?
 - Proposition: yes
 - Rationale: because
-- Resolution:
+- Answer:
 
 Open Questions:
 
 - OQ-MULTIEPIC-2 : epic question, French spacing ?
 continued on a second line
 - Proposition : oui
-- Resolution:
+- Answer:
 
 ## Story ALPHAUNDER
 
@@ -30,7 +30,7 @@ continued on a second line
 Open Questions:
 
 - OQ-ALPHAUNDER-1: underscore doc?
-- Resolution:
+- Answer:
 
 ## Story ALPHABETA
 
@@ -40,7 +40,7 @@ Open Questions:
 
 - OQ-ALPHABETA-2: open one?
 - Proposition: p
-- Resolution:
+- Answer:
 
 ## Story ALPHACAPS
 
@@ -49,7 +49,7 @@ Open Questions:
 Open Questions:
 
 - OQ-ALPHACAPS-1: capital doc?
-- Resolution:
+- Answer:
 
 ## Story PLAINLOWER
 
@@ -58,7 +58,7 @@ Open Questions:
 Open Questions:
 
 - OQ-PLAINLOWER-1: plain doc?
-- Resolution:
+- Answer:
 
 ## Story ACCENTUPPER
 
@@ -67,7 +67,7 @@ Open Questions:
 Open Questions:
 
 - OQ-ACCENTUPPER-1: accented doc?
-- Resolution:
+- Answer:
 
 ## Story MULTIEPIC
 
@@ -76,7 +76,7 @@ Open Questions:
 Gaps:
 
 - Gap-MULTIEPIC-3: brainstorm gap?
-- Resolution:
+- Answer:
 
 ## Story LEGACYPRD
 
@@ -85,7 +85,7 @@ Gaps:
 Open Questions:
 
 - OQ-LEGACYPRD-1: prd read as a design?
-- Resolution:
+- Answer:
 
 ## Story SUB/DEEP
 
@@ -94,13 +94,13 @@ Open Questions:
 Gaps:
 
 - Gap 2: keyless gap
-- Resolution:
+- Answer:
 
 Open Questions:
 
 - Open Question 1 : keyless question
 - Proposition : p
-- Resolution:
+- Answer:
 
 ## Story KEYFROMKEYS
 
@@ -109,4 +109,4 @@ Open Questions:
 Open Questions:
 
 - OQ-KEYFROMKEYS-1: infix taken from the first key?
-- Resolution:
+- Answer:

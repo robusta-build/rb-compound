@@ -8,24 +8,24 @@ import (
 const eol = "\n"
 
 // fieldOrder is the canonical field order in the bulk: the source's own order is not reproduced, each line is, byte for byte,
-// so a gathering is idempotent whatever order the source used. Resolution comes last: it is the one line the human writes.
-var fieldOrder = []string{"Proposition", "Rationale", "Rloq", "Route", "Resolution"}
+// so a gathering is idempotent whatever order the source used. Answer comes last: it is the one line the human writes.
+var fieldOrder = []string{"Proposition", "Rationale", "Rloq", "Route", "Answer"}
 
 func orderedFields(e *entry) []*labelledLine {
 	var ordered []*labelledLine
-	hasResolution := false
+	hasAnswer := false
 	for _, label := range fieldOrder {
 		for _, f := range e.fields {
 			if f.label == label {
 				ordered = append(ordered, f)
-				hasResolution = hasResolution || label == "Resolution"
+				hasAnswer = hasAnswer || label == "Answer"
 				break
 			}
 		}
 	}
 	// The bulk is where the human answers, so the line is always there to answer on.
-	if !hasResolution {
-		ordered = append(ordered, &labelledLine{label: "Resolution", sep: ":"})
+	if !hasAnswer {
+		ordered = append(ordered, &labelledLine{label: "Answer", sep: ":"})
 	}
 	return ordered
 }
@@ -79,7 +79,7 @@ func synthesise(docs []*bulkDoc) string {
 			if entryTypeOf(e.headLine.label) == "gap" {
 				gaps++
 			}
-			if isFilled(e.resolution) {
+			if isFilled(e.answer) {
 				filled++
 			}
 			if e.key == nil {
@@ -90,7 +90,7 @@ func synthesise(docs []*bulkDoc) string {
 	lines := []string{
 		fmt.Sprintf("%d %s across %d %s: %d %s, %d open %s.", total, plural(total, "entry", "entries"), len(docs), plural(len(docs), "document", "documents"),
 			gaps, plural(gaps, "gap", "gaps"), total-gaps, plural(total-gaps, "question", "questions")),
-		fmt.Sprintf("%d filled %s ready for `bulker resolve`, %d pending.", filled, plural(filled, "Resolution", "Resolutions"), total-filled),
+		fmt.Sprintf("%d filled %s ready for `bulker resolve`, %d pending.", filled, plural(filled, "Answer", "Answers"), total-filled),
 	}
 	if keyless > 0 {
 		lines = append(lines, fmt.Sprintf("%d %s carry no key — key them in their source before `bulker resolve`.", keyless, plural(keyless, "entry", "entries")))

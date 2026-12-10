@@ -1,13 +1,13 @@
 ---
 name: relevant-oq
-description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `RLOQ` (an entry the human or, in atw, boss arbitrates; Resolution born empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
+description: Sorts one doubt, before it is written as an Open Question or a Gap, into one of three outcomes — `RLOQ` (an entry the human or, in atw, boss arbitrates; Answer born empty), `decide` (an entry the agent chooses and signs `lgtm (<agent>)`), `nothing` (no entry). Also sets the defaults of a Proposition and the wording of a head line. To be loaded by every writer of an Open Questions & Gaps section (storyman, bsman, brainstorm, designman, epicman) before writing it, and by boss to sort the entries it reads.
 ---
 
 # Sort a doubt before writing it
 
 The human is asked only what commits the rest of the work. Every doubt an agent is about to write as an Open Question or a Gap is read against the document's sources and sorted: asked, decided and signed, or not written.
 
-Scope: a doubt before it is written. A pending entry (empty Resolution) is neither removed nor reclassified, so its `- Rloq:` line never changes.
+Scope: a doubt before it is written. A pending entry (empty Answer) is neither removed nor reclassified, so its `- Rloq:` line never changes.
 
 ## Order
 
@@ -23,7 +23,7 @@ The same doubt gets the same outcome whichever agent sorts it.
 - Verifiable: the answer is readable in the code, git, the epic or the UL glossary. Assert it where it applies.
 - Already answered: the human gave it in the session or in the agent's prompt. Assert it.
 - Dependent: the doubt follows from an entry still open. The body follows the root entry's Proposition and cites its key; no entry, no "blocked on" line.
-- Agent action: fold a story, complete a documentation plan, run a `storyman update`, measure after delivery. The agent names it in its report (a brainstorm's Next Steps).
+- Agent action: resolve a story, complete a documentation plan, run a `storyman resolve`, measure after delivery. The agent names it in its report (a brainstorm's Next Steps).
 
 A contradiction found while verifying (the code or a document against the story) is not a verified answer: it is `RLOQ`, as a Gap, never settled in favour of the code.
 
@@ -41,7 +41,7 @@ Two look-alikes of `decide` meet a criterion first:
 - a tool choice that also fixes a boundary: one test script per module, or a single one at the root;
 - a number that encodes a business tolerance or a cost: after how many days data goes stale.
 
-Writes one OQ or Gap: Proposition on the defaults, `- Rloq: true`, `Resolution:` empty.
+Writes one OQ or Gap: Proposition on the defaults, `- Rloq: true`, `Answer:` empty.
 
 ## `decide`: the agent chooses and signs
 
@@ -52,17 +52,17 @@ Writes one OQ:
 - Proposition: the choice, on the defaults.
 - Rationale: the motive, in one sentence.
 - Rloq: `false`.
-- Resolution: `lgtm (<agent>)`, `<agent>` being the writer: `storyman`, `bsman`, `brainstorm`, `designman`, `epicman` or `boss`. It is a Resolution value, not a new field.
+- Answer: `lgtm (<agent>)`, `<agent>` being the writer: `storyman`, `bsman`, `brainstorm`, `designman`, `epicman` or `boss`. It is an Answer value, not a new field.
 
 ```
 - OQ-FOO-4: Which formatter runs on the repo: Prettier, already configured, or oxfmt?
 - Proposition: Prettier, configured in package.json and maintained.
 - Rationale: interchangeable tools; the one in place wins while maintained.
 - Rloq: false
-- Resolution: lgtm (designman)
+- Answer: lgtm (designman)
 ```
 
-The writer never folds it in the same run: the next update of the document folds it like a human answer. A signed entry never enters the epic bulk. The human contests it by replacing the Resolution before that update, or after the fold with `storyman update <feature> : <event>`.
+The writer never resolves it in the same run: the next `resolve` of the document carries it like a human answer. A signed entry never enters the epic bulk. The human contests it by replacing the Answer before that resolve, or after the resolve with `storyman update <feature> : <event>`.
 
 An RLOQ is arbitrated by the human or, in atw and pmf, by boss, signed per `open-question` §Rules; another agent decides, never arbitrates. In a French document, « trancher » is the human's verb, and the outcomes stay `RLOQ`, `decide` and `nothing`, in backticks.
 

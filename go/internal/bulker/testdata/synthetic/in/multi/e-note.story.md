@@ -9,7 +9,7 @@ prose
 ## Open Questions & Gaps
 
 - OQ-PLAINLOWER-1: plain doc?
-- Resolution:
+- Answer:
 
 ## After
 

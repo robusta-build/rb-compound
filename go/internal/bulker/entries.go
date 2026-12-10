@@ -31,8 +31,8 @@ func build(d *draft) *entry {
 		fields:   d.fields,
 		line:     d.line,
 	}
-	if r := pick("Resolution"); r != nil {
-		e.resolution = valueOf(r)
+	if r := pick("Answer"); r != nil {
+		e.answer = valueOf(r)
 	}
 	return e
 }
