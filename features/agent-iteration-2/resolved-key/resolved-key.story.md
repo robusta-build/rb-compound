@@ -4,6 +4,7 @@ feature: resolved-key
 epic: agent-iteration-2
 infix: RESOLVEDKEY
 status: ACTIVE
+reintegration: '2026-12-10'
 ---
 # Story : La clé `resolved`, date du dernier resolve
 
@@ -29,12 +30,12 @@ Des stories existantes, dont celles des projets suivis par Rooftop, portent `rei
 
 ## Acceptance Criteria
 
-- AC-RESOLVEDKEY-1 : Given un `resolve … with brainstorm` sur une story avec brainstorm, When il se termine, Then `resolved: '<aujourd'hui>'` est écrite après `branch`, même quand rien n'a été porté, et `reintegration` n'est plus jamais écrite.
-- AC-RESOLVEDKEY-2 : Given un resolve (`resolve <story>`, `resolve <epic>`, ou la passe d'un `update`) qui porte au moins une entrée answered, quelle que soit sa source (brainstorm, bulk, relay, `Answer:` en place), When la story est écrite, Then `resolved` vaut aujourd'hui; Given aucune entrée answered, Then la story reste identique octet pour octet, clé comprise.
+- AC-RESOLVEDKEY-1 : Given un `update … with brainstorm` sur une story avec brainstorm, When il se termine, Then `resolved: '<aujourd'hui>'` est écrite après `branch`, même quand rien n'a été porté (la porte avant le design a besoin de la clé), et `reintegration` n'est plus jamais écrite.
+- AC-RESOLVEDKEY-2 : Given un resolve autre que `update … with brainstorm` (`resolve <story>`, `resolve <epic>`, ou la passe d'un `update` sans brainstorm) qui porte au moins une entrée answered, quelle que soit sa source (brainstorm, bulk, relay, `Answer:` en place), When la story est écrite, Then `resolved` vaut aujourd'hui; Given aucune entrée answered, Then la story reste identique octet pour octet, clé comprise.
 - AC-RESOLVEDKEY-3 : Given une story qui porte `reintegration`, When le frontmatter, la porte ou un agent la lit, Then la clé se lit comme `resolved` (valeur validée comme une date); au prochain resolve qui l'écrit, `reintegration` disparaît au profit de `resolved`; une story qui porte les deux garde `resolved`; les stories SUBMITTED, LANDED et DONE ne sont pas réécrites.
-- AC-RESOLVEDKEY-4 : Given une story avec brainstorm, When la porte avant le design tourne, Then elle vérifie les mêmes faits qu'aujourd'hui (clé absente, illisible, plus ancienne que le brainstorm, story inchangée depuis le brainstorm) sur `resolved`, la date du brainstorm étant celle de son dernier commit git (un brainstorm modifié et non commité compte pour aujourd'hui) et non sa `lastUpdate`; sa sortie nomme `resolved`.
+- AC-RESOLVEDKEY-4 : Given une story avec brainstorm, When la porte avant le design tourne, Then elle vérifie les mêmes faits qu'aujourd'hui (clé absente, illisible, plus ancienne que le brainstorm, story inchangée depuis le brainstorm) sur `resolved`, la date du brainstorm étant celle de son dernier commit git (un brainstorm modifié, ou jamais commité, compte pour aujourd'hui) et non sa `lastUpdate`; sa sortie nomme `resolved`; Given un repo sans historique git, Then elle échoue sur le fait nommé `no git history` (exit 1), sans repli sur le frontmatter.
 - AC-RESOLVEDKEY-5 : Given le plugin, When on le lit, Then `agents/storyman.md`, `agents/boss.md`, `agents/epicman.md` (événement `resolved <story>: <key>`), `frontmatter.md`, le template de story, la prose Go (`go.archi.md`, `rbc.archi.md`, `harness.archi.md`, README) et les tests écrivent `resolved`; `reintegration` ne reste que dans la lecture de l'ancienne clé, sa fixture de test, et les documents sous `features/` qui gardent leur historique.
-- AC-RESOLVEDKEY-6 : Given les cas limites, When ils sont rejoués, Then une story sans bloc frontmatter est migrée avant l'écriture et un conflit (exit 3) termine BLOCKED sans clé; un changement de status garde `resolved`; une date invalide est illisible; une epic, un design ou un brainstorm qui porte `resolved` la lit comme clé inconnue; un resolve de story qui échoue laisse la clé comme elle était; une clé inconnue (la `lastUpdate` d'un autre projet, la clé d'un outil tiers) est lue sans erreur, conservée octet pour octet par tout écrivain et signalée par `rbc frontmatter check` en avertissement, exit 0; les tests Go restent verts.
+- AC-RESOLVEDKEY-6 : Given les cas limites, When ils sont rejoués, Then une story sans bloc frontmatter est migrée avant l'écriture et un conflit (exit 3) termine BLOCKED sans clé; un changement de status garde `resolved`; une date invalide, `reintegration` comprise, est illisible et le prochain resolve écrit `resolved`; un resolve le même jour que le commit du brainstorm passe la porte (comparaison stricte « plus ancienne »); une epic, un design ou un brainstorm qui porte `resolved` la lit comme clé inconnue; un resolve de story qui échoue laisse la clé comme elle était; une clé inconnue (la `lastUpdate` d'un autre projet, la clé d'un outil tiers) est lue sans erreur, conservée octet pour octet par tout écrivain et signalée par `rbc frontmatter check` en avertissement, exit 0; les tests Go restent verts.
 - AC-RESOLVEDKEY-7 : Given le plugin et le code de rbc, When on les lit, Then `lastUpdate` n'est plus requise par le schéma ni écrite par les agents et par `rbc`, et aucun code ne la lit; les documents du projet rb-compound ne la portent plus comme clé de frontmatter, archives comprises; les autres projets gardent la leur sans erreur.
 
 ## Boundaries
@@ -45,7 +46,7 @@ Client code: `boss`.
 
 - `rbc harness check resolved <story path>` remplace `rbc harness check reintegration <story path>`: mêmes codes de sortie (0 passe, 1 un fait échoue, 5 usage invalide), même forme de sortie, `resolved` dans les raisons (`no resolved key`, `resolved older than brainstorm`…). L'ancien nom n'est plus documenté.
 - Le schéma de frontmatter ne connaît plus `lastUpdate`, ni requise ni optionnelle; elle devient une clé inconnue comme une autre. `rbc frontmatter check` signale toute clé inconnue en avertissement sans changer le code de sortie, et les écrivains la gardent octet pour octet: c'est la garantie donnée aux outils tiers.
-- `rbc harness check resolved` lit la date du brainstorm dans git (`git log -1 --format=%cs`), pas dans son frontmatter.
+- `rbc harness check resolved` lit la date du brainstorm dans git (`git log -1 --format=%cs`), pas dans son frontmatter; sans historique git, le fait `no git history` échoue (exit 1), sans repli.
 - Le frontmatter d'une story accepte `resolved` (optionnelle, avec tout status, date entre guillemets simples, après `branch`) et lit `reintegration` comme son synonyme ancien.
 
 Le reste du plugin (agents, skills, references) est de la prose, sans API.
