@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-09'
+lastUpdate: '2026-12-10'
 epic: agent-iteration-2
 infix: AGENTLEAN
 version: MVP
@@ -26,6 +26,8 @@ Les trois premières stories touchent des fichiers de prose du plugin ; answer-r
 - [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — submitted
 
 ## To do
+
+- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — not-ready
 
 ## Décisions structurantes
 

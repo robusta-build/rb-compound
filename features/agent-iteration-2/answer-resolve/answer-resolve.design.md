@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-12-09'
+lastUpdate: '2026-12-10'
 feature: answer-resolve
 infix: ANSWERRESOLVE
 status: IMPLEMENTED
@@ -110,13 +110,13 @@ Owner agents:
 
 Boss:
 
-- R-ANSWERRESOLVE-61: `boss resolve <epic> [on <branch>]` takes the place of `boss update <target>`: same branch, clean-tree, commit and report rules as the replaced §Update, its section renamed `## Resolve`.
+- R-ANSWERRESOLVE-61: `boss [atw | all the way] resolve <epic> [on <branch>]` takes the place of `boss update <target>`: same branch, clean-tree, commit and report rules as the replaced §Update, its section renamed `## Resolve`. The mode word right after `boss` runs the atw branch of R-ANSWERRESOLVE-63; `until`, `deliver` and `new story` are refused (R-ANSWERRESOLVE-67).
 - R-ANSWERRESOLVE-62: Source of the Answers: a bulk on disk → `rbc bulker resolve <epic folder> --json` first, an exit other than 0 stops the run; no bulk → the Answers in place. The report names the source.
-- R-ANSWERRESOLVE-63: Empty entries of the epic and of its stories' story, brainstorm and design documents are answered per boss §Decision protocol, the atw scope filter aside: `Rloq: true` gets `lgtm (boss atw)[ : <option>]` in atw and stays empty outside atw, listed in the report's RLOQs block; any other empty entry gets `Answer: lgtm (boss)`.
+- R-ANSWERRESOLVE-63: Empty entries of the epic and of its stories' story, brainstorm and design documents are answered per boss §Decision protocol, the atw scope filter aside: `Rloq: true` gets `lgtm (boss atw)[ : <option>]` in atw (`boss atw resolve <target>`, `boss all the way resolve <target>`) and stays empty outside atw, listed in the report's RLOQs block; any other empty entry gets `Answer: lgtm (boss)`.
 - R-ANSWERRESOLVE-64: Then the chain: `storyman resolve <epic>` (epic answers passed to the stories they name), `designman resolve <story>` per design carrying an answered entry, `epicman resolve <epic>` last, `rbc bulker <epic folder>` when a bulk exists. Boss writes no body itself.
 - R-ANSWERRESOLVE-65: `boss resolve <story>` runs R-ANSWERRESOLVE-63 and R-ANSWERRESOLVE-64 on that story's documents only, with no bulker; an Answer left in the bulk is counted by the next `boss resolve <epic>`.
 - R-ANSWERRESOLVE-66: The step every boss run takes before Pick runs the chain of R-ANSWERRESOLVE-62 and R-ANSWERRESOLVE-64 and answers no empty entry: empty entries stay with the phases' §Decision protocol and its atw scope filter.
-- R-ANSWERRESOLVE-67: The removed forms are gone from the plugin: `storyman update <epic>`, the integration-only form, `designman update <feature> : fold the resolved entries`, `epicman update <epic> : fold the resolved entries`, `boss update <target>`; `boss refused: update takes a target…` becomes `boss refused: resolve takes a target and on <branch> only.`
+- R-ANSWERRESOLVE-67: The removed forms are gone from the plugin: `storyman update <epic>`, the integration-only form, `designman update <feature> : fold the resolved entries`, `epicman update <epic> : fold the resolved entries`, `boss update <target>`; `boss refused: update takes a target…` becomes `boss refused: resolve takes [atw | all the way] <target> and on <branch> only.`, the answer to `until`, `deliver` or `new story`.
 
 Checks:
 
@@ -144,15 +144,8 @@ Edge cases to test:
 - A free-text Answer that redirects the work instead of answering: nothing is written into the body, the entry stays, the report names it.
 - `boss resolve <epic>` outside atw on an empty `Rloq: true` entry: the entry stays empty and appears in the report's RLOQs block; an empty entry without `Rloq: true` gets `Answer: lgtm (boss)` and is resolved in the same run.
 - `boss resolve <story>` while the bulk holds an Answer for that story: no bulker runs, the bulk Answer waits for `boss resolve <epic>`.
+- `boss atw resolve <epic>` on an empty `Rloq: true` entry: boss signs it `lgtm (boss atw)[ : <option>]` and it is resolved in the same run; `boss resolve <epic> until story` is refused.
 
 ## Dependencies
 
 - Replaces the `boss update <target>` delivered by [boss-update](../../agent-iteration/boss-update/boss-update.story.md).
-
-## Open Questions & Gaps
-
-- OQ-ANSWERRESOLVE-1: reviewbot holds an objection on agents/boss.md:167 (the atw branch of `boss resolve` step 2 cannot run, since `boss resolve` refuses every mode word and §pmf has no `boss resolve` form): keep the code as written or change it as asked?
-- Proposition: keep the code: the prose follows R-ANSWERRESOLVE-63 and R-ANSWERRESOLVE-67 as written, designman reconciles them.
-- Rationale: reviewbot: the atw branch is dead as long as `boss resolve` takes no `atw`; tddman: the contradiction sits between two requirements of the approved design, not in the prose.
-- Rloq: true
-- Answer: lgtm (boss atw) : `boss resolve` accepts the mode word right after `boss` (`boss atw resolve <target>`, `boss all the way resolve <target>`) so its atw branch runs; `until`, `deliver` and `new story` stay refused; R-ANSWERRESOLVE-67's refusal line follows
