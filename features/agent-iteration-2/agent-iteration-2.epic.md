@@ -23,10 +23,11 @@ Les trois premières stories touchent des fichiers de prose du plugin ; answer-r
 - [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — submitted
 - [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — submitted
 - [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — submitted
+- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — submitted
 
 ## To do
 
-- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — design-file
+Rien à faire : toutes les stories de l'epic sont soumises.
 
 ## Décisions structurantes
 

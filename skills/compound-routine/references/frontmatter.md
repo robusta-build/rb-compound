@@ -1,6 +1,6 @@
 # Frontmatter of the Compound documents
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-10
 
 Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
 

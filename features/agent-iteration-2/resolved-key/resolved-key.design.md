@@ -1,8 +1,9 @@
 ---
 feature: resolved-key
 infix: RESOLVEDKEY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-10'
+commit: 'a6a17a5'
 sources: '[story](resolved-key.story.md), [brainstorm](resolved-key.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
 ---
 
