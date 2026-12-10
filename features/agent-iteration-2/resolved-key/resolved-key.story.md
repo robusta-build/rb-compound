@@ -59,6 +59,10 @@ Le reste du plugin (agents, skills, references) est de la prose, sans API.
 - change la commande et la clé in `go/go.archi.md`, `go/cmd/rbc/rbc.archi.md`, `go/internal/harness/harness.archi.md`, `go/internal/harness/README.md` — why: ils décrivent la porte et la clé
 - retire `lastUpdate` des listes de clés, de l'ordre et des guillemets, et énonce la tolérance des clés inconnues (avertissement, conservées, exit 0) in `skills/compound-routine/references/frontmatter.md` — why: le schéma ne la connaît plus et les outils tiers ajoutent leurs clés
 - retire `lastUpdate` des instructions d'écriture in `agents/*.md`, `references/storyman/story.template.md` et des templates des autres documents — why: les agents ne l'écrivent plus
+- retire « `lastUpdate` is set on every update » et dit que `resolved` est écrite par le resolve, que `reintegration` se lit comme `resolved`, et que les clés inconnues sont conservées in `skills/compound-routine/SKILL.md` §Frontmatter — why: la ligne 69 fait de `lastUpdate` une écriture systématique
+- retire le marqueur `lastUpdate` (`Dernière mise à jour` / `Last update`) du document brainstorm, et ses équivalents epic et fix, in `skills/compound-routine/references/headers.md` — why: les lignes 26, 46 et 73 nomment une clé que le schéma ne connaît plus
+- retire `lastUpdate` du bloc frontmatter d'un brainstorm in `skills/brainstorm/SKILL.md` — why: la ligne 136 liste la clé parmi celles que le brainstorm écrit
+- retire `lastUpdate`, ajoute `resolved` (avec `reintegration` en synonyme ancien) et la tolérance des clés inconnues in `go/internal/frontmatter/frontmatter.archi.md` — why: le schéma, l'ordre et l'écriture changent
 - change le mot et sa lecture ancienne in `skills/compound-routine/references/ubiquitous-language.md` et `README.md` si `reintegration` y figure — why: le langage commun suit le nom
 
 ## Dependencies
