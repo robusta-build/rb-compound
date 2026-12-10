@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: reintegration-check
 infix: REINTCHECK
 status: IMPLEMENTED

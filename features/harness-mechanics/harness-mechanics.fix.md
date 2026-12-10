@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-04'
 owner: harness-mechanics.epic.md
 infix: HARNESSMECH
 status: CLOSED

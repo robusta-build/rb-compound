@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 feature: bulk-resolve-copy
 infix: BULKRESOLVE
 status: IMPLEMENTED

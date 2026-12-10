@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-01'
 feature: tdd-review-loop
 infix: TDDREVIEW
 ---

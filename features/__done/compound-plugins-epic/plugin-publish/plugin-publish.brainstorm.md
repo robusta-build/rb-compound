@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-19'
 infix: PLUGINPUBLISH
 ---
 # Brainstorm: plugin-publish

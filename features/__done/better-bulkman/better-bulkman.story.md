@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-09'
 feature: better-bulkman
 infix: BULKER
 status: LANDED

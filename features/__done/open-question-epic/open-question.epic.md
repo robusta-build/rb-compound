@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 epic: open-question-epic
 infix: OPENQUESTION
 version: MVP

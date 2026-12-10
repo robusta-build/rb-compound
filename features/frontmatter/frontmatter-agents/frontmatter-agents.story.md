@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 feature: frontmatter-agents
 infix: FRONTAGENTS
 status: SUBMITTED

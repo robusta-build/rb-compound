@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-30'
 feature: remove-boundaries-gate
 infix: REMOVEGATE
 ---

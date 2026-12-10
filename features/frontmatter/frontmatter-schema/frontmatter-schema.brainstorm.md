@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 infix: FRONTSCHEMA
 ---
 # Brainstorm : frontmatter-schema

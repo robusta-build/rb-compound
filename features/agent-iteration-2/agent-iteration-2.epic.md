@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-10'
 epic: agent-iteration-2
 infix: AGENTLEAN
 version: MVP

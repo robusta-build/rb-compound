@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 feature: plugin-skeleton
 infix: SKELETON
 status: IMPLEMENTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-30'
 feature: agent-levels
 infix: AGENTLEVELS
 status: IMPLEMENTED

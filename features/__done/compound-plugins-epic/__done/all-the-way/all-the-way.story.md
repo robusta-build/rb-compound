@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 feature: all-the-way
 epic: '[compound-plugins-epic](../../compound-plugins.epic.md)'
 infix: ALLTHEWAY

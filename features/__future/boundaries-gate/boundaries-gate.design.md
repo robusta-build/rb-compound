@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: boundaries-gate
 infix: BOUNDARIESGATE
 status: IMPLEMENTED

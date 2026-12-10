@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-13'
 feature: worktree-sync
 infix: WORKTREESYNC
 status: ACTIVE

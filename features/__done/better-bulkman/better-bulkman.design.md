@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-08'
 feature: better-bulkman
 infix: BULKER
 status: APPROVED

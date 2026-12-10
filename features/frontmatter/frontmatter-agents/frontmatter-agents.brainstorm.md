@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 infix: FRONTAGENTS
 ---
 # Brainstorm : Les templates, skills et agents écrivent et lisent le frontmatter

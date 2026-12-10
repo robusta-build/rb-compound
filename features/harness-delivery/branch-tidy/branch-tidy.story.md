@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: branch-tidy
 infix: BRANCHTIDY
 status: SUBMITTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: fixman-budgets
 infix: FIXMANBUDGETS
 status: SUBMITTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-01'
 feature: submit-with-fix
 infix: SUBMITFIX
 status: SUBMITTED

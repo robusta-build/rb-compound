@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-01'
 infix: ACTIONAUDIT
 ---
 # Brainstorm : action-audit

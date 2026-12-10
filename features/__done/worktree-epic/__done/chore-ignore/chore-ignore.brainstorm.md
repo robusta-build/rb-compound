@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 infix: CHOREIGNORE
 ---
 # Brainstorm : chore-ignore

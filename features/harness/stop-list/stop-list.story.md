@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 feature: stop-list
 epic: '[harness](../harness.epic.md)'
 infix: STOPLIST

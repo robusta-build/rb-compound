@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 infix: ALLTHEWAY
 ---
 # Brainstorm: all-the-way

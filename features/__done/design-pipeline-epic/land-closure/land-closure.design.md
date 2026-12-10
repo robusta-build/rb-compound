@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-11'
 feature: land-closure
 infix: LANDCLOSURE
 status: APPROVED

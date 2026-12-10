@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-04'
 feature: prepare-scope
 infix: PREPARESCOPE
 status: IMPLEMENTED

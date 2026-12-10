@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 feature: rloq-atw
 infix: RLOQATW
 status: SUBMITTED

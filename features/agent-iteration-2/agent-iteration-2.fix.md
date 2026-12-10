@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-08'
 owner: agent-iteration-2.epic.md
 infix: AGENTLEAN
 status: OPEN

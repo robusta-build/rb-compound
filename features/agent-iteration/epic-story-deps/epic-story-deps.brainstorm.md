@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-02'
 feature: epic-story-deps
 infix: EPICSTORYDEPS
 ---

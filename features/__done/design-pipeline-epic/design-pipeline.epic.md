@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-09-27'
 epic: design-pipeline-epic
 infix: DESIGNDOC
 ---

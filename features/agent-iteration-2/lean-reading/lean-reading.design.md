@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-08'
 feature: lean-reading
 infix: LEANREADING
 status: IMPLEMENTED

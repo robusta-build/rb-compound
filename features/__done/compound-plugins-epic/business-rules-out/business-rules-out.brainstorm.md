@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 infix: RULESOUT
 ---
 # Brainstorm: Compound works without Business Rules

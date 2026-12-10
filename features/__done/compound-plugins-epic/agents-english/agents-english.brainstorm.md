@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-19'
 infix: AGENTSENGLISH
 ---
 # Brainstorm : agents-english (plugin rb-compound entièrement en anglais)

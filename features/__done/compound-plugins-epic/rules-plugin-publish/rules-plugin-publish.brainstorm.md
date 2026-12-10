@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-18'
 epic: '[compound-plugins.epic.md](../compound-plugins.epic.md), batch B5'
 infix: RULESPLUGIN
 ---

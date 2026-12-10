@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-19'
 feature: license-key
 infix: LICENSEKEY
 status: SUBMITTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-09-27'
 infix: DESIGNDOC
 status: CLOSED
 owner: features/design-pipeline-epic/design-pipeline.epic.md

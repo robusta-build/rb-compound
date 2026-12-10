@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-09'
 feature: answer-resolve
 infix: ANSWERRESOLVE
 status: SUBMITTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-23'
 feature: compound-dogfood
 infix: COMPOUNDDOGFOOD
 status: SUBMITTED

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 infix: LONGWORKTREE
 status: CLOSED
 owner: features/worktree-epic/worktree.epic.md

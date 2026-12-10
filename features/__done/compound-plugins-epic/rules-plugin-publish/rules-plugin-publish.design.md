@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-18'
 feature: rules-plugin-publish
 infix: RULESPLUGIN
 status: IMPLEMENTED
