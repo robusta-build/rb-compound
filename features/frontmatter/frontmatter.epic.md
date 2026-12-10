@@ -1,5 +1,5 @@
 ---
-lastUpdate: '2026-11-28'
+lastUpdate: '2026-12-10'
 epic: frontmatter
 infix: FRONTMATTER
 version: MVP
@@ -105,6 +105,8 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
 - Lecture `nxt` sur `features/` migré — à faire par Nicolas, suite de `frontmatter-dogfood`
 - Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
+- [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — not-ready
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — not-ready
 
 ## Décisions structurantes
 
@@ -130,6 +132,8 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - 2026-11-28 — Un fichier qui porte à la fois un frontmatter et des marqueurs gras : le frontmatter gagne, les lignes grasses de même valeur sont retirées, une valeur différente laisse le fichier intact et figure au rapport. Pourquoi : un second run sur un projet migré n'écrit aucun fichier.
 - 2026-11-28 — Chaque fichier garde ses fins de ligne (CRLF ou LF) et son absence de BOM ; le frontmatter écrit les reprend. Pourquoi : le diff git d'une migration se limite à l'en-tête.
 - 2026-11-28 — Les agents modifient le frontmatter avec Edit sur la ligne concernée, comme avec les marqueurs gras ; le programme ne fait que `migrate` et `check`. Pourquoi : un aller-retour par le programme pour changer une ligne est plus lourd.
+
+- 2026-12-10 — L'épique se rouvre pour deux stories, `rbc-standard` et `bulker-yaml`, demandées par Nicolas depuis le projet Rooftop. `rbc-standard` : RBC est un standard, une clé de frontmatter inconnue ajoutée par un outil tiers n'est jamais une erreur et n'est jamais retirée ni réordonnée par un écrivain, contrat écrit pour les tiers (source : OQ-STDCREATION-2 de l'epic `standard-creation` de Rooftop). `bulker-yaml` : `rbc bulker` produit le bulk d'epic en YAML 0.2, qui devient la base, un modèle unique, deux adaptateurs YAML et Markdown, conversions dans les deux sens par le code de `bulker`, jamais par un agent, Skyscraper n'ajoute que `project` et `module` (source : Gap-OQFORMAT-6 de la story `oq-bulk-format` de Rooftop). Pourquoi : le package `bulker` figure dans les Boundaries de l'épique et le schéma du frontmatter y est défini. Les stories portent leur attente dans leur `dependsOn` (`resolved-key`, `answer-resolve`).
 
 ## Hors scope
 
