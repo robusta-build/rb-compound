@@ -39,6 +39,7 @@ func TestKeyPresencePerKind(t *testing.T) {
 		{"story", "branch", "DONE", "optional"},
 		{"story", "branch", "SUBMITTED", "unknown"},
 		{"story", "epic", "DONE", "unknown"},
+		{"story", "resolved", "", "optional"},
 		{"story", "reintegration", "", "optional"},
 		{"story", "reintegration", "ACTIVE", "optional"},
 		{"story", "reintegration", "DONE", "optional"},
@@ -90,8 +91,8 @@ func TestValidate(t *testing.T) {
 		ok         bool
 		reason     Reason
 	}{
-		{"story", "lastUpdate", "2026-11-28", true, ""},
-		{"story", "lastUpdate", "2026-02-30", false, BadValue},
+		{"story", "resolved", "2026-11-28", true, ""},
+		{"story", "resolved", "2026-02-30", false, BadValue},
 		{"story", "statusDate", "28/11/2026", false, BadValue},
 		{"story", "reintegration", "2026-11-28", true, ""},
 		{"story", "reintegration", "2026-02-30", false, BadValue},
@@ -152,11 +153,6 @@ func TestReadMarkerKeysOfBothSeries(t *testing.T) {
 		key  string
 		val  string
 	}{
-		{"story", "**Dernière mise à jour :** 2026-11-28", "lastUpdate", "2026-11-28"},
-		{"story", "**Last update :** 2026-11-28", "lastUpdate", "2026-11-28"},
-		{"story", "**Last update:** 2026-11-28", "lastUpdate", "2026-11-28"},
-		{"story", "**Last update :** 2026-11-28", "lastUpdate", "2026-11-28"},
-		{"brainstorm", "**Date :** 2026-11-28", "lastUpdate", "2026-11-28"},
 		{"story", "**Feature :** x  ", "feature", "x"},
 		{"epic", "**Epic :** e", "epic", "e"},
 		{"story", "**Infix :** FOO", "infix", "FOO"},

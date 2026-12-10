@@ -95,7 +95,7 @@ Produce the `.brainstorm.md` directly (no confirmation step).
 
 **Format:** Produce a structured markdown document with:
 
-- Frontmatter block of a brainstorm (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): `lastUpdate`, `feature` (the story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line "Participants: bsman (autonomous)"
+- Frontmatter block of a brainstorm (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter): `feature` (the story is the source), `infix` carrying the story's `infix` verbatim — the entry keys of Open Questions & Gaps are built on it; then the title, then a body line "Participants: bsman (autonomous)"
 - At the **top**, the cutover note:
   ```
   > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.

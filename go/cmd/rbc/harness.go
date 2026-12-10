@@ -50,6 +50,9 @@
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-21, R-DROPBATCHES-22
+//
+// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Requirements: R-RESOLVEDKEY-26
 package main
 
 import (
@@ -348,7 +351,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check reintegration <story path> | harness check clean [--target <path>[,<path>…]] [--classify] | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
+const checkUsage = "usage: harness check resolved <story path> | harness check clean [--target <path>[,<path>…]] [--classify] | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -368,7 +371,7 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 		return c.checkFixes(args[1:], stdio)
 	case args[0] == "doc":
 		return c.checkDoc(args[1:], stdio)
-	case args[0] != "reintegration":
+	case args[0] != "resolved":
 		return harnessFail(stdio, exitCheckUsage, fmt.Sprintf("unknown check %q", args[0]))
 	case len(args) != 2:
 		return harnessFail(stdio, exitCheckUsage, checkUsage)
@@ -377,7 +380,7 @@ func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	if c.Cwd != "" && !filepath.IsAbs(path) {
 		path = filepath.Join(c.Cwd, path)
 	}
-	failures, err := harness.CheckReintegration(path)
+	failures, err := harness.CheckResolved(path)
 	if err != nil {
 		return harnessFail(stdio, exitCheckUsage, err.Error())
 	}

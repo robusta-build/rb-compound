@@ -14,7 +14,6 @@ The headers below are the English series. In a French project each header and la
 
 ```markdown
 ---
-lastUpdate: 'YYYY-MM-DD'
 epic: <epic-slug>
 infix: <INFIX>
 version: <POC | MVP | V1 | V2>

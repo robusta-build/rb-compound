@@ -227,45 +227,82 @@ func TestHarnessLockedExitsFour(t *testing.T) {
 	}
 }
 
-func checkFiles(t *testing.T, dir, storyText string) {
+func gitCommitOn(t *testing.T, dir, date string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(dir, "x.story.md"), []byte(storyText), 0o644); err != nil {
-		t.Fatal(err)
+	gitCmd(t, dir, "add", "-A")
+	cmd := exec.Command("git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "c")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE="+date+"T12:00:00+0000", "GIT_AUTHOR_DATE="+date+"T12:00:00+0000")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("commit: %v %s", err, out)
 	}
-	brainstorm := "---\nlastUpdate: '2026-11-29'\n---\n# B\n"
-	if err := os.WriteFile(filepath.Join(dir, "x.brainstorm.md"), []byte(brainstorm), 0o644); err != nil {
+}
+
+func writeCheckFile(t *testing.T, dir, name, text string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
 
-func TestHarnessCheckReintegrationPasses(t *testing.T) {
+// checkFiles builds a repository whose brainstorm is dated 2026-11-29 and whose story carries storyText.
+func checkFiles(t *testing.T, dir, storyText string) {
+	t.Helper()
+	gitCmd(t, dir, "init", "-q")
+	writeCheckFile(t, dir, "x.story.md", "---\nfeature: x\n---\n# S\n")
+	gitCommitOn(t, dir, "2026-11-01")
+	writeCheckFile(t, dir, "x.brainstorm.md", "---\ninfix: B\n---\n# B\n")
+	gitCommitOn(t, dir, "2026-11-29")
+	writeCheckFile(t, dir, "x.story.md", storyText)
+}
+
+func TestHarnessCheckResolvedPasses(t *testing.T) {
 	dir := t.TempDir()
-	checkFiles(t, dir, "---\nreintegration: '2026-11-29'\n---\n# S\n")
-	if code, out, errOut := runHarness(dir, "check", "reintegration", "x.story.md"); code != 0 || out != "" || errOut != "" {
+	checkFiles(t, dir, "---\nresolved: '2026-11-29'\n---\n# S\ncarried\n")
+	if code, out, errOut := runHarness(dir, "check", "resolved", "x.story.md"); code != 0 || out != "" || errOut != "" {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 }
 
-func TestHarnessCheckReintegrationPrintsOneLinePerFailedFactWithTheGivenPath(t *testing.T) {
+func TestHarnessCheckResolvedPrintsOneLinePerFailedFactWithTheGivenPath(t *testing.T) {
 	dir := t.TempDir()
-	checkFiles(t, dir, "---\nlastUpdate: '2026-11-28'\n---\n# S\n")
-	code, out, errOut := runHarness(dir, "check", "reintegration", "x.story.md")
-	want := "x.story.md: no reintegration key (brainstorm x.brainstorm.md)\n"
+	checkFiles(t, dir, "---\nfeature: x\n---\n# S\ncarried\n")
+	code, out, errOut := runHarness(dir, "check", "resolved", "x.story.md")
+	want := "x.story.md: no resolved key (brainstorm x.brainstorm.md)\n"
 	if code != 1 || out != want || errOut != "" {
+		t.Fatalf("%d %q %q", code, out, errOut)
+	}
+}
+
+func TestHarnessCheckResolvedOutsideAnyRepositoryFailsOnNoGitHistory(t *testing.T) {
+	dir := t.TempDir()
+	writeCheckFile(t, dir, "x.story.md", "---\nresolved: '2026-11-29'\n---\n# S\n")
+	writeCheckFile(t, dir, "x.brainstorm.md", "# B\n")
+	code, out, _ := runHarness(dir, "check", "resolved", "x.story.md")
+	if code != 1 || out != "x.story.md: no git history (brainstorm x.brainstorm.md)\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessCheckReintegrationIsAnUnknownCheck(t *testing.T) {
+	dir := t.TempDir()
+	checkFiles(t, dir, "---\nresolved: '2026-11-29'\n---\n# S\n")
+	code, out, errOut := runHarness(dir, "check", "reintegration", "x.story.md")
+	if code != 5 || out != "" || !strings.Contains(errOut, "unknown check") {
 		t.Fatalf("%d %q %q", code, out, errOut)
 	}
 }
 
 func TestHarnessCheckUsageErrorsExitFiveWithOneStderrLine(t *testing.T) {
 	dir := t.TempDir()
-	checkFiles(t, dir, "---\nreintegration: '2026-11-29'\n---\n# S\n")
+	checkFiles(t, dir, "---\nresolved: '2026-11-29'\n---\n# S\n")
 	cases := [][]string{
 		{"check"},
 		{"check", "other", "x.story.md"},
-		{"check", "reintegration"},
-		{"check", "reintegration", "x.story.md", "extra"},
-		{"check", "reintegration", "absent.story.md"},
-		{"check", "reintegration", "x.brainstorm.md"},
+		{"check", "resolved"},
+		{"check", "resolved", "x.story.md", "extra"},
+		{"check", "resolved", "absent.story.md"},
+		{"check", "resolved", "x.brainstorm.md"},
 	}
 	for _, args := range cases {
 		code, out, errOut := runHarness(dir, args...)
@@ -355,7 +392,7 @@ func TestHarnessCheckGateAndReportReadNoModeLineOfTheEpic(t *testing.T) {
 
 func TestHarnessCheckUsageNamesNoBoundariesCheck(t *testing.T) {
 	_, _, errOut := runHarness(t.TempDir(), "check")
-	if !strings.Contains(errOut, "reintegration") || strings.Contains(errOut, "boundaries") {
+	if !strings.Contains(errOut, "check resolved") || strings.Contains(errOut, "boundaries") {
 		t.Fatalf("%q", errOut)
 	}
 }

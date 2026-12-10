@@ -54,7 +54,6 @@ A frontmatter block of a fix opens the file, then the title line (`# Fix :`), pe
 
 ```markdown
 ---
-lastUpdate: 'YYYY-MM-DD'
 owner: <relative path to <owner>.epic.md or <owner>.story.md>
 infix: <the owner's infix, verbatim>
 status: OPEN

@@ -6,8 +6,8 @@ import (
 )
 
 var markerKeys = map[string]string{
-	"Dernière mise à jour": "lastUpdate",
-	"Last update":          "lastUpdate",
+	"Dernière mise à jour": "",
+	"Last update":          "",
 	"Feature":              "feature",
 	"Epic":                 "epic",
 	"Infix":                "infix",
@@ -39,7 +39,7 @@ func splitMarker(kind DocKind, line string) (key, value string, ok bool) {
 		return "", "", false
 	}
 	if label == "Date" && kind == "brainstorm" {
-		key = "lastUpdate"
+		key = ""
 	} else if k, found := markerKeys[label]; found {
 		key = k
 	} else {
@@ -55,7 +55,7 @@ func ReadMarker(kind DocKind, line string) (meta Meta, note string, ok bool) {
 		return nil, "", false
 	}
 	switch {
-	case value == "":
+	case value == "", key == "":
 		return nil, "", true
 	case key == "status":
 		meta, note = readStatus(kind, value)

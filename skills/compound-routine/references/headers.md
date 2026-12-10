@@ -23,7 +23,6 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 
 ## Story
 
-- lastUpdate: `**Dernière mise à jour :**` | `**Last update :**`
 - contextGoal: `## Contexte & objectif` | `## Context & goal`
 - delivered: `## Livré` | `## Delivered`
 - decisions: `## Décisions` | `## Decisions`
@@ -43,7 +42,6 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 
 ## Epic
 
-- epicLastUpdate: `**Dernière mise à jour :**` | `**Last update :**`
 - contextArchitecture: `## Contexte & architecture cible` | `## Context & target architecture`
 - done: `## Fait` | `## Done`
 - todo: `## À faire` | `## To do`
@@ -67,10 +65,6 @@ Read only (migration by epicman, boss Pick on an old epic), never written; the s
 - implementedAwaiting: `implémenté, en attente de validation` | `implemented, awaiting validation`
 - storyWrittenNotStarted: `story écrite, pas commencée` | `story written, not started`
 - blockedByX: `bloqué par X` | `blocked by X`
-
-## Fix
-
-- fixLastUpdate: `**Dernière mise à jour :**` | `**Last update :**`
 
 ## Brainstorm
 

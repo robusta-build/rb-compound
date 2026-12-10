@@ -51,17 +51,17 @@ func KindOf(name string) (DocKind, bool) {
 }
 
 var requiredKeys = map[DocKind][]string{
-	"epic":       {"lastUpdate", "epic", "infix", "version"},
-	"story":      {"lastUpdate", "feature", "infix", "status"},
-	"design":     {"lastUpdate", "feature", "infix", "status"},
-	"brainstorm": {"lastUpdate", "infix"},
-	"fix":        {"lastUpdate", "owner", "infix", "status"},
+	"epic":       {"epic", "infix", "version"},
+	"story":      {"feature", "infix", "status"},
+	"design":     {"feature", "infix", "status"},
+	"brainstorm": {"infix"},
+	"fix":        {"owner", "infix", "status"},
 }
 
 var optionalKeys = map[DocKind][]string{
 	"epic":       {"dependsOn"},
 	"brainstorm": {"feature"},
-	"story":      {"reintegration", "dependsOn"},
+	"story":      {"resolved", "dependsOn"},
 }
 
 // carriedBy lists, per kind and status-carried key, the statuses that carry it.
@@ -88,6 +88,7 @@ func KeyPresence(kind DocKind, key, status string) Presence {
 	if !isKnown(key) {
 		return Unknown
 	}
+	key = canonical(key)
 	if slices.Contains(requiredKeys[kind], key) {
 		return Required
 	}
@@ -128,8 +129,8 @@ var (
 
 // Validate is ok when value fits the key's grammar; otherwise the reason.
 func Validate(kind DocKind, key, value string) (reason Reason, ok bool) {
-	switch key {
-	case "lastUpdate", "statusDate", "reintegration":
+	switch canonical(key) {
+	case "statusDate", "resolved":
 		if !datePattern.MatchString(value) {
 			return BadValue, false
 		}

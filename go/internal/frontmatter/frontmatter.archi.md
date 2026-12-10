@@ -9,7 +9,7 @@
 
 ## Overview
 
-Reads and writes the YAML frontmatter of a document text, never a file. It holds the 14 known keys, the schema of the five document kinds (`epic`, `story`, `design`, `brainstorm`, `fix`), the migration of the bold header markers into the frontmatter and the check of a text. It imports no package of the module and opens no file: the walk, the file reads and the writes belong to `internal/frontmattercmd`.
+Reads and writes the YAML frontmatter of a document text, never a file. It holds the 12 known keys, the schema of the five document kinds (`epic`, `story`, `design`, `brainstorm`, `fix`), the migration of the bold header markers into the frontmatter and the check of a text. The key `resolved` (a story's date of the last resolve) is read under its legacy name `reintegration` too; `lastUpdate` is no key: it is an unknown key like any third-party key, read without error, reported by the check as a warning (exit 0) and kept byte for byte. The header markers `Dernière mise à jour`, `Last update` and the brainstorm `Date` map to no key: `migrate` removes their line. It imports no package of the module and opens no file: the walk, the file reads and the writes belong to `internal/frontmattercmd`.
 
 ## Apps, modules, packages
 
@@ -43,7 +43,9 @@ type LineError struct { Line int; Text string; Reason Reason }
 Parse(text string) (Document, []Repair, error)
 Stringify(doc Document) (string, error)
 Keys() []string
+Aliases(key string) []string
 (Meta) Get(key string) (string, bool)
+(Meta) Lookup(key string) (string, bool)
 (Meta) Set(key, value string) Meta
 (Meta) Delete(drop ...string) Meta
 type DocKind string
