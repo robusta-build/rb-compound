@@ -218,9 +218,9 @@ Untouched by this design: the document header (lines 37-45), the `close` mode, t
 - OQ-FIXENTRY-1: the block labels are English inside a document whose header and body are in the project's language — is that the wanted mix, or should the labels follow the body?
 - Proposition: English labels, on every project, with the body in the project's language.
 - Rationale: `Broken`, `Observed` and `Fixed` are already English inside the French reference document, so English labels change nothing about the mix; `- Fixed:` is a frozen English invariant that a French label set would strand; the template lives in `agents/fixman.md`, whose markdown ships as product and is English by the global CLAUDE.md; and one label set means `^### Context$` greps the same across a French and an English project. Reverting costs four label words in the template and the canonical entry, nothing else.
-- Resolution: 2026-08-11 — lgtm, Proposition retenue telle quelle. lgtm
+- Answer: 2026-08-11 — lgtm, Proposition retenue telle quelle. lgtm
 
 - OQ-FIXENTRY-2: with four blocks instead of one `Context`, where does an enrichment land? The story did not see the question, and `agents/fixman.md:21` still answers it with a single destination.
 - Proposition: route by the nature of the material — evidence to `Context`, a path or a constraint to `Resolution proposal`, `Context` as the default — and let an enrichment create a block that was omitted, at its fixed position, while never rewriting a line already written.
 - Rationale: keeping the single `Context` destination would refill the block this story is emptying, and a routing rule costs one sentence in the agent; the alternative, letting the agent rewrite the block it judges stale, would break golden rule 3, which is what keeps enrichment cheap and auditable.
-- Resolution: 2026-08-11 — lgtm, Proposition retenue telle quelle. Le mot « enrichment » lui-même reste discutable — il n'est glosé nulle part et n'a pas parlé au propriétaire du pipeline — mais le renommer est un chantier distinct, hors périmètre de cette story. lgtm
+- Answer: 2026-08-11 — lgtm, Proposition retenue telle quelle. Le mot « enrichment » lui-même reste discutable — il n'est glosé nulle part et n'a pas parlé au propriétaire du pipeline — mais le renommer est un chantier distinct, hors périmètre de cette story. lgtm

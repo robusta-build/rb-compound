@@ -212,4 +212,4 @@ Edge cases to test:
 - Proposition: checkbot only; reviewbot runs when tddman implements a story's design.
 - Rationale: AC-AGENTLEVELS-5 names a story, and a fix entry has no AC of its own to check conformity against; tdd-review-loop can widen it.
 - Rloq: false
-- Resolution: lgtm (designman)
+- Answer: lgtm (designman)

@@ -83,13 +83,13 @@ Toutes les stories de l'épique sont livrées. Les suites sont dans `harness-del
 - Proposition: garder `rb-compound:boss` et le vérifier au rejeu d'une épique de bout en bout (dernière clause de AC-ATWSTOPHOOK-7).
 - Rationale: la valeur ne se lit qu'à l'exécution ; une valeur différente fait ignorer le Boss par le hook.
 - Rloq: true
-- Resolution: 
+- Answer: 
 
 - OQ-HARNESSMECH-2: `stop_hook_active` reste-t-il vrai entre deux relances successives du Boss, ou retombe-t-il à faux ?
 - Proposition: ne rien changer tant que le rejeu de bout en bout ne montre ni arrêt hors liste ni boucle de relance.
 - Rationale: le budget de relances borne la boucle dans les deux cas ; seul le rejeu dit si le drapeau sert de garde.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Hors scope
 

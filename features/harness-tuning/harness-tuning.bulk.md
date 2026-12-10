@@ -4,7 +4,7 @@
 **Epic:** harness-tuning
 
 3 entries across 2 documents: 0 gaps, 3 open questions.
-0 filled Resolutions ready for `bulker resolve`, 3 pending.
+0 filled Answers ready for `bulker resolve`, 3 pending.
 
 ## Story HARNESSREPLAY
 
@@ -16,13 +16,13 @@ Open Questions:
 - Proposition: à la main, une fois par changement du Boss, sur l'épique choisie par harness-baseline.
 - Rationale: un rejeu complet coûte des sessions de modèle ; seul Nicolas connaît le budget.
 - Rloq: true
-- Resolution:
+- Answer:
 
 - OQ-HARNESSREPLAY-2: Qu'est-ce qu'un ruling « annulé après coup » : remplacé par un ruling postérieur, ou défait par Nicolas ?
 - Proposition: les deux, reconnus par une ligne du registre qui cite le ruling annulé.
 - Rationale: la mesure doit se lire par regex dans le registre de decision-register, sans jugement.
 - Rloq: true
-- Resolution:
+- Answer:
 
 ## Story MODESPRESETS
 
@@ -34,4 +34,4 @@ Open Questions:
 - Proposition: PMF garde les tests verts et le registre, et retire la revue adversariale et la porte de merge.
 - Rationale: sans pull request, la porte de merge n'a rien à garder ; le plan écrit « allégée » sans la définir.
 - Rloq: true
-- Resolution:
+- Answer:
