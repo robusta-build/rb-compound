@@ -35,7 +35,7 @@ rbc:storyman submit <feature>                                 # closing sequence
 rbc:storyman done <feature>                                   # Definition of Done, then donebot archives
 ```
 
-Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (on the integration branch, tested, archived). The `status` key is the only switch (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
+Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (finished, tested, archived; no commit or merge required). The `status` key is the only switch (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
 
 Reading the old statuses, in every mode: `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`. No mode writes `LANDED` or `READY`. A LANDED story is not rewritten: it changes only at its next transition, DONE or reopening to ACTIVE.
 
@@ -158,7 +158,7 @@ Success: the line linking the feature in Done, with status `submitted`. Refusal:
 
 Propose a message covering what the sequence wrote and never execute it, in no branch of the sequence. No push, no MR.
 
-Then a proposal line, never a call: "Once merged on the integration branch: `rbc:storyman done <feature>`". Submit usually comes before the push and the merge.
+Then a proposal line, never a call: "Once finished: `rbc:storyman done <feature>`". Submit usually comes before the push and the merge.
 
 #### Stop, report
 

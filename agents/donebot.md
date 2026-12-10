@@ -32,7 +32,6 @@ Create `__done/` if missing. A legacy `_done/` counts as archived when scanning;
 The Definition of Done: the single list of criteria that moves a story to DONE. `rbc:storyman done` and `rbc:epicman done` read it with Read and apply it whole; you apply it at archiving. Each bullet opens with the name of the criterion, and every failure line opens with that name: `<criterion> <detail>`. Evaluated in this order:
 
 - `status`: the story's `status` reads `SUBMITTED`, `LANDED` or `DONE` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, both formats); LANDED reads as SUBMITTED.
-- `merge`: the commit of the SUBMITTED or LANDED status is on the integration branch: `git merge-base --is-ancestor <sha> <branch>`, `<sha>` the `commit` key of the status (the marker in fallback). The branch is read in the project's CLAUDE.md if it names it; otherwise the first that exists of `develop`, `main`, `master`. A commit present only on an unmerged branch fails: `merge <sha> not on <branch>`; no sha, `merge no commit`.
 - `design`: every design doc of the feature has `status` `IMPLEMENTED`.
 - `documentation`: every `## Documentation updates` bullet of the story is in the past tense: the documentation was delivered and reviewed. No such section passes.
 - `open entries`: no open entry in the `## Open Questions & Gaps` of the story or the design doc; a pending entry has an empty `Answer:`.
