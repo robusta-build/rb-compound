@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var alwaysQuoted = map[string]bool{"lastUpdate": true, "statusDate": true, "commit": true, "branch": true, "reintegration": true, "sources": true}
+var alwaysQuoted = map[string]bool{"statusDate": true, "commit": true, "branch": true, "resolved": true, "sources": true}
 
 // Stringify fails on a Meta it cannot write as one block: a key outside the key grammar,
 // a repeated key, a value holding a line break.
@@ -58,9 +58,11 @@ func validate(m Meta) error {
 func orderedLines(m Meta) []string {
 	var lines []string
 	for _, k := range keys {
-		for _, e := range m {
-			if e.Key == k {
-				lines = appendLine(lines, e)
+		for _, name := range Aliases(k) {
+			for _, e := range m {
+				if e.Key == name {
+					lines = appendLine(lines, e)
+				}
 			}
 		}
 	}
@@ -83,7 +85,7 @@ func appendLine(lines []string, e Entry) []string {
 }
 
 func formatValue(key, v string) string {
-	if alwaysQuoted[key] || needsQuotes(v) {
+	if alwaysQuoted[canonical(key)] || needsQuotes(v) {
 		return "'" + strings.ReplaceAll(v, "'", "''") + "'"
 	}
 	return v

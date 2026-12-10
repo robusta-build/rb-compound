@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 feature: all-the-way
 infix: ALLTHEWAY
 status: IMPLEMENTED

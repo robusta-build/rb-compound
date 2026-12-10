@@ -1,6 +1,6 @@
 # Frontmatter of the Compound documents
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-10
 
 Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with a frontmatter. Its keys are English camelCase whatever the project language. The bold markers of the header zone map to these keys, see the table at the end; the French and English series of body headers stay in `headers.md`.
 
@@ -12,7 +12,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Keys and value grammar
 
-- `lastUpdate`, `statusDate`: `YYYY-MM-DD`.
+- `statusDate`, `resolved`: `YYYY-MM-DD`.
 - `commit`: 7 to 40 lowercase hex characters.
 - `status`: one word of the kind's set (see Status sets).
 - `version`: `POC`, `MVP`, `V1`, `V2`.
@@ -29,19 +29,20 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Presence per kind
 
-- `.epic`: required `lastUpdate`, `epic`, `infix`, `version`; optional `dependsOn`.
-- `.story`: required `lastUpdate`, `feature`, `infix`, `status`; optional `dependsOn` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `reintegration` with any status. A status without its date is valid.
-- `.design`: required `lastUpdate`, `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
-- `.brainstorm`: required `lastUpdate`, `infix`; optional `feature`.
-- `.fix`: required `lastUpdate`, `owner`, `infix`, `status`.
-- A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `status` in an epic.
+- `.epic`: required `epic`, `infix`, `version`; optional `dependsOn`.
+- `.story`: required `feature`, `infix`, `status`; optional `dependsOn` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `resolved` with any status, the date of the last resolve (legacy name `reintegration`, read as `resolved`; both present, `resolved` wins). A status without its date is valid.
+- `.design`: required `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
+- `.brainstorm`: required `infix`; optional `feature`.
+- `.fix`: required `owner`, `infix`, `status`.
+- A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `status` in an epic, `resolved` outside a story.
+- `lastUpdate` is no key of the schema: it is an unknown key like any third-party key. `check` reports it as a warning (`unknown-key`, exit 0); `Stringify` and `migrate` keep its line byte for byte, after the known keys; no agent writes it.
 
 ## Writing
 
-- The writer knows the 13 keys whatever the kind of the document.
-- Key order: `lastUpdate`, `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `reintegration`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
-- Quoting: single quotes, an inner `'` doubled. Always on `lastUpdate`, `statusDate`, `commit`, `branch`, `reintegration` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
-- A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `reintegration` stays.
+- The writer knows the 12 keys whatever the kind of the document.
+- Key order: `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
+- Quoting: single quotes, an inner `'` doubled. Always on `statusDate`, `commit`, `branch`, `resolved` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
+- A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `resolved` stays.
 - An unknown key read without repair is kept byte for byte.
 - The block takes the line ending of the file's first line (CRLF or LF). A BOM is kept.
 
@@ -68,7 +69,7 @@ Status note: validated by the human, four arbitrations resolved
 
 Only the header zone counts: the lines before the first `## ` heading. A marker outside it is body text. A marker matches with zero or one space before the colon, a no-break space included. The first occurrence of a key wins; a later one stays in the body. A bold marker absent from this list is body text.
 
-- `**Dernière mise à jour :**`, `**Last update :**`, `**Date :**` (brainstorm): `lastUpdate`.
+- `**Dernière mise à jour :**`, `**Last update :**`, `**Date :**` (brainstorm): no key; `migrate` removes the line, `check` reports one left beside a block as `bold-marker`.
 - `**Feature :**`, `**Epic :**`, `**Infix :**`, `**Version :**`, `**Owner :**`: the key of the same name.
 - `**Depends on :**`: `dependsOn`.
 - `**Sources:**`: `sources`.

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-10'
 epic: frontmatter
 infix: FRONTMATTER
 version: MVP

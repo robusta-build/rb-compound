@@ -66,7 +66,7 @@ The metadata of a `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` document
 - Block: line 1 is exactly `---`. A key counts only inside the block, a marker only in the header zone; a key line below the closing `---` is body text.
 - Read: the key; absent or empty, the marker that `frontmatter.md` §Markers to keys maps to it, key by key. The block wins over a different marker. A composite status reads by pieces; `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`.
 - Create: the block of the kind first, English keys in any project language, then the title line. `.bulk.md` gets none.
-- Change: one Edit on the key line. An absent key is inserted at its rank, anchored on the neighbour key line; an `old_string` not unique in the file is anchored the same way, never on the first match. `lastUpdate` is set on every update. The block is never rewritten whole: a body rewrite keeps its bytes.
+- Change: one Edit on the key line. An absent key is inserted at its rank, anchored on the neighbour key line; an `old_string` not unique in the file is anchored the same way, never on the first match. `resolved` (date of the last resolve, a story key) is written by storyman; the legacy name `reintegration` reads as `resolved`. An unknown key, `lastUpdate` included, is read without error, kept byte for byte and reported as a warning. The block is never rewritten whole: a body rewrite keeps its bytes.
 - Status change: one Edit removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
 - No block: edit the marker line, a dated status in the composite form of `headers.md`. No agent adds a block, `frontmatter migrate` alone does.
 

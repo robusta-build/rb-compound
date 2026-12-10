@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 epic: harness
 infix: HARNESS
 version: MVP

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-30'
 feature: rbc-prefix
 infix: RBCPREFIX
 status: SUBMITTED

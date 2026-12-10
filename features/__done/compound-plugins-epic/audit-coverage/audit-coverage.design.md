@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 feature: audit-coverage
 infix: AUDITCOVERAGE
 status: IMPLEMENTED

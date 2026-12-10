@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-09'
 feature: fixman
 infix: FIXMAN
 status: LANDED

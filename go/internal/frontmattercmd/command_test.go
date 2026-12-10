@@ -13,7 +13,7 @@ import (
 
 const legacyStory = "# Story : a\n\n**Last update :** 2026-11-28\n**Feature :** a\n**Infix :** A\n**Status :** ACTIVE\n\n## Goal\n\ntext\n"
 
-const migratedStory = "---\nlastUpdate: '2026-11-28'\nfeature: a\ninfix: A\nstatus: ACTIVE\n---\n# Story : a\n\n\n## Goal\n\ntext\n"
+const migratedStory = "---\nfeature: a\ninfix: A\nstatus: ACTIVE\n---\n# Story : a\n\n\n## Goal\n\ntext\n"
 
 // project writes files under a fresh Claude project and returns its root, symlinks evaluated.
 func project(t *testing.T, files map[string]string) string {
@@ -163,7 +163,7 @@ func TestMigrateWalksTheTreeAndSkipsTheRest(t *testing.T) {
 			t.Errorf("%s was touched", name)
 		}
 	}
-	if got := read(t, root, "features/a/a.design.md"); !strings.HasPrefix(got, "---\nlastUpdate: '2026-11-28'\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
+	if got := read(t, root, "features/a/a.design.md"); !strings.HasPrefix(got, "---\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
 		t.Errorf("%q", got)
 	}
 	if !strings.Contains(out, "7 written, 0 conflict, 0 unchanged\n") {
@@ -195,7 +195,7 @@ func TestFlagsStandBeforeOrAfterTheTarget(t *testing.T) {
 }
 
 func TestConflictLeavesTheFileAndWritesTheOthers(t *testing.T) {
-	conflicting := "---\nlastUpdate: '2026-11-28'\nfeature: b\ninfix: B\nstatus: SUBMITTED\n---\n# S\n**Status :** DONE (2026-11-20)\n"
+	conflicting := "---\nfeature: b\ninfix: B\nstatus: SUBMITTED\n---\n# S\n**Status :** DONE (2026-11-20)\n"
 	root := project(t, map[string]string{"f/a.story.md": legacyStory, "f/b.story.md": conflicting})
 	code, out, _ := run(t, root, "migrate", "f")
 	if code != 3 {
@@ -204,7 +204,7 @@ func TestConflictLeavesTheFileAndWritesTheOthers(t *testing.T) {
 	if read(t, root, "f/b.story.md") != conflicting || read(t, root, "f/a.story.md") != migratedStory {
 		t.Error("files")
 	}
-	if !strings.Contains(out, "conflict f/b.story.md:8: status: frontmatter SUBMITTED, marker DONE\n") || !strings.Contains(out, "1 written, 1 conflict, 0 unchanged\n") {
+	if !strings.Contains(out, "conflict f/b.story.md:7: status: frontmatter SUBMITTED, marker DONE\n") || !strings.Contains(out, "1 written, 1 conflict, 0 unchanged\n") {
 		t.Errorf("\n%s", out)
 	}
 }
@@ -349,19 +349,19 @@ func TestMigrateJSONIsOneObject(t *testing.T) {
 }
 
 func TestCheckReportsFindingsAndNeverWrites(t *testing.T) {
-	good := "---\nlastUpdate: '2026-11-28'\nfeature: g\ninfix: G\nstatus: ACTIVE\n---\n# S\n"
+	good := "---\nfeature: g\ninfix: G\nstatus: ACTIVE\n---\n# S\n"
 	root := project(t, map[string]string{
 		"f/__done/e.story.md": "",
-		"f/m.story.md":        "---\nlastUpdate: '2026-11-28'\nfeature: m\nstatus: WIP\nepic: x\n---\n# S\n**Infix :** M\n",
+		"f/m.story.md":        "---\nfeature: m\nstatus: WIP\nepic: x\n---\n# S\n**Infix :** M\n",
 		"f/ok.story.md":       good,
 		"f/s.story.md":        "---\ninfix: S\nfeature:\n  - a\n---\n",
 	})
 	code, out, _ := run(t, root, "check", "f")
 	want := "f/__done/e.story.md:1: error: no-frontmatter\n" +
 		"f/m.story.md:1: error: missing-key infix\n" +
-		"f/m.story.md:4: error: status-out-of-set status\n" +
-		"f/m.story.md:5: warning: unknown-key epic\n" +
-		"f/m.story.md:8: warning: bold-marker infix\n" +
+		"f/m.story.md:3: error: status-out-of-set status\n" +
+		"f/m.story.md:4: warning: unknown-key epic\n" +
+		"f/m.story.md:7: warning: bold-marker infix\n" +
 		"f/s.story.md:3: error: structured-value\n"
 	if code != 3 || out != want {
 		t.Errorf("%d\n%s", code, out)
@@ -372,9 +372,9 @@ func TestCheckReportsFindingsAndNeverWrites(t *testing.T) {
 }
 
 func TestCheckExits0OnWarningsOnly(t *testing.T) {
-	root := project(t, map[string]string{"f/a.story.md": "---\nlastUpdate: '2026-11-28'\nfeature: g\ninfix: G\nstatus: ACTIVE\nepic: x\n---\n"})
+	root := project(t, map[string]string{"f/a.story.md": "---\nfeature: g\ninfix: G\nstatus: ACTIVE\nepic: x\n---\n"})
 	code, out, _ := run(t, root, "check", "f")
-	if code != 0 || out != "f/a.story.md:6: warning: unknown-key epic\n" {
+	if code != 0 || out != "f/a.story.md:5: warning: unknown-key epic\n" {
 		t.Errorf("%d %q", code, out)
 	}
 }

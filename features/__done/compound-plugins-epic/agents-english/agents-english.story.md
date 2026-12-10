@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-19'
 feature: agents-english
 infix: AGENTSENGLISH
 status: SUBMITTED

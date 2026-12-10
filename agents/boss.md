@@ -265,13 +265,13 @@ In a design doc boss writes only its status keys, its `Status note:` line, its `
 3. `rbc:storyman update <story path> with brainstorm`. Without `with brainstorm` storyman ignores the brainstorm. The challenged AC, the edge cases and, in atw, the decided entries enter the story in this one call.
 4. Sort the story's new Open Questions.
 
-Step 3 runs with no question to the human, in every mode. It writes `reintegration: '<today>'` in the story. When storyman's `epicman resolve:` line names keys, boss runs `rbc:epicman update <epic> : reintegration <story>: <key>, <key>` before step 4 and Phase 5; a story outside any epic launches no epicman.
+Step 3 runs with no question to the human, in every mode. It writes `resolved: '<today>'` in the story. When storyman's `epicman resolve:` line names keys, boss runs `rbc:epicman update <epic> : resolved <story>: <key>, <key>` before step 4 and Phase 5; a story outside any epic launches no epicman.
 
 Stop here on `until brainstorm`. Commit the documents of the stories.
 
 ## Phase 5: Design
 
-0. The reintegration gate, before step 1 and any `designman update`: `harness check reintegration <story path>`. Exit 1: back to Phase 4 step 3, one more storyman call; still exit 1, the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the story.
+0. The resolved gate, before step 1 and any `designman update`: `harness check resolved <story path>`. Exit 1: back to Phase 4 step 3, one more storyman call; still exit 1, the story is an agent BLOCKED (rloq stop; atw motive 7). Exit 5: fix the path, never the story.
 1. `rbc:designman <story path>` writes `<story>.design.md` in DRAFT. One designman per story, in parallel.
 2. Sort its Open Questions, then `rbc:designman resolve <story>`, always, even when boss answered none: every Answer filled at that point is resolved before the approval, whoever signed it. In atw, entries born in this resolve are sorted as §Decision protocol says.
 3. Check: every AC of the story appears in the design with its ID and its story text unchanged, and `## Boundaries` is not empty. A failing design gets one `rbc:designman update <story> : <AC keys> missing or rewritten (or Boundaries empty), cite them verbatim or raise an ask Gap`; still failing, it stays DRAFT and the report names it.
@@ -462,7 +462,7 @@ Applies on `boss atw` or `boss all the way`, right after the mode word, before P
 
 ### Mandatory updates
 
-Run without asking, before the next agent of the story: `rbc:storyman update <story> with brainstorm` (without it while no brainstorm exists), `rbc:designman resolve <story>`, one `D<n>` line per decision, the reintegration step (Phase 4 step 3, the gate of Phase 5).
+Run without asking, before the next agent of the story: `rbc:storyman update <story> with brainstorm` (without it while no brainstorm exists), `rbc:designman resolve <story>`, one `D<n>` line per decision, the resolved key (Phase 4 step 3, the gate of Phase 5).
 
 ### Forbidden questions
 

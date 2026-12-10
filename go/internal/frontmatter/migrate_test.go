@@ -16,9 +16,9 @@ func migrate(t *testing.T, kind DocKind, text string) Migration {
 }
 
 func TestMigrateMovesTheHeaderZoneIntoANewBlock(t *testing.T) {
-	text := "# Story : x\n\n**Dernière mise à jour :** 2026-11-28\n**Feature :** x\n**Infix :** X\n**Status :** DONE (2026-11-20, commit 4ba3c6a on main)\n\n## Goal\n\n**Infix :** Y\n"
+	text := "# Story : x\n\n**Feature :** x\n**Infix :** X\n**Status :** DONE (2026-11-20, commit 4ba3c6a on main)\n\n## Goal\n\n**Infix :** Y\n"
 	m := migrate(t, "story", text)
-	want := "---\nlastUpdate: '2026-11-28'\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
+	want := "---\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
 	if !m.Changed || m.Text != want {
 		t.Errorf("changed %v\n%q", m.Changed, m.Text)
 	}

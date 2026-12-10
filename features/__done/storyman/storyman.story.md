@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-06-22'
 feature: storyman
 ---
 # Story : Rendre storyman concis par défaut

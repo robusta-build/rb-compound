@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 epic: harness-delivery
 infix: HARNESSDELIVERY
 version: MVP

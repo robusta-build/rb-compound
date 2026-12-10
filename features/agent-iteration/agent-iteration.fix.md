@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-02'
 owner: agent-iteration.epic.md
 infix: AGENTITERATION
 status: OPEN

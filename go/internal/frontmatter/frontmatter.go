@@ -17,6 +17,9 @@
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-41, R-DROPBATCHES-42
+//
+// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Requirements: R-RESOLVEDKEY-01, R-RESOLVEDKEY-02, R-RESOLVEDKEY-03, R-RESOLVEDKEY-04, R-RESOLVEDKEY-05
 package frontmatter
 
 import (
@@ -84,18 +87,43 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "dependsOn", "owner", "sources"}
+var keys = []string{"feature", "epic", "infix", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 
-// Keys returns the 13 known keys in writing order.
+var legacyNames = map[string][]string{"resolved": {"reintegration"}}
+
+// Keys returns the 12 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }
+
+// Aliases gives the key, then its legacy names; [key] for any other key.
+func Aliases(key string) []string { return append([]string{key}, legacyNames[key]...) }
 
 func isKnown(key string) bool {
 	for _, k := range keys {
-		if k == key {
+		if slices.Contains(Aliases(k), key) {
 			return true
 		}
 	}
 	return false
+}
+
+// canonical gives the key a legacy name stands for; any other key is its own.
+func canonical(key string) string {
+	for current, legacy := range legacyNames {
+		if slices.Contains(legacy, key) {
+			return current
+		}
+	}
+	return key
+}
+
+// Lookup gives the value of key, else of its first legacy name present.
+func (m Meta) Lookup(key string) (string, bool) {
+	for _, name := range Aliases(key) {
+		if v, ok := m.Get(name); ok {
+			return v, true
+		}
+	}
+	return "", false
 }
 
 // Get returns the value of key; false when absent.

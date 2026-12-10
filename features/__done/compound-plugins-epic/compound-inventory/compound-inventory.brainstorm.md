@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 infix: INVENTORY
 ---
 # Brainstorm: the inventory of `<claude-config>` before the plugin

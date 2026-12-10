@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: drop-roadmap-prepare
 infix: DROPROADMAP
 ---

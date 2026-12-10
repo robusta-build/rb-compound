@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-30'
 feature: methods-into-agents
 infix: METHODSAGENTS
 status: SUBMITTED

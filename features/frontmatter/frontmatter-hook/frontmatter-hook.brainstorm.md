@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 infix: FRONTHOOK
 ---
 # Brainstorm : Le hook SessionStart réécrit en Go

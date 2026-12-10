@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-10'
 feature: bulker-yaml
 epic: frontmatter
 infix: BULKERYAML

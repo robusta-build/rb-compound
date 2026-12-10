@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 infix: ROLEBUILD
 sources: '[story](role-skills-build.story.md), [epic](../compound-plugins.epic.md), [inventory](../compound-inventory/compound-inventory.inventory.md), [role-skills-plan](../role-skills-plan/role-skills-plan.story.md), [bootstrap-skill](../bootstrap-skill/bootstrap-skill.story.md)'
 ---

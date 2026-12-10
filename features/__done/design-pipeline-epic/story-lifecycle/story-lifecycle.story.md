@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-09-27'
 feature: story-lifecycle
 infix: STORYLIFECYCLE
 status: LANDED

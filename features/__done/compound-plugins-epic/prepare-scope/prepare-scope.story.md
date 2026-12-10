@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-04'
 feature: prepare-scope
 epic: '[compound-plugins-epic](../compound-plugins.epic.md)'
 infix: PREPARESCOPE

@@ -8,7 +8,6 @@ Owner: `rbc:designman`. The agent reads this file at every write and never copie
 
 ```markdown
 ---
-lastUpdate: 'YYYY-MM-DD'
 feature: <feature-slug>
 infix: <INFIX>
 status: DRAFT

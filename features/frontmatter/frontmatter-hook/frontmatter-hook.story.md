@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 feature: frontmatter-hook
 infix: FRONTHOOK
 status: SUBMITTED

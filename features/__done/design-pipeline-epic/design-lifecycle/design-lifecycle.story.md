@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-09'
 feature: design-lifecycle
 infix: DESIGNSTATE
 status: ACTIVE

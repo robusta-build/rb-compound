@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-23'
 epic: compound-plugins-epic
 infix: COMPOUNDPLUGIN
 version: MVP

@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 feature: chore-ignore
 infix: CHOREIGNORE
 status: DONE

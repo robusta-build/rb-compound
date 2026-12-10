@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: harness-replay
 infix: HARNESSREPLAY
 status: IMPLEMENTED

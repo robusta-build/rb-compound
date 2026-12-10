@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 feature: audit-coverage
 epic: '[compound-plugins-epic](../compound-plugins.epic.md), hors batch'
 infix: AUDITCOVERAGE

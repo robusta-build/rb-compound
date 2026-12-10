@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-24'
 infix: COMPOUNDPLUGIN
 status: CLOSED
 owner: features/compound-plugins-epic/compound-plugins.epic.md

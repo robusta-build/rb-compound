@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 feature: bulk-oq-flow
 infix: BULKFLOW
 status: IMPLEMENTED

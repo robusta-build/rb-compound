@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 feature: atw-stop-hook
 infix: ATWSTOPHOOK
 status: IMPLEMENTED

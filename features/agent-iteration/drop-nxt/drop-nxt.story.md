@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-06'
 feature: drop-nxt
 infix: DROPNXT
 status: SUBMITTED

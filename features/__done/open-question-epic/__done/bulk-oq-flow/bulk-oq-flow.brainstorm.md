@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-10-31'
 infix: BULKFLOW
 ---
 # Brainstorm : bulk-oq-flow — les verbes Compound, le bulk à deux verbes, `storyman update <epic>`

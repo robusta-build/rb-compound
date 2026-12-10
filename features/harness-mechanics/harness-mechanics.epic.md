@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-29'
 epic: harness-mechanics
 infix: HARNESSMECH
 version: MVP

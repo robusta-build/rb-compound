@@ -1,6 +1,6 @@
 # harness
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-10
 
 `harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the replay of an epic, see Replay.
 
@@ -24,7 +24,7 @@
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
-- `harness check reintegration <story path>` checks that the story has reintegrated its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
+- `harness check resolved <story path>` checks that the story has resolved its brainstorm. It prints one line per failed fact: `<story path>: <reason> (brainstorm <brainstorm path>)`. It reads the story, its brainstorm and git, never the state file.
 - `harness check clean [--target <path>[,<path>…]] [--classify]` lists the tracked files that differ from HEAD, one path per line (exit 1), nothing when the tree is clean (exit 0). Untracked and ignored files never count. With `--target`, the Compound documents under the given paths are tolerated: a story target tolerates its story, brainstorm, design and fix documents; an epic target tolerates those of the epic, plus the epic and bulk documents. Any other dirty path is listed. With `--classify`, each line is `<class> <path>`, class `target`, `epic:<slug>`, `story:<slug>` or `other` (an unmerged path is `other`); a detached HEAD or a merge, rebase, cherry-pick or revert in progress prints only `unsafe <reason>` lines, exit 1. It reads git and the file system.
 - `harness check tree --before <commit> --after <commit>` compares the trees of two commits and prints the differing paths, sorted. It writes nothing.
 - `harness check permissions` compares the allow and deny rules of `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`), `.claude/settings.json` and `.claude/settings.local.json` with `hooks/permissions.template.json`. It prints one line per missing rule or extra allow on `git push`, exit 1 when there is one, and writes nothing.
@@ -53,7 +53,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - 3: no state file, for `read`.
 - 4: write failure, or the file is locked by another writer.
 
-`check reintegration` has its own codes:
+`check resolved` has its own codes:
 
 - 0: pass, stdout empty.
 - 1: a fact failed, one line per fact on stdout.
@@ -160,4 +160,4 @@ The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host contain
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckReintegration`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckResolved`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

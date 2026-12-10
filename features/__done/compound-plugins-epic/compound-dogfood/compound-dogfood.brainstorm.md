@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-23'
 infix: COMPOUNDDOGFOOD
 ---
 # Brainstorm : Compound développé dans son propre dépôt

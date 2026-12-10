@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 infix: ROLEWRAP
 ---
 # Brainstorm : role-skills-wrap

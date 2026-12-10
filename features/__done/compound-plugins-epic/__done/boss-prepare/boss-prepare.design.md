@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-03'
 feature: boss-prepare
 infix: BOSSPREPARE
 status: IMPLEMENTED

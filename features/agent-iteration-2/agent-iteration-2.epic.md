@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-10'
 epic: agent-iteration-2
 infix: AGENTLEAN
 version: MVP
@@ -16,7 +15,7 @@ Mesure sur une autre epic (17 stories) : l'epic, les designs et le README sont r
 
 ## Boundaries
 
-Les trois premières stories touchent des fichiers de prose du plugin ; answer-resolve modifie le format d'entrée CLI du module `bulker` (la ligne `Answer:` remplace `Resolution:`).
+Les trois premières stories touchent des fichiers de prose du plugin ; answer-resolve modifie le format d'entrée CLI du module `bulker` (la ligne `Answer:` remplace `Resolution:`) ; resolved-key modifie le schéma de frontmatter et la porte `resolved` du module `go` (`go/internal/frontmatter`, `go/internal/harness`, `go/cmd/rbc` et leurs tests).
 
 ## Done
 
@@ -24,16 +23,18 @@ Les trois premières stories touchent des fichiers de prose du plugin ; answer-r
 - [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — submitted
 - [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — submitted
 - [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — submitted
+- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — submitted
 
 ## To do
 
-- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — not-ready
+Rien à faire : toutes les stories de l'epic sont soumises.
 
 ## Décisions structurantes
 
 - 2026-12-08 — Ordre : lean-epic, lean-reading, boundaries-likec4. lean-reading attend lean-epic, les deux modifient `agents/boss.md`, jamais en parallèle.
+- 2026-12-10 — resolved-key change le schéma de frontmatter et la porte `resolved` du module `go` : l'exception hors scope de answer-resolve s'étend à resolved-key, AC-4, AC-6 et AC-7 ne tiennent pas sans le changement Go. Réf : Gap-RESOLVEDKEY-1
 
 ## Hors scope
 
-- Les tests et le harnais Go ne changent pas, sauf pour answer-resolve (`go/internal/bulker` et ses tests).
+- Les tests et le harnais Go ne changent pas, sauf pour answer-resolve (`go/internal/bulker` et ses tests) et resolved-key (`go/internal/frontmatter`, `go/internal/harness`, `go/cmd/rbc` et leurs tests).
 - Les leviers propres à un projet (le lancer en pmf, geler ses documents de théorie).

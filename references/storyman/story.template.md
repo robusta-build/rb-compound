@@ -6,7 +6,7 @@ Owner: `rbc:storyman`. The agent reads this file at every write and never copies
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 - The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rbc:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
-- Optional frontmatter key `reintegration: 'YYYY-MM-DD'`, written by `storyman update … with brainstorm` (§Reintegration step) and never by hand in a new story; absent means the step is not done.
+- Optional frontmatter key `resolved: 'YYYY-MM-DD'`, the date of the last resolve, written by storyman (§Resolved key) and never by hand in a new story; absent means no resolve ran. The legacy name `reintegration` is still read.
 - Infix hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct). Derive it readably from the feature name; it prefixes the R-/AC- of the design file.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
@@ -15,7 +15,6 @@ The headers below are the English series. In a French project each header and la
 
 ```markdown
 ---
-lastUpdate: 'YYYY-MM-DD'
 feature: <feature-slug>
 infix: <INFIX>
 status: ACTIVE
@@ -74,7 +73,6 @@ status: ACTIVE
 
 ```markdown
 ---
-lastUpdate: 'YYYY-MM-DD'
 feature: <feature-slug>
 infix: <INFIX>
 status: SUBMITTED

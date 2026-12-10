@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-06'
 epic: agent-iteration
 infix: AGENTITERATION
 version: MVP

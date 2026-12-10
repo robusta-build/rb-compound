@@ -1,4 +1,4 @@
-// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the reintegration check of a story, the run reports of the sub-agents, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
+// Package harness holds the ATW harness: the stop motives, the decision register reader, the state file `.harness-state.json`, the resolved check of a story, the run reports of the sub-agents, the tidy of the feature branch, the refusal journal, the permissions check, the merge gate, the forge: settings check, pull request, auto-merge and the GitLab CI reader, and the replay of an epic with its report and comparison.
 //
 // Design: ./features/harness/stop-list/stop-list.design.md
 // Requirements: R-STOPLIST-41, R-STOPLIST-42, R-STOPLIST-43
@@ -56,7 +56,9 @@
 //
 // Design: features/agent-iteration/boss-prepare/boss-prepare.design.md
 // Requirements: R-BOSSPREPARE-01, R-BOSSPREPARE-02, R-BOSSPREPARE-03, R-BOSSPREPARE-04, R-BOSSPREPARE-05
-
+//
+// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Requirements: R-RESOLVEDKEY-21, R-RESOLVEDKEY-22, R-RESOLVEDKEY-23, R-RESOLVEDKEY-24, R-RESOLVEDKEY-25, R-RESOLVEDKEY-45
 package harness
 
 import (

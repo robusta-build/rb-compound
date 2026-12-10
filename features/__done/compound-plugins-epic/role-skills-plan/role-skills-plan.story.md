@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-18'
 feature: role-skills-plan
 infix: ROLEPLAN
 status: SUBMITTED

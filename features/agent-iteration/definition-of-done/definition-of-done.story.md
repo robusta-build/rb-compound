@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-12-01'
 feature: definition-of-done
 infix: DEFINITIONDONE
 status: SUBMITTED

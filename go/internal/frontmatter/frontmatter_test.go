@@ -38,18 +38,11 @@ func values(m Meta) map[string]string {
 	return out
 }
 
-func TestKeysAreTheThirteenInWritingOrder(t *testing.T) {
-	want := []string{"lastUpdate", "feature", "epic", "infix", "status", "statusDate", "commit", "branch", "reintegration", "version", "dependsOn", "owner", "sources"}
-	if !reflect.DeepEqual(Keys(), want) {
-		t.Errorf("got %v", Keys())
-	}
-}
-
 func TestParseReadsScalarsAsTextAndBodyUnchanged(t *testing.T) {
 	body := "# Title\r\n\xff raw bytes\n---\nmore"
-	doc, repairs := mustParse(t, "---\nlastUpdate: 2026-11-28\ncommit: 1e10234\nbranch: no\nfeature: null\nstatus: 'LANDED'\nfoo:  \"x\"\n---\n"+body)
+	doc, repairs := mustParse(t, "---\nupdated: 2026-11-28\ncommit: 1e10234\nbranch: no\nfeature: null\nstatus: 'LANDED'\nfoo:  \"x\"\n---\n"+body)
 	got := values(doc.Meta)
-	want := map[string]string{"lastUpdate": "2026-11-28", "commit": "1e10234", "branch": "no", "feature": "null", "status": "LANDED", "foo": "x"}
+	want := map[string]string{"updated": "2026-11-28", "commit": "1e10234", "branch": "no", "feature": "null", "status": "LANDED", "foo": "x"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %v", got)
 	}
@@ -59,11 +52,11 @@ func TestParseReadsScalarsAsTextAndBodyUnchanged(t *testing.T) {
 	if len(repairs) != 0 {
 		t.Errorf("repairs %v", repairs)
 	}
-	if doc.Meta[0].Key != "lastUpdate" || doc.Meta[5].Key != "foo" {
+	if doc.Meta[0].Key != "updated" || doc.Meta[5].Key != "foo" {
 		t.Errorf("read order lost: %v", doc.Meta)
 	}
-	if doc.Meta[5].Raw != `foo:  "x"` || doc.Meta[0].Raw != "" {
-		t.Errorf("raw: %q / %q", doc.Meta[5].Raw, doc.Meta[0].Raw)
+	if doc.Meta[5].Raw != `foo:  "x"` || doc.Meta[1].Raw != "" {
+		t.Errorf("raw: %q / %q", doc.Meta[5].Raw, doc.Meta[1].Raw)
 	}
 }
 
@@ -114,8 +107,8 @@ func TestParseNotKeyValueAppliesNoOtherRepair(t *testing.T) {
 }
 
 func TestParseRepairsLinePass(t *testing.T) {
-	doc, repairs := mustParse(t, "---\nlastUpdate: 2026-11-28\nstatus:ACTIVE\ntitle: Foo: bar\nsources: [story](./a.md), [b](b.md)\nok: fine\n---\nbody")
-	want := map[string]string{"lastUpdate": "2026-11-28", "status": "ACTIVE", "title": "Foo: bar", "sources": "[story](./a.md), [b](b.md)", "ok": "fine"}
+	doc, repairs := mustParse(t, "---\nupdated: 2026-11-28\nstatus:ACTIVE\ntitle: Foo: bar\nsources: [story](./a.md), [b](b.md)\nok: fine\n---\nbody")
+	want := map[string]string{"updated": "2026-11-28", "status": "ACTIVE", "title": "Foo: bar", "sources": "[story](./a.md), [b](b.md)", "ok": "fine"}
 	if !reflect.DeepEqual(values(doc.Meta), want) {
 		t.Errorf("got %v", values(doc.Meta))
 	}
@@ -213,7 +206,7 @@ func TestStringifyOrderAndQuoting(t *testing.T) {
 	doc := Document{Meta: Meta{
 		{Key: "zeta", Value: "z"},
 		{Key: "status", Value: "ACTIVE"},
-		{Key: "lastUpdate", Value: "2026-11-28"},
+		{Key: "resolved", Value: "2026-11-28"},
 		{Key: "branch", Value: "no"},
 		{Key: "title", Value: "Foo: bar"},
 		{Key: "it", Value: "it's #1"},
@@ -232,7 +225,7 @@ func TestStringifyOrderAndQuoting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "---\nlastUpdate: '2026-11-28'\ninfix: X\nstatus: ACTIVE\ncommit: '1e10234'\nbranch: 'no'\nsources: '[a](b)'\nzeta: z\ntitle: 'Foo: bar'\nit: 'it''s #1'\nalpha: a\ns1: '-x'\ns2: 'x:'\ns3: ' x'\ns4: 'x '\ns5: a#b\ns6: it's\n---\nbody\n"
+	want := "---\ninfix: X\nstatus: ACTIVE\ncommit: '1e10234'\nbranch: 'no'\nresolved: '2026-11-28'\nsources: '[a](b)'\nzeta: z\ntitle: 'Foo: bar'\nit: 'it''s #1'\nalpha: a\ns1: '-x'\ns2: 'x:'\ns3: ' x'\ns4: 'x '\ns5: a#b\ns6: it's\n---\nbody\n"
 	if got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -291,8 +284,8 @@ func roundTrip(t *testing.T, text string) {
 }
 
 func TestCanonicalRoundTripIsByteForByte(t *testing.T) {
-	roundTrip(t, "---\nlastUpdate: '2026-11-28'\nfeature: x\nstatus: LANDED\nfoo:  \"x\"\nbar: 'q'\n---\n# T\n")
-	roundTrip(t, "---\r\nlastUpdate: '2026-11-28'\r\nstatus: READY\r\n---\r\nLF body\n")
+	roundTrip(t, "---\nfeature: x\nstatus: LANDED\nresolved: '2026-11-28'\nfoo:  \"x\"\nbar: 'q'\n---\n# T\n")
+	roundTrip(t, "---\r\nstatus: READY\r\nresolved: '2026-11-28'\r\n---\r\nLF body\n")
 	roundTrip(t, "\uFEFF---\r\nstatus: X\r\n---\r\nbody\r\n")
 	roundTrip(t, "---\nstatus: X\n---")
 	roundTrip(t, "no frontmatter\r\nbody")
@@ -384,17 +377,5 @@ func TestMetaGetSetDelete(t *testing.T) {
 	m = m.Set("a", "1").Set("b", "2").Delete("status", "missing", "a")
 	if len(m) != 1 || m[0].Key != "b" {
 		t.Errorf("%v", m)
-	}
-}
-
-func TestStringifyQuotesReintegrationAfterBranch(t *testing.T) {
-	doc, _ := mustParse(t, "---\nreintegration: 2026-11-28\nbranch: main\nstatus: DONE\nlastUpdate: 2026-11-28\n---\nb\n")
-	got, err := Stringify(doc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := "---\nlastUpdate: '2026-11-28'\nstatus: DONE\nbranch: 'main'\nreintegration: '2026-11-28'\n---\nb\n"
-	if got != want {
-		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 }

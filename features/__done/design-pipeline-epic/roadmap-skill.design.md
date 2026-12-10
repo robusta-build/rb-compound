@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-07-29'
 feature: roadmap-skill
 infix: ROADMAP
 status: IMPLEMENTED

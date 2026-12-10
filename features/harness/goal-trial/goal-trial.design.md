@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-28'
 feature: goal-trial
 infix: GOALTRIAL
 status: IMPLEMENTED

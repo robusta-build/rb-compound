@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-01'
 feature: action-audit
 infix: ACTIONAUDIT
 status: IMPLEMENTED

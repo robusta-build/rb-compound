@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-08-11'
 feature: fix-entry-shape
 infix: FIXENTRY
 status: LANDED

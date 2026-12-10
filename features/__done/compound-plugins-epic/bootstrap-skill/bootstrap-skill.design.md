@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-17'
 feature: bootstrap-skill
 infix: BOOTSTRAP
 status: IMPLEMENTED

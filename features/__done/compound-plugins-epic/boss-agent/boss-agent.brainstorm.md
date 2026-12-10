@@ -1,5 +1,4 @@
 ---
-lastUpdate: '2026-11-18'
 infix: BOSSAGENT
 sources: '[story](boss-agent.story.md), [epic](../compound-plugins.epic.md), `<claude-config>/agents/boss.md`, `<claude-config>/skills/commit/SKILL.md`, rb-compound at `793f006`'
 ---
