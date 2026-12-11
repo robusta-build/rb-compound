@@ -1,0 +1,53 @@
+---
+epic: agent-iteration-3
+infix: AGENTITERTHREE
+version: MVP
+---
+# Epic : Agents, itération 3
+
+## Epic
+
+En tant que Nicolas, je veux terminer les stories de l'itération 2 restées ouvertes et traiter les évolutions tirées de mes réponses aux anciennes Open Questions, afin que les agents Compound soient plus simples à configurer, à relire et à faire tourner sans moi.
+
+## Contexte & architecture cible
+
+L'itération 2 des agents est terminée. Cette itération reprend ses stories non finies (document-access, integration, infix-grammar, project-config, lgtm-ok, audit-journal, epic-sections) et ajoute une story par évolution décidée le 2026-12-11 en réponse à d'anciennes Open Questions d'epics archivées.
+
+Direction annoncée : la robustesse des agents. Aucune story n'existe encore pour elle.
+
+## Boundaries
+
+project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `show`, `init`) et fait lire `rbc.yaml` à `rbc hook` et à `rbc harness write` ; audit-journal ajoute à `rbc hook` les événements UserPromptSubmit, PostToolUse et Notification, écrits dans `rbc-audit/` ; ticket-key et version-key ajoutent des clés au frontmatter et à `rbc.yaml`. document-access, integration, no-slang, no-git-flow, free-spike, fix-red-test, grave-objections, review-security, lgtm-ok, epic-sections et infix-grammar touchent des fichiers de prose du plugin (agents, références), infix-grammar aussi la grammaire Go.
+
+## Done
+
+## To do
+
+- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — ready
+- [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — ready
+- [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — ready
+- [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — ready
+- [lgtm-ok](lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — ready
+- [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — ready
+- [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique d'écriture d'un INFIX, bijective avec le slug des fichiers, alignée dans agents, références et Go — ready
+- [epic-sections](epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — ready
+- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — ready
+- [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — not-ready
+- [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre rien — not-ready
+- [free-spike](free-spike/free-spike.story.md) — un spike passe par aucune quality gate, son code est committé tel quel — not-ready
+- [grave-objections](grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — not-ready
+- [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — not-ready
+- [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — not-ready
+
+## Décisions structurantes
+
+- 2026-12-11 — project-config étend le CLI du module `go` : `rbc config check|show|init`, `rbc hook` injecte au SessionStart et au SubagentStart la table des agents surchargés, `rbc harness write` résout flag, `rbc.yaml`, défaut intégré. Réf : Gap-PROJECTCONFIG-1
+- 2026-12-11 — `rbc hook` affiche le message de bienvenue une seule fois, selon un fichier témoin de `${CLAUDE_PLUGIN_DATA}`, et le frontmatter des agents passe à `model: inherit` sans `effort`. Réf : OQ-PROJECTCONFIG-6
+- 2026-12-11 — audit-journal ajoute trois événements à `rbc hook` (UserPromptSubmit, PostToolUse, Notification, async) et écrit `${CLAUDE_PLUGIN_DATA}/rbc-audit/<AAAA-MM>.jsonl` ; la clé d'audit vit dans `rbc.yaml` (story project-config). Réf : OQ-AUDITJOURNAL-1
+- 2026-12-11 — la story integration est scindée : `document-access` d'abord, puis `integration`, qui en dépend (`dependsOn: document-access`). Réf : OQ-INTEGRATION-4
+- 2026-12-11 — l'itération 3 reprend les stories non finies de l'itération 2 et ajoute une story par réponse de Nicolas à d'anciennes Open Questions d'epics archivées (COMPOUNDPLUGIN, QUALITYGATES, WORKTREESYNC, INTEGRATION, BULKERYAML, AUDITJOURNAL).
+- 2026-12-11 — ordre : les dépendances d'abord (document-access avant integration, project-config avant audit-journal et ticket-key, lgtm-ok avant no-slang) ; les stories ready avant celles qui attendent une réponse.
+
+## Hors scope
+
+- La robustesse des agents est une direction de l'itération, sans story pour l'instant.
