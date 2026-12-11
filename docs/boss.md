@@ -167,13 +167,14 @@ GitLab 17.7 or later:
 
 ## pmf
 
-`pmf on` and `pmf off` are typed in boss's session, the launch message included:
+Type `pmf on` in a Claude Code session, then `boss`:
 
 ```
-claude --agent rbc:boss "pmf on"
+pmf on
+boss
 ```
 
-pmf lasts until `pmf off` or the end of the session; a `pmf on` typed in another session does not reach boss.
+pmf lasts until `pmf off` or the end of the session. When boss is the main agent of its own session, `pmf on` goes in its launch message: `claude --agent rbc:boss "pmf on"`.
 
 - `boss` alone takes the next unblocked epic: not done, on no `dependsOn` cycle, every `dependsOn` item satisfied (an epic done, a story SUBMITTED, DONE or archived). Among several, the epic whose file was committed last. `boss <epic>` runs that epic; a story target is refused.
 - boss commits the modified documents of the epic first, as `boss prepare` does.
