@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-29
 
-`hooks.json` runs `go/bin/rbc hook` on the events listed in the Hook section of the root `README.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files, so Nicolas copies the template into his settings by hand.
+`hooks.json` runs `go/bin/rbc hook` on the events listed in the Hooks section of `docs/boss.md`. `permissions.template.json` is the permission model of the plugin. Claude Code reads permissions only from the settings files, so Nicolas copies the template into his settings by hand.
 
 ## Permissions
 
