@@ -119,8 +119,11 @@ The merge and `storyman done` stay yours. boss ships with RB Compound, same vers
 
 Tired of Agile stuff? Skip the pull requests, the meetings and the docs: push your branch and keep the code good.
 
+In a Claude Code session:
+
 ```
-claude --agent rbc:boss "pmf on"
+pmf on
+boss
 ```
 
 - boss runs the epics with epicman and tddman only: no story, brainstorm, design or docman. The epic files stay up to date.
