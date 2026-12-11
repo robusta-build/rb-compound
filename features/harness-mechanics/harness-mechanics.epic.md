@@ -59,7 +59,7 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 
 Toutes les stories de l'épique sont livrées. Les suites sont dans `harness-delivery` et `harness-tuning`.
 
-- Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec HARNESSMECH-1 et HARNESSMECH-2. Run-report est consommé par merge-review (épique `harness-delivery`). Attend stop-list, atw-instructions, reintegration-steps et goal-trial, épique `harness`.
+- Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec la vérification de l'`agent_type` `rbc:boss` et de `stop_hook_active` (décisions du 2026-12-11, HARNESSMECH-1 et HARNESSMECH-2). Run-report est consommé par merge-review (épique `harness-delivery`). Attend stop-list, atw-instructions, reintegration-steps et goal-trial, épique `harness`.
 
 ## Décisions structurantes
 
@@ -75,20 +75,10 @@ Toutes les stories de l'épique sont livrées. Les suites sont dans `harness-del
 - 2026-11-29 — Le compteur de budget de correction est tenu par `rb-compound harness attempt`, en Go, par bug : le fichier d'état passe en version 2 et refuse deux tentatives du même modèle sans changement (fixman-budgets, commit 103ee84).
 - 2026-11-29 — Le rapport de sous-agent est du Go : `ReportStore` (`go/internal/harness`) et `Verdict.Context` (`go/internal/hook`), sans `hooks/run-report.mjs` ; un refus de fin sans rapport compte dans `budgets.hookRelaunches` par run, puis le rapport est marqué manquant (run-report, commit 5e75ce3).
 - 2026-11-28 — Les valeurs de budget par défaut sont 5 tours de correction, 3 relances du hook et 15 minutes sans avancée réelle, réglées dans le fichier d'état et ajustables après harness-baseline (OQ-HARNESS-9, résolue `lgtm (epicman)` ; copié de `harness`).
+- 2026-12-11 — Le Boss porte l'`agent_type` `rbc:boss` à `SubagentStop`, et non `rb-compound:boss` : le hook attend `rbc:boss` (`bossType` dans `go/internal/hook/atw.go`, commit eaedeb0 ; AC-ATWSTOPHOOK-6 et -7 le nomment). La valeur reste à confirmer au prochain rejeu complet d'une épique. Réf : OQ-HARNESSMECH-1
+- 2026-12-11 — Rien ne change dans le hook sur `stop_hook_active` tant que le rejeu de bout en bout ne montre ni arrêt hors liste ni boucle de relance ; le budget de relances borne la boucle dans les deux cas. Réf : OQ-HARNESSMECH-2
 
 ## Open Questions & Gaps
-
-- OQ-HARNESSMECH-1: Quel `agent_type` porte le Boss à `SubagentStop`, `rb-compound:boss` comme le hook le suppose, ou une autre valeur ?
-- Proposition: garder `rb-compound:boss` et le vérifier au rejeu d'une épique de bout en bout (dernière clause de AC-ATWSTOPHOOK-7).
-- Rationale: la valeur ne se lit qu'à l'exécution ; une valeur différente fait ignorer le Boss par le hook.
-- Rloq: true
-- Answer: Le préfixe a changé : c'est rbc:boss et non rb-compound:boss. Le hook doit attendre rbc:boss, à vérifier au prochain rejeu complet d'une epic.
-
-- OQ-HARNESSMECH-2: `stop_hook_active` reste-t-il vrai entre deux relances successives du Boss, ou retombe-t-il à faux ?
-- Proposition: ne rien changer tant que le rejeu de bout en bout ne montre ni arrêt hors liste ni boucle de relance.
-- Rationale: le budget de relances borne la boucle dans les deux cas ; seul le rejeu dit si le drapeau sert de garde.
-- Rloq: true
-- Answer: lgtm
 
 ## Hors scope
 
