@@ -149,7 +149,7 @@ rbc harness check clean --classify                         // new (boss-prepare)
 - [definition-of-done](definition-of-done/definition-of-done.story.md) — Une seule Definition of Done, tenue par donebot §1 — done
 - [drop-batches](drop-batches/drop-batches.story.md) — Supprimer les batchs ; une story part quand les stories de son `dependsOn` sont soumises — done
 - [epic-story-deps](epic-story-deps/epic-story-deps.story.md) — Le `dependsOn` d'une epic accepte des slugs de story — done
-- [boss-update](boss-update/boss-update.story.md) — Le Boss intègre seul les réponses de l'utilisateur avant chaque run — submitted
+- [boss-update](boss-update/boss-update.story.md) — Le Boss intègre seul les réponses de l'utilisateur avant chaque run — done
 - [boss-prepare](boss-prepare/boss-prepare.story.md) — `boss prepare` commite les documents Compound en attente, un commit par propriétaire — done
 - [drop-nxt](drop-nxt/drop-nxt.story.md) — Sortir `nxt` du plugin ; `/rbc:start` s'arrête au but du projet — done
 

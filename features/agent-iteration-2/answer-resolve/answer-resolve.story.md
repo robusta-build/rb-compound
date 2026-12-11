@@ -1,9 +1,10 @@
 ---
 feature: answer-resolve
 infix: ANSWERRESOLVE
-status: SUBMITTED
-statusDate: '2026-12-09'
+status: DONE
+statusDate: '2026-12-11'
 commit: '25a5955'
+branch: 'epic/agent-iteration'
 reintegration: '2026-12-09'
 ---
 # Story : Answer et resolve, un seul verbe

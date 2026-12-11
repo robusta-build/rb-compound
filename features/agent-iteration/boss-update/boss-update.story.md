@@ -1,9 +1,10 @@
 ---
 feature: boss-update
 infix: BOSSUPDATE
-status: SUBMITTED
-statusDate: '2026-12-06'
-commit: 'b223d21'
+status: DONE
+statusDate: '2026-12-11'
+commit: 'efe958a'
+branch: epic/agent-iteration
 reintegration: '2026-12-06'
 ---
 
