@@ -1,6 +1,6 @@
 ---
 feature: audit-journal
-epic: agent-iteration-2
+epic: agent-iteration-3
 infix: AUDITJOURNAL
 status: ACTIVE
 dependsOn: project-config

@@ -1,6 +1,6 @@
 ---
 feature: project-config
-epic: agent-iteration-2
+epic: agent-iteration-3
 infix: PROJECTCONFIG
 status: ACTIVE
 ---

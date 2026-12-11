@@ -1,6 +1,6 @@
 ---
 feature: infix-grammar
-epic: agent-iteration-2
+epic: agent-iteration-3
 infix: INFIXGRAMMAR
 status: ACTIVE
 ---
