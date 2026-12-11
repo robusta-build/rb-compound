@@ -115,17 +115,17 @@ Invariants candidats du pipeline (prose — à convertir en BR numérotées par 
 - OQ-DESIGNDOC-4 : Qui attribue le numéro `BR-<INFIX>-n` ?
 - Proposition : `storyman` propose le numéro (il connaît l'Infix de la story et hérite de l'Infix de l'epic pour les BR) ; le greffier `epicman` garantit l'unicité à l'enregistrement dans `business-rules.md`.
 - Rationale : storyman a le contexte de l'Infix, epicman a la vue registre globale.
-- Resolution:
+- Resolution: Les Business Rules ne font pas partie de RB Compound : toute mention des Business Rules doit disparaître du plugin, numérotation BR comprise.
 
 - OQ-DESIGNDOC-5 : `<claude-config>` doit-il avoir son propre `ROADMAP.md` ?
 - Proposition : non pour l'instant — la section À faire de cet `.epic.md`, déjà ordonnée par priorité, tient lieu de backlog pour le repo ; on créera un `ROADMAP.md` le jour où plusieurs chantiers coexisteront hors de cette epic.
 - Rationale : la skill `roadmap` crée le fichier au premier mode d'écriture, mais amorcer le tout premier `ROADMAP.md` d'un repo est un choix de projet, pas un effet de bord d'un `epicman update` — et deux backlogs concurrents coûteraient plus qu'ils ne rapporteraient.
-- Resolution:
+- Resolution: Non, pas de ROADMAP.md : la roadmap a disparu, la question peut disparaître.
 
 - OQ-DESIGNDOC-6 : Les chantiers `better-bulkman`, `entry-key` et `fixman` étendent le pipeline documentaire sans appartenir à cette epic — faut-il les y rattacher, ou tenir le périmètre de l'epic pour clos sur ses sept items restants ?
 - Proposition : ne rien rattacher. `better-bulkman` et `entry-key` sont livrés et landés hors epic, un rattachement a posteriori réécrirait leur histoire sans rien changer à leur contenu ; `fixman` introduit un document de pipeline de plus (`<epic>.fix.md`) et mériterait sa propre epic si le chantier grossit.
 - Rationale : une epic est une vue sur un chantier, pas un aimant à features voisines ; le glossaire enregistre déjà `entry key`, `preflight`, `fix` et `Grain`, ce qui suffit à tenir le vocabulaire cohérent sans rattachement formel.
-- Resolution:
+- Resolution: lgtm
 
 ## Hors scope
 

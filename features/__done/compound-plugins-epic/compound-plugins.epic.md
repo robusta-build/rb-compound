@@ -257,37 +257,37 @@ La publication, puis la licence.
 - Proposition: L'epic rooftop dit si elle en a besoin et comment elle le lit ; s'il en faut un, il entre dans le format Compound, par les gabarits, sans nommer Rooftop ; d'ici là, aucun champ n'est ajouté.
 - Rationale: Rooftop lit le format de Compound sans que le plugin le connaisse ; un champ ajouté sans lecteur serait ignoré.
 - Rloq: true
-- Resolution:
+- Resolution: RB Compound ignore Superpowers, ce n'est pas son problème ; c'est Rooftop qui gère la compatibilité, et aucun marqueur n'est ajouté au format Compound.
 
 - Gap-COMPOUNDPLUGIN-20: `boss roadmap`, et la fin de run de tddman et codeman, lancent `rooftop-roadmap`, qui reste hors du plugin : que devient `boss roadmap` dans `rb-compound` ?
 - Proposition: `boss roadmap` reste dans le plugin et tient `roadmap.yaml` comme aujourd'hui, sans contrôle de schéma ; les appels à `rooftop-roadmap` de boss, tddman et codeman sont retirés, et le prochain epic débloqué se propose par `nxt`.
 - Rationale: Écrire `roadmap.yaml` est un format que Compound produit ; lire le `roadmap.md` régénéré, c'est lire Rooftop, que le plugin ne nomme pas. Sortir `boss roadmap` vers Rooftop retirerait à boss un contrat livré.
 - Rloq: true
-- Resolution:
+- Resolution: boss roadmap disparaît complètement du plugin, ainsi que nxt. Le fichier roadmap.yaml n'est pas un problème de RB Compound, et les appels à rooftop-roadmap sont retirés de boss, tddman et codeman.
 
 - OQ-COMPOUNDPLUGIN-12: La skill d'amorçage, bornée aux appels à RB Compound, porte-t-elle tout le slang, ou les mots de conversation restent-ils dans le CLAUDE.md de Nicolas ?
 - Proposition: Elle porte la routine Compound et les mots qui la pilotent (nxt, oq, rloq, atw, wk, lgtm) ; wdyt, lfg, sht, tldr, bg et psh restent dans le `CLAUDE.md` de Nicolas, avec le style, l'environnement et la mémoire, hors plugin.
 - Rationale: wdyt ou sht servent dans toute session, Compound ou non ; une skill bornée à Compound ne les chargerait plus ailleurs.
 - Rloq: true
-- Resolution:
+- Resolution: RB Compound ne porte aucun slang : il fonctionne sans. Chacun ajoute ses raccourcis dans son propre CLAUDE.md s'il le veut, indépendamment du plugin.
 
 - OQ-COMPOUNDPLUGIN-15: Une fois `rb-compound` installé, `<claude-config>` garde-t-il ses propres copies des agents, skills et gabarits Compound ?
 - Proposition: Non : plugin-rollout les retire ; `<claude-config>` garde la configuration personnelle de Nicolas, son `CLAUDE.md` allégé, et les epics et stories de Compound sous `features/`.
 - Rationale: Deux copies d'un même agent divergent, et Claude Code montrerait `designman` à côté de `rb-compound:designman`.
 - Rloq: true
-- Resolution:
+- Resolution: lgtm
 
 - OQ-COMPOUNDPLUGIN-16: `rb-business-rules` a-t-il son propre dépôt Git, ou vit-il dans un dossier du dépôt `rb-compound` ?
 - Proposition: Son propre dépôt, `robusta-build/rb-business-rules`, public, MIT, d'où les machines de Nicolas l'installent dès rules-plugin-publish ; plugin-publish l'inscrit ensuite dans la marketplace de `rb-compound`.
 - Rationale: Nicolas a donné à chaque plugin son dépôt, `rb-business-rules` s'installe avant que `rb-compound` soit public, et sa licence MIT diffère de celle de `rb-compound`.
 - Rloq: true
-- Resolution:
+- Resolution: lgtm
 
 - OQ-COMPOUNDPLUGIN-17: agents-english traduit-elle tout le plugin, ou seulement epicman, storyman, designman et leurs gabarits, périmètre décidé le 2026-10-31 pour le gratuit ?
 - Proposition: Tout le plugin : les skills de rôle des treize agents, les skills partagées, la skill d'amorçage et les gabarits.
 - Rationale: Le plugin public livre désormais les treize agents ; trois skills en anglais et dix en français se liraient à moitié traduits, mais l'effort de traduction triple.
 - Rloq: true
-- Resolution:
+- Resolution: lgtm
 
 ## Hors scope
 

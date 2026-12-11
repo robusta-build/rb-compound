@@ -80,7 +80,7 @@ What blocked a deterministic implementation was entry identity: an entry now car
 - Gap-BULKER-1 : no line of `bulker` has ever run on Windows 11 — R-BULKER-82 and AC-BULKER-09 are unit-tested from macOS through `path.win32` injection, with no `process.platform` read buried in the logic, which validates neither the npm shims nor real paths.
 - Proposition : install globally and run one `resolve` on a CRLF story from a Windows 11 machine, then close the entry.
 - Rationale : this is the story's Dep 2, still open; nothing but a run on the platform can lift it.
-- Resolution:
+- Resolution: Validé, le test sur Windows 11 a été lancé et est en cours.
 
 ## Documentation updates
 

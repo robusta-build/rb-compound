@@ -114,32 +114,32 @@ Stories à écrire par storyman. Leur périmètre est retenu par Nicolas ; leur 
 - OQ-QUALITYGATES-1: Le code d'un spike peut-il aller jusqu'au submit ?
 - Proposition: Non, il repasse par tddman, sauf si aucun test runner ne couvre les fichiers.
 - Rationale: Un spike n'écrit pas de test pour son code jetable, alors qu'aujourd'hui boss mène au submit tout ce que produit codeman.
-- Resolution:
+- Resolution: Un spike ne passe par aucune quality gate, par définition : son code peut être committé tel quel, sans repasser par tddman, qu'il soit bon ou pas. Si tddman veut ensuite en tirer quelque chose de propre, tant mieux.
 
 - OQ-QUALITYGATES-2: Le cycle fix passe-t-il à tddman seul, avec un test de reproduction rouge ?
 - Proposition: Oui, avec la même exception : aucun test runner ne couvre les fichiers.
 - Rationale: Le test rouge prouve que le bug est reproduit avant sa correction, et boss applique déjà cette exception à ses fix.
-- Resolution:
+- Resolution: Oui, le fix passe par tddman avec un test rouge qui reproduit le bug, sauf si aucun test runner ne couvre les fichiers. Si tddman n'arrive pas à écrire un test adéquat, on ne réessaie pas : le Boss s'arrête et propose des solutions, dont celle de passer en force sans test.
 
 - OQ-QUALITYGATES-3: Le tracker reste-t-il hors de noman, dans sa propre story ?
 - Proposition: Oui.
 - Rationale: Synchroniser avec Jira n'est pas un travail adversarial.
-- Resolution:
+- Resolution: Pas de synchronisation avec un tracker dans l'agent adverse (noman, devenu nobot). Une epic et une story peuvent porter une clé ticket. Une option de rbc.yaml peut rendre le ticket obligatoire pour les stories : sans ticket, la story ne peut pas être soumise. Le but est de suivre son temps de développeur. Pour les epics, le ticket reste toujours facultatif, même avec cette option. Question ancienne : vérifier ce qui a bougé depuis.
 
 - OQ-QUALITYGATES-4: En `boss atw`, boss décide les entrées `ask` et pourrait balayer les objections de noman : les graves remontent-elles quand même à Nicolas ?
 - Proposition: Oui, les objections graves remontent dans son rapport, même en atw.
 - Rationale: Sans cela, atw efface le regard extérieur que noman apporte ; remonter n'arrête pas le run.
-- Resolution:
+- Resolution: Oui, les objections graves remontent à Nicolas même en atw, sans arrêter le run ; par le rapport s'il existe encore, sinon par le canal qui l'a remplacé.
 
 - OQ-QUALITYGATES-5: Cette epic passe-t-elle avant le batch B1 de compound-plugins-epic, qui réécrit aussi tddman et la routine ?
 - Proposition: Oui, les trois stories d'abord, le batch B1 de compound-plugins-epic ensuite.
 - Rationale: free-agents-decoupling découple alors le texte final de tddman et routine-split déplace une routine déjà à jour, sans double réécriture ; la ROADMAP note déjà ces plugins comme non prioritaires.
-- Resolution:
+- Resolution: Plus rien à trancher : les batchs ont disparu et ces stories ont sans doute déjà été écrites. À revérifier pour s'assurer que le résultat est conforme.
 
 - OQ-QUALITYGATES-6: Les modes sécurité et performance de noman font-ils partie de sa première livraison ?
 - Proposition: Oui, à la demande seulement ; le déclenchement quand le design les signale attend, car il oblige à modifier designman.
 - Rationale: Nicolas a répondu « peut-être » ; ces deux modes couvrent un manque du benchmark, et lancés à la demande ils ne coûtent rien aux autres stories.
-- Resolution:
+- Resolution: L'agent adverse n'a rien à voir avec designman : il intervient après tddman, qui lance la review, et cette review comprend toujours une vérification de sécurité et de performance.
 
 ## Hors scope
 
