@@ -79,4 +79,4 @@ Le reste du plugin (agents, skills, references) est de la prose, sans API.
 - changed les modes `resolve` et les formes remplacées in `agents/storyman.md`, `agents/designman.md`, `agents/epicman.md`, `agents/bulkman.md`, `agents/boss.md`
 - changed `README.md` (commandes) et `go/internal/bulker/README.md`; le cycle des entrées vit dans `skills/open-question/SKILL.md`, pas dans le README
 - changed `Resolution` et `fold` in `references/designman/bulk.md`, `references/storyman/story.template.md`, `references/epicman/epic.template.md`, `skills/brainstorm/SKILL.md`, `skills/compound-routine/references/frontmatter.md`, `agents/bsman.md`, `agents/donebot.md`, `agents/fixman.md`, `agents/tddman.md`
-- change `Resolution` et `fold` dans `go/go.archi.md` et `rb-compound.archi.md` — why: notes d'architecture jamais relues par docman, wording non vérifié
+- abandonné `go/go.archi.md` et `rb-compound.archi.md` : fichiers .archi obsolètes, remplacés par LikeC4

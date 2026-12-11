@@ -91,4 +91,4 @@ rbc harness check clean [--target <path>[,<path>…]]
 - changed `skills/compound-routine/references/ubiquitous-language.md` : `resolve` lancé par l'humain ou par boss
 - changed `agents/boss.md` et `skills/compound-routine/SKILL.md` : chaîne update, règles retirées (livré avec le commit b223d21)
 - `agents/bulkman.md` : inchangé, l'option n'y est pas citée
-- `go/go.archi.md`, `go/cmd/rbc/rbc.archi.md`, `go/internal/harness/harness.archi.md` : à revoir, aucun agent ne les maintient
+- abandonné `go/go.archi.md`, `go/cmd/rbc/rbc.archi.md`, `go/internal/harness/harness.archi.md` : fichiers .archi obsolètes, remplacés par LikeC4
