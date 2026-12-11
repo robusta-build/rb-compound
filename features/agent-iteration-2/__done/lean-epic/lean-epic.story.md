@@ -1,9 +1,10 @@
 ---
 feature: lean-epic
 infix: LEANEPIC
-status: SUBMITTED
-statusDate: '2026-12-08'
-commit: 'fe33672'
+status: DONE
+statusDate: '2026-12-10'
+commit: '6e517a1'
+branch: 'epic/agent-iteration'
 reintegration: '2026-12-08'
 ---
 # Story : Fichier d'epic court

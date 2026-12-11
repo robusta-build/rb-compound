@@ -4,6 +4,7 @@ infix: RUNREPORT
 status: SUBMITTED
 statusDate: '2026-11-29'
 commit: '5e75ce3'
+resolved: '2026-12-11'
 ---
 # Story : Rapport factuel de chaque sous-agent, durées mesurées par le harnais
 
@@ -110,13 +111,7 @@ type RunReport struct {
 
 - 2026-11-29 — Le rapport est contrôlé au `PreToolUse` sur `SubagentHandback` et au `SubagentStop` pour un agent sans cet outil, avec la même raison de refus. Why: la plateforme redemande l'appel jusqu'à trois fois.
 - 2026-11-29 — Les refus sont comptés dans le registre de l'exécution, dans la limite de `budgets.hookRelaunches`, sans écrire le fichier d'état. Why: le compteur du Boss reste intact.
-
-## Open Questions & Gaps
-
-- Gap-RUNREPORT-20 : le rejeu de bout en bout repose sur trois faits non vérifiés : instants `SubagentStart` / `SubagentStop` d'un sous-agent en arrière-plan, `agent_id` conservé à la reprise, `cwd` d'un sous-agent isolé en worktree.
-- Proposition: rejouer les trois cas dans une vraie session ATW avant B9 (`merge-review`).
-- Rloq: false
-- Answer: lgtm (storyman)
+- 2026-12-11 — Les trois faits non vérifiés (instants `SubagentStart` / `SubagentStop` d'un sous-agent en arrière-plan, `agent_id` conservé à la reprise, `cwd` d'un sous-agent isolé en worktree) sont rejoués dans une vraie session ATW avant B9 (`merge-review`). Réf : Gap-RUNREPORT-20.
 
 ## Documentation updates
 

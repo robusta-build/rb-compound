@@ -1,9 +1,10 @@
 ---
 feature: agent-levels
 infix: AGENTLEVELS
-status: SUBMITTED
-statusDate: '2026-11-30'
+status: DONE
+statusDate: '2026-12-10'
 commit: '187096b'
+branch: epic/agent-iteration
 reintegration: '2026-11-30'
 ---
 # Story : Trois niveaux d'agents lisibles à leur nom, boss, *man et *bot

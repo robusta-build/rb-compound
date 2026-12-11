@@ -1,9 +1,10 @@
 ---
 feature: rbc-prefix
 infix: RBCPREFIX
-status: SUBMITTED
-statusDate: '2026-11-30'
+status: DONE
+statusDate: '2026-12-10'
 commit: 'eaedeb0'
+branch: epic/agent-iteration
 ---
 # Story : Le préfixe `rb-compound` devient `rbc`, l'exécutable Go aussi
 

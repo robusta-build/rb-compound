@@ -1,9 +1,10 @@
 ---
 feature: remove-boundaries-gate
 infix: REMOVEGATE
-status: SUBMITTED
-statusDate: '2026-11-30'
+status: DONE
+statusDate: '2026-12-10'
 commit: '96d29e2'
+branch: epic/agent-iteration
 reintegration: '2026-11-30'
 ---
 # Story : Retirer la porte des boundaries et les modes d'epic

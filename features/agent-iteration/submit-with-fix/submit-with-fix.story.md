@@ -1,9 +1,10 @@
 ---
 feature: submit-with-fix
 infix: SUBMITFIX
-status: SUBMITTED
-statusDate: '2026-12-01'
+status: DONE
+statusDate: '2026-12-10'
 commit: 'b0a987d'
+branch: epic/agent-iteration
 reintegration: '2026-12-01'
 ---
 

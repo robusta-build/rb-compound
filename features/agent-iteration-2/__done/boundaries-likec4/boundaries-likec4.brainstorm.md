@@ -8,7 +8,7 @@ Participants: bsman (autonomous)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Decision (autonomous):** for review.
 
-Source: features/agent-iteration-2/boundaries-likec4/boundaries-likec4.story.md. Epic: features/agent-iteration-2/agent-iteration-2.epic.md.
+Source: features/agent-iteration-2/__done/boundaries-likec4/boundaries-likec4.story.md. Epic: features/agent-iteration-2/agent-iteration-2.epic.md.
 
 ## Acceptance Criteria challenge
 

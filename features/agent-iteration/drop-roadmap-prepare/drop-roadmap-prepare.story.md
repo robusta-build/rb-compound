@@ -2,9 +2,10 @@
 reintegration: '2026-11-29'
 feature: drop-roadmap-prepare
 infix: DROPROADMAP
-status: SUBMITTED
-statusDate: '2026-11-29'
+status: DONE
+statusDate: '2026-12-10'
 commit: '3815651'
+branch: epic/agent-iteration
 ---
 # Story : Supprimer boss prepare, boss roadmap et les fichiers de configuration, exiger un arbre propre
 

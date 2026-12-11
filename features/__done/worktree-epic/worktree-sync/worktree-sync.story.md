@@ -57,12 +57,12 @@ Le rappel vient du cycle Compound : `epicman update` propose `wk sync <epic>` qu
 - OQ-WORKTREESYNC-1 : Une story qui a son propre worktree dans un epic (`wk` sur la story, AC-WORKTREE-4) s'intègre-t-elle dans `epic/<epic>` ou dans `main` ?
 - Proposition : dans `epic/<epic>` quand cette branche existe, sinon dans `main`.
 - Rationale : l'epic reste la branche longue de référence ; sauter vers `main` contournerait son intégration par batch.
-- Resolution:
+- Resolution: Ce n'est pas le travail de RBC : il n'impose aucun flow Git et ne réintègre rien. C'est l'utilisateur qui réintègre sa story où il veut, quand il veut, sans passer par RBC.
 
 - OQ-WORKTREESYNC-2 : `storyman land` d'une story dans un epic propose-t-il aussi `wk sync`, ou seul `epicman update` en fin de batch ?
 - Proposition : seul `epicman update`, en fin de batch.
 - Rationale : un sync par story morcelle l'intégration et contredit le découpage en batches.
-- Resolution:
+- Resolution: Ni l'un ni l'autre : wk sync n'existe pas, et il n'y a plus de batchs. La synchronisation des worktrees reste à l'utilisateur, RBC ne la propose pas.
 
 ## Documentation updates
 

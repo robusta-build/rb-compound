@@ -8,7 +8,7 @@ Participants: bsman (autonomous)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 
-Source: `features/agent-iteration-2/lean-epic/lean-epic.story.md`, epic `agent-iteration-2` (infix AGENTLEAN).
+Source: `features/agent-iteration-2/__done/lean-epic/lean-epic.story.md`, epic `agent-iteration-2` (infix AGENTLEAN).
 
 ---
 

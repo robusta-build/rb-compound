@@ -4,7 +4,7 @@ infix: ANSWERRESOLVE
 status: IMPLEMENTED
 statusDate: '2026-12-09'
 commit: '25a5955'
-sources: '[story](answer-resolve.story.md), [brainstorm](answer-resolve.brainstorm.md), [epic](../agent-iteration-2.epic.md)'
+sources: '[story](answer-resolve.story.md), [brainstorm](answer-resolve.brainstorm.md), [epic](../../agent-iteration-2.epic.md)'
 ---
 
 # Design: Answer and one resolve verb
@@ -147,4 +147,4 @@ Edge cases to test:
 
 ## Dependencies
 
-- Replaces the `boss update <target>` delivered by [boss-update](../../agent-iteration/boss-update/boss-update.story.md).
+- Replaces the `boss update <target>` delivered by [boss-update](../../../agent-iteration/boss-update/boss-update.story.md).

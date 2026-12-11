@@ -61,7 +61,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
 - prepare — `boss prepare [<target>] [with <path>, …]`: makes the repository ready for boss runs, by committing the dirty Compound documents per owner, then updating the target. Not the roadmap `prepare` removed by drop-roadmap-prepare.
 - submitted with fix — a SUBMITTED story whose `## Decisions` name an open entry of its owner's fix document (`submitted with fix <key>`, English whatever the language). DONE waits for that entry's `- Fixed:`; `rbc harness check fixes` lists the open keys.
-- done — `storyman done <feature>`, run by the human once merged; `epicman done <epic>` across an epic. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`.
+- done — `storyman done <feature>`, run by the human, merged or not; `epicman done <epic>` across an epic. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`.
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.
 - `bulkman <epic>` — run by the human: gathers the epic's pending entries into `<epic>.bulk.md`. No Status moves. Hidden alias: `refresh`.

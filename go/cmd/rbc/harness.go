@@ -51,7 +51,7 @@
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-21, R-DROPBATCHES-22
 //
-// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-26
 package main
 

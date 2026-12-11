@@ -1,9 +1,10 @@
 ---
 feature: epic-story-deps
 infix: EPICSTORYDEPS
-status: SUBMITTED
-statusDate: '2026-12-02'
+status: DONE
+statusDate: '2026-12-10'
 commit: '843782d'
+branch: epic/agent-iteration
 reintegration: '2026-12-02'
 ---
 
