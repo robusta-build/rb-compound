@@ -31,35 +31,21 @@ Contraintes qui pèsent sur ces six stories (détail dans `harness.epic.md` §Co
 
 Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu choisit le hook `command` et dit si `allowManagedHooksOnly` bloque les hooks d'un plugin. Les stories lisent aussi stop-list (B2), atw-instructions (B3) et reintegration-steps (B4), de l'épique `harness`.
 
-## Stories de l'epic
-
-- [atw-state-file](atw-state-file/atw-state-file.story.md) — le fichier d'état écrit par `boss atw <batch>`, package Go `internal/harness` — landed
-- [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` qui renvoient le Boss au travail sans motif de la liste — landed
-- [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, le Boss ne passe pas au design file sans réintégration — landed
-- [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — landed
-- [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — landed
-
-
-
 ## Fait
 
-- 2026-11-28 — [atw-state-file](atw-state-file/atw-state-file.story.md) (B6), validé par l'utilisateur, commit 3d2483d : package Go `internal/harness`, sous-commande `rb-compound harness` (`write`, `stop`, `finish`, `read`, `bump`), fichier `.harness-state.json` par worktree, écriture atomique et verrou. Documenté dans `go/internal/harness/README.md`, `go/README.md` et `go.archi.md`. Design IMPLEMENTED, story SUBMITTED. `README.md` §Hook soldé par atw-stop-hook.
-
-- 2026-11-29 — [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) (B7), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 6f6c07f : sous-commande Go `rb-compound hook` (package `go/internal/hook`) qui aiguille sur `hook_event_name` : `Stop` et `SubagentStop` renvoient le Boss au travail sans motif de la liste, `PreToolUse` refuse `AskUserQuestion` et `SubagentHandback` en ATW ; relances décomptées par `StateStore.Bump`. Entrées dans `hooks/hooks.json`. Documenté dans `README.md` §Hook, `go/go.archi.md`, `hooks/hooks.archi.md` et `go/internal/hook/hook.archi.md`. Design IMPLEMENTED, story SUBMITTED. Deux faits restent à vérifier au rejeu de bout en bout (HARNESSMECH-1, HARNESSMECH-2).
-
-- 2026-11-29 — [reintegration-check](reintegration-check/reintegration-check.story.md) (B7), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 081c43a : sous-commande Go `rb-compound harness check reintegration <story>` dans `go/internal/harness` (exit 0 passe, 1 échec, 5 usage). Documenté dans `go/internal/harness/README.md`, `skills/boss-method/SKILL.md` (phase 5, étape 0), `go/go.archi.md`, `go/internal/harness/harness.archi.md` et `go/cmd/rb-compound/rb-compound.archi.md`. Design IMPLEMENTED, story SUBMITTED.
-
-- 2026-11-29 — [boundaries-gate](boundaries-gate/boundaries-gate.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 60cb16a : sous-commande Go `rb-compound harness check boundaries [--epic <path>] [--base <ref>]` dans `go/internal/harness` (exit 0 passe, 1 échec, 5 appel impossible). Notation du mode par boundary d'épique (`read-only`, `modifiable-by-this-epic`) ajoutée à `skills/boundaries/` et `skills/epicman-method/`. Documenté dans `go/internal/harness/README.md`, `skills/boss-method/SKILL.md`, `go/go.archi.md`, `go/internal/harness/harness.archi.md` et `go/cmd/rb-compound/rb-compound.archi.md`. Design IMPLEMENTED, story SUBMITTED.
-
-- 2026-11-29 — [fixman-budgets](fixman-budgets/fixman-budgets.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 103ee84 : sous-commande Go `rb-compound harness attempt --bug <key> --model <id> --changed <text>` (exit 0 compté, 1 refus `same-model-no-change` ou `budget-exhausted`, 3 sans fichier d'état) ; fichier d'état en version 2 (`counters.fixRounds` par bug, `attempts`) ; boucle de correction ATW dans `skills/fixman-method` (`references/fix-loop.md`) et `skills/boss-method` ; agent `fixman` ajouté à `agents/boss.md` (clôt Gap-FIXMANBUDGETS-1). Documenté dans `README.md`, `go/internal/harness/README.md` et `harness.archi.md`. Design IMPLEMENTED, story SUBMITTED. AC-FIXMANBUDGETS-1, -4, -6 et -7 dans leurs parties prompt restent à un rejeu (D41 de `decisions-and-questions.md`).
-
-- 2026-11-29 — [run-report](run-report/run-report.story.md) (B8), validé par l'utilisateur (demande boss `boss atw harness-mechanics` sur `epic/harness`), commit 5e75ce3 : les hooks Go `SubagentStart` (ajoute le chemin du rapport en `additionalContext`), `SubagentStop` et `PreToolUse` sur `SubagentHandback` vérifient `.harness-reports/<agent_id>.json` ; le harnais mesure début, fin et durée ; les refus sont décomptés par run dans `budgets.hookRelaunches`, et le rapport est marqué manquant (stub) quand le budget est épuisé. Section `## Run report` ajoutée aux skills `*-method` des sous-agents. `ReportStore` dans `go/internal/harness`, `Verdict.Context` dans `go/internal/hook`. Documenté dans `README.md`, `go/internal/harness/README.md` et les fichiers archi. Design IMPLEMENTED, story SUBMITTED. Reste à vérifier au rejeu : Gap-RUNREPORT-20 (timing `SubagentStart`/`SubagentStop` des agents en arrière-plan, `agent_id` conservé à la reprise, cwd d'un sous-agent isolé en worktree).
+- [atw-state-file](atw-state-file/atw-state-file.story.md) — fichier d'état écrit par `boss atw <batch>`, package Go `internal/harness` — submitted
+- [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` renvoyant le Boss au travail hors motif de la liste — submitted
+  - À vérifier au rejeu de bout en bout : `agent_type` `rbc:boss` et `stop_hook_active` (HARNESSMECH-1, HARNESSMECH-2).
+- [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, pas de design file sans réintégration — submitted
+- boundaries-gate — `rb-compound harness check boundaries`, mode par boundary d'épique (`read-only`, `modifiable-by-this-epic`) — submitted
+- [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — submitted
+  - Rejeu des parties prompt de AC-FIXMANBUDGETS-1, -4, -6 et -7 (D41 de `decisions-and-questions.md`).
+- [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — submitted
+  - Rejeu : Gap-RUNREPORT-20 (timing `SubagentStart`/`SubagentStop` en arrière-plan, `agent_id` à la reprise, cwd d'un sous-agent en worktree). Consommé par merge-review (`harness-delivery`).
 
 ## À faire
 
-Toutes les stories de l'épique sont livrées. Les suites sont dans `harness-delivery` et `harness-tuning`.
-
-- Rejeu de bout en bout de fixman-budgets (AC-FIXMANBUDGETS-1, -4, -6, -7, parties prompt) et de run-report (Gap-RUNREPORT-20), avec la vérification de l'`agent_type` `rbc:boss` et de `stop_hook_active` (décisions du 2026-12-11, HARNESSMECH-1 et HARNESSMECH-2). Run-report est consommé par merge-review (épique `harness-delivery`). Attend stop-list, atw-instructions, reintegration-steps et goal-trial, épique `harness`.
+- [pmf-indicator](pmf-indicator/pmf-indicator.story.md) — indicateur pmf écrit par le hook sur `UserPromptSubmit`, lu par les gardes, au lieu de `pmf on` transmis — not-ready
 
 ## Décisions structurantes
 
