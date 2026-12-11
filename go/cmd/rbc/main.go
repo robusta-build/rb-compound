@@ -60,7 +60,7 @@
 // Design: features/agent-iteration/boss-update/boss-update.design.md
 // Requirements: R-BOSSUPDATE-01, R-BOSSUPDATE-02, R-BOSSUPDATE-03, R-BOSSUPDATE-21, R-BOSSUPDATE-22, R-BOSSUPDATE-23, R-BOSSUPDATE-24
 //
-// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-26
 package main
 

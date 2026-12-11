@@ -19,11 +19,11 @@ Les trois premières stories touchent des fichiers de prose du plugin ; answer-r
 
 ## Done
 
-- [lean-epic](lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — done
-- [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — done
-- [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — done
-- [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — done
-- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — done
+- [lean-epic](__done/lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — done
+- [lean-reading](__done/lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — done
+- [boundaries-likec4](__done/boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — done
+- [answer-resolve](__done/answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — done
+- [resolved-key](__done/resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — done
 
 ## To do
 

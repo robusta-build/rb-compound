@@ -8,7 +8,7 @@ Participants: bsman (autonomous)
 
 > **Note:** All axes completed autonomously by bsman. Decisions are flagged with **Décision (autonome):** for review.
 
-Source: `features/agent-iteration-2/resolved-key/resolved-key.story.md`. Projet français: labels en français, corps en anglais.
+Source: `features/agent-iteration-2/__done/resolved-key/resolved-key.story.md`. Projet français: labels en français, corps en anglais.
 
 ---
 

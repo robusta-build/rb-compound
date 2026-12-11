@@ -18,7 +18,7 @@
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-41, R-DROPBATCHES-42
 //
-// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-01, R-RESOLVEDKEY-02, R-RESOLVEDKEY-03, R-RESOLVEDKEY-04, R-RESOLVEDKEY-05
 package frontmatter
 

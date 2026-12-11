@@ -57,7 +57,7 @@
 // Design: features/agent-iteration/boss-prepare/boss-prepare.design.md
 // Requirements: R-BOSSPREPARE-01, R-BOSSPREPARE-02, R-BOSSPREPARE-03, R-BOSSPREPARE-04, R-BOSSPREPARE-05
 //
-// Design: features/agent-iteration-2/resolved-key/resolved-key.design.md
+// Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-21, R-RESOLVEDKEY-22, R-RESOLVEDKEY-23, R-RESOLVEDKEY-24, R-RESOLVEDKEY-25, R-RESOLVEDKEY-45
 package harness
 
