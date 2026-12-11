@@ -1,9 +1,10 @@
 ---
 feature: boundaries-likec4
 infix: BOUNDARYMAP
-status: SUBMITTED
-statusDate: '2026-12-08'
-commit: 'e9579d6'
+status: DONE
+statusDate: '2026-12-10'
+commit: '6e517a1'
+branch: 'epic/agent-iteration'
 reintegration: '2026-12-08'
 ---
 # Story : Boundaries en LikeC4

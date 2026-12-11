@@ -2,9 +2,10 @@
 feature: resolved-key
 epic: agent-iteration-2
 infix: RESOLVEDKEY
-status: SUBMITTED
+status: DONE
 statusDate: '2026-12-10'
-commit: 'a6a17a5'
+commit: '6e517a1'
+branch: 'epic/agent-iteration'
 reintegration: '2026-12-10'
 ---
 # Story : La clé `resolved`, date du dernier resolve

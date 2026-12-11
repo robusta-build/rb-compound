@@ -1,9 +1,10 @@
 ---
 feature: drop-nxt
 infix: DROPNXT
-status: SUBMITTED
-statusDate: '2026-12-06'
+status: DONE
+statusDate: '2026-12-10'
 commit: '4309057'
+branch: epic/agent-iteration
 reintegration: '2026-12-06'
 ---
 # Story : Sortir `nxt` du plugin

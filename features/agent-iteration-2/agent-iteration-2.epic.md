@@ -19,15 +19,16 @@ Les trois premières stories touchent des fichiers de prose du plugin ; answer-r
 
 ## Done
 
-- [lean-epic](lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — submitted
-- [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — submitted
-- [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — submitted
+- [lean-epic](lean-epic/lean-epic.story.md) — epic réduite à une ligne par story, `decisions-and-questions.md` hors lecture courante de boss — done
+- [lean-reading](lean-reading/lean-reading.story.md) — lecture par grep ou plage de lignes, boss ne revérifie plus — done
+- [boundaries-likec4](boundaries-likec4/boundaries-likec4.story.md) — Boundaries en schéma LikeC4 et liste de définitions — done
 - [answer-resolve](answer-resolve/answer-resolve.story.md) — Resolution devient Answer, un seul verbe resolve (bulkman, storyman, designman, epicman, boss) — submitted
-- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — submitted
+- [resolved-key](resolved-key/resolved-key.story.md) — clé `reintegration` renommée `resolved`, date du dernier resolve, porte du harnais et lecture de l'ancienne clé — done
 
 ## To do
 
-Rien à faire : toutes les stories de l'epic sont soumises.
+- [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via la politique de resolve de chaque agent, sans faire grossir boss.md
+- [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique pour écrire un INFIX (18 caractères au plus, underscores entre les mots, bijectif avec le slug des fichiers), alignée dans les agents, les références et la grammaire Go
 
 ## Décisions structurantes
 

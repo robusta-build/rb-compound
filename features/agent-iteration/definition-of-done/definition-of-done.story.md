@@ -1,9 +1,10 @@
 ---
 feature: definition-of-done
 infix: DEFINITIONDONE
-status: SUBMITTED
-statusDate: '2026-12-01'
+status: DONE
+statusDate: '2026-12-10'
 commit: '77039ff'
+branch: epic/agent-iteration
 reintegration: '2026-12-01'
 ---
 

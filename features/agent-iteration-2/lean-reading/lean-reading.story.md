@@ -1,9 +1,10 @@
 ---
 feature: lean-reading
 infix: LEANREADING
-status: SUBMITTED
-statusDate: '2026-12-08'
-commit: 'f3f881e'
+status: DONE
+statusDate: '2026-12-10'
+commit: '6e517a1'
+branch: 'epic/agent-iteration'
 reintegration: '2026-12-08'
 ---
 # Story : Lecture ciblée et Boss qui ne refait pas

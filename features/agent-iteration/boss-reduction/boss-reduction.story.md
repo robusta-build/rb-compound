@@ -1,9 +1,10 @@
 ---
 feature: boss-reduction
 infix: BOSSREDUCTION
-status: SUBMITTED
-statusDate: '2026-11-30'
+status: DONE
+statusDate: '2026-12-10'
 commit: '2589ea8'
+branch: epic/agent-iteration
 reintegration: '2026-11-30'
 ---
 # Story : Réduire le Boss sous 7 574 mots, sans perdre une règle que le Go n'applique pas

@@ -1,9 +1,10 @@
 ---
 feature: boss-prepare
 infix: BOSSPREPARE
-status: SUBMITTED
-statusDate: '2026-12-06'
+status: DONE
+statusDate: '2026-12-10'
 commit: 'a59e10a'
+branch: epic/agent-iteration
 dependsOn: boss-update
 reintegration: '2026-12-06'
 ---

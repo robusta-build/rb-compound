@@ -1,9 +1,10 @@
 ---
 feature: audit-boss
 infix: AUDITBOSS
-status: SUBMITTED
-statusDate: '2026-11-29'
+status: DONE
+statusDate: '2026-12-10'
 commit: 'e2cb479'
+branch: epic/agent-iteration
 reintegration: '2026-11-29'
 ---
 # Story : Audit du Boss, ce que le Go garantit et que la prose décrit encore

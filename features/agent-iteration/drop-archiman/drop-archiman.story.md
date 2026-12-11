@@ -1,9 +1,10 @@
 ---
 feature: drop-archiman
 infix: DROPARCHIMAN
-status: SUBMITTED
-statusDate: '2026-12-01'
+status: DONE
+statusDate: '2026-12-10'
 commit: '68c86a4'
+branch: epic/agent-iteration
 reintegration: '2026-11-30'
 ---
 

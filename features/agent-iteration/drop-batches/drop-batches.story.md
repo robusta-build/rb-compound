@@ -1,9 +1,10 @@
 ---
 feature: drop-batches
 infix: DROPBATCHES
-status: SUBMITTED
-statusDate: '2026-12-01'
+status: DONE
+statusDate: '2026-12-10'
 commit: '9868268'
+branch: epic/agent-iteration
 reintegration: '2026-12-01'
 ---
 

@@ -136,29 +136,27 @@ rbc harness check clean --classify                         // new (boss-prepare)
 
 ## Fait
 
-- 2026-11-29 — audit-boss : rapport en lecture seule [audit-boss.report.md](audit-boss/audit-boss.report.md), commit e2cb479. Total de référence 12 737 mots : Go 546, en partie 2 681, prose seule 6 616, à part (prepare, roadmap) 2 894. Estimation après réduction 7 433 mots, soit 141 sous la cible. Deux contradictions prose/Go relevées, liste inverse des commandes Go avec leur appelant.
-- 2026-11-29 — drop-roadmap-prepare : `boss prepare`, `boss roadmap`, les noms `roadmap.yaml`, `compound.yaml`, `rooftop.yaml` et la clé `module` supprimés ; la porte boundaries ne lit que les lignes `Path :` ; vérification Go d'arbre propre ajoutée, le Boss refuse un arbre sale. Validé par Nicolas (boss atw agent-iteration), commit 3815651. Débloque le lot B3.
-- 2026-11-30 — methods-into-agents : le corps des quatorze skills `<agent>-method` est devenu celui de `agents/<agent>.md` ; `skills/*-method/` supprimé ; les annexes de designman, epicman et storyman vivent sous `references/<agent>/`, `fix-loop.md` sous `skills/compound-routine/references/` ; `atw.md`, `stop-list.md`, `decision-register.md` et `replay.md` sont intégrés à l'agent Boss. Validé par Nicolas, commit 376945e. SUBMITTED, AC-METHODSAGENTS-5 tenu sur la moitié `--plugin-dir` seulement (voir À faire). Débloque le lot B4.
-- 2026-11-30 — rbc-prefix : le préfixe du plugin `rb-compound` est devenu `rbc` et l'exécutable Go est devenu `rbc` (`go/cmd/rbc`, `go/bin/rbc-*`) ; `features/` reste tel quel (D13). Reports livrés : `questionReason` cite les sections du Boss, l'en-tête de conception de drop-roadmap-prepare est corrigé. Validé par Nicolas (boss atw agent-iteration), commit eaedeb0, SUBMITTED. Débloque le lot B5.
-- 2026-11-30 — boss-reduction : le Boss pèse 7 502 mots (`agents/boss.md` 6 728 + `references/boss/delivery.md` 774), contre 9 933 avant, sous la cible de 7 574 ; Review, Delivery, Pull request et Merge gate vivent dans `references/boss/delivery.md` ; une seule règle `Status:`. 19 exigences sur 19, 6 critères d'acceptation sur 7. Validé par Nicolas (boss), commit 2589ea8, SUBMITTED. AC-BOSSREDUCTION-5 reste ouvert (voir À faire).
-- 2026-11-30 — remove-boundaries-gate : `rbc harness check boundaries`, les lignes `boundaries:` de `check report` et `check gate` et les lignes `Mode :`, `Path :` et `— unchanged` des epics sont retirés ; la boucle de correction tourne toujours en atw, le motif 5 réduit à une correction qui exige de changer le code d'une autre epic ; la recherche d'epic vit dans `go/internal/harness/epic.go`. Validé par le boss (atw), commit 96d29e2, SUBMITTED. Débloque le lot B7.
-- 2026-11-30 — agent-levels : codeman, doneman, reviewman et wkman sont devenus codebot, donebot, reviewbot et wkbot ; le skill `checker` est devenu l'agent checkbot ; aucun alias des anciens noms. Validé par le boss (atw), commit 187096b, SUBMITTED. Débloque le lot B8 (drop-archiman).
-- 2026-12-01 — drop-archiman : l'agent archiman est supprimé, plus aucun agent ne tient les fichiers `*.archi.md` ; l'étape 1 du submit est docman seul. Validé par le boss (atw), commit 68c86a4, SUBMITTED. Débloque le lot B9.
-- 2026-12-01 — tdd-review-loop : tddman discute les objections de reviewbot story par story ; la revue d'epic est retirée (Phase 7 bis du Boss, reviewbot en mode epic, `harness check verdict`, `harness verdict write`, `harness check report`, condition de la porte reviewer, `settings.review`). Validé par le boss (atw), commit da41eb6, SUBMITTED. Débloque le lot B10.
-- 2026-12-01 — submit-with-fix : en atw, une story arrêtée au motif 7 avec checkbot vert est soumise SUBMITTED avec un fix ouvert et le run continue ; un fix ouvert bloque son DONE et la porte de merge (`fix: open <key>`). Validé par le boss (atw), commit b0a987d, SUBMITTED. Débloque le lot B11.
-- 2026-12-01 — definition-of-done : une seule Definition of Done, tenue par donebot §1 ; `storyman done` et `epicman done` la lisent sans la recopier ; le submit se fonde sur les Acceptance Criteria. Validé par le boss (atw), commit 77039ff, SUBMITTED. Débloque le lot B12 (drop-batches).
-- 2026-12-01 — drop-batches : les batchs de Compound sont supprimés, sans alias ; une story part quand les stories de son `dependsOn` sont SUBMITTED ; la clé `grain` des fix disparaît, un seul document `<owner>.fix.md`. Validé par le boss (atw), commit 9868268, SUBMITTED.
-- 2026-12-02 — epic-story-deps : le `dependsOn` d'une epic accepte des slugs de story, résolus comme le `dependsOn` d'une story ; la règle d'écriture à deux éléments vit dans `agents/epicman.md`. Validé par Nicolas (boss atw), commit 843782d, SUBMITTED.
-- 2026-12-06 — boss-update : le Boss intègre seul les réponses de l'utilisateur avant chaque run (boss, rloq, atw, pmf, et `boss update <target>` seul) : `bulker resolve --if-exists`, puis intégrateurs des seuls documents à Resolution remplie, puis un commit `docs(<epic>): integrate answers` qui reprend tout document Compound modifié de la cible ; `harness check clean --target` ne refuse que les chemins hors de cet ensemble. Validé par Nicolas (boss atw), commit b223d21, SUBMITTED, 7 critères d'acceptation sur 7.
-- 2026-12-06 — boss-prepare : `boss prepare [<cible>]` commite les documents Compound en attente, un commit par propriétaire classé par `harness check clean --classify`, lance `boss update` sur sa cible et rapporte chaque epic ; commits sur la branche courante. Validé par Nicolas (boss atw), commit a59e10a, SUBMITTED, 7 critères d'acceptation sur 7.
-- 2026-12-06 — drop-nxt : `nxt` est sorti du plugin ; `/rbc:start` s'arrête au but du projet et aux fichiers absents. Validé par Nicolas (boss atw drop-nxt), commit 4309057, SUBMITTED.
+- [audit-boss](audit-boss/audit-boss.story.md) — Rapport d'audit en lecture seule du Boss : mots, Go, prose, contradictions — done
+- [drop-roadmap-prepare](drop-roadmap-prepare/drop-roadmap-prepare.story.md) — Supprimer `boss prepare`, `boss roadmap`, les fichiers de config et la clé `module` — done
+- [methods-into-agents](methods-into-agents/methods-into-agents.story.md) — Le corps des skills `<agent>-method` devient celui des agents — done
+- [rbc-prefix](rbc-prefix/rbc-prefix.story.md) — Préfixe du plugin et exécutable Go renommés `rbc` — done
+- [boss-reduction](boss-reduction/boss-reduction.story.md) — Réduire le Boss sous 7 574 mots ; Delivery en référence — done
+- [remove-boundaries-gate](remove-boundaries-gate/remove-boundaries-gate.story.md) — Retirer la porte `harness check boundaries` et les lignes `Mode :`, `Path :` — done
+- [agent-levels](agent-levels/agent-levels.story.md) — Trois niveaux d'agents : boss, *man, *bot ; codebot, donebot, reviewbot, wkbot, checkbot — done
+- [drop-archiman](drop-archiman/drop-archiman.story.md) — Supprimer l'agent archiman ; le submit passe par docman seul — done
+- [tdd-review-loop](tdd-review-loop/tdd-review-loop.story.md) — La revue vit dans la boucle de tddman, story par story ; revue d'epic retirée — done
+- [submit-with-fix](submit-with-fix/submit-with-fix.story.md) — Submit avec fix ouvert en atw ; un fix ouvert bloque DONE et la porte de merge — done
+- [definition-of-done](definition-of-done/definition-of-done.story.md) — Une seule Definition of Done, tenue par donebot §1 — done
+- [drop-batches](drop-batches/drop-batches.story.md) — Supprimer les batchs ; une story part quand les stories de son `dependsOn` sont soumises — done
+- [epic-story-deps](epic-story-deps/epic-story-deps.story.md) — Le `dependsOn` d'une epic accepte des slugs de story — done
+- [boss-update](boss-update/boss-update.story.md) — Le Boss intègre seul les réponses de l'utilisateur avant chaque run — submitted
+- [boss-prepare](boss-prepare/boss-prepare.story.md) — `boss prepare` commite les documents Compound en attente, un commit par propriétaire — done
+- [drop-nxt](drop-nxt/drop-nxt.story.md) — Sortir `nxt` du plugin ; `/rbc:start` s'arrête au but du projet — done
 
 ## À faire
 
-- Reprise de AC-BOSSREDUCTION-5 par Nicolas : lancer les deux lignes `rbc harness replay run` de [boss-reduction.report.md](boss-reduction/boss-reduction.report.md), avant (24bf058) et après (2589ea8) le changement de prose, et comparer les rejeux. La story n'est pas validée sur ce point tant que la comparaison n'est pas faite.
-- Reprise de AC-METHODSAGENTS-5 sur le plugin installé : après fusion et réinstallation, Nicolas vérifie que `${CLAUDE_PLUGIN_ROOT}` est substitué, qu'un fichier annexe se lit avec Read, sous `claude -p --agent` et en sous-agent, et que `references/` n'est listé ni comme agent ni comme skill. Seule la moitié `--plugin-dir` est tenue ; la story n'est pas validée sur ce point tant que la reprise n'est pas faite.
-- Permissions du Boss : les motifs `Bash(.../rb-compound harness *)` et `bulker *` ont quitté les `allowed-tools` des skills avec la suppression de `boss-method` et `bulkman-method`. `boss` et `bulkman` s'appuient désormais sur leur outil Bash et sur les réglages de permission de Nicolas ; à surveiller aux premiers runs sous `rbc`, à reprendre dans boss-reduction si les invites reviennent.
-- Par machine, après fusion : réinstaller le plugin (`rbc@robusta-build`) et mettre à jour les `CLAUDE.md` des autres projets qui citent encore `rb-compound:`.
+- Réinstaller le plugin `rbc@robusta-build` par machine, mettre à jour les `CLAUDE.md` citant `rb-compound:` — not-ready
+
 
 ## Décisions structurantes
 

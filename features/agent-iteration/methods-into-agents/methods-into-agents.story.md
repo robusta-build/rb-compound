@@ -1,9 +1,10 @@
 ---
 feature: methods-into-agents
 infix: METHODSAGENTS
-status: SUBMITTED
-statusDate: '2026-11-30'
+status: DONE
+statusDate: '2026-12-10'
 commit: '376945e'
+branch: epic/agent-iteration
 ---
 # Story : Le corps de chaque skill de méthode devient l'agent
 
