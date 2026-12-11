@@ -17,20 +17,23 @@ In a Claude Code session:
 /plugin install rbc@robusta-build
 ```
 
-The plugin is `rbc`, its marketplace `robusta-build`. Its executable `rbc` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
+The plugin is `rbc`, its marketplace `robusta-build`. Its harness `rbc` ships built for macOS (Intel, ARM), Windows (x64, ARM) and Linux x64: nothing else to install.
 
-One session without installing:
+## RBC Documents
 
-```
-claude --plugin-dir <path-to-checkout>
-```
-
-From a local checkout, read in place: an edit, committed or not, loads at the next session.
+By default, the epic is the unit of work for humans, the story the unit of work for agents.
 
 ```
-claude plugin marketplace add <path-to-checkout>
-claude plugin install rbc@robusta-build
+features/          <-- folder for rbc features
+  benchmark/       <-- first level: epics
+    benchmark.epic.md
+    insert-speed/      <-- second level: stories 
+      insert-speed.story.md
+      insert-speed.brainstorm.md
+      insert-speed.design.md
 ```
+
+The documents have <INFIX>, such as
 
 ## Six agents, from the epic to the docs
 
@@ -38,24 +41,24 @@ claude plugin install rbc@robusta-build
 
 Each agent does one job and leaves a file under `features/`: the next agent starts from it.
 
-- `epicman <epic>` cuts the project into stories: `<epic>.epic.md`.
-- `storyman <feature>` writes what the feature must do, with its acceptance criteria: `<feature>.story.md`.
-- `bsman <feature>` challenges the story before any code: `<feature>.brainstorm.md`. `storyman update <feature> with brainstorm` brings the result back into the story.
-- `designman <feature>` works out how the feature meets the existing code: `<feature>.design.md`, in DRAFT. You approve it by setting its `status` key to `APPROVED`.
-- `tddman <feature> LFG` writes the tests, sees them fail, then writes the code. checkbot runs the build, lint and tests; reviewbot reviews the diff against the story.
-- `storyman submit <feature>` runs docman, which rewrites the docs to what shipped, and sets the story SUBMITTED. The docs are the source of the next stories.
+- `epicman create <epic>: context + feature `:  write the main goal of the featur and track the stories progress.
+- `storyman create <story>` writes mode details of what the feature must do, with its acceptance criteria: `<story>.story.md`.
+- `bsman <feature>` challenges the story before any code: `<story>.brainstorm.md`. `storyman resovle` brings the result back into the story.
+- `designman <story>` works out how the feature meets the existing code. It's recommended to keep a light version of the design file into the project documentation. All R-<INFIX>-n of the design files are concrete requirements, and the code or tools can track these requirements.
+- `tddman <story>` writes the tests, sees them fail, then writes the code. checkbot runs the build, lint and tests; reviewbot reviews the diff against the story.
+- `storyman submit <story>` runs docman, which rewrites the docs to what shipped, and sets the story SUBMITTED.
 
 Every step is optional.
 
 An epic that compares todo-list algorithms, one of its stories:
 
 ```
-epicman benchmark : compare todo-list algorithms   # benchmark.epic.md, its stories in To do
-storyman insert-speed                              # insert-speed.story.md
+epicman create benchmark : compare todo-list algorithms   # benchmark.epic.md, its stories in To do
+storyman create insert-speed                              # insert-speed.story.md
 bsman insert-speed                                 # insert-speed.brainstorm.md
-storyman update insert-speed with brainstorm       # the challenged criteria enter the story
+storyman resolve insert-speed          # the challenged criteria enter the story
 designman insert-speed                             # insert-speed.design.md, DRAFT: you approve it
-tddman insert-speed LFG                            # the tests, then the code
+tddman insert-speed                                 # the tests, then the code
 storyman submit insert-speed                       # the docs updated, the story SUBMITTED
 ```
 
@@ -85,9 +88,13 @@ The steering wheel:
 - Answer: Keep the array and the list, add a skip list instead of the tree.
 ```
 
-`lgtm` takes the Proposition as written; any other answer is yours, in one line. An RLOQ, a relevant open question, would change the direction of the feature: boss leaves it to you, unless you run it all the way. The next run of the document's agent carries the answer into the body and deletes the entry.
+`lgtm` or `ok` takes the Proposition as written; any other answer is yours, in one line.
 
-`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back.
+An `RLOQ`, a **R**e**L**evant **O**pen **Q**uestion, would change the direction of the feature: you need to be more careful with it.
+
+`resolve` action on a document integrate the Answer into the appropriate document and deletes the entry.
+
+`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back. `epicman resolve <epic>` will integrate directly the bulk into the appropriate document.
 
 ## Boss: one command, the whole pipeline
 
