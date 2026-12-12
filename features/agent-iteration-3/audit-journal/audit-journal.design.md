@@ -12,7 +12,7 @@ Status note: validated by boss atw
 
 ## Goal
 
-`rbc hook --audit`, registered `async` on four events, appends one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl` when the `rbc.yaml` of the session's working directory turns the audit on, and returns at once otherwise. A new package `internal/audit` owns the file format; package `internal/hook` stays the only code that knows Claude Code's payload fields. The why lives in the [story](audit-journal.story.md).
+`rbc hook --audit`, registered `async` on four events, appends one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl` when the `rbc.yaml` of the event's project root turns the audit on, and returns at once otherwise. A new package `internal/audit` owns the file format; package `internal/hook` stays the only code that knows Claude Code's payload fields. The why lives in the [story](audit-journal.story.md).
 
 ## Boundaries
 
@@ -61,6 +61,7 @@ rbc hook --audit     stdin: one hook event (UserPromptSubmit | PostToolUse | Not
 rbc hook             unchanged: without --audit, today's dispatch (SessionStart, guards, refusal journal)
 rbc config check [<project path>]   + key `audit`: true | false; another value → exit 1, one line naming `audit` and the value
 rbc config show  [<project path>]   + one line: `audit`, its effective value, its source (rbc.yaml | default)
+rbc config get audit [<project path>]   stdout: true | false, the effective value
 ```
 
 `rbc.yaml`, top-level key:
@@ -77,7 +78,7 @@ Journal line, fields in this order, an absent value written `null`:
 
 - `kind`: closed list of nine, `call`, `message`, `write`, `relaunch`, `git`, `bulker`, `stop`, `question`, `permission`.
 - `agent`: the called agent or the messaged recipient as received; the write kind for `write`; the word for `relaunch`; the operation for `git`; the mode for `bulker`; `null` for `stop`, `question`, `permission`.
-- `verb`: the routine verb of a `call`, `edit` for a `write`, else `null`. `target`: a feature or epic slug, or a Compound document path, else `null`.
+- `verb`: the routine verb of a `call`, `edit` for a `write`, else `null`. `target`: a slug naming a folder `features/<slug>` or `features/*/<slug>` of the project, or a Compound document path, else `null`.
 - `launcher`, `run`, `feature`: per R-AUDITJOURNAL-48.
 
 Registration, client code in `hooks/hooks.json`. Every existing entry stays as is, the harness `Stop` entry stays synchronous:
@@ -130,10 +131,10 @@ Types:
 type Journal, Config   // from internal/audit, internal/config
 
 type Deps = {
-  audit: ((dataDir: string) => Journal) | null;   // new; null: nothing journaled
-  config: (dir: string) => Config;                // new; throws on an invalid rbc.yaml
-  version: string;                                // new; the RB Compound version (story version-key)
-  // … env, executable, draw, open, reports, journal, now: unchanged
+  Audit: ((dataDir: string, version: string) => Journal) | null;   // new; null: nothing journaled
+  AuditConfig: (dir: string) => Config;   // new; config.Load of the project root (R-AUDITJOURNAL-02); throws on an invalid rbc.yaml
+  Version: string;                        // new; the RB Compound version (story version-key)
+  // … Env, Executable, Draw, Open, Reports, Journal, Now, Config: unchanged
 }
 ```
 
@@ -141,10 +142,10 @@ Interfaces:
 
 ```ts
 interface Hook {
-  /** Reads stdin once. Audit off, rbc.yaml invalid, CLAUDE_PLUGIN_DATA unset, unknown event or any failure: nothing written.
+  /** Exported, called by cmd/rbc. Reads stdin once. Audit off, rbc.yaml invalid, CLAUDE_PLUGIN_DATA unset, unknown event or any failure: nothing written.
       Always 0, nothing on stdout or stderr. Runs no guard and no SessionStart. */
-  runAudit(stdio: Stdio, deps: Deps): 0
-  run(stdio: Stdio, deps: Deps): number   // unchanged
+  RunAudit(stdio: Stdio, deps: Deps): 0
+  Run(stdio: Stdio, deps: Deps): number   // unchanged
 }
 ```
 
@@ -154,43 +155,58 @@ Client code, in `cmd/rbc/hook.go`:
 import { hook } from 'internal/hook'
 import { audit } from 'internal/audit'
 import { config } from 'internal/config'
+import { rbcversion } from 'internal/rbcversion'
 
 if (args.includes('--audit'))
-  return hook.runAudit(stdio, { ...deps, audit: audit.open, config: config.load, version })
-return hook.run(stdio, deps)
+  return hook.RunAudit(stdio, { Env, Now, Audit: audit.Open, AuditConfig: config.Load, Version: rbcversion.Current() })
+return hook.Run(stdio, deps)
 ```
 
 - library API of package `internal/config` in module `go` — modified
 
-Client code: `internal/hook`, `cmd/rbc` (`rbc config`, `rbc harness write`).
+Client code: `internal/hook`, `cmd/rbc` (`rbc config show`, `rbc config get`, `rbc harness write`).
+
+Types:
 
 ```ts
+type Value   // unchanged: key, source, value
 type Config = {
-  audit: Sourced<boolean>;   // new; false and source `default` when absent
-  // … agents, settings, delivery, budgets, replay: story project-config
+  Audit: boolean | null;   // new; Go *bool, a pointer override like the other keys; null: absent, the audit is off
+  // … Agents, Settings, Delivery, Budgets, Replay, Stories: unchanged
 }
 ```
+
+Interfaces:
+
+```ts
+interface ConfigValues {
+  /** The effective switch: `false` with source `default` when Audit is null, else its value with source `rbc.yaml`. */
+  AuditValues(c: Config): Value
+}
+```
+
+`rbc config show` prints `AuditValues` among the effective values; `rbc config get audit` prints its value.
 
 - A value of `audit` other than a YAML `true` or `false` is the error of an invalid value of project-config, naming `audit` and the value; the file is then never applied, audit included.
 
 ## Technical Constraints
 
 - Go 1.23, no new dependency: `go.yaml.in/yaml/v3` is already in `go.mod`.
-- `async: true`: Claude Code neither waits for the process nor reads its output; the `timeout` of 10 s still kills it. The cost of the off path is one process start per prompt, per matched tool call, per permission prompt and per Stop, in every project: read stdin, read `<cwd>/rbc.yaml`, exit. No git call, no cache, no folder touched before the key reads `true`.
+- `async: true`: Claude Code neither waits for the process nor reads its output; the `timeout` of 10 s still kills it. The cost of the off path is one process start per prompt, per matched tool call, per permission prompt and per Stop, in every project: read stdin, walk up from the event `cwd` to the nearest `.git` by `stat`, read its `rbc.yaml`, exit. No git call, no cache, no folder touched before the key reads `true`.
 - `${CLAUDE_PLUGIN_DATA}` is per plugin install: a session run with a local `--plugin-dir` writes under another data folder than the marketplace install. One journal per install, all projects mixed.
 - Appends: one `O_APPEND` write per line, below 4096 bytes, no lock. macOS and Linux append such writes whole to a local file; on Windows Go opens with `FILE_APPEND_DATA`, same guarantee.
 - PostToolUse fires only on a successful tool call; PostToolUseFailure is not registered, so a failed `git commit` writes nothing. A command run with `run_in_background` has no known outcome: no line.
 - Stop fires for the main agent only (a subagent fires SubagentStop, not registered for the audit) and not on Escape.
 - Payload fields read by package `internal/hook` only: `hook_event_name`, `session_id`, `cwd`, `agent_id`, `agent_type`, `prompt`, `tool_name`, `tool_input`, `tool_response`, `notification_type`. Prompt, command, commit message, message body and edit text stay in memory.
 - Git and `rbc bulker` segments are read with the shell reader of the push guard (`shell.go`), bash and PowerShell dialects; the command word comes after variable assignments and a leading `rtk`.
-- A panic inside `runAudit` is recovered: exit 0.
+- A panic inside `RunAudit` is recovered: exit 0.
 
 ## Requirements
 
 Switch:
 
 - R-AUDITJOURNAL-01: `rbc hook --audit` reads one event on stdin, writes nothing on stdout or stderr and exits 0 whatever happens.
-- R-AUDITJOURNAL-02: The audit is on only when the `rbc.yaml` of the event `cwd` is valid and holds `audit: true`, read at every event, no cache. No file, an empty file, `audit` absent or `false`, or an invalid file: off.
+- R-AUDITJOURNAL-02: The audit is on only when the `rbc.yaml` of the event's project root is valid and holds `audit: true`, read at every event, no cache. The project root is the nearest ancestor of the event `cwd` holding `.git`, found by a `stat` walk without git call, else the `cwd` itself, as project-config reads it. No file, an empty file, `audit` absent or `false`, or an invalid file: off.
 - R-AUDITJOURNAL-03: Off, or `${CLAUDE_PLUGIN_DATA}` unset or empty: no line, no file, no folder, no git call.
 - R-AUDITJOURNAL-04: `rbc hook` without `--audit` keeps today's dispatch; with `--audit` it runs no guard and no SessionStart.
 
@@ -205,7 +221,7 @@ Journal:
 
 Lines:
 
-- R-AUDITJOURNAL-41: `call`: a PostToolUse of `Agent` gives one line. `agent` is `subagent_type` as received (`rbc:designman`, `Explore`, a name absent from the current list). `verb` is read on the first prompt line naming the agent: a verb of the glossary's §Workflow verbs (`update`, `resolve`, `submit`, `done`, `prepare`, `reopen`, aliases `refine` → `update`, `land` → `submit`, `refresh` → `create`), else `create` when the line names a target, else `null`. `target` is the word after it when it is a slug or a Compound document path. `agentId` comes from `tool_response` when present.
+- R-AUDITJOURNAL-41: `call`: a PostToolUse of `Agent` gives one line. `agent` is `subagent_type` as received (`rbc:designman`, `Explore`, a name absent from the current list). `verb` is read on the first prompt line naming the agent: a verb of the glossary's §Workflow verbs (`update`, `resolve`, `submit`, `done`, `prepare`, `reopen`, aliases `refine` → `update`, `land` → `submit`, `refresh` → `create`), else `create` when the line names a target, else `null`. `target` is the plain word after it when `<project>/features/<slug>` or `<project>/features/*/<slug>` is a folder, or when it is a Compound document path; any other word is no target. `agentId` comes from `tool_response` when present.
 - R-AUDITJOURNAL-42: `message`: a PostToolUse of `SendMessage` gives one line, `agent` the recipient (`to`) as received.
 - R-AUDITJOURNAL-43: `write`: a PostToolUse of `Edit`, `Write` or `MultiEdit` from the main agent (no `agent_id`) on a `.epic.md`, `.story.md`, `.brainstorm.md`, `.design.md`, `.fix.md` or `.bulk.md` gives one line, `verb` `edit`, `target` the path. `agent` is the write kind: `resolution` when the edit deletes an `- Answer:` line, `status-line` when it touches the `status`, `statusDate` or `commit` key, `progress-block` when it touches `## Progress`, else `unknown`. A subagent's write gives none.
 - R-AUDITJOURNAL-44: `relaunch`: a UserPromptSubmit whose prompt, trimmed of surrounding whitespace and lowercased, equals a word of `RelaunchWords` gives one line, `agent` that word. Any other prompt gives none: `lgtm merci`, `ok.`, a slash command.
@@ -221,7 +237,7 @@ Privacy:
 Configuration:
 
 - R-AUDITJOURNAL-81: `rbc.yaml` takes a top-level key `audit`, YAML boolean, default `false`.
-- R-AUDITJOURNAL-82: `rbc config check` exits non-zero on a value of `audit` other than `true` or `false`, naming the key and the value; `rbc config show` prints its effective value and its source, `rbc.yaml` or `default`.
+- R-AUDITJOURNAL-82: `rbc config check` exits non-zero on a value of `audit` other than `true` or `false`, naming the key and the value; `rbc config show` prints its effective value and its source, `rbc.yaml` or `default`; `rbc config get audit` prints its effective value.
 
 Registration:
 
