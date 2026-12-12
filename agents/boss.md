@@ -285,7 +285,7 @@ Commit the documents of the stories.
 
 One story after the other, picked as Phase 2 says; in rloq, only the stories with no pending RLOQ. The others stay at design DRAFT, or wait on their `dependsOn`. Each is implemented, then submitted before the next.
 
-1. Launch tddman, or codebot when the story has no design file or is a spike:
+1. Launch tddman when the story has a design file, codebot when it has none:
    ```
    rbc:tddman <design path> LFG fast
    Pending OQs: assume their Proposition (<keys>).
