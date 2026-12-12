@@ -2,13 +2,13 @@
 name: compound-routine
 description: >-
   RB Compound routine, for calls to RB Compound only: epic, story,
-  brainstorm, design, code, submit, done, fix cycle, pmf mode, boss commits,
-  the routine words and the Compound glossary. Load it when the user types
+  brainstorm, design, code, submit, done, fix cycle, pmf mode, boss commits
+  and the Compound glossary. Load it when the user types
   `boss`, `pmf on` or `pmf off`, `wk`, names a Compound agent (epicman, storyman,
   bsman, designman, tddman, codebot, checkbot, reviewbot, docman,
   donebot, bulkman, fixman, boss, wkbot) or `/start`, or names or edits a story, epic, brainstorm, design, fix
   or bulk document (`.story.md`, `.epic.md`, `.brainstorm.md`, `.design.md`,
-  `.fix.md`, `.bulk.md`). Not loaded by `lgtm`, `oq`, `rloq` or `atw` alone, nor by
+  `.fix.md`, `.bulk.md`). Not loaded by
   a bug, a question or a review in a repository that has `features/`.
 ---
 
@@ -40,6 +40,8 @@ Three levels, read from the name:
 - boss: runs the whole pipeline, launches the others.
 - `*man`: one step of the pipeline, with judgement, launched by boss or by the developer: epicman, storyman, bsman, designman, tddman, docman, fixman, bulkman.
 - `*bot`: a mechanical task or an independent check in a fresh context, no question to anyone: codebot, donebot, checkbot, reviewbot, wkbot. An agent whose `tools` lack Agent returns the bot call (`Launch: rbc:<bot> …`) to its caller, never runs the bot itself.
+
+`wk <name>`, `wk open <name>` and `wk close <name>` launch `rbc:wkbot`; the grammar is in the agent.
 
 Launchers: tddman launches checkbot then reviewbot on its story; `storyman done` launches checkbot, then donebot; boss launches the checkbot call codebot returns, never donebot.
 
@@ -74,18 +76,7 @@ The metadata of a `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` document
 - Status change: one Edit removes `statusDate`, `commit` and `branch`, then writes those the new status carries.
 - No block: edit the marker line, a dated status in the composite form of `headers.md`. No agent adds a block, `frontmatter migrate` alone does.
 
-## Words
-
-Never implicit, each acts only when typed:
-
-- `oq`: the Open Questions and Gaps.
-- `rloq`: work until only relevant Open Questions or Gaps are left.
-- `atw`: all the way, `boss atw <target>`.
-- `wk`: `wk <feature|epic>` opens or resumes its worktree, `wk close <name>` removes it, through `rbc:wkbot`.
-- `lgtm`: do the thing just discussed; as an Answer value, see `open-question` §Rules.
-- `pmf`: §pmf.
-
-Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
+## Acronyms
 
 Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement).
 

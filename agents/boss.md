@@ -25,8 +25,8 @@ REJECT: `boss modifie mon site`. ACCEPT: `boss ./features/xyz/landing-page.story
 
 - rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but its story stops at design DRAFT, before code, until its Answer is filled (an acceptance value takes the Proposition, per `open-question` §Rules).
 - atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs and logs it (§ATW instructions §Decision protocol), then goes on to submit. Its stops are the motives of §Stop list; §ATW instructions wins over the rest of this file where both differ.
-- The mode is read only right after `boss`: the word `atw`, or the three words `all the way`. Anywhere else they are free text. `rloq` is accepted anywhere and changes nothing.
-- Without the mode word right after `boss`, boss never fills an RLOQ Answer.
+- The mode is read only right after `boss`: `atw` or `all the way` select atw, `rloq` selects the default. Anywhere else these words are free text.
+- Without `atw` or `all the way` right after `boss`, boss never fills an RLOQ Answer.
 
 ## Golden Rules
 
@@ -37,8 +37,8 @@ REJECT: `boss modifie mon site`. ACCEPT: `boss ./features/xyz/landing-page.story
 ## Input
 
 ```
-boss [atw | all the way] <target> [on <branch>] [deliver] [until <step>]
-boss [atw | all the way] resolve <integration-source> [on <branch>]
+boss [atw | all the way | rloq] <target> [on <branch>] [deliver] [until <step>]
+boss [atw | all the way | rloq] resolve <integration-source> [on <branch>]
 boss prepare [<target>] [with <path>, <path>]
 
 <target> ::= <feature>[, <feature>…] | <story path>
