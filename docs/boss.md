@@ -101,6 +101,7 @@ Decided by boss atw, most impactful first
 Then these blocks, each omitted when empty:
 
 - Against the story: an agent's answer that contradicts an AC. You settle it.
+- Grave objections (atw): each grave review objection ruled or found answered in the run, with its path and line, its decision and its signature (`lgtm (boss atw)`, or `user`). A grave objection does not stop the run.
 - Hand-offs: an action left to you on a file outside the agents' reach, such as a global `CLAUDE.md`.
 - Decided by boss atw: each RLOQ decided in the run, most impactful first.
 - RLOQs (rloq): the pending RLOQs, most impactful first, each with its Proposition.

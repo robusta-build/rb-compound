@@ -1,8 +1,9 @@
 ---
 feature: grave-objections
 infix: GRAVEOBJECTION
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '47c341d'
 sources: '[story](grave-objections.story.md), [brainstorm](grave-objections.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 

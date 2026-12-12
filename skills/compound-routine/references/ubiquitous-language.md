@@ -42,6 +42,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - Concerns — line 2 of a sub-agent's final message, `Concerns: <key>, <key>`, after `Status: DONE_WITH_CONCERNS`. It lists the RLOQ keys the Boss decides.
 - DONE_WITH_CONCERNS — sub-agent status: the work is done and the run wrote at least one `Rloq: true` entry.
 - objection — a point of a Review, with its evidence (`<path>:<line>`), that tddman answers, by a correction or an argument. Kept after two answers, it becomes a review RLOQ.
+- grave — the mark reviewbot puts after the judgement of an objection that shows an AC not met, a data loss or corruption, or a security flaw (`O2 quality grave kept: …`). An unmarked objection is not grave. A grave objection still kept reaches Nicolas in the final report of boss, without stopping the run.
 
 ## States and locations
 
