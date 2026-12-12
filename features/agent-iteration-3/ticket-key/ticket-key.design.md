@@ -1,8 +1,9 @@
 ---
 feature: ticket-key
 infix: TICKETKEY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '5af5faa'
 sources: '[story](ticket-key.story.md), [brainstorm](ticket-key.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 
