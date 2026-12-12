@@ -1,8 +1,9 @@
 ---
 feature: no-slang
 infix: NOSLANG
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '3faed4c'
 sources: '[story](no-slang.story.md), [brainstorm](no-slang.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: RB Compound defines no slang

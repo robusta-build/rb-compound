@@ -162,23 +162,15 @@ Gaps come first, then the Open Questions. Each entry carries a key, `Gap-<INFIX>
 - The owner agent resolves its document at every run: each answered entry goes into the body, then leaves the section. An empty Answer stays pending and blocks nothing; under boss, a pending RLOQ stops its story before the code.
 - An answer the body cannot absorb, or text that redirects the work, resolves nothing: the entry stays and the agent's report names it.
 
-## Words
+## Commands
 
-Typed words, never implicit:
-
-- `lgtm`: do what was just discussed; as an Answer, the Proposition accepted as written.
-- `oq`: the open questions and gaps.
-- `rloq`: work until only relevant open questions are left.
-- `atw`: all the way, `boss atw <target>`.
-- `wk`: open, resume or close a worktree.
-- `pmf`: see [boss.md](boss.md#pmf).
-- `LFG`, `LFG fast`: start tddman or codebot.
-
-Outside a call to RB Compound, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
+- `wk <name>`, `wk open <name>`, `wk close <name>`: see [wkbot](#wkbot).
+- `pmf on|off`: see [boss.md](boss.md#pmf).
+- `LFG`, `LFG fast`: argument of tddman and codebot.
 
 ## Skills
 
-- compound-routine: the routine, pmf mode, the boss launch and its exception for commits, and the words above. The `SessionStart` hook injects it into every main session; its rules apply on an explicit call only: `boss`, `pmf on|off`, `wk`, the name of an agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
+- compound-routine: the routine, pmf mode, the boss launch and its exception for commits. The `SessionStart` hook injects it into every main session; its rules apply on an explicit call only: `boss`, `pmf on|off`, `wk`, the name of an agent or of `/start`, a story, epic, brainstorm, design, fix or bulk document. Its references:
   - `references/ubiquitous-language.md`: the glossary.
   - `references/progress.md`: the grammar of a design's `## Progress` block, written by the main agent during implementation.
   - `references/fix-loop.md`: the correction loop, read by fixman and boss.

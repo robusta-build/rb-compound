@@ -8,8 +8,8 @@ description: >-
   bsman, designman, tddman, codebot, checkbot, reviewbot, docman,
   donebot, bulkman, fixman, boss, wkbot) or `/start`, or names or edits a story, epic, brainstorm, design, fix
   or bulk document (`.story.md`, `.epic.md`, `.brainstorm.md`, `.design.md`,
-  `.fix.md`, `.bulk.md`). Not loaded by
-  a bug, a question or a review in a repository that has `features/`.
+  `.fix.md`, `.bulk.md`). Not loaded by a bug, a question or a review in a
+  repository that has `features/`.
 ---
 
 This skill applies only to calls to RB Compound. Outside such a call none of its rules applies.
@@ -78,7 +78,7 @@ The metadata of a `.epic`, `.story`, `.design`, `.brainstorm` or `.fix` document
 
 ## Acronyms
 
-Acronyms: OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement).
+OQ (Open Question, Gaps included), RLOQ (relevant Open Question, answered by the human or, in atw, by boss), BS (brainstorm), UL (ubiquitous language), INFIX (short name of an epic or story), AC (acceptance criterion), `R-<INFIX>-n` (requirement).
 
 The glossary's terms win over this skill.
 

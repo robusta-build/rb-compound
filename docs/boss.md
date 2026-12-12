@@ -19,8 +19,8 @@ boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicma
 ## Commands
 
 ```
-boss [atw | all the way] <target> [on <branch>] [deliver] [until <step>]
-boss [atw | all the way] resolve <target> [on <branch>]
+boss [atw | all the way | rloq] <target> [on <branch>] [deliver] [until <step>]
+boss [atw | all the way | rloq] resolve <target> [on <branch>]
 boss prepare [<target>] [with <path>, <path>]
 
 <target> ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
@@ -207,7 +207,7 @@ A sub-agent writes `.harness-reports/<agent_id>.json` at the root of the worktre
 
 `hooks/hooks.json` runs `go/bin/rbc hook` on these events:
 
-- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine and its words from the first request. A session started with `claude --agent rbc:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`.
+- `SessionStart` at startup, `/clear` and compaction: prints the body of `compound-routine` into the context. Claude knows the routine from the first request. A session started with `claude --agent rbc:<agent>` gets it, a subagent does not, and a resumed or forked session keeps the injection of its origin. At `startup` only, in an interactive session without a valid license number, the hook also shows the free-version reminder through `systemMessage`.
 - `SubagentStart`: a sub-agent other than boss gets the path of its run report in its context, and the harness records the start of the run.
 - `Stop` (main session) and `SubagentStop` (boss and the sub-agents): in an enforced atw run, send the session back to work until a stop of the seven motives is written, or until no story is left running (submitted, stopped or skipped). A sub-agent that ends without a status block is sent back once. A sub-agent that ends without a valid run report is refused, and the harness writes its measured part.
 - `PreToolUse` on `AskUserQuestion`: refused in an enforced atw run until a valid stop is written. On `SubagentHandback`: a report without a status block, or a run report missing or malformed, is refused.
