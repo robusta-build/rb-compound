@@ -3,7 +3,9 @@ feature: epic-sections
 epic: agent-iteration-3
 infix: EPICSECTIONS
 dependsOn: integration
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: '5aff215'
 resolved: '2026-12-12'
 ---
 
@@ -15,16 +17,25 @@ En tant que Nicolas, je veux que l'epic écrite par epicman porte les sections `
 
 ## Contexte & objectif
 
-Décision de Nicolas du 2026-12-11 (OQ-SKYWATCH-5 de l'epic `skyscraper-watch` du projet Rooftop). Rooftop suit les projets RBC et pousse un bulk par epic au relay. Ce bulk embarque le contexte de l'epic, extrait par code : le titre, la section « Feature Statement » et la section « Context ». L'extraction exige des noms de section stricts.
+Décision de Nicolas du 2026-12-11 : un programme extrait par code le titre, l'énoncé et le contexte d'une epic, ce qui exige des noms de section stricts. `## Epic` devient `## Feature Statement`; `## Contexte & architecture cible` et `## Context & target architecture` deviennent `## Context`. RBC reste tolérant : les anciens titres sont lus, jamais écrits ni migrés. Contrainte de la story `integration` (AC-INTEGRATION-5) : les changements de documentation énoncent le renommage sans la raison.
 
-- `## Epic` devient `## Feature Statement`.
-- `## Contexte & architecture cible` et `## Context & target architecture` deviennent `## Context`.
-- Les deux noms neufs sont identiques dans les deux séries.
-- RBC reste tolérant : les lecteurs acceptent les anciens noms, les epics déjà écrites restent lisibles. Rooftop est strict et signale les anciens noms; aucune epic existante n'est migrée par cette story. Epicman ne migre rien non plus : Nicolas migre ses epics à la main, hors du plugin.
+## Livré
 
-Contrainte de la story `integration` (AC-INTEGRATION-5) : ni Rooftop ni le relay ne sont nommés dans `agents/`, `skills/` et `references/`. Les changements de documentation énoncent le renommage sans la raison.
+### Requirements
 
-## Acceptance Criteria
+- R-EPICSECTIONS-01: §Shared lists `## Feature Statement` and `## Context`; `## Epic` leaves §Shared.
+- R-EPICSECTIONS-02: §Epic loses the `contextArchitecture` line. §Epic §Legacy markers gains `epicStatement: `## Epic` | `## Epic`` and `contextArchitecture: `## Contexte & architecture cible` | `## Context & target architecture``, under one sentence: these titles are read, never written, and never migrated; an epic keeps them byte for byte. The line-status markers of that list keep their own migration rule.
+- R-EPICSECTIONS-03: A reader takes the statement from `## Feature Statement`, else from `## Epic`; the context from `## Context`, else from either old context title. An epic carrying both an old and a new title is read on the new one; the section under the old title is kept as written, neither dropped nor merged.
+- R-EPICSECTIONS-04: §Epic states the intended mix: in an epic of the French series, `## Feature Statement` and `## Context` are written in English, every other header in French.
+- R-EPICSECTIONS-21: `references/epicman/epic.template.md` writes `## Feature Statement` in place of `## Epic` and `## Context` in place of `## Context & target architecture`; the mandatory list reads "Feature Statement, Boundaries, Done, To do, Structuring decisions"; `## Context` stays optional.
+- R-EPICSECTIONS-22: The template's series sentence ("In a French project each header and label is written through the French series") excepts the headers `headers.md` lists in §Shared: they are copied verbatim, never translated.
+- R-EPICSECTIONS-41: Mode 1 step 3 of `agents/epicman.md` states in one sentence that `## Epic`, `## Contexte & architecture cible` and `## Context & target architecture` stay as written at restructure and at every pass of every mode.
+- R-EPICSECTIONS-42: For the mandatory-section check, `## Epic` counts as `## Feature Statement`: epicman never adds a `## Feature Statement` next to an existing `## Epic`. Adding it would migrate the epic, which the story excludes.
+- R-EPICSECTIONS-43: §Migration of `agents/epicman.md` does not list the three titles: they are not migrated.
+- R-EPICSECTIONS-61: After the change, a search for the three old titles in `agents/`, `skills/`, `references/`, `README.md` and `go/` finds only `headers.md` and the Go test data, AC-EPICSECTIONS-4 verbatim. Go code that reads the old titles tolerantly is not excepted here: bulker-yaml (frontmatter epic) carries that exception when it lands.
+- R-EPICSECTIONS-62: The story headers `## Story`, `## Contexte & objectif` and `## Context & goal` are unchanged, in `headers.md`, the story template and `go/internal/harness/doc.go`.
+
+### Acceptance Criteria
 
 - AC-EPICSECTIONS-1 : Given epicman écrit ou restructure une epic, When il lit le gabarit, Then l'énoncé est sous `## Feature Statement` et le contexte sous `## Context`, en français comme en anglais, et la liste des sections obligatoires nomme `Feature Statement`.
 - AC-EPICSECTIONS-2 : Given une epic écrite avec `## Epic`, `## Contexte & architecture cible` ou `## Context & target architecture`, When un agent la lit, Then il la lit comme avant, et epicman, à sa prochaine passe (restructuration ou livraison d'une story), laisse ces titres tels quels, octet pour octet, sans rien renommer.
@@ -36,10 +47,16 @@ Contrainte de la story `integration` (AC-INTEGRATION-5) : ni Rooftop ni le relay
 
 Prose du plugin seulement (`references/epicman/epic.template.md`, `skills/compound-routine/references/headers.md`, `agents/epicman.md`) : aucune API de code n'est touchée. Le Go ne lit aucun de ces titres; `harness check doc` ne contrôle que les stories et les designs.
 
+## Décisions
+
+- 2026-12-12 — les trois anciens titres restent lus, jamais écrits ni migrés par epicman. Pourquoi : Nicolas migre ses epics à la main, hors du plugin.
+
 ## Documentation updates
 
-- change la clé `contextArchitecture` de §Epic, `## Epic` de §Shared, et ajouter les anciens titres aux marqueurs hérités in `skills/compound-routine/references/headers.md` — why: deux noms neufs identiques dans les deux séries, anciens noms lus seulement
-- change `## Epic` en `## Feature Statement`, `## Context & target architecture` en `## Context`, et la liste des sections obligatoires in `references/epicman/epic.template.md` — why: gabarit écrit par epicman
-- change la phrase sur la série française in `references/epicman/epic.template.md`: elle dit que les titres listés en §Shared sont copiés tels quels — why: `## Feature Statement` et `## Context` restent en anglais dans une epic française
-- change la règle des sections laissées telles quelles in `agents/epicman.md`: une phrase, les trois anciens titres restent comme écrits à la restructuration et à chaque passe — why: sans elle l'étape de restructuration les renommerait
-- change toute autre mention de ces titres in `agents/`, `skills/`, `references/` et `README.md` (grep) — why: un seul nom par section
+- changed `contextArchitecture` and `## Epic` entries, and added the legacy markers, in `skills/compound-routine/references/headers.md`
+- changed `## Feature Statement`, `## Context`, the mandatory list and the series sentence in `references/epicman/epic.template.md`
+- changed the rule of sections left as written in `agents/epicman.md`
+
+## Dependencies
+
+- integration: lifted

@@ -1,8 +1,9 @@
 ---
 feature: epic-sections
 infix: EPICSECTIONS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '5aff215'
 sources: '[story](epic-sections.story.md), [brainstorm](epic-sections.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: two epic sections with strict names
