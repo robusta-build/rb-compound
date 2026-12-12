@@ -64,7 +64,7 @@ Exit codes are the contract; the prose is not parsed.
 - 3 — preflight failure, `resolve` only: an unparsable document, a keyless entry to apply, or a question that changed in its source (`drift`). Nothing was written, neither a source nor the bulk
 - 4 — I/O failure during the write phase; the sources are written before the bulk, and the report lists the files already replaced. A second `rbc:bulkman resolve <epic>` repairs it
 
-A preflight failure is not an error to work around. The command refused because applying those entries would risk a wrong write, and the fix is human: clean the offending entry or key it. Relay each refused entry's key and `label` verbatim from the JSON report, and stop. A `drift` refusal names its keys and sends the human to `rbc:bulkman <epic>`, which keeps the answer, then to a re-read of the question before resolving again.
+A preflight failure is not an error to work around. The command refused because applying those entries would risk a wrong write, and the fix is human: clean the offending entry or key it. Report each refused entry's key and `label` verbatim from the JSON report, and stop. A `drift` refusal names its keys and sends the human to `rbc:bulkman <epic>`, which keeps the answer, then to a re-read of the question before resolving again.
 
 Route the follow-ups the report hands you, never perform them:
 

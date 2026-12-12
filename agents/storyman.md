@@ -85,7 +85,7 @@ Not launched, and named in the output: a SUBMITTED, LANDED or DONE story, and a 
 
 The bulk is read for one use only: an answer filled in `<epic>.bulk.md` and empty in its source → "run `rbc:bulkman resolve <epic>` first", nothing launched for it. The bulk is never an input. No candidate story → "nothing to resolve".
 
-Launch: one Agent `rbc:storyman` per candidate story, in parallel: `rbc:storyman update <story> with brainstorm` when its brainstorm carries an answered entry, else `rbc:storyman resolve <story path>`, with `epic entries:` the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`. A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman; it relays each story's `epicman resolve:` field in its report.
+Launch: one Agent `rbc:storyman` per candidate story, in parallel: `rbc:storyman update <story> with brainstorm` when its brainstorm carries an answered entry, else `rbc:storyman resolve <story path>`, with `epic entries:` the epic keys that name it and that it does not yet cite as `Réf : <clé>` / `Ref: <key>`. A failed Agent is reported and does not stop the others. This mode writes neither the epic nor a design, and calls neither epicman nor designman; it repeats each story's `epicman resolve:` field in its report.
 
 Without the Agent tool (a subagent does not receive it): nothing is written, the output returns the list of calls for the calling agent to launch.
 

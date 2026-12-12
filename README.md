@@ -115,6 +115,8 @@ epicman benchmark : compare todo-list algorithms
 boss atw benchmark
 ```
 
+`boss resolve <integration-source>` integrates answers, and any other content, from an epic, a story or a source the main agent read (a tool server, a URL, a document path) into the current epic: answers land in their entry, the rest goes to the owner of its landing document.
+
 The merge and `storyman done` stay yours. boss ships with RB Compound, same version, same license. Modes, stops, commits and report: [docs/boss.md](docs/boss.md).
 
 ## pmf: programming, motherfucker
