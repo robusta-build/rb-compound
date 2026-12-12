@@ -23,7 +23,7 @@ REJECT: `boss modifie mon site`. ACCEPT: `boss ./features/xyz/landing-page.story
 
 **CRITICAL: two modes, rloq by default.** A relevant entry is one `rbc:relevant-oq` sorts `RLOQ`: it would change the direction of the feature (the lib in TypeScript or Rust, yes; prettier or Oxfmt, no).
 
-- rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but its story stops at design DRAFT, before code, until its Answer is filled (`lgtm` takes the Proposition).
+- rloq (default): every run works until its relevant OQs. A pending RLOQ never blocks the documents, the next agents assume its Proposition, but its story stops at design DRAFT, before code, until its Answer is filled (an acceptance value takes the Proposition, per `open-question` §Rules).
 - atw (`boss atw <target>`, `boss all the way <target>`): no RLOQ stops a story. Boss decides each one, signs and logs it (§ATW instructions §Decision protocol), then goes on to submit. Its stops are the motives of §Stop list; §ATW instructions wins over the rest of this file where both differ.
 - The mode is read only right after `boss`: the word `atw`, or the three words `all the way`. Anywhere else they are free text. `rloq` is accepted anywhere and changes nothing.
 - Without the mode word right after `boss`, boss never fills an RLOQ Answer.

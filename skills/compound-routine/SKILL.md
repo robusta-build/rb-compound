@@ -82,7 +82,7 @@ Never implicit, each acts only when typed:
 - `rloq`: work until only relevant Open Questions or Gaps are left.
 - `atw`: all the way, `boss atw <target>`.
 - `wk`: `wk <feature|epic>` opens or resumes its worktree, `wk close <name>` removes it, through `rbc:wkbot`.
-- `lgtm`: do the thing just discussed; as an Answer, the Proposition accepted as written.
+- `lgtm`: do the thing just discussed; as an Answer value, see `open-question` §Rules.
 - `pmf`: §pmf.
 
 Outside a Compound call, `lgtm`, `oq`, `rloq` and `atw` keep their ordinary sense.
