@@ -4,6 +4,7 @@ epic: agent-iteration-3
 infix: TICKETKEY
 status: ACTIVE
 dependsOn: project-config
+resolved: '2026-12-12'
 ---
 
 # Story : une clé ticket sur la story et l'epic, obligatoire par option de `rbc.yaml`
@@ -22,7 +23,7 @@ Ce qui a bougé depuis la question: l'agent adverse noman, devenu nobot, n'exist
 
 ## Acceptance Criteria
 
-- AC-TICKETKEY-1 : Given une story ou une epic dont le frontmatter porte la clé ticket, When `rbc frontmatter check` la lit, Then elle est acceptée sans avertissement; sans clé, ou clé vide, le document reste valide.
+- AC-TICKETKEY-1 : Given une story ou une epic dont le frontmatter porte la clé `ticket`, When `rbc frontmatter check` la lit, Then elle est acceptée sans avertissement; sans clé, ou clé vide, le document reste valide.
 - AC-TICKETKEY-2 : Given une demande de création ou de mise à jour qui donne un ticket, When storyman ou epicman écrit le document, Then la clé est écrite au frontmatter; un update qui n'en parle pas ne la modifie ni ne l'efface, et aucun agent n'en invente une.
 - AC-TICKETKEY-3 : Given un `rbc.yaml` absent ou sans l'option, When une story sans ticket est soumise, Then rien ne change: le ticket est facultatif.
 - AC-TICKETKEY-4 : Given l'option active et une story sans ticket, When `storyman submit` tourne, Then il refuse avec « ticket manquant — rien soumis » et n'écrit rien; avec un ticket, la soumission suit son cours.
@@ -57,27 +58,7 @@ rbc config check [<project path>]   accepts the story-ticket option of rbc.yaml,
 rbc config show  [<project path>]   shows the option with its source
 ```
 
-Le nom de la clé, celui de l'option et la commande qui porte le refus de submit sont proposés ci-dessous, designman les arrête. Le reste (agents, skills, routine) est de la prose, sans API.
-
-## Open Questions & Gaps
-
-- OQ-TICKETKEY-1: Où vit le refus de submit quand le ticket manque: dans la condition d'entrée de `storyman submit` seule, ou aussi dans la Definition of Done de donebot ?
-- Proposition: Dans la condition d'entrée de `storyman submit` seule, sur une valeur lue par une commande Go; donebot ne revérifie rien.
-- Rationale: La réponse de Nicolas dit « sans ticket, la story ne peut pas être soumise »; un second contrôle en aval ferait bloquer des stories déjà soumises.
-- Rloq: true
-- Answer:
-
-- OQ-TICKETKEY-2: Quel nom pour la clé du frontmatter ?
-- Proposition: `ticket`.
-- Rationale: nom court, neutre vis-à-vis du tracker, compris sans glossaire; une clé inconnue n'est qu'un avertissement, le schéma l'ajoute.
-- Rloq: false
-- Answer: lgtm (storyman)
-
-- OQ-TICKETKEY-3: Quel format pour la valeur de la clé ?
-- Proposition: Une ligne de texte sans espace ni virgule, comme `SBLF-73`, sans motif imposé.
-- Rationale: les trackers diffèrent; la grammaire des clés de `frontmatter.md` suffit, aucune validation de motif n'est requise.
-- Rloq: false
-- Answer: lgtm (storyman)
+La clé du frontmatter se nomme `ticket`; sa valeur est une ligne de texte sans espace ni virgule, comme `SBLF-73`, sans motif imposé. Le refus de submit vit dans la condition d'entrée de `storyman submit` seule, sur une valeur lue par une commande Go; donebot ne revérifie rien. Le nom de l'option et la commande Go sont arrêtés par designman. Le reste (agents, skills, routine) est de la prose, sans API.
 
 ## Documentation updates
 

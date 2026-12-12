@@ -3,6 +3,7 @@ feature: free-spike
 epic: agent-iteration-3
 infix: FREESPIKE
 status: ACTIVE
+resolved: '2026-12-12'
 ---
 # Story : Un spike ne passe par aucune quality gate
 
@@ -14,43 +15,26 @@ En tant que Nicolas, je veux qu'un spike n'ait à passer par aucune quality gate
 
 Décision de Nicolas, 2026-12-11, réponse à OQ-QUALITYGATES-1 de `quality-gates-epic`: « Un spike ne passe par aucune quality gate, par définition : son code peut être committé tel quel, sans repasser par tddman, qu'il soit bon ou pas. Si tddman veut ensuite en tirer quelque chose de propre, tant mieux. »
 
-Aujourd'hui `codebot` est l'agent code-first « pour les spikes » et son rapport porte `Spike: yes/no`. Il rend à son appelant un appel `Launch: rbc:checkbot …`, que boss exécute. Boss lance codebot quand la story n'a pas de design ou est un spike. La Definition of Done de donebot exige `Checkbot: green <HEAD sha>`, et `storyman submit` lance `go run ./cmd/build check` quand les commits touchent `go/`. Rien n'exempte un spike de ces portes: il ne peut pas aller au bout sans test ni build propre.
+Décision de Nicolas, 2026-12-12 (OQ-FREESPIKE-1): un spike n'est pas une story, c'est du code fait à côté, hors du pipeline. Il n'y a pas de déclaration de spike (ni clé `spike`, ni marqueur): personne n'a besoin de le connaître, et le harness ne doit pas s'en mêler. Une story marquée spike qui traverse boss avec des gates levées n'existe donc pas.
 
-L'objectif: un spike est exempté de toutes les gates, du code à DONE.
-
-## Gates levées pour un spike
-
-- checkbot: ni l'appel `Launch: rbc:checkbot …` de codebot, ni `Checkbot: green` ne sont exigés.
-- reviewbot: aucun review.
-- Definition of Done: le critère `tests` de donebot §1 est levé; les autres critères restent.
-- build check: `storyman submit` ne lance pas `go run ./cmd/build check` pour un spike.
-- tddman: le code n'y repasse pas; un tddman qui veut le reprendre le fait de lui-même, hors de la chaîne.
+Aujourd'hui `codebot` est l'agent code-first « pour les spikes » et son rapport porte `Spike: yes/no`; boss lance codebot quand la story n'a pas de design ou est un spike. Ce que devient cette notion dans les agents n'est pas tranché: voir OQ-FREESPIKE-2.
 
 ## Acceptance Criteria
 
-- AC-FREESPIKE-1 : Given une story marquée spike, When boss l'implémente, Then il lance codebot, n'exécute aucun appel `Launch: rbc:checkbot …`, ne lance ni checkbot ni reviewbot, et propose le commit du code tel quel.
-- AC-FREESPIKE-2 : Given un spike implémenté dont le code est rouge, sans test ou sans build propre, When `storyman submit` tourne, Then il ne refuse pas pour cette raison: docman, design, story SUBMITTED et epic suivent, et le build check n'est pas lancé même si les commits touchent `go/`.
-- AC-FREESPIKE-3 : Given un spike SUBMITTED sans `Checkbot: green`, When `storyman done` applique la Definition of Done, Then le critère `tests` est levé et la story peut passer DONE; les autres critères restent vérifiés.
-- AC-FREESPIKE-4 : Given une story qui n'est pas un spike, When elle suit la chaîne, Then toutes les gates s'appliquent comme avant, sans exception.
-- AC-FREESPIKE-5 : Given un spike dont tddman veut tirer du code propre, When il le reprend, Then il le fait comme une nouvelle implémentation, sans que le spike lui-même soit rejoué dans les gates.
-- AC-FREESPIKE-6 : Given les cas limites, When ils sont rejoués, Then un spike sans fichier design passe par codebot comme avant; une story non marquée dont codebot rapporte `Spike: yes` n'est pas exemptée; une story marquée spike dont l'implémentation est confiée à tddman suit les gates normales de tddman.
+- AC-FREESPIKE-4 : Given une story, When elle suit la chaîne, Then toutes les gates s'appliquent sans exception: aucune clé ni aucun marqueur de spike ne les lève.
 
 ## Boundaries
 
-Aucune API touchée: prose d'agents (boss, codebot, donebot, storyman) et de skills; un éventuel marqueur de spike dépend de OQ-FREESPIKE-1.
+Aucune API touchée. Aucun marqueur de spike n'est introduit dans les stories ni dans le harness. L'éventuel retrait de la notion de spike des agents (boss, codebot, donebot, storyman) dépend de OQ-FREESPIKE-2.
 
 ## Documentation updates
 
-- change la branche spike de la Phase 6 in `agents/boss.md` — why: pas d'appel checkbot ni de review pour un spike
-- change le rapport `Spike: yes/no` et l'appel `Launch: rbc:checkbot …` in `agents/codebot.md` — why: un spike ne rend pas d'appel checkbot
-- change le critère `tests` in `agents/donebot.md` §1 — why: levé pour un spike
-- change l'étape de build check in `agents/storyman.md` (submit) — why: non lancée pour un spike
-- change la définition de spike et du marqueur in `skills/compound-routine/references/ubiquitous-language.md` — why: terme du langage commun
+Aucune pour l'instant: le périmètre dépend de OQ-FREESPIKE-2.
 
 ## Open Questions & Gaps
 
-- OQ-FREESPIKE-1: Comment une story est-elle déclarée spike: clé `spike: true` du frontmatter, ou seulement le rapport `Spike: yes` de codebot ?
-- Proposition: clé `spike: true` du frontmatter de la story, posée par l'humain ou par storyman à la création.
-- Rationale: boss, storyman et donebot lisent déjà le frontmatter; le rapport de codebot arrive trop tard pour décider du chemin de la story.
+- OQ-FREESPIKE-2: Que devient cette story, puisqu'un spike est hors pipeline: retirer la notion de spike de boss, codebot, donebot et storyman, ou annuler la story ?
+- Proposition: annuler la story; la notion de spike dans les agents (rapport `Spike: yes/no`, branche spike de boss) relève d'une autre story si on veut la retirer.
+- Rationale: la story visait à lever les gates d'un spike dans le pipeline, ce que la réponse à OQ-FREESPIKE-1 exclut; il ne reste que le nettoyage éventuel, à cadrer à part.
 - Rloq: true
 - Answer:

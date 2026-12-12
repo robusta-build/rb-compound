@@ -3,6 +3,7 @@ feature: grave-objections
 epic: agent-iteration-3
 infix: GRAVEOBJECTION
 status: ACTIVE
+resolved: '2026-12-12'
 ---
 # Story : Les objections graves du reviewer remontent à Nicolas en atw
 
@@ -20,7 +21,7 @@ Le but : une gravité portée par l'objection, et un relais jusqu'au rapport fin
 
 ## Acceptance Criteria
 
-- AC-GRAVEOBJECTION-1 : Given une revue, When le reviewer juge qu'une objection est grave, Then il la marque grave dans son message final ; une objection sans marque n'est pas grave.
+- AC-GRAVEOBJECTION-1 : Given une revue, When le reviewer juge qu'une objection est grave, Then il la marque du mot `grave` après le jugement (`O2 quality grave kept: …`) dans son message final ; une objection sans marque n'est pas grave. Est grave une objection qui montre un AC non tenu, une perte ou corruption de données, ou une faille de sécurité ; le style et les doublons ne le sont jamais.
 - AC-GRAVEOBJECTION-2 : Given une objection grave encore tenue à la fin de la boucle de tddman, When tddman rend son rapport, Then le rapport la nomme avec sa gravité, son `<path>:<line>` et la clé de la RLOQ de revue.
 - AC-GRAVEOBJECTION-3 : Given un run `boss atw` où boss tranche la RLOQ de revue d'une objection grave, When le run se termine, Then le rapport final de boss liste l'objection, la décision prise et sa signature.
 - AC-GRAVEOBJECTION-4 : Given le rapport final de boss remplacé un jour par un autre canal, When une objection grave existe, Then elle remonte par ce canal : la règle vise le rapport tant qu'il existe, jamais son nom.
@@ -30,20 +31,6 @@ Le but : une gravité portée par l'objection, et un relais jusqu'au rapport fin
 ## Boundaries
 
 Aucune API touchée : prose d'agents (`agents/reviewbot.md`, `agents/tddman.md`, `agents/boss.md`), aucun code Go ne lit la Review.
-
-## Open Questions & Gaps
-
-- OQ-GRAVEOBJECTION-1: Qu'est-ce qu'une objection grave : seulement celle qui casse un critère d'acceptation ou une donnée, ou aussi une faille de sécurité ?
-- Proposition: grave quand l'objection montre un AC non tenu, une perte ou corruption de données, ou une faille de sécurité ; le style et les doublons ne le sont jamais.
-- Rationale: une définition étroite garde le rapport lisible ; c'est le reviewer qui marque, il est le seul à lire le diff sans parti pris.
-- Rloq: true
-- Answer:
-
-- OQ-GRAVEOBJECTION-2: Comment la gravité s'écrit-elle sur la ligne d'objection du reviewer ?
-- Proposition: un mot `grave` après le jugement : `O2 quality grave kept: …`.
-- Rationale: un seul mot de plus sur la grammaire existante ; sans marque, l'objection reste ordinaire.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 

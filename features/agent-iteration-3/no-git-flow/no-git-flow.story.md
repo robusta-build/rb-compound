@@ -3,6 +3,7 @@ feature: no-git-flow
 epic: agent-iteration-3
 infix: NOGITFLOW
 status: ACTIVE
+resolved: '2026-12-12'
 ---
 # Story : RBC n'impose aucun flow Git
 
@@ -21,6 +22,13 @@ Décisions de Nicolas, 2026-12-11:
 
 Le but : la branche courante est la seule branche de RBC. Le reste des règles de branche disparaît des agents, du skill et du README.
 
+Décisions issues des questions résolues:
+- `boss … deliver` est retiré de RBC (tidy, push, pull request, porte de merge, auto-merge). Livrer dépend du flow Git de chacun, RBC ne peut pas l'imposer; chacun ajoute sa propre skill pour cela.
+- Le réglage `workBranch` est supprimé; un état écrit par une version antérieure garde la clé, ignorée à la lecture.
+- pmf pousse la branche courante : c'est un mode explicite, un push n'est pas une réintégration.
+
+L'epic `harness-delivery` (autre epic, non modifiée ici) a besoin d'une décision de Nicolas ou d'epicman : ses cinq stories (merge-review, branch-tidy, permission-guard, merge-gate, forge-auto-merge) décrivent la phase de livraison que `deliver` déclenchait. Elle doit être réécrite ou retirée de RBC, avec `references/boss/delivery.md`, `harness check gate|forge`, `harness forge` et `harness write --deliver`; le code livré reste sans point d'entrée dans boss.
+
 `wk` reste un outil optionnel : wkbot ouvre un worktree `feat/<feature>` ou `epic/<epic>` sur demande de l'utilisateur, sans que le pipeline en dépende. Aucun `wk sync`.
 
 ## Acceptance Criteria
@@ -29,32 +37,14 @@ Le but : la branche courante est la seule branche de RBC. Le reste des règles d
 - AC-NOGITFLOW-2 : Given les agents, le skill compound-routine et le README, When on les lit, Then aucune règle ne nomme `epic/<epic>` ou `feat/<story>` comme branche de boss, et la phrase « RBC n'impose aucun flow Git et ne réintègre rien » y figure une fois.
 - AC-NOGITFLOW-3 : Given un run par défaut, When il se termine, Then rien n'est fusionné, rebasé ni synchronisé : la réintégration de la story reste à l'utilisateur.
 - AC-NOGITFLOW-4 : Given `wk <nom>`, When l'utilisateur le lance, Then wkbot ouvre le worktree comme avant; aucune étape du pipeline ne l'exige et aucune commande `wk sync` n'existe.
-- AC-NOGITFLOW-5 : Given le réglage `workBranch`, When boss lit l'état, Then aucun comportement ne dépend plus d'une branche attendue (suite de OQ-NOGITFLOW-2).
+- AC-NOGITFLOW-5 : Given le réglage `workBranch`, When boss lit l'état, Then aucun comportement ne dépend plus d'une branche attendue (le réglage est supprimé, la clé d'un ancien état est ignorée à la lecture).
 - AC-NOGITFLOW-6 : Given les cas limites, When ils sont rejoués, Then HEAD détaché : boss commite sur HEAD et le dit; `main`, `master` ou `develop` : boss commite dessus sans refus; arbre sale : le refus de Phase 1 reste; hors branche `epic/<nom>` : l'epic se passe explicitement, `resolveEpic` ne le devine plus.
+
+- AC-NOGITFLOW-7 : Given `boss <cible> deliver`, When il est lancé, Then boss refuse le mot `deliver` : aucune phase de livraison (tidy, push, pull request, porte de merge, auto-merge) n'existe dans RBC; pmf pousse seulement la branche courante.
 
 ## Boundaries
 
-Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change si le réglage `workBranch` disparaît (OQ-NOGITFLOW-2); `resolveEpic` ne déduit plus l'epic de la branche sans le dire.
-
-## Open Questions & Gaps
-
-- OQ-NOGITFLOW-1: `boss … deliver` (tidy, push, pull request, gate, merge automatique) reste-t-il, opt-in, alors que RBC ne réintègre rien ?
-- Proposition: il reste tel quel, opt-in, sur la branche courante; une branche de base explicite remplace la branche attendue.
-- Rationale: l'utilisateur le demande par le mot `deliver`; ce n'est pas un flow imposé. Le retirer casse l'epic harness-delivery.
-- Rloq: true
-- Answer:
-
-- OQ-NOGITFLOW-2: Le réglage `workBranch` est-il supprimé, la branche courante devenant le seul comportement ?
-- Proposition: supprimé; un état écrit par une version antérieure garde la clé, ignorée à la lecture.
-- Rationale: une seule valeur utile reste (`current`); un réglage à un état est du bruit. Format lu par d'autres outils, d'où la lecture tolérante.
-- Rloq: true
-- Answer:
-
-- OQ-NOGITFLOW-3: pmf pousse-t-il encore la branche courante ?
-- Proposition: oui, pmf pousse la branche courante; c'est un mode explicite, aucune réintégration.
-- Rationale: un push n'est pas une réintégration; retirer le push change ce que pmf livre.
-- Rloq: true
-- Answer:
+Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change : le réglage `workBranch` disparaît (clé ancienne ignorée), `--deliver` et la phase de livraison de boss sont retirés. `resolveEpic` ne déduit plus l'epic de la branche sans le dire.
 
 ## Documentation updates
 
@@ -62,4 +52,5 @@ Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change si le 
 - change la limite « sur `epic/<epic>` ou `feat/<story>` seulement » in `skills/compound-routine/SKILL.md` §boss (ligne 56) — why: plus de famille de branches imposée
 - change la phrase des commits par étape in `README.md` (ligne 103) — why: idem, avec la phrase « RBC n'impose aucun flow Git et ne réintègre rien »
 - change les rôles `feat/` et `epic/` in `agents/wkbot.md` — why: `wk` reste optionnel, hors pipeline
-- change `workBranch` in `go/internal/harness/README.md` — why: suite de OQ-NOGITFLOW-2
+- change `workBranch` et `--deliver` in `go/internal/harness/README.md` — why: réglage supprimé, livraison retirée
+- change le mot `deliver` et sa phase de livraison in `agents/boss.md`, supprime `references/boss/delivery.md` — why: livrer est l'affaire de chacun

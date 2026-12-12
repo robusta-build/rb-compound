@@ -3,6 +3,7 @@ feature: version-key
 epic: agent-iteration-3
 infix: VERSIONKEY
 status: ACTIVE
+resolved: '2026-12-12'
 ---
 
 # Story : la clé `rbc`, version de RB Compound en tête des documents YAML
@@ -17,20 +18,27 @@ Le 2026-12-11, Gap-BULKERYAML-3 (story `bulker-yaml`, résolue dans ses Décisio
 
 `bulker-yaml` ne couvre que le bulk. Cette story généralise la règle: une seule clé, une seule source de version, pour les autres documents YAML. L'état des lieux: `.claude-plugin/plugin.json` n'a pas de champ `version`; les versions existent comme tags git `v0.1.0-rc.1` à `v0.1.0-rc.3`; `rbc version` affiche le système, l'architecture et un préfixe de hash des sources, pas une version de release. Il n'y a donc aujourd'hui aucune source de version pour le Go à écrire.
 
+Décisions:
+
+- La clé `rbc` entre aussi dans le frontmatter des documents Markdown, en plus des fichiers YAML entiers: c'est là qu'elle est la plus utile. Les documents existants restent sans clé, sans migration.
+- La version s'écrit en semver, `0.1.0-rc.3`: le tag git sans le `v`.
+- Source unique: le dernier tag git, injecté à la construction par `cmd/build` dans l'exécutable; `rbc version` l'affiche et le Go l'écrit. `plugin.json` et le code n'ont rien à synchroniser.
+- Dans les fichiers YAML entiers (bulk, `rbc.yaml`), le Go écrit la clé; un agent ne l'écrit ni ne la recopie.
+
 Les lignes du journal d'audit (`rbc-audit/`) sont du JSON, pas du YAML: leur champ `v` reprend la même version, sans clé `rbc`.
 
 ## Les documents concernés
 
 - le bulk YAML (story `bulker-yaml`)
 - `rbc.yaml` (story `project-config`)
-- les blocs frontmatter `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`: voir OQ-VERSIONKEY-1
+- les blocs frontmatter `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`: les documents existants restent sans clé, sans migration
 - hors sujet: le journal d'audit (JSON), les documents Markdown sans bloc
 
 ## Acceptance Criteria
 
-- AC-VERSIONKEY-1 : Given un document YAML écrit par l'exécutable `rbc` parmi ceux que la story retient, When il est écrit, Then sa première clé est `rbc`, en minuscules, avec la version de RB Compound qui l'écrit.
+- AC-VERSIONKEY-1 : Given un fichier YAML entier écrit par l'exécutable `rbc`, ou le frontmatter d'un document Markdown créé ou réécrit, When il est écrit, Then sa première clé est `rbc`, en minuscules, avec la version de RB Compound qui l'écrit, au format `0.1.0-rc.3`.
 - AC-VERSIONKEY-2 : Given `rbc version`, When la commande tourne sur un exécutable construit par `go run ./cmd/build build`, Then elle affiche la version de RB Compound, la même que celle de la clé `rbc`.
-- AC-VERSIONKEY-3 : Given un projet qui mélange des documents sans clé `rbc` et des documents de versions différentes, When les agents et le harness les lisent, Then aucun ne refuse, ne corrige ni ne signale la version; `rbc config check` accepte un `rbc.yaml` sans la clé.
+- AC-VERSIONKEY-3 : Given un projet qui mélange des documents sans clé `rbc` (les documents existants, jamais migrés) et des documents de versions différentes, When les agents et le harness les lisent, Then aucun ne refuse, ne corrige ni ne signale la version; `rbc config check` accepte un `rbc.yaml` sans la clé.
 - AC-VERSIONKEY-4 : Given un document YAML déjà écrit, When RB Compound le réécrit, Then la clé `rbc` porte la version du réécrivant et le reste du document n'est pas modifié.
 - AC-VERSIONKEY-5 : Given les cas limites, When ils sont rejoués, Then un exécutable construit hors d'un tag git écrit une version de développement explicite, jamais une chaîne vide; une valeur de clé que l'outil ne comprend pas est conservée telle quelle; le journal d'audit garde son champ `v` sans clé `rbc`; aucune clé `bulkFormat` n'est écrite.
 
@@ -62,32 +70,15 @@ Les documents YAML écrits par le Go sont un format que d'autres programmes lise
 
 ## Open Questions & Gaps
 
-- OQ-VERSIONKEY-1 : La clé `rbc` entre-t-elle aussi dans le frontmatter des documents `.epic`, `.story`, `.design`, `.brainstorm` et `.fix`, ou seulement dans les fichiers YAML entiers (bulk, `rbc.yaml`) ?
-- Proposition: seulement les fichiers YAML entiers; le frontmatter n'a pas la clé.
-- Rationale: des centaines de documents existants et chaque écriture d'agent seraient touchés pour un bénéfice que personne ne lit encore.
+- OQ-VERSIONKEY-5 : Qui écrit la clé `rbc` du frontmatter des documents Markdown, les agents ou le Go, et à quelle écriture ?
+- Proposition: l'agent qui crée ou réécrit le document la lit par `rbc version` et l'écrit en première clé du frontmatter; un document non réécrit reste sans clé. Le Go ne l'écrit que dans les fichiers YAML entiers.
+- Rationale: les documents Markdown sont écrits par les agents, pas par le Go; la décision « le Go seul écrit la clé » ne vaut donc que pour les fichiers YAML entiers.
 - Rloq: true
 - Answer:
-
-- OQ-VERSIONKEY-2 : La version s'écrit-elle `0.1-rc3`, comme dans la décision, ou `0.1.0-rc.3`, comme les tags git ?
-- Proposition: `0.1.0-rc.3`, le tag sans le `v`.
-- Rationale: format semver que Rooftop compare sans règle propre; `0.1-rc3` n'était donné qu'à titre indicatif.
-- Rloq: true
-- Answer:
-
-- OQ-VERSIONKEY-3 : Où vit la source unique de la version, puisque `plugin.json` n'a pas de champ `version` ?
-- Proposition: le dernier tag git, injecté à la construction par `cmd/build` dans l'exécutable, que `rbc version` affiche et que le Go écrit.
-- Rationale: le tag existe déjà et ne s'écrit nulle part à la main; `plugin.json` et le code n'ont rien à synchroniser.
-- Rloq: false
-- Answer: lgtm (storyman)
-
-- OQ-VERSIONKEY-4 : Qui écrit la clé `rbc`, les agents ou le Go ?
-- Proposition: le Go, partout où il écrit un document YAML; un agent ne l'écrit ni ne la recopie.
-- Rationale: le Go connaît la version par `rbc version`; un agent la recopierait de mémoire et dériverait.
-- Rloq: false
-- Answer: lgtm (storyman)
 
 ## Documentation updates
 
 - change la règle du fichier YAML dans `skills/compound-routine/references/frontmatter.md` — why: nomme la clé `rbc` et dit qu'aucun outil ne la vérifie
 - change `rbc version` dans `go/cmd/rbc/rbc.archi.md` — why: la commande affiche la version de RB Compound
+- change le schéma du frontmatter dans `skills/compound-routine/references/frontmatter.md` — why: la clé `rbc` est admise en première position
 - create le terme `rbc` (clé de version) dans `skills/compound-routine/references/ubiquitous-language.md` — why: un seul mot pour tous les documents YAML
