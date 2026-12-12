@@ -102,9 +102,11 @@ Internal set touched: `skipDirs` (`scan.go`).
 ```
 rbc harness ...   __cancelled/ is skipped wherever __done/ is: run target resolution, epic lookup,
                   check fixes, tidy tolerance; a story under __cancelled/ is never listed in a run
+                  dependsOn index: __cancelled/ is read like __done/, a dependsOn naming a
+                  cancelled story is not unknown
 ```
 
-Internal sets touched: `excludedFolders` (`stories.go`), `storiesUnder` (`fixes.go`), `skippedEpicFolders` (`tidy.go`), `epicsNamed` (`epic.go`).
+Internal sets touched: `excludedFolders` and `scanStories` with `withArchived` (`stories.go`), `storiesUnder` (`fixes.go`), `skippedEpicFolders` (`tidy.go`).
 
 ### Agent invocations
 
