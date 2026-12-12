@@ -1,8 +1,9 @@
 ---
 feature: review-security
 infix: REVIEWSECURITY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'e6cfc68'
 sources: '[review-security.story.md](review-security.story.md), [review-security.brainstorm.md](review-security.brainstorm.md), [agent-iteration-3.epic.md](../agent-iteration-3.epic.md)'
 ---
 

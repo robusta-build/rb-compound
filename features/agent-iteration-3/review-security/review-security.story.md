@@ -2,7 +2,9 @@
 feature: review-security
 epic: agent-iteration-3
 infix: REVIEWSECURITY
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: 'e6cfc68'
 resolved: '2026-12-12'
 ---
 # Story : La review vérifie toujours la sécurité et la performance
@@ -13,15 +15,27 @@ En tant que Nicolas, je veux que la review lancée par tddman comprenne toujours
 
 ## Context & goal
 
-reviewbot (`agents/reviewbot.md` §Judgements) rend deux jugements, conformité aux AC et qualité. Rien ne couvre la sécurité ni la performance.
+reviewbot rendait deux jugements, conformité aux AC et qualité. Il en rend désormais quatre, toujours, sans drapeau du design ni de l'appelant (décision du 2026-12-11, OQ-QUALITYGATES-6). Le verdict de merge au niveau epic reste à conformité et qualité.
 
-Décision du 2026-12-11 (OQ-QUALITYGATES-6 de `quality-gates-epic`) : l'agent adverse n'a rien à voir avec designman. Il intervient après tddman, qui lance la review, et cette review comprend toujours une vérification de sécurité et de performance. Pas de déclenchement à la demande, pas de drapeau posé par le design.
+## Delivered
 
-Le message final liste les jugements dans l'ordre conformité, qualité, sécurité, performance, un par ligne. Les deux jugements ajoutés sont distincts, `security` et `performance`, chacun `pass` ou `fail`, avec la même ligne d'objection que `quality`. Les objections de sécurité sont corrigées par tddman. Pour la performance, pas de suroptimisation : le code reste simple et lisible; seul un gros problème de performance justifie une modification importante, et si tddman n'y arrive pas, le jugement vaut `fail`. Aucun seuil n'est fixé pour reconnaître un gros problème : reviewbot fait au mieux, il sera revu de fond en comble plus tard.
+### Requirements
 
-Le verdict de merge au niveau epic (Go, `Verdict` du paquet `harness`) reste à conformité et qualité : seule la Review de story change. Le reste du cycle ne bouge pas : tddman lance reviewbot après ses tests et répond aux objections en boucle; reviewbot ne lance aucun test et n'écrit rien. Une story qui ne touche que la documentation est relue comme les autres.
+- R-REVIEWSECURITY-01: every Review renders the four judgements `conformity`, `quality`, `security`, `performance`, in that order, one per line, each `pass` or `fail`, whatever the story, the design or the prompt says.
+- R-REVIEWSECURITY-02: `security` judges flaws the diff introduces or makes reachable (injection, secret in clear, missing access control or input limit, dangerous command recommended). An absence is cited at the diff line where the control belongs; an absence with no such line is no objection. A weakness older than the diff, neither touched nor made reachable by it, is not raised.
+- R-REVIEWSECURITY-03: `performance` judges only an abnormal cost the diff introduces, a big problem, never a micro-optimisation; no threshold is fixed, reviewbot judges by reading.
+- R-REVIEWSECURITY-04: a security or performance objection follows the grammar and evidence rule of `quality` (`<what> — <path>:<line>[ — <AC key>]`), and its judgement is `fail` while it stands.
+- R-REVIEWSECURITY-05: a documentation-only diff gets the four judgements; `security` looks for a secret or a dangerous command recommended, `performance` is `pass` with no objection.
+- R-REVIEWSECURITY-06: the reply call reads `security` and `performance` objections like the others; an objection withdrawn with no other standing objection of its judgement turns that judgement to `pass` in the same Review.
+- R-REVIEWSECURITY-07: reviewbot runs no test and writes nothing, even to measure performance.
+- R-REVIEWSECURITY-21: step 9 reads the four judgement lines; the `<judgement>` of its `Objection` line takes the four values.
+- R-REVIEWSECURITY-22: a security objection is answered by a correction; an argument only shows that the flaw cannot happen (false positive), and counts as one response.
+- R-REVIEWSECURITY-23: a performance objection is corrected only for a big problem and without heavier code; otherwise tddman answers with an argument. A performance objection still kept leaves `performance: fail`.
+- R-REVIEWSECURITY-24: an objection of either judgement kept after the second response becomes a review RLOQ, same entry as for `quality`.
+- R-REVIEWSECURITY-25: a fix task or a pmf bullet without story launches no review, so no judgement exists (unchanged).
+- R-REVIEWSECURITY-41: the epic-level `Verdict` (package `harness`, module `go`) and `.harness-verdict.json` keep two judgements, `conformity` and `quality`; no Go file changes.
 
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-REVIEWSECURITY-1 : Given une story dont tddman lance la review, When reviewbot rend sa Review, Then elle porte deux jugements distincts, `security` et `performance`, chacun `pass` ou `fail`, en plus de la conformité et de la qualité, sans que le design ni l'appelant les demande.
 - AC-REVIEWSECURITY-2 : Given une faille ou un coût anormal dans le diff, When reviewbot le relève, Then l'objection cite sa preuve (`<chemin>:<ligne>`) comme toute objection, et le jugement concerné vaut `fail` tant qu'elle tient.
@@ -33,9 +47,13 @@ Le verdict de merge au niveau epic (Go, `Verdict` du paquet `harness`) reste à 
 
 Aucune API touchée : prose d'agent, aucun code Go ne change. La Review que tddman lit gagne les jugements `security` et `performance`, au format d'objection de `quality`.
 
+## Decisions
+
+- 2026-12-12 — Livrée avec le commit d'implémentation e6cfc68, tddman et reviewbot verts. Why: validation par `boss atw agent-iteration-3`.
+
 ## Documentation updates
 
-- change les jugements et le format du message final in `agents/reviewbot.md` (§Judgements, §Final message, description) — why: deux jugements de plus
-- change la phrase sur la Review in `skills/compound-routine/references/ubiquitous-language.md` (reviewbot, ligne 76) — why: la Review ne tient plus en conformité et qualité
-- change la phrase sur la Review in `docs/agents.md` (ligne 108) — why: elle dit encore conformité et qualité
-- change la lecture de la Review in `agents/tddman.md` (étape 9, grammaire du message de reviewbot) — why: lire les jugements ajoutés
+- changed les jugements et le format du message final in `agents/reviewbot.md` (§Judgements, §Final message, description)
+- changed la phrase sur la Review in `skills/compound-routine/references/ubiquitous-language.md` (reviewbot)
+- changed la phrase sur la Review in `docs/agents.md` (reviewbot)
+- changed la lecture de la Review in `agents/tddman.md` (étape 9, grammaire du message de reviewbot)

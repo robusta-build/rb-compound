@@ -105,7 +105,7 @@ Compile, format, lint and tests, without judgement, in a fresh context. It never
 
 ### reviewbot
 
-`reviewbot <story path> [Base: <ref>]` reads the story, its design and the story's diff, runs no test, writes nothing, and returns its Review: conformity to the AC and quality, each objection with its evidence. tddman launches it in its loop; a second call reads tddman's answers and keeps or withdraws each objection.
+`reviewbot <story path> [Base: <ref>]` reads the story, its design and the story's diff, runs no test, writes nothing, and returns its Review: four judgements, conformity to the AC, quality, security and performance, each objection with its evidence. tddman launches it in its loop; a second call reads tddman's answers and keeps or withdraws each objection.
 
 ### fixman
 
