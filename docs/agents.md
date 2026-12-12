@@ -94,7 +94,7 @@ Launched by `storyman submit`. It executes the story's `## Documentation updates
 
 ### codebot
 
-`codebot <feature> LFG` implements code first, tests only where they pay: a spike, a prototype, or an API not yet clear enough for test-first. It starts from the design's Boundaries when there is one. `LFG fast` skips the review pause. It returns the `checkbot after` call to its caller.
+`codebot <feature> LFG` implements code first, tests only where they pay: for a story without design, or an API not yet clear enough for test-first. It starts from the design's Boundaries when there is one. `LFG fast` skips the review pause. It returns the `checkbot after` call to its caller.
 
 ### checkbot
 

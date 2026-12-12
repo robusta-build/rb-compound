@@ -1,8 +1,9 @@
 ---
 feature: free-spike
 infix: FREESPIKE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'e9fc022'
 sources: '[story](free-spike.story.md), [brainstorm](free-spike.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: remove the spike notion from the agents

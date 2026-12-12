@@ -68,7 +68,7 @@ Motive 7, and a motive 4 that concerns one story, stop that story; the others go
 3. Story: storyman creates it, or completes a story without AC.
 4. Brainstorm: bsman, then `storyman update <story> with brainstorm`.
 5. Design: designman writes it in DRAFT, then `designman resolve`. boss approves it when every AC is cited verbatim, the Boundaries are written and, in rloq, no RLOQ is pending. It writes `status: APPROVED`, `statusDate` and `Status note: validated by boss`.
-6. Implement: tddman, or codebot for a spike or a story without design. A story is committed only with a green checkbot and a review.
+6. Implement: tddman, or codebot for a story without design. A story is committed only with a green checkbot and a review.
 7. Submit: `storyman submit`, then boss runs the closing commit it proposes.
 8. Report.
 
