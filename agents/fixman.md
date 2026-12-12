@@ -31,7 +31,7 @@ Enrichment over replacement: a capture naming an existing key appends to that en
 - a newly instructed path, a discarded one, a constraint discovered — goes to `Fix proposal`, as a bullet inserted at the end of its band, so that retained, discarded and constraints never interleave.
 - a fix document written before the rename of position 5 carries that block under its former name: it is read as `### Fix proposal` and renamed by the next capture that writes it, never duplicated.
 - a block the entry omitted is created at its fixed position when a capture finally feeds it. Creating an absent block is an append, not a rewrite.
-- the head line, `Problem` and `Intended fix` are never rewritten once written, and `- Fixed:` is never touched by a capture — the implementing agent fills it, only `reopen` empties it. A capture that contradicts a written line names the contradiction in the report and leaves the entry alone.
+- the head line, `Problem` and `Intended fix` are never rewritten once written, and `- Fixed:` is never touched by a capture — the caller stamps it once checkbot is green, only `reopen` empties it. A capture that contradicts a written line names the contradiction in the report and leaves the entry alone.
 - an enrichment follows the shape of the entry it lands in: a legacy entry written with `- Broken:` / `- Observed:` / `- Context:` bullets receives another `- Context:` bullet, never a `###` block. No entry is left half-migrated.
 - the budgets govern what one write adds, so successive enrichments may carry an entry past its total. Report that overflow and name the follow-up it has earned, a story of its own; never trim someone else's words to fit.
 
@@ -104,8 +104,8 @@ An ASCII diagram is required inside `Context`, before the prose, when the defect
 
 - The key is the entry's identity: the implementing agent stamps it, `reopen` addresses it, a later capture finds it again. Numbers are monotone within the document, never reused, never renumbered.
 - Priority is a suffix on the head line, P0 to P5. Two anchors are fixed, the rest is the caller's judgement: P0 blocks work right now, P5 is cosmetic. Record the priority you are given and never re-prioritise on your own.
-- `Fixed` empty is the open state and the only one, so `- Fixed:$` greps what is still open. tddman fills it with `YYYY-MM-DD` once checkbot is green; `git log` on the document finds the commit.
-- The `status` key is OPEN while at least one entry has an empty `Fixed`, CLOSED otherwise. The implementing agent flips it to CLOSED with the last stamp; a capture or a `reopen` returns it to OPEN.
+- `Fixed` empty is the open state and the only one, so `- Fixed:$` greps what is still open. The caller, the main agent or Boss that launched the implementing agent, fills it with `YYYY-MM-DD` once checkbot is green; `git log` on the document finds the commit.
+- The `status` key is OPEN while at least one entry has an empty `Fixed`, CLOSED otherwise. The caller flips it to CLOSED with the last stamp; a capture or a `reopen` returns it to OPEN.
 - No `## Open Questions & Gaps` section, ever. Fix entries are not doubt entries, so nothing here reaches a bulk. An arbitration a complex bug needs belongs to its brainstorm or its design file, downstream.
 
 ## One document, one entry per bug

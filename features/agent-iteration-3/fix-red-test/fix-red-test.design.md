@@ -1,8 +1,9 @@
 ---
 feature: fix-red-test
 infix: FIXREDTEST
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '6eea983'
 sources: '[story](fix-red-test.story.md), [brainstorm](fix-red-test.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: a fix starts from a red test, otherwise the caller stops

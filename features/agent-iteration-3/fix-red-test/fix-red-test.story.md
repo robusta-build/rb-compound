@@ -2,7 +2,9 @@
 feature: fix-red-test
 epic: agent-iteration-3
 infix: FIXREDTEST
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: '6eea983'
 resolved: '2026-12-12'
 ---
 # Story : Un fix commence par un test rouge, sinon le Boss s'arrête
@@ -11,15 +13,37 @@ resolved: '2026-12-12'
 
 En tant que Nicolas, je veux qu'un fix passe par tddman avec un test rouge qui reproduit le bug, et que le Boss s'arrête sans réessayer quand ce test ne s'écrit pas, afin que chaque correction soit prouvée avant d'être faite et que je tranche seul le passage en force sans test.
 
-## Context & goal
+## Contexte & objectif
 
-Le cycle fix de `skills/compound-routine/SKILL.md` §Routine (ligne 34) laisse tddman ou codebot implémenter l'entrée de fix, et tampons `Fixed:` une fois checkbot vert. Rien n'impose que le bug soit d'abord reproduit par un test rouge : codebot corrige sans test, et un test écrit après coup ne prouve rien.
+Le cycle fix laissait tddman ou codebot implémenter l'entrée de fix sans imposer de reproduire le bug par un test rouge. Décision de Nicolas (OQ-QUALITYGATES-2, 2026-12-11) : tddman écrit un test rouge, sauf si aucun test runner ne couvre les fichiers. Si le test ne s'écrit pas, pas de nouvel essai : le Boss s'arrête, sans tentative comptée (motif 7 existant), et propose trois solutions dont le passage en force sans test.
 
-Décision de Nicolas (OQ-QUALITYGATES-2 de l'epic `quality-gates`, 2026-12-11) : le fix passe par tddman avec un test rouge qui reproduit le bug, sauf si aucun test runner ne couvre les fichiers. Si tddman n'arrive pas à écrire un test adéquat, on ne réessaie pas : le Boss s'arrête et propose des solutions, dont le passage en force sans test.
+## Livré
 
-Le changement est de la prose dans les agents et la référence de la boucle fix. L'échelle de `fix-loop.md` (retry-with-change, fixman, stronger-model, nicolas) compte les tentatives de correction une fois le test rouge écrit; l'échec d'écriture du test n'y entre pas : aucun `harness attempt`, aucune relance. Il se range sous le motif 7 existant (escalade vers Nicolas), validé en Go de 1 à 7 : aucun nouveau motif, aucun changement de `go/internal/harness/stopmotive.go`.
+### Requirements
 
-## Acceptance Criteria
+- R-FIXREDTEST-01: A fix entry is covered when at least one of its files is source or test code of an app or module whose build manifest, CLAUDE.md or README names a test command (`go test` for a `go.mod`, a `test` script of a `package.json`, Maven surefire for a `pom.xml`). Documentation and agent prose (`*.md`, `agents/`, `skills/`, `references/`) are never covered, even when a test reads them.
+- R-FIXREDTEST-02: The caller, the main agent outside a Boss run or the Boss in atw, reads the entry and the project's test configuration and picks the agent before launching it: covered → tddman; not covered → codebot; in doubt → tddman.
+- R-FIXREDTEST-03: The fix-cycle paragraph of `SKILL.md` §Routine states: tddman with a red test reproducing the bug, codebot only when no test runner covers the files, its fix stamped `- Fixed:` by the caller after a green checkbot, never by codebot (R-FIXREDTEST-43); a red test tddman cannot write stops the caller without retry, which offers the three solutions of R-FIXREDTEST-63 in order and picks none. Outside atw the stop carries no motive and the entry stays open. Nicolas's choice runs through this fix cycle, outside any Boss run.
+- R-FIXREDTEST-21: On a fix entry, step 3 of §Implementation Process writes one red test before any correction, on the covered part when only part of the files is covered. It is run and seen failing, then passing after the correction.
+- R-FIXREDTEST-22: tddman alone judges the test adequate: it fails before the correction for the reason of the bug the entry's `### Problem` describes, and passes after. A test that passes at once is not adequate; on a fix, step 3's "say why it was already green" exit does not apply.
+- R-FIXREDTEST-23: Prompt line `Red test only`: tddman writes and runs the red test, changes no production code, launches no `rbc:checkbot after`, and hands back. Prompt line `Red test: <path>::<test name>`: the test exists (an earlier launch, or Nicolas); tddman runs it first, judges it per R-FIXREDTEST-22, then corrects. Neither line: one launch writes the test, then corrects.
+- R-FIXREDTEST-24: Report line once the test is seen red: `Red test: <path>::<test name> — <failure seen, one line>`.
+- R-FIXREDTEST-25: No adequate red test: no second try. tddman removes from the tree every test it wrote or changed in the run (a test given by `Red test:` stays), changes no production code, leaves `- Fixed:` empty, and reports `Red test: impossible — <cause, one line>` then `Tried: <what, one line>`. In atw the status is BLOCKED.
+- R-FIXREDTEST-26: An entry reopened by `fixman reopen` follows R-FIXREDTEST-21 to R-FIXREDTEST-25: a new red test is written, the previous one having passed.
+- R-FIXREDTEST-41: codebot takes a fix entry in two cases only: no test runner covers its files (R-FIXREDTEST-01), or the prompt carries `No red test: forced by Nicolas`. It writes no red test.
+- R-FIXREDTEST-42: Its report on a fix carries the doc lines the fix made false as `path:line`, `Fixed without test: <key>` when forced, and ends with `Launch: rbc:checkbot after <paths>` as today. codebot writes nothing in the fix document.
+- R-FIXREDTEST-43: The caller launches that checkbot; green, it writes `- Fixed: YYYY-MM-DD` on the entry and the `status` key CLOSED when no entry is left open, the two lines of tddman step 10. Its own report says the fix passed without test when forced.
+- R-FIXREDTEST-61: Entry rule: the Boss routes per R-FIXREDTEST-02. On a covered entry, before attempt 1, one red-test launch: `Mode: atw`, `<fix path> <key>`, `Red test only`, tddman's frontmatter model. No `harness attempt` precedes it, it counts no round, and it is not a relaunch under §Sub-agent contract's bound.
+- R-FIXREDTEST-62: Each attempt then runs `harness attempt` and launches tddman with `Red test: <ref>` copied from the red-test report, under `LFG fast`. On an uncovered entry no red-test launch runs and each attempt launches codebot, then the checkbot it returns.
+- R-FIXREDTEST-63: A rule next to "No reproduction": a `Red test: impossible` report means no relaunch, no `harness attempt`, `harness stop --motive 7 --detail "<fix key>: test rouge impossible"` (`--story <story>` when the bug belongs to a story); §Submit with fix does not apply. Three solutions, in this order, as commands for Nicolas:
+- R-FIXREDTEST-64: The "No reproduction" rule is unchanged: captured, no attempt, the run goes on. A reopened entry keeps its key and its counted rounds; its red-test launch counts none.
+- R-FIXREDTEST-65: Solution 1 restarts at tddman with `Red test:`, no round counted for what happened before the test: the failed red test counted none.
+- R-FIXREDTEST-81: Phase 6 and §Sub-agent contract: a tddman BLOCKED report carrying `Red test: impossible` is tied to motive 7 at once per R-FIXREDTEST-63, never relaunched, the cause never "removed" by the Boss.
+- R-FIXREDTEST-82: §Stop list §Rules, the "Motive 7 covers" sentence adds a red test tddman cannot write on a fix entry.
+- R-FIXREDTEST-83: The three solutions are not an RLOQ: §Decision protocol does not apply, the Boss signs nothing and picks none.
+- R-FIXREDTEST-84: Phase 8: the stop line reads `Stopped: motive 7 — <story> — <fix key>: test rouge impossible`, the story line `red test impossible <fix key>`, and a block `Red test impossible` lists per key the fix document, the cause and `Tried:` from tddman's report, then the three commands of R-FIXREDTEST-63 in order. Omitted when empty.
+
+### Acceptance Criteria
 
 - AC-FIXREDTEST-1 : Given une entrée de fix dont au moins un fichier est couvert par un test runner, When le fix est implémenté, Then c'est tddman qui l'implémente, un test rouge qui reproduit le bug est écrit et vu échouer avant la correction, puis vert après; le test porte sur la partie couverte.
 - AC-FIXREDTEST-2 : Given une entrée de fix dont aucun test runner ne couvre les fichiers (documentation et prose d'agent comprises), When le fix est implémenté, Then il passe par codebot sans test, comme aujourd'hui, avec le tampon `Fixed:` et le rapport des lignes de doc périmées. L'appelant (main agent ou Boss) lit la configuration de test du projet et fait ce choix avant de lancer l'agent; dans le doute, tddman.
@@ -34,10 +58,10 @@ Aucune API touchée : prose d'agents et de références, aucun code Go ne change
 
 ## Documentation updates
 
-- change le cycle fix, test rouge par tddman sauf sans test runner, arrêt du Boss sans retry in `skills/compound-routine/SKILL.md` §Routine (ligne 34) — why: règle visible à l'entrée du cycle
-- change la règle d'entrée et la ligne « No reproduction » in `skills/compound-routine/references/fix-loop.md` — why: dire que l'échec du test rouge est motif 7, sans tentative comptée
-- change l'étape Tests et la tâche fix in `agents/tddman.md` — why: test rouge obligatoire sur une entrée de fix, rendre la main sans réessayer
-- change la voie de fix sans test runner in `agents/codebot.md` — why: codebot ne prend un fix que sans test runner ou en passage en force
-- change les phases Fix in `agents/boss.md` — why: lecture du rapport de tddman, arrêt, solutions proposées
-- change la phrase du cycle fix (« tddman or codebot implements it and stamps `Fixed:` ») in `docs/agents.md` — why: tddman par défaut, codebot sans test runner ou en passage en force, et l'appelant qui a lancé l'agent tamponne `Fixed:` après un checkbot vert
-- change la phrase « tddman fills it » in `agents/fixman.md` §The fix document — why: `Fixed:` est écrit par l'appelant qui a lancé l'agent, après un checkbot vert, non par tddman seul
+- changé le cycle fix, test rouge par tddman sauf sans test runner, arrêt du Boss sans retry in `skills/compound-routine/SKILL.md` §Routine (ligne 34)
+- changé la règle d'entrée et la ligne « No reproduction » in `skills/compound-routine/references/fix-loop.md`
+- changé l'étape Tests et la tâche fix in `agents/tddman.md`
+- changé la voie de fix sans test runner in `agents/codebot.md`
+- changé les phases Fix in `agents/boss.md`
+- changé la phrase du cycle fix in `docs/agents.md` (docman)
+- changé la phrase « tddman fills it » in `agents/fixman.md` §The fix document (docman)

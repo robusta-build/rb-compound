@@ -28,11 +28,11 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — submitted
 - [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique d'écriture d'un INFIX, bijective avec le slug des fichiers, alignée dans agents, références et Go — submitted
 - [epic-sections](epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — submitted
+- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — submitted
 
 ## To do
 
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — design-file
-- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — design-file
 - [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — design-file
 - [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre ni ne livre rien (`deliver` retiré) — design-file
 - [free-spike](free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — design-file

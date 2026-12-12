@@ -114,7 +114,7 @@ Captures a bug of a delivered feature into `<owner>.fix.md`: problem, reproducin
 - `fixman <bug>`: captures it.
 - `fixman reopen <target> : <FIX-INFIX-n> : <why>`: reopens a fix that did not hold.
 
-The fix cycle: fixman captures the entry, you arbitrate it in the fix document, tddman or codebot implements it and stamps `Fixed:` once checkbot is green, then docman rewrites the doc lines reported stale.
+The fix cycle: fixman captures the entry, you arbitrate it in the fix document, tddman implements it behind a red test reproducing the bug, codebot only when no test runner covers the files or when you force it without test; `Fixed:` is stamped once checkbot is green, then docman rewrites the doc lines reported stale.
 
 ### bulkman
 
