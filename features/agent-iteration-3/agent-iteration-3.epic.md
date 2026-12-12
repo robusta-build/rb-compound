@@ -21,9 +21,10 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 
 ## Done
 
+- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — submitted
+
 ## To do
 
-- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — design-file
 - [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — design-file
 - [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — design-file
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — design-file
@@ -39,7 +40,7 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — design-file
 - [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — design-file
 - [epic-done](epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — design-file
-- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — brainstorm
+- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — design-file
 
 ## Décisions structurantes
 

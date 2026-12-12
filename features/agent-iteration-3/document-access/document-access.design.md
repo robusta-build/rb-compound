@@ -1,8 +1,9 @@
 ---
 feature: document-access
 infix: DOCUMENTACCESS
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '6e098c3'
 sources: '[story](document-access.story.md), [brainstorm](document-access.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: each agent declares its documents and its resolve policy

@@ -30,4 +30,4 @@ Each file of `agents/` carries `## Document access` (`Owns:`, `Edits:`, `Reads:`
 
 ## Resolve
 
-The document owner of a genre is the agent whose `Owns:` names it. Boss and the story `integration` hand the content to that owner, applying its `## Resolve policy`. A brainstorm and a bulk have no owner: a brainstorm content goes to storyman, never to bsman.
+The document owner of a genre is the agent whose `Owns:` names it. Boss hands the content to that owner, which applies its `## Resolve policy`. A brainstorm and a bulk have no owner: a brainstorm content goes to storyman, never to bsman.
