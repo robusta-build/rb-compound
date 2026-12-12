@@ -1,8 +1,9 @@
 ---
 feature: epic-done
 infix: EPICDONE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '171848d'
 sources: '[story](epic-done.story.md), [brainstorm](epic-done.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 

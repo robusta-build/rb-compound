@@ -27,7 +27,7 @@ A story is one feature: `features/<epic>/<feature>/<feature>.story.md`, or `feat
 5. Commit: yours.
 6. Submit: `storyman submit <feature>` runs docman, sets the design IMPLEMENTED and the story SUBMITTED, updates the epic, and proposes a closing commit.
 7. Push and merge: yours.
-8. Done, merged or not: `storyman done <feature>`, or `epicman done <epic>` for every submitted story of an epic. Refused while a criterion of the Definition of Done fails; donebot then archives the feature into `__done/`. `epicman done` archives the finished stories of the epic, then the epic. To abandon, `storyman cancel <story>` or `epicman cancel <epic>`: `cancelled` is written without checkbot nor Definition of Done, and donebot archives into `__cancelled/`.
+8. Done, merged or not: `storyman done <feature>`, or `epicman done <epic>` for every submitted story of an epic. Refused while a criterion of the Definition of Done fails; donebot then archives the feature into `__done/`. To abandon, `storyman cancel <story>` or `epicman cancel <epic>`: `cancelled` is written without checkbot nor Definition of Done, and donebot archives into `__cancelled/`.
 
 Every document is optional. The brainstorm and the bulk are throwable.
 
