@@ -83,7 +83,7 @@ The `## Boundaries` section of the design file (or of the story when there is no
    - Launch `rbc:reviewbot` (fresh context) with the story path, `Mode: atw` first in atw, and `Base: <parent of the first wip(<story>) commit>` when the story already has `wip(<story>)` commits (you never commit: the diff is the working tree against HEAD plus untracked files). No account of your work. Read its Review.
    - An objection is answerable when it holds `<path>:<line>` of an existing file and has had fewer than two responses from you. One without evidence is never answered nor counted: the report names it.
    - For each answerable objection: correct it when you judge it founded (answer `corrected: <path>:<line>`), else write one argument paragraph. A correction or an argument is one response. After a correction, launch `rbc:checkbot after <paths>`: red, back to the fix, reviewbot not launched.
-   - Launch `rbc:reviewbot` again (fresh context) with the reply prompt: the story, `Base:`, and for each answered objection its `Objection O<n> <judgement>: <what> — <path>:<line>[ — <AC>]` line and its `Reply O<n>: <answer on one line>` line, nothing else. A new objection starts at zero responses.
+   - Launch `rbc:reviewbot` again (fresh context) with the reply prompt: the story, `Base:`, and for each answered objection its `Objection O<n> <judgement>[ grave]: <what> — <path>:<line>[ — <AC>]` line and its `Reply O<n>: <answer on one line>` line, nothing else. The `grave` mark of the last Review that holds the objection is copied into its `Objection` line; the gravity of an objection is the mark of the last Review that holds it. A new objection starts at zero responses.
    - The loop ends when no objection is answerable. A Review without objection writes nothing in the design.
    - An objection still kept after your second response becomes a review RLOQ: load `rbc:open-question`, then append at the end of the design's `## Open Questions & Gaps` (section created last when absent), `n` the highest number of the file's keys plus one:
      ```
@@ -93,6 +93,7 @@ The `## Boundaries` section of the design file (or of the story when there is no
      - Rloq: true
      - Answer:
      ```
+   - A grave objection (mark of the last Review) still kept reads `reviewbot holds a grave <judgement> objection on <path> (<what, short>): keep the code as written or change it as asked?` in its head line, and its Rationale opens on `reviewbot: <path>:<line>, <its reason>`. An objection without evidence is never grave: it stays among the ignored, without the mark. A withdrawn objection, grave before or not, gets no `Grave objection:` line.
    - An unreadable bot answer (checkbot without a result, reviewbot out of the grammar of its final message) is relaunched once, then you are BLOCKED, the bot named.
    - Launched with `Rulings: <keys>`, or finding a review RLOQ of your design with a filled Answer: apply each ruling (the Answer read per `open-question` §Rules: acceptance applies the Proposition, otherwise the option written), run checkbot when the code changed, launch no reviewbot: the ruling closed the exchange.
 10. **Fix document** - when the task is an entry of a `*.fix.md` (`FIX-<INFIX>-n`) and checkbot is green, write `- Fixed: AAAA-MM-JJ` on that entry, and flip the document's `status` key to CLOSED (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter) when it was the last open entry. Status is computed, never kept: it reads CLOSED as soon as no entry is left with an empty `- Fixed:` line, whatever it read before. Those two lines (the `status` key and the `- Fixed:` line) are the only ones you write in that file.
@@ -165,13 +166,13 @@ Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is mi
 2. `rbc:code-comments` was called with the Skill tool before the first line of code.
 3. The header of the entry file of every touched package has a `Design:` line naming the design file being implemented, and the `R-` IDs this change implements.
 4. Fix document, when the task holds `FIX-<INFIX>-n` entries: each implemented entry ends with `- Fixed: AAAA-MM-JJ`, and the document's `status` key reads CLOSED when no `- Fixed:` line is left empty.
-5. The report holds checkbot's result, reviewbot's last Review (story task), the ignored objections, `Review RLOQ: <keys>` when you wrote one, the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
+5. The report holds checkbot's result, reviewbot's last Review (story task), the ignored objections, `Review RLOQ: <keys>` when you wrote one, one `Grave objection:` line per grave objection kept after the second response, the Progress counts below and, for a fix, the doc lines it made false as `path:line`.
 
 ## Final Report (to the main agent)
 
 Your last message is a handoff, not a message to the user: the main agent reads it and acts on it. Keep it to what it will use — files changed, tests passing, decisions taken, and the Progress counts below. You never touch the design doc, except the review RLOQ entries of step 9 appended at the end of its `## Open Questions & Gaps`, never its body, status, `## Progress` nor another entry; designman resolves them at its next pass. The `## Progress` block belongs to the main agent, and you hand back only the numbers it needs. Counting is yours, rendering is not — the gauge grammar and arithmetic live in `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`, cited here, never read.
 
-On a story task the report carries checkbot's result, the last Review, the ignored objections (without evidence) and `Review RLOQ: <key>, <key>` when you wrote one; in atw that makes the status `DONE_WITH_CONCERNS` with the same keys on `Concerns:`. No story task is reported done without a green checkbot and a Review.
+On a story task the report carries checkbot's result, the last Review, the ignored objections (without evidence) and `Review RLOQ: <key>, <key>` when you wrote one, and next to it one line per grave objection kept after your second response, `Grave objection: O<n> <judgement> — <path>:<line> — <review RLOQ key>`; in atw that makes the status `DONE_WITH_CONCERNS` with the same keys on `Concerns:`. No story task is reported done without a green checkbot and a Review.
 
 Append to the completion report:
 

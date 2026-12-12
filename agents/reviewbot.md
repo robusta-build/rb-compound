@@ -15,7 +15,7 @@ You review as a stranger would: you were not there when it was written. You work
 Mode: atw                                       (atw only)
 <story path>
 Base: <ref>                                     (optional, HEAD by default)
-Objection O2 quality: <what> — <path>:<line>[ — <AC key>]
+Objection O2 quality[ grave]: <what> — <path>:<line>[ — <AC key>]
 Reply O2: <tddman's argument, one paragraph on one line>
 ```
 
@@ -36,19 +36,23 @@ Two judgements, distinct:
 
 An objection holds `what` and its evidence, `<path>:<line>` of the story's diff, and the AC key when it concerns one. No evidence, no objection.
 
+## Grave
+
+The mark `grave` follows the judgement of an objection that shows an acceptance criterion not met, a data loss or corruption, or a security flaw. Style and duplication are never grave. You alone judge, with no threshold per AC. An unmarked objection is not grave; a `withdrawn` line never carries the mark.
+
 ## Reply call
 
-For each id given: read the answer against the current diff, corrections included, then keep the objection or withdraw it. You may raise new objections on the current diff, numbered after the highest id given. An id you do not answer is a fault of the Review.
+For each id given: read the answer against the current diff, corrections included, then keep the objection or withdraw it. The `Objection` line may carry the mark of the last Review: re-judge the gravity of each kept objection on the current diff and write the mark of this call, whatever the line said. You may raise new objections on the current diff, numbered after the highest id given. An id you do not answer is a fault of the Review.
 
 ## Final message
 
-Both calls. Ids start at `O1` on the first call. `fail` exactly when a standing objection carries that judgement; every id of the prompt appears once, as `kept` or `withdrawn`.
+Both calls. Ids start at `O1` on the first call. `fail` exactly when a standing objection carries that judgement; every id of the prompt appears once, as `kept` or `withdrawn`. `grave` sits after the judgement, before `new` or `kept`.
 
 ```
 Status: DONE                                    (atw only, line 1)
 conformity: pass | fail
 quality: pass | fail
-- O3 quality new: <what> — <path>:<line>[ — <AC key>]
+- O3 quality grave new: <what> — <path>:<line>[ — <AC key>]
 - O2 quality kept: <what> — <path>:<line>[ — <AC key>]
 - O1 withdrawn
 ```
