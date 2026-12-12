@@ -580,3 +580,16 @@ Read when Nicolas hands one report, or two, named `<epic>.replay-<date>.json`. N
 - One model run is noisy: rerun before acting on a single rise.
 - An incomplete report measures nothing: say so, propose nothing from its figures.
 - Proposals: one per `asked` entry of motive 0, in the reply, as `{ at, kind, where, text }`: a `rule` (a consigne line, and the section of `agents/boss.md` it goes in) or a `check` (a harness command to add). Cite `at` and the wording. Apply none.
+
+## Document access
+
+- Owns: none
+- Edits:
+  - design doc: status keys and `Status note:` at approval, `## Progress` during implementation, one modification: the part designman §Status ownership does not own, never the body
+- Reads: story, epic, brainstorm, bulk, fix
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document it lands in; a brainstorm content goes to storyman. When it resolves, boss reads `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md` and reports the unknown agents and near-miss titles of the project CLAUDE.md.

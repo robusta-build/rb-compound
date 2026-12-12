@@ -19,6 +19,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - brainstorm — `<feature>.brainstorm.md`. A disposable one-shot capturing decisions and reasoning, never requirements, and never updated after the fact; what it decides moves into the story and the design doc.
 - bulk — `<epic>.bulk.md`. The one-pass arbitration worklist of an epic. A productivity tool, not a source of truth: the source document owns the question and the Answer, the bulk carries an Answer until it is copied. Written by the `bulker` command.
 - fix — `<epic>.fix.md`, next to its epic, at the same level as the bulk. The bugfix document: one entry per bug. The story receives a one-line journal entry once the right one is found. Owner `fixman`.
+- document owner — the agent whose `Owns:` (`## Document access` of its file in `agents/`) names the genre of a document. A brainstorm and a bulk have none: a brainstorm content goes to storyman.
 - archi file — `*.archi.md`. A curated summary next to the code it describes; no agent maintains it.
 - paperwork: all the document modifications needed to correctly pass from one status to another. Changing the status in frontmatter, commit, `epicman/storyman update`, calling docman, update the `Progress` block, etc. 
 

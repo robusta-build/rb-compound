@@ -62,3 +62,15 @@ quality: pass | fail
 ## Run report
 
 When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `files: []`, `status` equal to the `Status:` line, `story` the story slug. Never write a time. Without that context, ignore this section.
+
+## Document access
+
+- Owns: none
+- Edits: none
+- Reads: story, design doc
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document the content lands in.

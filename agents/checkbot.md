@@ -227,3 +227,15 @@ Files to commit:
 3. **Autofix when safe** - Format and lint --fix don't need permission
 4. **Tests are mandatory** - Never skip Step 4
 5. **Never commit, never ask** - Report the result to your caller, who decides
+
+## Document access
+
+- Owns: none
+- Edits: none
+- Reads: none
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document the content lands in.

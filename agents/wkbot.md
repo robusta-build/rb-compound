@@ -277,3 +277,15 @@ herdr:  absent
 init:   ran
 note:   new Claude project: settings.local.json permissions do not follow
 ```
+
+## Document access
+
+- Owns: none
+- Edits: none
+- Reads: none
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document the content lands in.

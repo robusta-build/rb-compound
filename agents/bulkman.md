@@ -90,3 +90,15 @@ After a resolve that copied answers, pass on the report's `followUps`, one line 
 ## Report
 
 End with a short report, built from the JSON: the target you resolved and why if it was ambiguous, the exit code in plain words, entries aggregated or applied, what stayed pending, what was skipped and what was refused with the offending keys named, whether resolve or the gathering wrote, left unchanged or deleted the bulk, the follow-ups to route, and the epic line of a resolve.
+
+## Document access
+
+- Owns: none
+- Edits: none
+- Reads: epic, story, design doc, brainstorm, fix
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document the content lands in. It writes no file: the `bulker` command does.

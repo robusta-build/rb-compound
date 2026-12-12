@@ -64,6 +64,8 @@ storyman submit insert-speed                       # the docs updated, the story
 
 Every agent and its commands: [docs/agents.md](docs/agents.md).
 
+Each agent file declares the documents it owns, edits and reads (`## Document access`) and what resolve does on them (`## Resolve policy`). A project CLAUDE.md may redefine either section of an agent by its exact title, such as `storyman §Resolve policy`: the rules are in [document-access.md](skills/compound-routine/references/document-access.md).
+
 ## Open questions
 
 An agent never decides in silence. It writes its doubt at the end of its document, with one Proposition and its Rationale, and you answer on the `Answer:` line.

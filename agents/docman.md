@@ -92,3 +92,15 @@ End with a short report:
 ## Run report
 
 When your context names a run report path, write the report there before you hand back, with the Write tool: the JSON of the format given in that context, `status` equal to the `Status:` line of your final message, `story` the story slug (the epic slug or the target of your prompt when you work on no story). Rewrite it when the hand-back is refused. Never write a time: the harness measures start, end and duration. Without that context, ignore this section.
+
+## Document access
+
+- Owns: none
+- Edits: none
+- Reads: story, design doc, epic
+
+Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.
+
+## Resolve policy
+
+none. The content goes to the owner of the document the content lands in. Its writes (`ubiquitous-language.md`, README, `docs/**`) are no document genre.
