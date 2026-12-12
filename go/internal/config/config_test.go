@@ -243,3 +243,33 @@ func TestLoadAcceptsAnyRbcValueAndItsAbsence(t *testing.T) {
 		}
 	}
 }
+
+func TestAuditKey(t *testing.T) {
+	c, err := Load(write(t, "audit: true\n"))
+	if err != nil || c.Audit == nil || !*c.Audit {
+		t.Fatalf("%+v %v", c, err)
+	}
+	if v := AuditValues(c); v != (Value{"audit", FromFile, "true"}) {
+		t.Fatalf("%v", v)
+	}
+	if v := AuditValues(Config{}); v != (Value{"audit", Default, "false"}) {
+		t.Fatalf("%v", v)
+	}
+	for content, want := range map[string]string{
+		"audit: yes\n":      "audit: yes: must be true or false",
+		"audit: \"true\"\n": "audit: true: must be true or false",
+		"audit: 1\n":        "audit: 1: must be true or false",
+		"audit:\n":          "audit: null: must be true or false",
+	} {
+		if _, err := Load(write(t, content)); err == nil || err.Error() != want {
+			t.Errorf("%q: %v", content, err)
+		}
+	}
+}
+
+func TestTemplateCarriesTheAuditKeyCommented(t *testing.T) {
+	tpl := Template(harnessDefaults())
+	if !strings.Contains(tpl, "\n# audit: false") {
+		t.Fatalf("%s", tpl)
+	}
+}

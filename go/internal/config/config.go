@@ -11,6 +11,9 @@
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-61, R-VERSIONKEY-62
+//
+// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Requirements: R-AUDITJOURNAL-81, R-AUDITJOURNAL-82
 package config
 
 import (
@@ -65,6 +68,7 @@ type Config struct {
 	Budgets  BudgetsOverride
 	Replay   ReplayOverride
 	Stories  StoriesOverride
+	Audit    *bool // nil: absent, the audit is off
 }
 
 type Source string

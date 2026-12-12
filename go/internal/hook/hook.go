@@ -20,6 +20,9 @@
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-61, R-PROJECTCONFIG-62, R-PROJECTCONFIG-63
+//
+// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-02, R-AUDITJOURNAL-03, R-AUDITJOURNAL-04, R-AUDITJOURNAL-24, R-AUDITJOURNAL-26, R-AUDITJOURNAL-41, R-AUDITJOURNAL-42, R-AUDITJOURNAL-43, R-AUDITJOURNAL-44, R-AUDITJOURNAL-45, R-AUDITJOURNAL-46, R-AUDITJOURNAL-47, R-AUDITJOURNAL-48, R-AUDITJOURNAL-61
 package hook
 
 import (
@@ -34,6 +37,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/robusta-build/rb-compound/go/internal/audit"
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/config"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
@@ -65,14 +69,17 @@ type hookSpecificOutput struct {
 
 // Deps are the outside effects of Run; production values in cmd/rbc.
 type Deps struct {
-	Env        Env
-	Executable func() (string, error)
-	Draw       Draw
-	Open       func(dir string) (harness.StateStore, error)
-	Reports    func(dir string) (harness.ReportStore, error)
-	Journal    func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
-	Now        func() time.Time
-	Config     func(cwd string) (config.Config, error) // config.Load(config.Root(cwd)); nil: no table, no warning
+	Env         Env
+	Executable  func() (string, error)
+	Draw        Draw
+	Open        func(dir string) (harness.StateStore, error)
+	Reports     func(dir string) (harness.ReportStore, error)
+	Journal     func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
+	Now         func() time.Time
+	Config      func(cwd string) (config.Config, error)     // config.Load(config.Root(cwd)); nil: no table, no warning
+	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
+	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid rbc.yaml
+	Version     string                                      // the RB Compound version written in each audit line
 }
 
 // Run reads stdin once and dispatches on hook_event_name: the push guard, the refusal journal, the ATW guards, else the SessionStart hook.

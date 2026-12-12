@@ -58,10 +58,10 @@ func TestConfigShow(t *testing.T) {
 	putRbc(t, dir, "agents:\n  bsman: {model: fable}\nbudgets: {fixRounds: 8}\n")
 	code, out, _ := runConfig(t, dir, "show")
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if code != 0 || len(lines) != 38 || lines[0] != "agents.boss.model session" {
+	if code != 0 || len(lines) != 39 || lines[0] != "agents.boss.model session" {
 		t.Fatalf("%d, %d lines, %q", code, len(lines), lines[0])
 	}
-	for _, want := range []string{"agents.bsman.model rbc.yaml fable", "agents.bsman.effort session", "settings.rloqAnswer default boss", "budgets.fixRounds rbc.yaml 8", "replay.budget default 25", "stories.ticketRequired default false"} {
+	for _, want := range []string{"agents.bsman.model rbc.yaml fable", "agents.bsman.effort session", "settings.rloqAnswer default boss", "budgets.fixRounds rbc.yaml 8", "replay.budget default 25", "stories.ticketRequired default false", "audit default false"} {
 		if !strings.Contains("\n"+out, "\n"+want+"\n") {
 			t.Errorf("missing %q", want)
 		}
@@ -137,6 +137,18 @@ func TestConfigCheckRefusesABadTicketRequired(t *testing.T) {
 	dir := t.TempDir()
 	putRbc(t, dir, "stories: {ticketRequired: maybe}\n")
 	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "rbc.yaml: stories.ticketRequired: maybe: must be true or false\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestConfigCheckNamesAnInvalidAuditValue(t *testing.T) {
+	dir := t.TempDir()
+	putRbc(t, dir, "audit: maybe\n")
+	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "rbc.yaml: audit: maybe: must be true or false\n" {
+		t.Fatalf("%d %q", code, out)
+	}
+	putRbc(t, dir, "audit: true\n")
+	if code, out, _ := runConfig(t, dir, "show"); code != 0 || !strings.Contains("\n"+out, "\naudit rbc.yaml true\n") {
 		t.Fatalf("%d %q", code, out)
 	}
 }

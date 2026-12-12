@@ -5,6 +5,9 @@
 //
 // Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-23, R-TICKETKEY-24, R-TICKETKEY-26
+//
+// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Requirements: R-AUDITJOURNAL-82
 package main
 
 import (
@@ -99,7 +102,7 @@ func configShow(root string, stdio cli.Stdio) int {
 }
 
 func effective(cfg config.Config) []config.Value {
-	return append(append(config.AgentValues(cfg), harness.Effective(cfg)...), config.StoryValues(cfg)...)
+	return append(append(config.AgentValues(cfg), harness.Effective(cfg)...), append(config.StoryValues(cfg), config.AuditValues(cfg))...)
 }
 
 // get prints the effective value of one dotted key: 0 printed, 1 invalid rbc.yaml, 5 bad usage.

@@ -57,3 +57,11 @@ func StoryValues(c Config) []Value {
 	}
 	return []Value{{Key: "stories.ticketRequired", Source: FromFile, Value: strconv.FormatBool(*c.Stories.TicketRequired)}}
 }
+
+// AuditValues is the effective audit switch: false by default.
+func AuditValues(c Config) Value {
+	if c.Audit == nil {
+		return Value{Key: "audit", Source: Default, Value: "false"}
+	}
+	return Value{Key: "audit", Source: FromFile, Value: strconv.FormatBool(*c.Audit)}
+}

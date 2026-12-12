@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -92,5 +93,55 @@ func TestBulkerIsRegisteredAfterFrontmatterAndRunsItsHelp(t *testing.T) {
 	code := cli.Dispatch(commands(), []string{"bulker", "--version"}, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
 	if code != 0 || out.String() != "0.6.0\n" {
 		t.Errorf("code %d, out %q", code, out.String())
+	}
+}
+
+func TestHookAuditFlagJournalsAndPrintsNothing(t *testing.T) {
+	project, data := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(project, "rbc.yaml"), []byte("audit: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CLAUDE_PLUGIN_DATA", data)
+	event, _ := json.Marshal(map[string]any{"hook_event_name": "Stop", "cwd": project, "session_id": "s"})
+	var out, errOut bytes.Buffer
+	code := hookCommand{}.Run([]string{"--audit"}, cli.Stdio{In: strings.NewReader(string(event)), Out: &out, Err: &errOut})
+	files, _ := filepath.Glob(filepath.Join(data, "rbc-audit", "*.jsonl"))
+	if code != 0 || out.Len() != 0 || errOut.Len() != 0 || len(files) != 1 {
+		t.Fatalf("%d %q %q %v", code, out.String(), errOut.String(), files)
+	}
+}
+
+func TestHooksJsonRegistersTheAuditAsync(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "hooks", "hooks.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Hooks map[string][]struct {
+			Matcher string
+			Hooks   []struct {
+				Args  []string
+				Async bool
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for event, matcher := range map[string]string{"UserPromptSubmit": "", "PostToolUse": "Agent|SendMessage|AskUserQuestion|Edit|Write|MultiEdit|Bash|PowerShell", "Notification": "permission_prompt", "Stop": ""} {
+		found := false
+		for _, e := range doc.Hooks[event] {
+			for _, h := range e.Hooks {
+				if strings.Join(h.Args, " ") == "hook --audit" && h.Async && e.Matcher == matcher {
+					found = true
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s: audit entry missing", event)
+		}
+	}
+	if n := len(doc.Hooks["Stop"]); n != 2 {
+		t.Errorf("Stop has %d entries", n)
 	}
 }

@@ -71,6 +71,9 @@
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-21
+//
+// Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
+// Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-04, R-AUDITJOURNAL-82
 package main
 
 import (

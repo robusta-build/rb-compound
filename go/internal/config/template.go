@@ -30,6 +30,7 @@ func Template(harnessDefaults []Value) string {
 		}
 	}
 	b.WriteString("\n# stories:\n#   ticketRequired: false   # true: storyman submit refuses a story without ticket\n")
+	b.WriteString("\n# audit: false   # true: the hook journals the actions of the sessions in rbc-audit/\n")
 	return b.String()
 }
 

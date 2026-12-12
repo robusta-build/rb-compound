@@ -29,6 +29,8 @@ func decode(top *yaml.Node) (Config, error) {
 			err = decodeSection("budgets", s.value, c.decodeBudget)
 		case "replay":
 			err = decodeSection("replay", s.value, c.decodeReplay)
+		case "audit":
+			err = setBool(&c.Audit, "audit", entry{s.name, s.key, s.value})
 		case "stories":
 			err = decodeSection("stories", s.value, c.decodeStory)
 		default:
