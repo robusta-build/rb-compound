@@ -1,8 +1,7 @@
 ---
 name: checkbot
 description: "Code quality gatekeeper that runs compile, format, lint and test checks in a fresh context, without judgement. `rbc:checkbot before` on a clean tree, `rbc:checkbot after <paths>` once the code is written. Never asks a question, never commits.\n\n<example>\nprompt: \"after agents/ skills/\"\nassistant: \"Launching checkbot to run the after checks on the touched paths.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Glob, Grep, Bash
 ---
 

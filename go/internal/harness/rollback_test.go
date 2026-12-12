@@ -58,7 +58,7 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 	}
 }
 
-func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
+func TestSwitchingResumeAppliesDefaultRbcYamlPresetAndKeepsCountersAndAttempts(t *testing.T) {
 	s, dir := launchRepo(t)
 	launch(t, s, ATW, "e", false)
 	_ = s.Update(func(st *State) error { st.Delivery.Merge = "auto-to-develop"; return nil })
@@ -77,8 +77,8 @@ func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 	if strings.Join(after.Presets, ",") != "atw,pmf" || after.Settings.WorkBranch != "current" || after.Delivery.Tidy {
 		t.Errorf("preset fields %+v", after)
 	}
-	if after.Delivery.Merge != "auto-to-develop" || after.Counters.HookRelaunches != 1 || len(after.Attempts) != 1 || after.Budgets != before.Budgets || after.Target != "e" {
-		t.Errorf("kept fields %+v", after)
+	if after.Delivery.Merge != "none" || after.Counters.HookRelaunches != 1 || len(after.Attempts) != 1 || after.Budgets != before.Budgets || after.Target != "e" {
+		t.Errorf("fields reset or kept wrongly %+v", after)
 	}
 	l, err = seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "e"})
 	if err != nil || l.Switched != PMF || l.Rollback != "" {
@@ -96,7 +96,7 @@ func TestSwitchingResumeRewritesOnlyThePresetOwnedFields(t *testing.T) {
 	}
 }
 
-func TestResumeWithTheSamePresetKeepsAHandEdit(t *testing.T) {
+func TestResumeWithTheSamePresetResetsAHandEditToDefaultRbcYamlPreset(t *testing.T) {
 	s, _ := launchRepo(t)
 	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
@@ -106,8 +106,8 @@ func TestResumeWithTheSamePresetKeepsAHandEdit(t *testing.T) {
 	if err != nil || l.Switched != "" || l.Rollback != "pmf/e/avant" {
 		t.Fatalf("%+v %v", l, err)
 	}
-	if got, _ := s.Read(); got.Settings.WorkBranch != "feature" {
-		t.Errorf("hand edit lost: %+v", got.Settings)
+	if got, _ := s.Read(); got.Settings.WorkBranch != "current" {
+		t.Errorf("hand edit kept: %+v", got.Settings)
 	}
 }
 

@@ -1,8 +1,7 @@
 ---
 name: reviewbot
 description: "Independent reviewer of a story, launched by tddman or by hand. Reads the story, its design and the story's diff, runs no test, writes nothing, and returns the Review in its final message: two judgements, conformity to the AC and quality, each objection with its evidence. A second call reads tddman's answers to its objections and keeps or withdraws each one.\n\n<example>\nprompt: \"Mode: atw\\nfeatures/harness-delivery/merge-gate/merge-gate.story.md\"\nassistant: \"Launching reviewbot to review the story and return its Review.\"\n</example>"
-model: opus
-effort: high
+model: inherit
 tools: Read, Write, Glob, Grep, Bash, Skill
 ---
 

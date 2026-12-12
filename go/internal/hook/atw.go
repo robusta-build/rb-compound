@@ -75,14 +75,31 @@ func runGuards(stdio cli.Stdio, deps Deps, ev Event) int {
 	verdict, err := decide(deps, ev)
 	if err != nil {
 		fmt.Fprintf(stdio.Err, "rbc hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
-		return 0
+		verdict = Verdict{}
 	}
-	if verdict.Block || verdict.Context != "" {
+	var warning string
+	if ev.HookEventName == "SubagentStart" && !verdict.Block {
+		var table string
+		table, warning = levels(deps, ev.Cwd)
+		verdict.Context = joinBlocks(verdict.Context, table)
+	}
+	if verdict.Block || verdict.Context != "" || warning != "" {
+		out := outputOf(ev.HookEventName, verdict)
+		if m, ok := out.(map[string]any); ok && warning != "" {
+			m["systemMessage"] = warning
+		}
 		enc := json.NewEncoder(stdio.Out)
 		enc.SetEscapeHTML(false)
-		_ = enc.Encode(outputOf(ev.HookEventName, verdict))
+		_ = enc.Encode(out)
 	}
 	return 0
+}
+
+func joinBlocks(a, b string) string {
+	if a == "" || b == "" {
+		return a + b
+	}
+	return a + "\n" + b
 }
 
 func decide(deps Deps, ev Event) (Verdict, error) {

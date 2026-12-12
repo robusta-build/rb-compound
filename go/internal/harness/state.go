@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-01, R-DROPBATCHES-04, R-DROPBATCHES-24, R-DROPBATCHES-25
+//
+// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43, R-PROJECTCONFIG-44
 package harness
 
 import (
@@ -13,6 +16,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/robusta-build/rb-compound/go/internal/config"
 )
 
 // StateFile is the name of the state file at the root of a worktree.
@@ -142,17 +147,20 @@ func defaults() State {
 }
 
 func newState(preset Preset, target string) State {
+	return newConfiguredState(config.Config{}, preset, target)
+}
+
+func newConfiguredState(c config.Config, preset Preset, target string) State {
 	s := defaults()
 	s.Target = target
-	applyPreset(&s, preset)
+	applyPreset(&s, c, preset)
 	return s
 }
 
-// applyPreset sets the preset-owned fields: presets, settings and delivery.tidy.
-func applyPreset(s *State, preset Preset) {
+// applyPreset sets presets, then settings, delivery.merge, delivery.tidy and budgets: default, rbc.yaml, preset.
+func applyPreset(s *State, c config.Config, preset Preset) {
 	s.Presets = []string{string(ATW)}
-	s.Settings = defaults().Settings
-	s.Delivery.Tidy = defaults().Delivery.Tidy
+	applyConfig(s, c)
 	if preset == PMF {
 		s.Presets = []string{string(ATW), string(PMF)}
 		s.Settings.WorkBranch, s.Settings.PullRequest = "current", false
@@ -294,10 +302,10 @@ func validate(s State) error {
 		field, value string
 		allowed      []string
 	}{
-		{"settings.rloqAnswer", s.Settings.RloqAnswer, []string{"human", "boss"}},
-		{"settings.stopRight", s.Settings.StopRight, []string{"free", "stop-list"}},
-		{"settings.workBranch", s.Settings.WorkBranch, []string{"feature", "current"}},
-		{"delivery.merge", s.Delivery.Merge, []string{"none", "auto-to-develop"}},
+		{"settings.rloqAnswer", s.Settings.RloqAnswer, config.RloqAnswers},
+		{"settings.stopRight", s.Settings.StopRight, config.StopRights},
+		{"settings.workBranch", s.Settings.WorkBranch, config.WorkBranches},
+		{"delivery.merge", s.Delivery.Merge, config.Merges},
 	}
 	for _, c := range closed {
 		if !contains(c.allowed, c.value) {

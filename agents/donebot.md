@@ -1,8 +1,7 @@
 ---
 name: donebot
 description: "Archives a finished and tested feature into `__done/`: checks it first against the Definition of Done (§1 of this agent), moves it, rewrites every path pointing into it, archives the epic once all its stories are done. Called by rbc:storyman done once DONE is written. Never commits.\n\n<example>\nContext: rbc:storyman done has written DONE on playlist.\nprompt: \"rbc:donebot playlist\"\nassistant: \"Launching donebot to check and archive playlist.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 

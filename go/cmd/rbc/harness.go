@@ -53,6 +53,9 @@
 //
 // Design: features/agent-iteration-2/__done/resolved-key/resolved-key.design.md
 // Requirements: R-RESOLVEDKEY-26
+//
+// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43
 package main
 
 import (
@@ -67,6 +70,7 @@ import (
 	"time"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/config"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
@@ -132,9 +136,13 @@ func harnessFail(stdio cli.Stdio, code int, message string) int {
 func harnessFailure(stdio cli.Stdio, err error, notRepositoryCode int) int {
 	var field *harness.FieldError
 	var refusal *harness.LaunchRefusal
+	var keyErr *config.KeyError
 	switch {
 	case errors.Is(err, harness.ErrNotRepository):
 		return harnessFail(stdio, notRepositoryCode, err.Error())
+	case errors.As(err, &keyErr), errors.Is(err, config.ErrUnreadable):
+		fmt.Fprintln(stdio.Err, config.Line(err))
+		return exitUsage
 	case errors.Is(err, harness.ErrAbsent):
 		return harnessFail(stdio, exitAbsent, "no state file: run harness write first")
 	case errors.As(err, &field), errors.As(err, &refusal), errors.Is(err, harness.ErrBudgetExhausted):

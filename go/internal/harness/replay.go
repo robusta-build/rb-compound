@@ -14,6 +14,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/robusta-build/rb-compound/go/internal/config"
 )
 
 // ReplayChannel is the way a question reached Nicolas.
@@ -193,6 +195,10 @@ func locateReplaySource(in ReplayInput) (replaySource, error) {
 }
 
 func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error) {
+	budget, err := replayBudget(in, src)
+	if err != nil {
+		return Replay{}, err
+	}
 	rep := Replay{Dir: dir, Clone: filepath.Join(dir, replayCloneDir), Transcript: filepath.Join(dir, replayTranscriptFile)}
 	if err := cloneAt(src, rep.Clone); err != nil {
 		return Replay{}, err
@@ -203,10 +209,6 @@ func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error
 	}
 	if _, err := store.Launch(LaunchRequest{Preset: ATW, Target: filepath.Base(filepath.Dir(src.epicPath))}); err != nil {
 		return Replay{}, err
-	}
-	budget := in.Budget
-	if budget == 0 {
-		budget = replayDefaultBudget
 	}
 	id, err := newSessionID()
 	if err != nil {
@@ -224,6 +226,21 @@ func buildReplayDir(dir string, src replaySource, in ReplayInput) (Replay, error
 	rep.Command = replayCommand(rep, src, in.PluginRoot, id, fence, budget)
 	rep.ReportCommand = "rbc harness replay report --dir " + shellQuote(dir)
 	return rep, nil
+}
+
+// replayBudget is --budget, then replay.budget of the repository's rbc.yaml, then 25.
+func replayBudget(in ReplayInput, src replaySource) (float64, error) {
+	if in.Budget != 0 {
+		return in.Budget, nil
+	}
+	c, err := config.Load(src.top)
+	if err != nil {
+		return 0, err
+	}
+	if c.Replay.Budget != nil {
+		return *c.Replay.Budget, nil
+	}
+	return replayDefaultBudget, nil
 }
 
 func cloneAt(src replaySource, clone string) error {

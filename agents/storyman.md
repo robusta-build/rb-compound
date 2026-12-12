@@ -1,8 +1,7 @@
 ---
 name: storyman
 description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), resolve <story|epic> (carry the answered entries into the body; for an epic, one call per story that carries one), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
 ---
 

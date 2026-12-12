@@ -1,8 +1,7 @@
 ---
 name: bulkman
 description: "Wrapper around the `bulker` subcommand of the Go executable: resolves which epic is meant, runs the gathering (`rbc:bulkman <epic>`: gather the epic's Open Questions & Gaps into `<epic>.bulk.md`) or the resolve (`rbc:bulkman resolve <epic>`: copy filled Answers back to their documents, then resync the bulk), and summarises the report with the next `rbc:storyman resolve` to run. Never writes a file itself.\n\n<example>\nuser: \"rbc:bulkman resolve watcher-mvp-epic\"\nassistant: \"Launching bulkman to run bulker resolve on watcher-mvp-epic.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Glob, Grep, Bash, Skill
 ---
 

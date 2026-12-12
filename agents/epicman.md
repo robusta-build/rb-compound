@@ -1,8 +1,7 @@
 ---
 name: epicman
 description: "Autonomous agent that writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Four modes: `rbc:epicman <epic>` (create or restructure), `rbc:epicman update <epic> : <event>` (log a validated delivery or a decision), `rbc:epicman resolve <epic>` (carry the answered entries into dated structuring decisions) and `rbc:epicman done <epic>` (move the SUBMITTED stories of the epic to DONE).\n\n<example>\nuser: \"rbc:epicman update watcher-mvp-epic : phase 2 implemented and validated, commit abc1234\"\nassistant: \"Launching epicman in update mode to move phase 2 to Done.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 

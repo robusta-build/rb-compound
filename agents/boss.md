@@ -1,8 +1,7 @@
 ---
 name: boss
 description: "Runs the whole pipeline on a named feature or epic without human validation, to submit by default. `boss <feature>`, `boss <epic>` and `boss new story <name>`, each prefixed by `atw` or `all the way` and suffixed by `until <step>`. rloq by default. In pmf, `boss` alone takes the next unblocked epic."
-model: opus
-effort: high
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent(rbc:storyman, rbc:bsman, rbc:designman, rbc:tddman, rbc:codebot, rbc:checkbot, rbc:epicman, rbc:docman, rbc:fixman)
 ---
 

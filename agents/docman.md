@@ -1,8 +1,7 @@
 ---
 name: docman
 description: "Documentation agent. Called by rbc:storyman submit after a feature ships: executes the story's Documentation updates plan (or derives a minimal one) and rewrites the docs to state what is in place, pruning instead of adding. `rbc:docman check` reports drift and slop without writing. Never commits.\n\n<example>\nuser: \"rbc:docman features/pbni-rpc\"\nassistant: \"Launching docman to update the docs of pbni-rpc.\"\n</example>"
-model: haiku
-effort: low
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 

@@ -17,6 +17,9 @@
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
 // Requirements: R-DROPBATCHES-23
+//
+// Design: features/agent-iteration-3/project-config/project-config.design.md
+// Requirements: R-PROJECTCONFIG-61, R-PROJECTCONFIG-62, R-PROJECTCONFIG-63
 package hook
 
 import (
@@ -32,6 +35,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
+	"github.com/robusta-build/rb-compound/go/internal/config"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
@@ -68,6 +72,7 @@ type Deps struct {
 	Reports    func(dir string) (harness.ReportStore, error)
 	Journal    func(dir string) (harness.RefusalJournal, error) // nil: nothing journaled
 	Now        func() time.Time
+	Config     func(cwd string) (config.Config, error) // config.Load(config.Root(cwd)); nil: no table, no warning
 }
 
 // Run reads stdin once and dispatches on hook_event_name: the push guard, the refusal journal, the ATW guards, else the SessionStart hook.
@@ -82,18 +87,20 @@ func Run(stdio cli.Stdio, deps Deps) int {
 	if _, ok := guards[ev.HookEventName]; ok {
 		return runGuards(stdio, deps, ev)
 	}
-	return sessionStart(stdio, deps, ev.Source)
+	return sessionStart(stdio, deps, ev)
 }
 
 // sessionStart prints the JSON on stdio.Out and returns 0, or writes one line on stdio.Err, nothing on stdio.Out, and returns 1.
-func sessionStart(stdio cli.Stdio, deps Deps, source string) int {
+func sessionStart(stdio cli.Stdio, deps Deps, ev Event) int {
 	env := deps.Env
 	root, err := pluginRoot(env, deps.Executable)
 	if err == nil {
 		var context string
 		if context, err = sessionContext(root); err == nil {
+			table, warning := levels(deps, ev.Cwd)
+			context, warning = withTable(context, table, warning)
 			out := output{
-				SystemMessage:      reminderOf(source, env, deps.Draw),
+				SystemMessage:      joinLines(welcomeOf(ev.Source, env), reminderOf(ev.Source, env, deps.Draw), warning),
 				HookSpecificOutput: hookSpecificOutput{"SessionStart", context},
 			}
 			enc := json.NewEncoder(stdio.Out)
@@ -105,6 +112,17 @@ func sessionStart(stdio cli.Stdio, deps Deps, source string) int {
 	}
 	fmt.Fprintf(stdio.Err, "rbc hook: %s\n", err)
 	return 1
+}
+
+// withTable appends the levels table to the routine context; a table that would pass the cap is dropped with a warning.
+func withTable(context, table, warning string) (string, string) {
+	if table == "" {
+		return context, warning
+	}
+	if utf8.RuneCountInString(context+"\n"+table) > contextCap {
+		return context, joinLines(warning, fmt.Sprintf("rbc.yaml: levels table over the %d characters of the context; agent levels not injected", contextCap))
+	}
+	return context + "\n" + table, warning
 }
 
 func pluginRoot(env Env, executable func() (string, error)) (string, error) {

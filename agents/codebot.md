@@ -1,8 +1,7 @@
 ---
 name: codebot
 description: "Implements code first, tests optional and written only where they pay. For spikes, prototypes, or an API not yet clear enough for test-first. Starts from the design file's Boundaries when there is one. Language-agnostic.\n\n<example>\nuser: \"Implement the parser, let's figure out the interface as we go\"\nassistant: \"Launching codebot to implement the parser code-first.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 

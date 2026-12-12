@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	"github.com/robusta-build/rb-compound/go/internal/config"
 )
 
 const excludeLine = "/" + StateFile + "*"
@@ -129,15 +131,19 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 	if err := checkLaunchRequest(s.root, req); err != nil {
 		return Launch{}, err
 	}
+	cfg, err := config.Load(s.root)
+	if err != nil {
+		return Launch{}, err
+	}
 	var result Launch
 	var spent error
-	err := s.locked(func() error {
+	err = s.locked(func() error {
 		old, readErr := s.Read()
 		if readErr != nil && !errors.Is(readErr, ErrAbsent) && !req.Reset {
 			return readErr
 		}
 		absent := readErr != nil
-		next, outcome := s.nextState(req, old, absent)
+		next, outcome := s.nextState(cfg, req, old, absent)
 		syncStories(s.root, &next)
 		result = Launch{Outcome: outcome.Outcome, OldTarget: outcome.OldTarget}
 		if outcome.Outcome == Resumed {
@@ -167,20 +173,18 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 	return result, spent
 }
 
-func (s *store) nextState(req LaunchRequest, old State, absent bool) (State, Launch) {
+func (s *store) nextState(cfg config.Config, req LaunchRequest, old State, absent bool) (State, Launch) {
 	switch {
 	case req.Reset:
-		return newState(req.Preset, req.Target), Launch{Outcome: Reset}
+		return newConfiguredState(cfg, req.Preset, req.Target), Launch{Outcome: Reset}
 	case absent:
-		return newState(req.Preset, req.Target), Launch{Outcome: Fresh}
+		return newConfiguredState(cfg, req.Preset, req.Target), Launch{Outcome: Fresh}
 	case old.Target != req.Target:
-		return newState(req.Preset, req.Target), Launch{Outcome: Replaced, OldTarget: old.Target}
+		return newConfiguredState(cfg, req.Preset, req.Target), Launch{Outcome: Replaced, OldTarget: old.Target}
 	}
 	old.Stop, old.Finished, old.Owner = nil, false, ""
 	old.Delivery.Branch = ""
-	if presetOf(old) != req.Preset {
-		applyPreset(&old, req.Preset)
-	}
+	applyPreset(&old, cfg, req.Preset)
 	return old, Launch{Outcome: Resumed}
 }
 

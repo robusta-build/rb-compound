@@ -1,8 +1,7 @@
 ---
 name: bsman
 description: "Autonomous brainstorm agent: runs 11 axes alone (10 product axes plus the boundaries the feature crosses), then writes `<feature>.brainstorm.md`. Never asks. A story or feature context is required. For an interactive, product-manager brainstorm, use the `rbc:brainstorm` skill.\n\n<example>\nuser: \"rbc:bsman features/offline-sync/offline-sync.story.md\"\nassistant: \"Launching bsman to produce offline-sync.brainstorm.md.\"\n</example>"
-model: sonnet
-effort: medium
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 

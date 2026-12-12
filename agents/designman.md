@@ -1,8 +1,7 @@
 ---
 name: designman
 description: "Autonomous agent that writes the design doc of a feature, `<feature>.design.md`, as DRAFT, from the story and the brainstorm: ubiquitous language, Boundaries, technical constraints, R-, the story's AC cited and edge cases to test. No implementation detail.\n\n<example>\nuser: \"rbc:designman features/action-validator/action-validator.story.md\"\nassistant: \"Launching designman to write action-validator.design.md.\"\n</example>"
-model: opus
-effort: high
+model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
