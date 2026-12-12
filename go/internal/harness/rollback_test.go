@@ -43,14 +43,14 @@ func TestPresetValuesOfBothPresets(t *testing.T) {
 	s, dir := launchRepo(t)
 	launch(t, s, ATW, "B1", false)
 	atw, _ := s.Read()
-	if strings.Join(atw.Presets, ",") != "atw" || atw.Settings != (Settings{"boss", "stop-list", "feature", true}) || !atw.Delivery.Tidy {
+	if strings.Join(atw.Presets, ",") != "atw" || atw.Settings != (Settings{"boss", "stop-list", true}) || !atw.Delivery.Tidy {
 		t.Fatalf("atw %+v", atw)
 	}
 	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
 	pmf, _ := s.Read()
-	if strings.Join(pmf.Presets, ",") != "atw,pmf" || pmf.Settings != (Settings{"boss", "stop-list", "current", false}) || pmf.Delivery.Tidy {
+	if strings.Join(pmf.Presets, ",") != "atw,pmf" || pmf.Settings != (Settings{"boss", "stop-list", false}) || pmf.Delivery.Tidy {
 		t.Fatalf("pmf %+v", pmf)
 	}
 	if tagCommit(t, dir) == "" {
@@ -74,7 +74,7 @@ func TestSwitchingResumeAppliesDefaultRbcYamlPresetAndKeepsCountersAndAttempts(t
 		t.Fatalf("%+v %v", l, err)
 	}
 	after, _ := s.Read()
-	if strings.Join(after.Presets, ",") != "atw,pmf" || after.Settings.WorkBranch != "current" || after.Delivery.Tidy {
+	if strings.Join(after.Presets, ",") != "atw,pmf" || after.Settings.PullRequest || after.Delivery.Tidy {
 		t.Errorf("preset fields %+v", after)
 	}
 	if after.Delivery.Merge != "none" || after.Counters.HookRelaunches != 1 || len(after.Attempts) != 1 || after.Budgets != before.Budgets || after.Target != "e" {
@@ -85,7 +85,7 @@ func TestSwitchingResumeAppliesDefaultRbcYamlPresetAndKeepsCountersAndAttempts(t
 		t.Fatalf("back %+v %v", l, err)
 	}
 	back, _ := s.Read()
-	if strings.Join(back.Presets, ",") != "atw" || back.Settings.WorkBranch != "feature" || !back.Delivery.Tidy || back.Counters.HookRelaunches != 1 {
+	if strings.Join(back.Presets, ",") != "atw" || !back.Settings.PullRequest || !back.Delivery.Tidy || back.Counters.HookRelaunches != 1 {
 		t.Errorf("back %+v", back)
 	}
 	if tagCommit(t, dir) == "" {
@@ -101,12 +101,12 @@ func TestResumeWithTheSamePresetResetsAHandEditToDefaultRbcYamlPreset(t *testing
 	if _, err := seededLaunch(t, s, pmfRequest()); err != nil {
 		t.Fatal(err)
 	}
-	_ = s.Update(func(st *State) error { st.Settings.WorkBranch = "feature"; return nil })
+	_ = s.Update(func(st *State) error { st.Settings.PullRequest = true; return nil })
 	l, err := seededLaunch(t, s, pmfRequest())
 	if err != nil || l.Switched != "" || l.Rollback != "pmf/e/avant" {
 		t.Fatalf("%+v %v", l, err)
 	}
-	if got, _ := s.Read(); got.Settings.WorkBranch != "current" {
+	if got, _ := s.Read(); got.Settings.PullRequest {
 		t.Errorf("hand edit kept: %+v", got.Settings)
 	}
 }

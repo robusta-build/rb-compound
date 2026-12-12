@@ -104,7 +104,7 @@ An `RLOQ`, a **R**e**L**evant **O**pen **Q**uestion, would change the direction 
 
 ![boss: one pipeline, three ways to run it](assets/boss.png)
 
-boss runs the agents in your place. It answers the questions a Proposition settles, signs each answer, leaves you the rest, and commits after each step on `epic/<epic>` or `feat/<story>`. It never pushes, pmf apart.
+boss runs the agents in your place. It answers the questions a Proposition settles, signs each answer, leaves you the rest, and commits after each step on the current branch. RBC imposes no Git flow and integrates nothing back. It never pushes, pmf apart.
 
 - Until the first RLOQ: `boss benchmark`, the default. Each story goes up to its design, assuming the Propositions, and stops before the code while an RLOQ is pending. Answer it, then run the same command again.
 - Up to your stop: `boss benchmark until design`. The steps are story, brainstorm, design, code and submit.

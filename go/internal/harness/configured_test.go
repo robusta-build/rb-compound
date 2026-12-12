@@ -18,12 +18,12 @@ func writeRbc(t *testing.T, dir, content string) {
 
 func TestLaunchTakesRbcYamlOverDefaultAndPresetOverRbcYaml(t *testing.T) {
 	s, dir := openRepo(t)
-	writeRbc(t, dir, "settings: {rloqAnswer: human, workBranch: current}\ndelivery: {tidy: true}\nbudgets: {fixRounds: 8, hookRelaunches: 9}\n")
+	writeRbc(t, dir, "settings: {rloqAnswer: human, pullRequest: false}\ndelivery: {tidy: true}\nbudgets: {fixRounds: 8, hookRelaunches: 9}\n")
 	if _, err := seededLaunch(t, s, LaunchRequest{Preset: ATW, Target: "e"}); err != nil {
 		t.Fatal(err)
 	}
 	st, _ := s.Read()
-	if st.Settings.RloqAnswer != "human" || st.Settings.WorkBranch != "current" || st.Budgets.FixRounds != 8 || st.Budgets.Minutes != 15 {
+	if st.Settings.RloqAnswer != "human" || st.Settings.PullRequest || st.Budgets.FixRounds != 8 || st.Budgets.Minutes != 15 {
 		t.Fatalf("%+v", st)
 	}
 	git(t, dir, "commit", "-q", "--allow-empty", "-m", "base")
@@ -31,7 +31,7 @@ func TestLaunchTakesRbcYamlOverDefaultAndPresetOverRbcYaml(t *testing.T) {
 		t.Fatal(err)
 	}
 	st, _ = s.Read()
-	if st.Settings.WorkBranch != "current" || st.Settings.PullRequest || st.Delivery.Tidy || st.Settings.RloqAnswer != "human" {
+	if st.Settings.PullRequest || st.Delivery.Tidy || st.Settings.RloqAnswer != "human" {
 		t.Fatalf("pmf: %+v", st)
 	}
 }
@@ -81,7 +81,7 @@ func TestEffectiveSourcesAndOrder(t *testing.T) {
 	fix := 8
 	got := Effective(config.Config{Budgets: config.BudgetsOverride{FixRounds: &fix}, Replay: config.ReplayOverride{Budget: &budget}})
 	want := map[string]string{"settings.rloqAnswer": "default boss", "budgets.fixRounds": "rbc.yaml 8", "replay.budget": "rbc.yaml 12.5", "delivery.tidy": "default true"}
-	if len(got) != 10 || got[0].Key != "settings.rloqAnswer" || got[9].Key != "replay.budget" {
+	if len(got) != 9 || got[0].Key != "settings.rloqAnswer" || got[8].Key != "replay.budget" {
 		t.Fatalf("%v", got)
 	}
 	for _, v := range got {
@@ -89,7 +89,7 @@ func TestEffectiveSourcesAndOrder(t *testing.T) {
 			t.Errorf("%s: %s %s, want %s", v.Key, v.Source, v.Value, w)
 		}
 	}
-	if Effective(config.Config{})[9].Value != "25" {
+	if Effective(config.Config{})[8].Value != "25" {
 		t.Fatal("default replay budget")
 	}
 }

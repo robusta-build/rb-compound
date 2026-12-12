@@ -89,7 +89,7 @@ func newForgeScene(t *testing.T) forgeScene {
 	return forgeScene{s, headOf(t, s.dir), &fakeForge{}}
 }
 
-func (s forgeScene) in() ForgeInput { return ForgeInput{Dir: s.dir, Forge: s.f} }
+func (s forgeScene) in() ForgeInput { return ForgeInput{Dir: s.dir, Forge: s.f, Epic: s.epic} }
 
 func (s forgeScene) pr(n int, base string, mutate func(*PullRequest)) PullRequest {
 	pr := PullRequest{Number: n, Base: base, Head: s.head, Mergeable: "blocked", URL: "https://forge/pull/" + itoa(n)}
@@ -318,7 +318,9 @@ func TestOpenPullRequestEpicErrors(t *testing.T) {
 	if err := st.Deliver("feat/free"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := OpenPullRequest(s.in()); !errors.Is(err, ErrNoEpic) {
+	noEpic := s.in()
+	noEpic.Epic = ""
+	if _, err := OpenPullRequest(noEpic); !errors.Is(err, ErrNoEpic) {
 		t.Errorf("no epic for the branch: %v", err)
 	}
 	if s.f.wrote() {

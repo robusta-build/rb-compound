@@ -3,6 +3,7 @@ package harness
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -121,5 +122,63 @@ func TestClassifyCleanErrors(t *testing.T) {
 	var fe *FieldError
 	if _, err := ClassifyClean(dir, "src/main.go"); !errors.As(err, &fe) || fe.Field != "target" {
 		t.Fatalf("%v", err)
+	}
+}
+
+func TestInProgressReportsTheOperationsAndNeverDetachedHead(t *testing.T) {
+	dir := epicScene(t)
+	got, err := InProgress(dir)
+	if err != nil || len(got) != 0 {
+		t.Fatalf("clean: %v %v", got, err)
+	}
+	gitIn(t, dir, "checkout", "-q", "--detach")
+	if got, _ := InProgress(dir); len(got) != 0 {
+		t.Fatalf("detached HEAD alone: %v", got)
+	}
+	gitIn(t, dir, "checkout", "-q", "main")
+	for _, name := range []string{"MERGE_HEAD", "rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD"} {
+		if err := os.WriteFile(filepath.Join(dir, ".git", name), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, _ = InProgress(dir)
+	wantLines(t, got, "merge in progress", "rebase in progress", "cherry-pick in progress", "revert in progress")
+	if _, err := InProgress(t.TempDir()); !errors.Is(err, ErrNotRepository) {
+		t.Fatalf("%v", err)
+	}
+}
+
+func TestInProgressSeesARebaseStoppedOnEditWithACleanTree(t *testing.T) {
+	dir := epicScene(t)
+	put(t, dir, "src/main.go", "second\n")
+	gitIn(t, dir, "commit", "-q", "-am", "second")
+	put(t, dir, "src/main.go", "third\n")
+	gitIn(t, dir, "commit", "-q", "-am", "third")
+	cmd := exec.Command("git", "-c", "user.name=t", "-c", "user.email=t@t", "rebase", "-i", "HEAD~2")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_SEQUENCE_EDITOR=sed -i.bak 's/^pick/edit/'")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("rebase: %v %s", err, out)
+	}
+	got, _ := InProgress(dir)
+	wantLines(t, got, "rebase in progress")
+	if paths, _ := CheckClean(dir); len(paths) != 0 {
+		t.Fatalf("tree not clean: %v", paths)
+	}
+}
+
+func TestInProgressReadsTheGitDirOfALinkedWorktree(t *testing.T) {
+	dir := epicScene(t)
+	tree := filepath.Join(t.TempDir(), "wt")
+	gitIn(t, dir, "worktree", "add", "-q", "-b", "wt", tree)
+	gitDir := strings.TrimSpace(git(t, tree, "rev-parse", "--absolute-git-dir"))
+	if err := os.WriteFile(filepath.Join(gitDir, "MERGE_HEAD"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := InProgress(tree); strings.Join(got, ",") != "merge in progress" {
+		t.Fatalf("worktree: %v", got)
+	}
+	if got, _ := InProgress(dir); len(got) != 0 {
+		t.Fatalf("main tree: %v", got)
 	}
 }

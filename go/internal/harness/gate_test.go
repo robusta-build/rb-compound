@@ -308,7 +308,6 @@ func TestGateErrors(t *testing.T) {
 	if _, err := CheckGate(GateInput{Dir: g.dir, Epic: "features/x/nope.epic.md", CI: g.ci}); !errors.Is(err, ErrNotEpic) {
 		t.Fatalf("%v", err)
 	}
-	gitIn(t, g.dir, "checkout", "-q", "main")
 	if _, err := CheckGate(GateInput{Dir: g.dir, CI: g.ci}); !errors.Is(err, ErrNoEpic) {
 		t.Fatalf("%v", err)
 	}

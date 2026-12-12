@@ -53,13 +53,13 @@ Named with or without the `rbc:` prefix, each launches its agent with the reques
 
 ## boss
 
-`boss <target>` and `boss atw <target>` launch `rbc:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>`, plus `on <branch>` when the branch changes; never a command line.
+`boss <target>` and `boss atw <target>` launch `rbc:boss` in the background, then report its result and the cause of an early stop. It is proposed as the request alone, `boss atw <target>` alone, never with `on <branch>`; never a command line.
 
 `boss resolve <integration-source>` takes an epic, a story, several epics or a source. For a source (a tool server the user connected, a URL, a document path) the main agent reads it with its own tools, then launches `rbc:boss` with the prompt `boss [atw] resolve <name>`, a `Source: <name>` line, `Landing: <story | epic | path>` when the content is not answers, `Epic: <epic>` when it names the current epic from the conversation, then the content verbatim in a code block. A source it cannot read stops it: boss is not launched.
 
 rloq is the default of `rbc:boss`; `atw` makes it decide the RLOQs itself, signed `lgtm (boss atw)`.
 
-Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on `epic/<epic>` or `feat/<story>` only, never a push, pmf apart. `boss prepare` commits on the current branch, whatever it is: the dirty Compound documents per owner, and the code paths the user confirmed by name. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
+Commits: a request `boss <target>` is the user's explicit request for the commits of that run, one commit per pipeline step, on the current branch, whatever it is, never a push, pmf apart. `boss prepare` commits the same way: the dirty Compound documents per owner, and the code paths the user confirmed by name. Whoever launches `rbc:boss` forwards this authorization and never tells it not to commit.
 
 ## pmf
 

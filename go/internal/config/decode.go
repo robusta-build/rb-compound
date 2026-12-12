@@ -125,8 +125,6 @@ func (c *Config) decodeSetting(e entry) error {
 		return setString(&c.Settings.RloqAnswer, key, e, RloqAnswers)
 	case "stopRight":
 		return setString(&c.Settings.StopRight, key, e, StopRights)
-	case "workBranch":
-		return setString(&c.Settings.WorkBranch, key, e, WorkBranches)
 	case "pullRequest":
 		return setBool(&c.Settings.PullRequest, key, e)
 	}

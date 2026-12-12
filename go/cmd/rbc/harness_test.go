@@ -695,9 +695,7 @@ func TestHarnessTidyPushPushesTheDeliveryBranch(t *testing.T) {
 			t.Fatalf("%v %s", err, out)
 		}
 	}
-	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "feat/x"); code != 0 {
-		t.Fatalf("%d %s", code, errOut)
-	}
+	deliverTo(t, dir, "feat/x")
 	head, _ := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
 	want := "pushed origin feat/x " + strings.TrimSpace(string(head)) + "\n"
 	if code, out, errOut := runHarness(dir, "tidy", "push"); code != 0 || out != want {
@@ -705,27 +703,37 @@ func TestHarnessTidyPushPushesTheDeliveryBranch(t *testing.T) {
 	}
 }
 
-func TestHarnessWriteDeliver(t *testing.T) {
+// deliverTo sets delivery.branch through the library: no CLI flag sets it any more.
+func deliverTo(t *testing.T, dir, branch string) {
+	t.Helper()
+	runHarness(dir, "write", "--preset", "atw", "--target", "B1")
+	store, err := harness.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Deliver(branch); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHarnessWriteRefusesDeliverAsAnUnknownArgument(t *testing.T) {
 	dir := harnessRepo(t)
-	if code, _, _ := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "feat/x"); code != 0 {
-		t.Fatalf("code %d", code)
-	}
-	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
-		t.Errorf("not set: %s", out)
-	}
-	for _, args := range [][]string{
-		{"write", "--preset", "pmf", "--target", "B1", "--deliver", "feat/x"},
-		{"write", "--preset", "atw", "--target", "B1", "--deliver", ""},
-		{"write", "--preset", "atw", "--target", "B1", "--deliver", "develop"},
-		{"write", "--preset", "atw", "--target", "B1", "--deliver", "main"},
-	} {
-		code, _, errOut := runHarness(dir, args...)
-		if code != 1 || !strings.Contains(errOut, "delivery.branch: ") || strings.Count(errOut, "\n") != 1 {
-			t.Errorf("%v: %d %q", args, code, errOut)
+	for _, preset := range []string{"atw", "pmf"} {
+		code, out, errOut := runHarness(dir, "write", "--preset", preset, "--target", "B1", "--deliver", "feat/x")
+		if code != 1 || out != "" || errOut != "rbc harness: unknown argument \"--deliver\"\n" {
+			t.Errorf("%s: %d %q %q", preset, code, out, errOut)
 		}
 	}
+	if _, _, errOut := runHarness(dir, "read"); !strings.Contains(errOut, "no state file") {
+		t.Errorf("a refused write created a file: %q", errOut)
+	}
+}
+
+func TestHarnessWriteClearsADeliveryBranchOnResume(t *testing.T) {
+	dir := harnessRepo(t)
+	deliverTo(t, dir, "feat/x")
 	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": "feat/x"`) {
-		t.Errorf("a refused write changed the file: %s", out)
+		t.Fatalf("not set: %s", out)
 	}
 	runHarness(dir, "write", "--preset", "atw", "--target", "B1")
 	if _, out, _ := runHarness(dir, "read"); !strings.Contains(out, `"branch": ""`) {
@@ -848,16 +856,16 @@ func TestHarnessCheckGateExitCodes(t *testing.T) {
 	job := func(state harness.CIState) harness.CIReading {
 		return harness.CIReading{Head: head, Jobs: []harness.CIJob{{Name: "ci / test", State: state}}}
 	}
-	if code, out, errOut := runGate(dir, fakeCIReader{reading: job(harness.CIPass)}); code != 0 || out != "" || errOut != "" {
+	if code, out, errOut := runGate(dir, fakeCIReader{reading: job(harness.CIPass)}, "--epic", "features/x/x.epic.md"); code != 0 || out != "" || errOut != "" {
 		t.Fatalf("pass: %d %q %q", code, out, errOut)
 	}
 	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIPending)}, "--epic", "features/x/x.epic.md"); code != 2 || out != "ci: pending\n" {
 		t.Fatalf("pending: %d %q", code, out)
 	}
-	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIFail)}, "--wait", "0"); code != 1 || out != "ci: failed ci / test\n" {
+	if code, out, _ := runGate(dir, fakeCIReader{reading: job(harness.CIFail)}, "--epic", "features/x/x.epic.md", "--wait", "0"); code != 1 || out != "ci: failed ci / test\n" {
 		t.Fatalf("fail: %d %q", code, out)
 	}
-	if code, out, _ := runGate(dir, fakeCIReader{err: errors.New("no pull requests found")}); code != 1 || out != "ci: unreadable no pull requests found\n" {
+	if code, out, _ := runGate(dir, fakeCIReader{err: errors.New("no pull requests found")}, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable no pull requests found\n" {
 		t.Fatalf("unreadable: %d %q", code, out)
 	}
 }
@@ -883,7 +891,7 @@ func TestHarnessCheckGateWithoutReaderUsesGitHubCI(t *testing.T) {
 		t.Skip("no symlink to git: ", err)
 	}
 	t.Setenv("PATH", bin)
-	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable gh not found\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable gh not found\n" {
 		t.Fatalf("%d %q", code, out)
 	}
 }
@@ -914,11 +922,11 @@ func TestHarnessCheckGateWithoutReaderUsesTheReaderOfTheForgeOfOrigin(t *testing
 	}
 	t.Setenv("PATH", bin)
 	gitIn(t, dir, "remote", "add", "origin", "https://gitlab.com/o/r.git")
-	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable glab not found\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable glab not found\n" {
 		t.Fatalf("gitlab: %d %q", code, out)
 	}
 	gitIn(t, dir, "remote", "set-url", "origin", "https://git.example.com/o/r.git")
-	if code, out, _ := runGate(dir, nil); code != 1 || out != "ci: unreadable unknown forge host git.example.com\n" {
+	if code, out, _ := runGate(dir, nil, "--epic", "features/x/x.epic.md"); code != 1 || out != "ci: unreadable unknown forge host git.example.com\n" {
 		t.Fatalf("unknown: %d %q", code, out)
 	}
 }
@@ -957,9 +965,7 @@ func runForgeCmd(dir string, forge harness.Forge, args ...string) (code int, out
 func deliveryRepo(t *testing.T) (dir, head string) {
 	t.Helper()
 	dir = reviewRepo(t)
-	if code, _, errOut := runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "epic/x"); code != 0 {
-		t.Fatalf("%d %q", code, errOut)
-	}
+	deliverTo(t, dir, "epic/x")
 	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
 	if err != nil {
 		t.Fatal(err)
@@ -1014,7 +1020,7 @@ func TestHarnessCheckForgeWithKindRunsOnAnUnknownHost(t *testing.T) {
 func TestHarnessForgeOpenPrLines(t *testing.T) {
 	dir, head := deliveryRepo(t)
 	f := &fakeForge{created: harness.PullRequest{Number: 12, URL: "https://forge/pull/12"}}
-	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr"); code != 0 || out != "opened #12 https://forge/pull/12\n" {
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 0 || out != "opened #12 https://forge/pull/12\n" {
 		t.Fatalf("opened: %d %q %q", code, out, errOut)
 	}
 	f.open = []harness.PullRequest{{Number: 12, Base: "develop", Head: head, URL: "https://forge/pull/12"}}
@@ -1022,7 +1028,7 @@ func TestHarnessForgeOpenPrLines(t *testing.T) {
 		t.Fatalf("reused: %d %q", code, out)
 	}
 	f.open[0].Base = "main"
-	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr"); code != 1 || out != "refused: other base main #12\n" || errOut != "" {
+	if code, out, errOut := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 1 || out != "refused: other base main #12\n" || errOut != "" {
 		t.Fatalf("other base: %d %q %q", code, out, errOut)
 	}
 }
@@ -1089,8 +1095,8 @@ func TestHarnessForgeRefusalsBeforeAnyForgeCall(t *testing.T) {
 		t.Fatalf("%d %q", code, out)
 	}
 	gitIn(t, dir, "checkout", "-q", "main")
-	runHarness(dir, "write", "--preset", "atw", "--target", "B1", "--deliver", "epic/x")
-	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr"); code != 1 || out != "refused: protected branch main\n" {
+	deliverTo(t, dir, "epic/x")
+	if code, out, _ := runForgeCmd(dir, f, "forge", "open-pr", "--epic", "features/x/x.epic.md"); code != 1 || out != "refused: protected branch main\n" {
 		t.Fatalf("%d %q", code, out)
 	}
 	if len(f.calls) != 0 {
@@ -1553,5 +1559,39 @@ func TestHarnessCheckCleanClassifyUnsafePrintsOnlyReasons(t *testing.T) {
 	gitCmd(t, dir, "add", "x.txt")
 	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != "unsafe detached HEAD\n" {
 		t.Fatalf("%d %q", code, out)
+	}
+}
+
+func TestHarnessCheckCleanPrintsTheUnsafeLinesBeforeThePaths(t *testing.T) {
+	dir := committedHarnessRepo(t)
+	conflict := filepath.Join(dir, "conflict.txt")
+	if err := os.WriteFile(conflict, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "add", "conflict.txt")
+	gitIn(t, dir, "commit", "-q", "-m", "tracked")
+	mergeHead := filepath.Join(dir, ".git", "MERGE_HEAD")
+	if err := os.WriteFile(mergeHead, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errOut := runHarness(dir, "check", "clean"); code != 1 || out != "unsafe merge in progress\n" || errOut != "" {
+		t.Fatalf("clean tree: %d %q %q", code, out, errOut)
+	}
+	if err := os.WriteFile(conflict, []byte("y"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, _ := runHarness(dir, "check", "clean"); code != 1 || out != "unsafe merge in progress\nconflict.txt\n" {
+		t.Fatalf("unsafe then paths: %d %q", code, out)
+	}
+	if err := os.Remove(mergeHead); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "checkout", "-q", "--", "conflict.txt")
+	gitIn(t, dir, "checkout", "-q", "--detach")
+	if code, out, errOut := runHarness(dir, "check", "clean"); code != 0 || out != "" || errOut != "" {
+		t.Fatalf("detached HEAD alone: %d %q %q", code, out, errOut)
+	}
+	if code, out, _ := runHarness(dir, "check", "clean", "--classify"); code != 1 || out != "unsafe detached HEAD\n" {
+		t.Fatalf("classify: %d %q", code, out)
 	}
 }

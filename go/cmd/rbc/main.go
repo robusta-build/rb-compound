@@ -65,6 +65,9 @@
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-21
+//
+// Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
+// Requirements: R-NOGITFLOW-42, R-NOGITFLOW-62, R-NOGITFLOW-81
 package main
 
 import (

@@ -5,6 +5,9 @@
 //
 // Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-21, R-TICKETKEY-22, R-TICKETKEY-23, R-TICKETKEY-25
+//
+// Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
+// Requirements: R-NOGITFLOW-41
 package config
 
 import (
@@ -35,8 +38,8 @@ type Level struct {
 
 // SettingsOverride holds the settings of rbc.yaml; a nil field reads the built-in default.
 type SettingsOverride struct {
-	RloqAnswer, StopRight, WorkBranch *string
-	PullRequest                       *bool
+	RloqAnswer, StopRight *string
+	PullRequest           *bool
 }
 
 type DeliveryOverride struct {
@@ -89,12 +92,11 @@ var (
 
 // The closed sets of the file, read by the harness validation too.
 var (
-	Models       = []string{"sonnet", "opus", "haiku", "fable"}
-	Efforts      = []string{"low", "medium", "high", "xhigh", "max"}
-	RloqAnswers  = []string{"human", "boss"}
-	StopRights   = []string{"free", "stop-list"}
-	WorkBranches = []string{"feature", "current"}
-	Merges       = []string{"none", "auto-to-develop"}
+	Models      = []string{"sonnet", "opus", "haiku", "fable"}
+	Efforts     = []string{"low", "medium", "high", "xhigh", "max"}
+	RloqAnswers = []string{"human", "boss"}
+	StopRights  = []string{"free", "stop-list"}
+	Merges      = []string{"none", "auto-to-develop"}
 )
 
 // Root is the git top level of dir, dir itself outside a repository.

@@ -50,7 +50,6 @@ type Stop struct {
 type Settings struct {
 	RloqAnswer  string `json:"rloqAnswer"`
 	StopRight   string `json:"stopRight"`
-	WorkBranch  string `json:"workBranch"`
 	PullRequest bool   `json:"pullRequest"`
 }
 
@@ -140,7 +139,7 @@ func defaults() State {
 		Stories:  []StoryRun{},
 		Counters: Counters{FixRounds: map[string]int{}},
 		Attempts: []Attempt{},
-		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "feature", PullRequest: true},
+		Settings: Settings{RloqAnswer: "boss", StopRight: "stop-list", PullRequest: true},
 		Delivery: Delivery{Branch: "", Merge: "none", Tidy: true},
 		Budgets:  Budgets{FixRounds: 5, HookRelaunches: 3, Minutes: 15},
 	}
@@ -163,7 +162,7 @@ func applyPreset(s *State, c config.Config, preset Preset) {
 	applyConfig(s, c)
 	if preset == PMF {
 		s.Presets = []string{string(ATW), string(PMF)}
-		s.Settings.WorkBranch, s.Settings.PullRequest = "current", false
+		s.Settings.PullRequest = false
 		s.Delivery.Tidy = false
 	}
 }
@@ -195,7 +194,7 @@ func decodeState(data []byte) (State, error) {
 		}
 	}
 	data = dropVersionOneFixRounds(present, data)
-	data = dropLegacyReview(present, data)
+	data = dropLegacySettings(present, data)
 	s := defaults()
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
@@ -226,16 +225,19 @@ func decodeState(data []byte) (State, error) {
 	return s, nil
 }
 
-// dropLegacyReview removes the `review` key of `settings`, whatever its value: the setting no longer exists.
-func dropLegacyReview(present map[string]json.RawMessage, data []byte) []byte {
+// dropLegacySettings removes the `review` and `workBranch` keys of `settings`, whatever their value: those settings no longer exist.
+func dropLegacySettings(present map[string]json.RawMessage, data []byte) []byte {
 	var settings map[string]json.RawMessage
 	if json.Unmarshal(present["settings"], &settings) != nil {
 		return data
 	}
-	if _, ok := settings["review"]; !ok {
+	_, review := settings["review"]
+	_, workBranch := settings["workBranch"]
+	if !review && !workBranch {
 		return data
 	}
 	delete(settings, "review")
+	delete(settings, "workBranch")
 	present["settings"], _ = json.Marshal(settings)
 	out, err := json.Marshal(present)
 	if err != nil {
@@ -304,7 +306,6 @@ func validate(s State) error {
 	}{
 		{"settings.rloqAnswer", s.Settings.RloqAnswer, config.RloqAnswers},
 		{"settings.stopRight", s.Settings.StopRight, config.StopRights},
-		{"settings.workBranch", s.Settings.WorkBranch, config.WorkBranches},
 		{"delivery.merge", s.Delivery.Merge, config.Merges},
 	}
 	for _, c := range closed {

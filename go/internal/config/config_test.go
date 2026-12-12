@@ -36,7 +36,7 @@ agents:
   bsman: {model: fable, effort: max}
   storyman: {model: opus}
   docman: {effort: low}
-settings: {rloqAnswer: human, stopRight: free, workBranch: current, pullRequest: false}
+settings: {rloqAnswer: human, stopRight: free, pullRequest: false}
 delivery: {merge: auto-to-develop, tidy: false}
 budgets: {fixRounds: 8, hookRelaunches: 0, minutes: 30}
 replay: {budget: 12.5}
@@ -71,6 +71,7 @@ func TestLoadKeyErrors(t *testing.T) {
 		"agents:\n  bsman: {speed: 1}\n":                 "agents.bsman.speed: 1: unknown key",
 		"budgets: {fixRounds: -1}\n":                     "budgets.fixRounds: -1: must be an integer >= 0",
 		"budgets: {minutes: 1.5}\n":                      "budgets.minutes: 1.5: must be an integer >= 0",
+		"settings: {workBranch: current}\n":              "settings.workBranch: current: unknown key",
 		"settings: {foo: true}\n":                        "settings.foo: true: unknown key",
 		"settings: {rloqAnswer: maybe}\n":                "settings.rloqAnswer: maybe: must be human or boss",
 		"settings: {pullRequest: yes please}\n":          "settings.pullRequest: yes please: must be true or false",
@@ -151,7 +152,7 @@ func TestAgentValuesSourcePerField(t *testing.T) {
 func harnessDefaults() []Value {
 	return []Value{
 		{"settings.rloqAnswer", Default, "boss"}, {"settings.stopRight", Default, "stop-list"},
-		{"settings.workBranch", Default, "feature"}, {"settings.pullRequest", Default, "true"},
+		{"settings.pullRequest", Default, "true"},
 		{"delivery.merge", Default, "none"}, {"delivery.tidy", Default, "true"},
 		{"budgets.fixRounds", Default, "5"}, {"budgets.hookRelaunches", Default, "3"}, {"budgets.minutes", Default, "15"},
 		{"replay.budget", Default, "25"},

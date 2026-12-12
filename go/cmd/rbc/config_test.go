@@ -58,7 +58,7 @@ func TestConfigShow(t *testing.T) {
 	putRbc(t, dir, "agents:\n  bsman: {model: fable}\nbudgets: {fixRounds: 8}\n")
 	code, out, _ := runConfig(t, dir, "show")
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if code != 0 || len(lines) != 39 || lines[0] != "agents.boss.model session" {
+	if code != 0 || len(lines) != 38 || lines[0] != "agents.boss.model session" {
 		t.Fatalf("%d, %d lines, %q", code, len(lines), lines[0])
 	}
 	for _, want := range []string{"agents.bsman.model rbc.yaml fable", "agents.bsman.effort session", "settings.rloqAnswer default boss", "budgets.fixRounds rbc.yaml 8", "replay.budget default 25", "stories.ticketRequired default false"} {

@@ -197,7 +197,7 @@ func contains(list []string, v string) bool {
 }
 
 func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
-	f, err := flags(args, []string{"--preset", "--target", "--deliver"}, []string{"--reset"})
+	f, err := flags(args, []string{"--preset", "--target"}, []string{"--reset"})
 	if err != nil {
 		return harnessFail(stdio, exitUsage, err.Error())
 	}
@@ -210,15 +210,6 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	case strings.TrimSpace(f["--target"]) == "":
 		return harnessFail(stdio, exitUsage, "missing --target <slug>")
 	}
-	deliver, delivering := f["--deliver"]
-	if delivering {
-		if err := harness.CheckDeliveryBranch(deliver); err != nil {
-			return harnessFail(stdio, exitUsage, err.Error())
-		}
-		if preset == harness.PMF {
-			return harnessFail(stdio, exitUsage, "delivery.branch: refused with --preset pmf")
-		}
-	}
 	store, code := c.open(stdio, exitNotRepository)
 	if store == nil {
 		return code
@@ -226,11 +217,6 @@ func (c harnessCommand) write(args []string, stdio cli.Stdio) int {
 	launch, err := store.Launch(harness.LaunchRequest{Preset: preset, Target: f["--target"], Reset: f["--reset"] == "true"})
 	if err != nil {
 		return harnessFailure(stdio, err, exitNotRepository)
-	}
-	if delivering {
-		if err := store.Deliver(deliver); err != nil {
-			return harnessFailure(stdio, err, exitNotRepository)
-		}
 	}
 	line := string(launch.Outcome) + " " + f["--target"]
 	if launch.Outcome == harness.Replaced {
@@ -359,7 +345,7 @@ func (c harnessCommand) attempt(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const checkUsage = "usage: harness check resolved <story path> | harness check clean [--target <path>[,<path>…]] [--classify] | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate [--epic <path>] [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
+const checkUsage = "usage: harness check resolved <story path> | harness check clean [--target <path>[,<path>…]] [--classify] | harness check tree --before <commit> --after <commit> | harness check permissions | harness check gate --epic <path> [--wait <seconds>] | harness check forge [github|gitlab] | harness check fixes <path> | harness check doc <path> [--dropped <AC key>,<AC key>]"
 
 func (c harnessCommand) check(args []string, stdio cli.Stdio) int {
 	switch {
@@ -502,14 +488,21 @@ func (c harnessCommand) checkClean(args []string, stdio cli.Stdio) int {
 	if f["--classify"] == "true" {
 		return c.classifyClean(targets, stdio)
 	}
+	reasons, err := harness.InProgress(c.dir())
+	if err != nil {
+		return harnessFail(stdio, exitCheckUsage, err.Error())
+	}
 	paths, err := harness.CheckClean(c.dir(), targets...)
 	if err != nil {
 		return harnessFail(stdio, exitCheckUsage, err.Error())
 	}
+	for _, reason := range reasons {
+		fmt.Fprintln(stdio.Out, "unsafe "+reason)
+	}
 	for _, path := range paths {
 		fmt.Fprintln(stdio.Out, path)
 	}
-	if len(paths) > 0 {
+	if len(reasons)+len(paths) > 0 {
 		return exitCheckFailed
 	}
 	return 0
@@ -661,7 +654,7 @@ func (c harnessCommand) checkForge(args []string, stdio cli.Stdio) int {
 	return 0
 }
 
-const forgeUsage = "usage: harness forge open-pr [--epic <path>] | harness forge auto-merge [--cancel]"
+const forgeUsage = "usage: harness forge open-pr --epic <path> | harness forge auto-merge [--cancel]"
 
 func (c harnessCommand) forge(args []string, stdio cli.Stdio) int {
 	if len(args) == 0 || (args[0] != "open-pr" && args[0] != "auto-merge") {

@@ -77,6 +77,20 @@ func unsafeReasons(top string) []string {
 	if _, err := runGit(top, "symbolic-ref", "-q", "HEAD"); err != nil {
 		reasons = append(reasons, "detached HEAD")
 	}
+	return append(reasons, operationsInProgress(top)...)
+}
+
+// InProgress is the reasons of the merge, rebase, cherry-pick or revert in progress, in marker order; never "detached HEAD". Writes nothing.
+func InProgress(dir string) ([]string, error) {
+	top, err := runGit(dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, fmt.Errorf("%w: %s", ErrNotRepository, dir)
+	}
+	return operationsInProgress(top), nil
+}
+
+func operationsInProgress(top string) []string {
+	var reasons []string
 	for _, m := range unsafeMarkers {
 		if gitPathExists(top, m.marker) && (len(reasons) == 0 || reasons[len(reasons)-1] != m.reason) {
 			reasons = append(reasons, m.reason)

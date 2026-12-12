@@ -3,51 +3,32 @@ package harness
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
-
-	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
 )
 
 var (
-	ErrNoEpic       = errors.New("no epic for the branch")
-	ErrSeveralEpics = errors.New("several epics for the branch")
-	ErrNotEpic      = errors.New("not an epic")
-	ErrNoBase       = errors.New("no base")
+	ErrNoEpic  = errors.New("no epic given: pass --epic")
+	ErrNotEpic = errors.New("not an epic")
+	ErrNoBase  = errors.New("no base")
 )
 
-// resolveEpic is the epic file and its path from the repository root: dir-relative epic when given, else the single epic of the branch epic/<name>.
+// resolveEpic is the epic file and its path from the repository root: the dir-relative epic given; no epic is ErrNoEpic, the branch is never read.
 func resolveEpic(dir, epic, top string) (file, display string, err error) {
-	if epic != "" {
-		file = epic
-		if !filepath.IsAbs(file) {
-			file = filepath.Join(dir, file)
-		}
-		info, statErr := os.Stat(file)
-		if statErr != nil || info.IsDir() || !strings.HasSuffix(file, ".epic.md") {
-			return "", "", fmt.Errorf("%w: %s", ErrNotEpic, epic)
-		}
-		return file, relativeTo(top, file), nil
+	if epic == "" {
+		return "", "", ErrNoEpic
 	}
-	branch, err := runGit(dir, "symbolic-ref", "--short", "HEAD")
-	name, onEpic := strings.CutPrefix(branch, "epic/")
-	if err != nil || !onEpic || name == "" {
-		return "", "", fmt.Errorf("%w: HEAD is not on a branch epic/<name>", ErrNoEpic)
+	file = epic
+	if !filepath.IsAbs(file) {
+		file = filepath.Join(dir, file)
 	}
-	candidates := epicsNamed(top, name)
-	switch len(candidates) {
-	case 0:
-		return "", "", fmt.Errorf("%w: epic/%s", ErrNoEpic, name)
-	case 1:
-		return candidates[0], relativeTo(top, candidates[0]), nil
+	info, statErr := os.Stat(file)
+	if statErr != nil || info.IsDir() || !strings.HasSuffix(file, ".epic.md") {
+		return "", "", fmt.Errorf("%w: %s", ErrNotEpic, epic)
 	}
-	for i := range candidates {
-		candidates[i] = relativeTo(top, candidates[i])
-	}
-	return "", "", fmt.Errorf("%w: %s", ErrSeveralEpics, strings.Join(candidates, ", "))
+	return file, relativeTo(top, file), nil
 }
 
 func relativeTo(top, file string) string {
@@ -57,38 +38,6 @@ func relativeTo(top, file string) string {
 		return filepath.ToSlash(rel)
 	}
 	return file
-}
-
-// epicsNamed lists the `*.epic.md` of features/ outside `__done` whose `epic` key, or else file name, is name.
-func epicsNamed(top, name string) []string {
-	var found []string
-	_ = filepath.WalkDir(filepath.Join(top, "features"), func(p string, d fs.DirEntry, err error) error {
-		switch {
-		case err != nil:
-			return nil
-		case d.IsDir() && d.Name() == "__done":
-			return filepath.SkipDir
-		case d.IsDir() || !strings.HasSuffix(d.Name(), ".epic.md"):
-			return nil
-		}
-		content, readErr := os.ReadFile(p)
-		if readErr != nil {
-			return nil
-		}
-		if doc, _, parseErr := frontmatter.Parse(string(content)); parseErr == nil {
-			if key, present := doc.Meta.Get("epic"); present {
-				if key == name {
-					found = append(found, p)
-				}
-				return nil
-			}
-		}
-		if d.Name() == name+".epic.md" {
-			found = append(found, p)
-		}
-		return nil
-	})
-	return found
 }
 
 // mergeBase is the merge-base of HEAD with ref, or with develop, else main, when ref is empty.

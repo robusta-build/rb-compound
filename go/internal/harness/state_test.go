@@ -23,7 +23,6 @@ const atwFile = `{
   "settings": {
     "rloqAnswer": "boss",
     "stopRight": "stop-list",
-    "workBranch": "feature",
     "pullRequest": true
   },
   "delivery": {
@@ -84,7 +83,7 @@ func TestPmfAndAtwShareFieldsAndDifferByValues(t *testing.T) {
 	if strings.Join(pmf.Presets, ",") != "atw,pmf" {
 		t.Errorf("presets %v", pmf.Presets)
 	}
-	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", WorkBranch: "current", PullRequest: false}
+	want := Settings{RloqAnswer: "boss", StopRight: "stop-list", PullRequest: false}
 	if pmf.Settings != want || pmf.Delivery.Tidy || pmf.Delivery.Merge != "none" || pmf.Delivery.Branch != "" {
 		t.Errorf("pmf %+v %+v", pmf.Settings, pmf.Delivery)
 	}
@@ -263,13 +262,26 @@ func TestNullFixRoundsAndAttemptsReadAsEmptyAndWriteAsObjectAndList(t *testing.T
 
 func TestLegacyReviewSettingDecodesAndIsDropped(t *testing.T) {
 	for _, value := range []string{`"full"`, `"light"`, `"deep"`, `3`, `null`} {
-		text := `{"version":3,"presets":["atw"],"target":"B1","settings":{"review":` + value + `,"workBranch":"current"}}`
+		text := `{"version":3,"presets":["atw"],"target":"B1","settings":{"review":` + value + `}}`
 		s, err := decodeFor(t, text)
 		if err != nil {
 			t.Fatalf("review %s: %v", value, err)
 		}
-		if s.Settings.WorkBranch != "current" || strings.Contains(string(encodeState(s)), "review") {
+		if strings.Contains(string(encodeState(s)), "review") {
 			t.Errorf("review %s: %+v", value, s.Settings)
+		}
+	}
+}
+
+func TestLegacyWorkBranchSettingDecodesAndIsDropped(t *testing.T) {
+	for _, value := range []string{`"feature"`, `"current"`, `"nonsense"`, `3`, `null`} {
+		text := `{"version":4,"presets":["atw"],"target":"B1","settings":{"workBranch":` + value + `,"pullRequest":false}}`
+		s, err := decodeFor(t, text)
+		if err != nil {
+			t.Fatalf("workBranch %s: %v", value, err)
+		}
+		if strings.Contains(string(encodeState(s)), "workBranch") || s.Settings.PullRequest {
+			t.Errorf("workBranch %s: %+v", value, s.Settings)
 		}
 	}
 }

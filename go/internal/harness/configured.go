@@ -13,7 +13,6 @@ func applyConfig(s *State, c config.Config) {
 	set := &s.Settings
 	pick(&set.RloqAnswer, c.Settings.RloqAnswer)
 	pick(&set.StopRight, c.Settings.StopRight)
-	pick(&set.WorkBranch, c.Settings.WorkBranch)
 	pick(&set.PullRequest, c.Settings.PullRequest)
 	pick(&s.Delivery.Merge, c.Delivery.Merge)
 	pick(&s.Delivery.Tidy, c.Delivery.Tidy)
@@ -42,7 +41,6 @@ func Effective(c config.Config) []config.Value {
 	applyConfig(&s, c)
 	add("settings.rloqAnswer", c.Settings.RloqAnswer != nil, s.Settings.RloqAnswer)
 	add("settings.stopRight", c.Settings.StopRight != nil, s.Settings.StopRight)
-	add("settings.workBranch", c.Settings.WorkBranch != nil, s.Settings.WorkBranch)
 	add("settings.pullRequest", c.Settings.PullRequest != nil, strconv.FormatBool(s.Settings.PullRequest))
 	add("delivery.merge", c.Delivery.Merge != nil, s.Delivery.Merge)
 	add("delivery.tidy", c.Delivery.Tidy != nil, strconv.FormatBool(s.Delivery.Tidy))

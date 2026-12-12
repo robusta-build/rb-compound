@@ -60,13 +60,11 @@ func (s scene) resolve(t *testing.T, epic string) (string, string, error) {
 	return resolveEpic(s.dir, epic, top)
 }
 
-func TestResolveEpicFindsTheEpicOfTheBranchAndIgnoresItsModeLines(t *testing.T) {
+func TestResolveEpicFindsTheGivenEpicAndIgnoresItsModeLines(t *testing.T) {
 	s := newScene(t, goRO)
-	for _, given := range []string{"", s.epic} {
-		file, display, err := s.resolve(t, given)
-		if err != nil || display != s.epic || !strings.HasSuffix(file, s.epic) {
-			t.Fatalf("%q: %s %s %v", given, file, display, err)
-		}
+	file, display, err := s.resolve(t, s.epic)
+	if err != nil || display != s.epic || !strings.HasSuffix(file, s.epic) {
+		t.Fatalf("%s %s %v", file, display, err)
 	}
 }
 
@@ -77,19 +75,19 @@ func TestResolveEpicInvalidUses(t *testing.T) {
 			t.Fatalf("%s: %v", given, err)
 		}
 	}
-	mkdirPut(t, s.dir, "features/y/x.epic.md", epicText(goRO))
-	if _, _, err := s.resolve(t, ""); !errors.Is(err, ErrSeveralEpics) {
-		t.Fatalf("%v", err)
+}
+
+func TestResolveEpicWithoutEpicNeverReadsTheBranch(t *testing.T) {
+	s := newScene(t, goRO)
+	for _, branch := range []string{"epic/x", "main", "feat/z"} {
+		gitIn(t, s.dir, "checkout", "-q", "-B", branch)
+		_, _, err := s.resolve(t, "")
+		if !errors.Is(err, ErrNoEpic) || err.Error() != "no epic given: pass --epic" {
+			t.Fatalf("%s: %v", branch, err)
+		}
 	}
-	if err := os.RemoveAll(filepath.Join(s.dir, "features")); err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := s.resolve(t, ""); !errors.Is(err, ErrNoEpic) {
-		t.Fatalf("%v", err)
-	}
-	gitIn(t, s.dir, "checkout", "-q", "main")
-	if _, _, err := s.resolve(t, ""); !errors.Is(err, ErrNoEpic) {
-		t.Fatalf("%v", err)
+	if _, _, err := resolveEpic(t.TempDir(), "", t.TempDir()); !errors.Is(err, ErrNoEpic) {
+		t.Fatalf("no git run: %v", err)
 	}
 }
 
