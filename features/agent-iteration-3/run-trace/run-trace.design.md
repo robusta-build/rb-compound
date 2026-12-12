@@ -91,6 +91,8 @@ Journal lines, appended to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl` whe
 {…,"kind":"test","verb":"done","category":"tests","sha256":"…","seconds":95,"exit":143,"active":4}
 ```
 
+- `launcher` (field of audit-journal): on an `agent` start line, the type of the launcher, `main agent` for the main session; on the other lines, the rule of audit-journal.
+- `run`: the id of the run key, on every line `rbc hook` and `rbc hook --audit` append, audit-journal kinds included (R-RUNTRACE-63).
 - `parent`: `agentId` of the launcher, `""` for the main session, absent when no launch matched.
 - `origin`: `Agent` (launch) or `SendMessage` (resume); absent with `parent`.
 - `status`: one of the four `Status:` tokens read on the last line of the agent's last message, absent otherwise; the message itself is never kept.
@@ -118,22 +120,22 @@ Types:
 type Journal;   // from internal/audit
 type Event = {
   name: string;       // hook_event_name
-  session: string;
-  cwd: string;
   agentId: string;    // "" in the main session
-  agentType: string;
-  // … toolName, toolUseId, toolInput, toolResponse, error, backgroundTasks, lastMessage
+  project: string;    // set by internal/hook
+  launcher: string;   // set by internal/hook
+  category: string;   // set by internal/hook for Bash and PowerShell: tests, build, git or other
+  // … session, cwd, agentType, toolName, toolUseId, toolInput, toolResponse, error, backgroundTasks, lastMessage
 };
 enum Guard { AtwTurnEnd = "atw-turn-end", AtwQuestion = "atw-question", AtwStatus = "atw-status", RunReport = "run-report", Push = "push" }
 enum Reason { TurnEnd = "turn-end", BudgetExhausted = "budget-exhausted", Question = "question", Status = "status",
-              ReportRefused = "report-refused", ReportLate = "report-late", ReportMissing = "report-missing", Push = "push" }
+              ReportRefused = "report-refused", ReportLate = "report-late", ReportMissing = "report-missing", PushRefused = "push" }
 type Decision = { guard: Guard; reason: Reason; blocked: boolean };
 type Deps = {
-  journal: (cwd: string) => Journal | null;  // null: audit off, rbc.yaml invalid or CLAUDE_PLUGIN_DATA unset; else audit.open(dataDir, version)
-  run: (cwd: string) => string | null;       // StateStore.run of the worktree of cwd
-  load: () => number | null;                 // null on Windows or unreadable
+  dataDir: string;                                   // CLAUDE_PLUGIN_DATA, home of the live files
+  journal: (cwd: string) => [Journal, boolean];      // false: audit off, rbc.yaml invalid or no data folder
+  run: (cwd: string) => string | null;               // Go *string: StateStore.run of the worktree of cwd
+  load: () => number | null;                         // Go *float64: null on Windows or unreadable
   now: () => Date;
-  // … dataDir
 };
 ```
 
@@ -142,11 +144,14 @@ Interfaces:
 ```ts
 interface Tracer {
   /** appends the lines of one hook event; never fails, never panics, returns nothing */
-  record(ev: Event, decision?: Decision): void;
+  record(ev: Event, decision: Decision | null): void;
 }
-function newTracer(deps: Deps): Tracer;
+function New(deps: Deps): Tracer;
+/** 1-minute load average of the machine; null on Windows and when unreadable */
+function SystemLoad(): number | null;
 ```
 
+- `project`, `launcher` and `category` are computed by `internal/hook` (its project root, launcher rule and shell reader): `internal/hook` imports `internal/trace`, so the reverse import is a cycle.
 - Audit off: returns before any file, state or load read.
 - Live file `rbc-audit/live/<session>.json`: pending launches, agents started and ended, shell starts, background shells and their owner. No prompt, description, command text, tool input or response. Read and written under an exclusive lock; a lock not obtained within 1 s writes the line without its live-derived fields (`parent`, `origin`, `seconds`, `active`). A live file untouched for 30 days is deleted when another is created.
 - Launcher match: `PreToolUse` on `Agent` records a pending launch (launcher `agentId`, `toolUseId`, `subagent_type`); `SendMessage` a pending resume of its target. `SubagentStart` takes the pending resume of its `agentId`, else the oldest pending launch of its type in the session. Pending entries older than 10 min are dropped.
@@ -156,24 +161,36 @@ function newTracer(deps: Deps): Tracer;
 Client code, in `internal/hook`:
 
 ```ts
-import { newTracer } from 'internal/trace';
+import { New, SystemLoad, Decision } from 'internal/trace';
 
-// run: sync events
-const verdict = decide(deps, ev);            // the guard that writes a verdict sets verdict.decision
-writeVerdict(stdio, ev, verdict);            // stdout first: the trace cannot change it
-deps.trace?.record(traceEvent(ev), verdict.decision);
-// runAudit: PostToolUse and PostToolUseFailure on Bash|PowerShell
-deps.trace?.record(traceEvent(ev));
+const tracer = New({ dataDir, journal: cwd => auditJournal(deps, cwd), run: cwd => runOf(deps, cwd), load: SystemLoad, now });
+// sync events: stdout first, the trace cannot change it
+const decision: Decision | null = pushGuard(stdio, deps, ev);
+deps.trace?.record(traceEvent(ev), decision);
+// RunAudit: PostToolUse and PostToolUseFailure on Bash|PowerShell
+deps.trace?.record(traceEvent(ev), null);
 ```
 
 - library API of package `internal/hook` — modified
 
 ```ts
-type Deps = { /* … audit-journal's */ trace: Tracer | null };  // null: nothing traced; cmd/rbc passes newTracer(...)
+type Deps = { /* … audit-journal's */ trace: Tracer | null };  // null: nothing traced
+/** the tracer of the deps; null without env, audit or auditConfig */
+function NewTracer(deps: Deps): Tracer | null;
 ```
 
-- `Event` gains `toolUseId`, `toolResponse`, `error`. Each guard that blocks, denies, writes the stub or stops on the budget hands its `Decision` with the verdict; the push guard too.
-- `PreToolUse` on `Agent` or `SendMessage` runs no guard, so no `claimRun`. `runAudit` accepts `PostToolUseFailure`, which writes no audit-journal line.
+Client code, in `cmd/rbc` (`rbc hook`, both paths):
+
+```ts
+import { NewTracer } from 'internal/hook';
+
+const deps = { env, now, open: harness.Open, audit: audit.Open, auditConfig: config.Load, version /* , … */ };
+deps.trace = NewTracer(deps);
+```
+
+- `Event` gains `toolUseId` and `error`. Each guard that blocks, denies, writes the stub or stops on the budget hands its `Decision` with the verdict; the push guard hands `{ guard: Push, reason: PushRefused, blocked: true }`.
+- `PreToolUse` on `Agent` or `SendMessage` runs no guard, so no `claimRun`. `RunAudit` accepts `PostToolUseFailure`, which writes no audit-journal line.
+- The `--audit` path passes `open`: `RunAudit` writes the run id of the worktree as `run` on its audit-journal lines (R-RUNTRACE-63).
 
 - library API of package `internal/harness` — modified
 
@@ -183,6 +200,8 @@ Types:
 type RunKey = { id: string; target: string };
 type State = { version: number; target: string; run?: RunKey; /* … */ };
 type Measured = { start: string; end: string; seconds?: number; run: string };   // run: "" without run key
+type RunStart = { id: string; resumed: boolean };
+type RunOpenError = { id: string; target: string };   // the key of another target; errors.Is(err, ErrRunOpen)
 ```
 
 Interfaces:
@@ -190,21 +209,21 @@ Interfaces:
 ```ts
 interface StateStore {
   /** run key of the same target: resumed; none: a new key, a run-only file when no state file exists;
-      another target's key: ErrRunOpen and nothing written, unless reset. Adds the git exclusion of the state file. ErrLocked */
-  startRun(target: string, now: Date, reset: boolean): { id: string; resumed: boolean };
+      another target's key: a RunOpenError and nothing written, unless reset. Adds the git exclusion of the state file. Errors: RunOpenError, ErrLocked */
+  StartRun(target: string, now: Date, reset: boolean): RunStart;
   /** id of the run key, null without it or when the file is unreadable; never fails */
-  run(): string | null;
+  Run(): string | null;
   /** existing; a run-only file reads ErrAbsent */
-  read(): State;
+  Read(): State;
   /** existing; keeps the run key as found in every outcome, a run-only file read as no state */
-  launch(req: LaunchRequest): Launch;
-  /** existing; also removes the run key, and deletes a run-only file */
-  finish(): void;
+  Launch(req: LaunchRequest): Launch;
+  /** existing, error return kept; also removes the run key, and deletes a run-only file */
+  Finish(): void;
   // … unchanged
 }
 interface ReportStore {
   /** existing, run added: recorded with the start of the report run, written as measured.run by complete and missing */
-  begin(agentId: string, now: Date, run: string): string;
+  Begin(agentId: string, now: Date, run: string): string;
   // … unchanged
 }
 ```
@@ -214,11 +233,13 @@ A run-only file is a `.harness-state.json` whose only key is `run`.
 Client code, in `cmd/rbc` (`rbc run start`):
 
 ```ts
-import { open } from 'internal/harness';
+import { Open, RunOpenError } from 'internal/harness';
 
-const store = open(cwd);
-const { id, resumed } = store.startRun(args.target, new Date(), args.reset);
-stdout.write(`${resumed ? 'resumed' : 'created'} ${id}\n`);
+const store = Open(cwd);                                  // error: exit 2
+try {
+  const { id, resumed } = store.StartRun(args.target, new Date(), args.reset);
+  stdout.write(`${resumed ? 'resumed' : 'created'} ${id}\n`);
+} catch (e) { return e instanceof RunOpenError ? 5 : 4; } // stderr `rbc run: <reason>`
 ```
 
 - library API of package `internal/audit` — modified
@@ -234,11 +255,11 @@ Prose client code: `agents/boss.md` runs `rbc run start <target>` once per run, 
 
 ## Technical Constraints
 
-- Go 1.23, no cgo, five platforms. Load average: Linux reads `/proc/loadavg`; macOS reads `SysctlRaw("vm.loadavg")` from `golang.org/x/sys/unix`, a new dependency of `go.mod`, no process per event; Windows writes none.
+- Go 1.23, no cgo, five platforms. Load average: Linux reads `/proc/loadavg`; macOS reads the raw bytes of `SysctlRaw("vm.loadavg")` from `golang.org/x/sys/unix`, a new dependency of `go.mod`, no process per event: three little-endian `uint32` averages, then the little-endian `int64` fixed-point scale at offset 16; Windows and the other platforms write none.
 - `Stop`, `SubagentStart`, `SubagentStop` and `PreToolUse` are synchronous hooks with a 10 s timeout: the trace runs after stdout is written and with the audit off costs only the `rbc.yaml` read of audit-journal.
 - `PostToolUse` and `PostToolUseFailure` are async: several hook processes write the live file at once, hence the lock.
 - Payload fields are all optional; a field missing or of another type reads as its zero value (rule of `parseEvent`).
-- Probe first: no real payload of `SubagentStart`, `SubagentStop` or `PostToolUseFailure` exists. The implementation opens with one probe run (main → A → B, one backgrounded shell, one timeout at 143) that records the key names and the kept fields only, never a value of R-RUNTRACE-81; its payloads become the test fixtures. A launcher link found in the `SubagentStart` payload replaces the pending-launch match.
+- Probe first: no real payload of `SubagentStart`, `SubagentStop` or `PostToolUseFailure` is recorded, and no agent of a run can record one. The payload keys read by `taskIDOf` (background task id), `tasksOf` (entries of `background_tasks`) and `exitOf` (exit code in `error`) are guessed and stay behind their TODO until a probe run in a live session (main → A → B, one backgrounded shell, one timeout at 143) records the key names and the kept fields only, never a value of R-RUNTRACE-81; its payloads then become the test fixtures. A wrong key drops its field and never fails a hook. A launcher link found in the `SubagentStart` payload replaces the pending-launch match.
 - SHA-256 over the exact bytes of `tool_input.command`, lowercase hex, no normalization.
 - The 4096-byte line limit of audit-journal applies: a `running` line whose lists exceed it is not written.
 - `.harness-state.json` and the reports are decoded with unknown fields refused: `run` is optional, and needs no schema version bump since the binary ships with the plugin. A run-only file is told apart before the required keys `version`, `presets`, `target` are checked, so the guards, `harness read` and `harness write` see no state in rloq.
@@ -247,7 +268,7 @@ Prose client code: `agents/boss.md` runs `rbc run start <target>` once per run, 
 
 Agents:
 
-- R-RUNTRACE-01: With the audit on, each `SubagentStart` appends one `agent` line, verb `start`, with agent type, `agentId`, `parent`, `origin` and `toolUseId`; a resumed agent adds one more start line with the same `agentId`.
+- R-RUNTRACE-01: With the audit on, each `SubagentStart` appends one `agent` line, verb `start`, with agent type, `agentId`, `parent`, `origin`, `toolUseId` and `launcher`, the type of the launcher; a resumed agent adds one more start line with the same `agentId`.
 - R-RUNTRACE-02: `parent` is the launcher's `agentId` recorded at its `PreToolUse` on `Agent`, `""` for the main session, absent when no pending launch matches.
 - R-RUNTRACE-03: Each `SubagentStop` that no guard blocks appends one `agent` line, verb `end`, with `status` and `seconds`; a blocked one appends its `decision` line only.
 - R-RUNTRACE-04: No line states that an agent is running; a start without a later end is read as unknown end, and only the session's own live file feeds `active`.
@@ -270,7 +291,7 @@ Run id:
 
 - R-RUNTRACE-61: `rbc run start <target>` prints `resumed <id>` when the run key of the worktree has the same target, writes a new key and prints `created <id>` when there is none, and exits 5 without writing when the key has another target, unless `--reset`, which writes a new key. Without a state file it writes a run-only file.
 - R-RUNTRACE-62: `harness write` never writes the run key: it keeps it as found in every outcome. A run-only file reads as no state for `harness write`, `harness read` and the guards. `harness finish` removes the run key and deletes a run-only file.
-- R-RUNTRACE-63: Every line `rbc hook` and `rbc hook --audit` append, audit-journal kinds included, carries `run`, the id of the run key of the worktree of `cwd`, else `null`; this replaces the `run` rule of R-AUDITJOURNAL-48.
+- R-RUNTRACE-63: Every line `rbc hook` and `rbc hook --audit` append, audit-journal kinds included, carries `run`, the id of the run key of the worktree of `cwd`, else `null`; this replaces the `run` rule of R-AUDITJOURNAL-48, which set `run` to the `agent_id` of `rbc:boss`.
 - R-RUNTRACE-64: `ReportStore.Begin` records the run with the start of a report run; `Complete` and `Missing` write it as `measured.run`, `""` without run key.
 - R-RUNTRACE-65: `agents/boss.md` runs `rbc run start <target>` once per run in every mode, after the branch and before `harness write`, with `--reset` when the user wrote it; exit 5 stops the run, another failure is one report line and never stops it; in rloq, `harness finish` ends every run.
 
@@ -305,11 +326,3 @@ Edge cases to test:
 
 - Depends on: [audit-journal](../audit-journal/audit-journal.design.md) — journal writer, `rbc hook --audit`, audit key, `PostToolUse` registration, privacy rule.
 - Touches the guards of [run-report](../../harness-mechanics/run-report/run-report.design.md) and the state store of `internal/harness`.
-
-## Open Questions & Gaps
-
-- OQ-RUNTRACE-1: reviewbot holds an objection on go/internal/trace/trace.go (the design's probe run was not done, the payload keys of background shells, task lists and failures are guessed): keep the code as written or change it as asked?
-- Proposition: keep the code: the guessed keys sit in `taskIDOf`, `tasksOf` and `exitOf`, degrade to absent fields, and a probe run in a live session fixes them.
-- Rationale: reviewbot: the payloads were never recorded, so the tests only agree with the code (AC-RUNTRACE-4); tddman: no agent of the run can record a payload, and stopping the story would block the requirements that do not depend on those keys.
-- Rloq: true
-- Answer: lgtm (boss atw)
