@@ -3,6 +3,7 @@ feature: pmf-indicator
 epic: harness-mechanics
 infix: PMFINDICATOR
 status: ACTIVE
+resolved: '2026-12-12'
 ---
 
 # Story : un indicateur pmf écrit par le hook, par session
@@ -17,15 +18,19 @@ Aujourd'hui `pmf on` ne vaut que pour l'agent principal et n'écrit rien (`agent
 
 Le but: un indicateur `.harness-pmf.json` à la racine du worktree, écrit seulement par `rbc hook` sur un nouvel événement `UserPromptSubmit` synchrone, lu par les gardes. Aucun modèle n'est dans la boucle d'écriture. Les fichiers du harnais sont déjà exclus de git par `.git/info/exclude`; celui-ci s'y ajoute.
 
+Le hook ne reconnaît que le message entier `pmf on` ou `pmf off`, après un trim (espaces et casse tolérés), jamais la première ligne d'un message plus long. Il reconnaît aussi tout champ de la charge utile qui distingue un message tapé, si la documentation en donne un (elle n'en montre aucun): la garantie qu'aucun modèle n'active pmf n'est pas promise absolue, un compte rendu de sous-agent identique au message entier étant seulement improbable, à confirmer au design. Réf : Gap-PMFINDICATOR-1, OQ-PMFINDICATOR-2.
+
+Le fichier vit à la racine du worktree, jamais dans le dossier git commun: pmf pousse la branche courante, un run d'un autre worktree n'en hérite pas. Réf : OQ-PMFINDICATOR-4.
+
 Pour une session, pmf est actif si son identifiant figure dans le fichier. Fichier absent, illisible ou sans la session: pmf coupé. Une liste de sessions et non un champ unique: deux sessions du même worktree ne s'écrasent pas, même famille de bug que FIX-HARNESSMECH-1 (corrigé, liaison par `session_id`).
 
 Pourquoi `harness-mechanics`: la story ajoute un événement de hook, un fichier du harnais et un contexte de départ de sous-agent, comme `atw-stop-hook` et `run-report`. Elle ne double ni l'un ni l'autre ni FIX-HARNESSMECH-1. Elle ajoute une entrée distincte de `hooks/hooks.json`, synchrone, à côté de l'entrée asynchrone `UserPromptSubmit` de la story `audit-journal` (épique `agent-iteration-3`).
 
 ## Qui lit l'indicateur
 
-- `SubagentStart` pour `rbc:boss`: quand l'indicateur est actif, ajoute « pmf: on » au contexte de départ, comme la consigne de rapport (`Verdict.Context`). `boss.md` §pmf lit pmf dans ce contexte seulement; « le message de lancement compris » disparaît.
+- `SubagentStart` pour `rbc:boss`: quand l'indicateur est actif, ajoute « pmf: on » au contexte de départ, comme la consigne de rapport (`Verdict.Context`). `boss.md` §pmf lit pmf dans ce contexte seulement; « le message de lancement compris » disparaît. Un `pmf on` écrit dans le prompt de boss ne compte pour rien: l'indicateur est la seule source. Réf : OQ-PMFINDICATOR-5.
 - `PreToolUse` sur `Bash|PowerShell`: refuse `harness write --preset pmf` quand l'indicateur est coupé; `pushGuardBinds` exige l'indicateur, en plus du preset, pour laisser pousser un run pmf.
-- `SessionStart` (`startup|clear|compact`, plus `resume` si OQ-PMFINDICATOR-3 le décide): nettoyage des sessions absentes; après une compaction, rappel « pmf: on » à l'agent principal.
+- `SessionStart` (`startup|clear|compact|resume`): nettoyage des sessions absentes; à la reprise (`--resume`, `--continue`, `/resume`) la session est retirée, pmf est coupé et je retape `pmf on` (l'identifiant ne change pas, pmf resterait actif des jours sans que je le sache); après une compaction, rappel « pmf: on » à l'agent principal. Réf : OQ-PMFINDICATOR-3.
 - La statusline (« PMF » tant que l'indicateur est actif) reste optionnelle; aucun AC ne la couvre.
 
 ## À vérifier avant le design
@@ -44,9 +49,9 @@ Faits de la documentation de Claude Code (hooks), relus le 2026-12-11. Chaque po
 - AC-PMFINDICATOR-2 : Given deux sessions dans le même worktree, When l'une tape `pmf on` ou `pmf off`, Then l'autre garde son état: pmf n'est actif que pour la session inscrite.
 - AC-PMFINDICATOR-3 : Given une session pmf qui lance `rbc:boss` en arrière-plan, When `SubagentStart` se déclenche, Then le contexte de départ de boss porte « pmf: on » et boss lit pmf là seulement; sans indicateur actif la ligne est absente, et un `pmf on` écrit dans le prompt de boss ne compte pour rien.
 - AC-PMFINDICATOR-4 : Given l'indicateur coupé pour la session, When un agent lance `harness write --preset pmf`, Then `PreToolUse` refuse; Given un run au preset `pmf`, When un push est tenté, Then il passe seulement si l'indicateur est actif pour la session.
-- AC-PMFINDICATOR-5 : Given pmf actif, When une session démarre, est effacée (`/clear`) ou est compactée, Then les sessions absentes sont retirées au démarrage et au `/clear`, et après la compaction l'agent principal reçoit le rappel « pmf: on »; rien n'est rappelé si pmf est coupé.
+- AC-PMFINDICATOR-5 : Given pmf actif, When une session démarre, est effacée (`/clear`), est reprise (`resume`) ou est compactée, Then les sessions absentes sont retirées au démarrage et au `/clear`, la session reprise est retirée à son tour (pmf coupé, je retape `pmf on`), et après la compaction l'agent principal reçoit le rappel « pmf: on »; rien n'est rappelé si pmf est coupé.
 - AC-PMFINDICATOR-6 : Given `pmf off` dont l'écriture échoue (binaire absent, délai dépassé, disque), When je tape le message, Then le hook le bloque avec « pmf off a échoué : <cause> », jamais en silence, et la sortie de secours `rm .harness-pmf.json` est documentée.
-- AC-PMFINDICATOR-7 : Given les cas limites, When ils sont rejoués, Then fichier absent, illisible ou corrompu = pmf coupé pour tous les lecteurs, donc aucun push; session plantée sans `pmf off` = ignorée par les autres sessions et nettoyée au `SessionStart` suivant; run dans un autre worktree (`wk`) = indicateur non vu, cohérent puisque pmf pousse la branche courante, à documenter; reprise de session selon OQ-PMFINDICATOR-3; message qui contient `pmf on` sans l'être entièrement = ignoré selon OQ-PMFINDICATOR-2.
+- AC-PMFINDICATOR-7 : Given les cas limites, When ils sont rejoués, Then fichier absent, illisible ou corrompu = pmf coupé pour tous les lecteurs, donc aucun push; session plantée sans `pmf off` = ignorée par les autres sessions et nettoyée au `SessionStart` suivant; run dans un autre worktree (`wk`) = indicateur non vu, cohérent puisque pmf pousse la branche courante, à documenter; reprise de session = pmf coupé; message qui contient `pmf on` sans l'être entièrement (hors espaces et casse) = ignoré, première ligne d'un message plus long comprise.
 
 ## Boundaries
 
@@ -74,7 +79,7 @@ Client code: Claude Code, qui appelle `rbc hook` sur chaque événement enregist
 
 ```
 rbc hook   +1 event: UserPromptSubmit (sync, own entry in hooks/hooks.json)
-           message "pmf on"  -> add session to .harness-pmf.json
+           message "pmf on"  (whole message, trimmed, case-insensitive) -> add session to .harness-pmf.json
            message "pmf off" -> remove session, delete file when empty
            other message     -> exit 0 at once, no read, no write
            SubagentStart rbc:boss -> context "pmf: on" when the session is active
@@ -84,38 +89,6 @@ rbc hook   +1 event: UserPromptSubmit (sync, own entry in hooks/hooks.json)
 ```
 
 Le nom des fichiers Go, le découpage interne et la lecture de `session_id` par `Event` sont arrêtés par designman. `rbc harness` n'écrit pas l'indicateur.
-
-## Open Questions & Gaps
-
-- Gap-PMFINDICATOR-1 : la documentation dit que `UserPromptSubmit` se déclenche aussi sur des tours que Claude Code lance seul (sous-agent en arrière-plan qui rend compte, tâche planifiée, message d'une autre session), ce qui contredit « un modèle ne peut pas activer pmf »; que reconnaît le hook pour qu'aucun modèle n'active pmf ?
-- Proposition : message entier exactement `pmf on` ou `pmf off`, plus tout champ de la charge utile qui distingue un message tapé, si la documentation en donne un (elle n'en montre aucun).
-- Rationale : un compte rendu de sous-agent est long, donc un message entier identique est improbable; la garantie reste à confirmer au design et la story ne la promet pas absolue.
-- Rloq : true
-- Answer:
-
-- OQ-PMFINDICATOR-2 : Le hook reconnaît-il seulement un message entier `pmf on` ou `pmf off` (espaces et casse tolérés), ou aussi la première ligne d'un message plus long ?
-- Proposition : le message entier seulement.
-- Rationale : une première ligne ouvre la porte aux tours lancés seuls et aux messages qui citent la commande.
-- Rloq : true
-- Answer:
-
-- OQ-PMFINDICATOR-3 : À la reprise d'une session (`--resume`, `--continue`, `/resume`), pmf est-il coupé ou gardé ?
-- Proposition : coupé, `resume` est ajouté au matcher de `SessionStart` et je retape `pmf on`.
-- Rationale : l'identifiant ne change pas à la reprise, pmf resterait actif des jours plus tard sans que je le sache.
-- Rloq : true
-- Answer:
-
-- OQ-PMFINDICATOR-4 : Où vit `.harness-pmf.json`: racine du worktree, ou dossier git commun partagé entre worktrees ?
-- Proposition : la racine du worktree, ajoutée à `.git/info/exclude` comme les autres fichiers du harnais.
-- Rationale : pmf pousse la branche courante, donc un run d'un autre worktree ne doit pas en hériter; le dossier git commun n'a pas besoin d'exclusion mais partage l'état.
-- Rloq : true
-- Answer:
-
-- OQ-PMFINDICATOR-5 : Écrire `pmf on` dans le prompt de boss ne compte-t-il plus du tout, l'indicateur étant la seule source ?
-- Proposition : oui, l'indicateur est la seule source de pmf pour boss.
-- Rationale : le prompt de lancement est la voie fragile que l'indicateur remplace; garder les deux brouille la règle.
-- Rloq : true
-- Answer:
 
 ## Documentation updates
 
