@@ -23,10 +23,10 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 
 - [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — submitted
 - [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — submitted
+- [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — submitted
 
 ## To do
 
-- [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — design-file
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — design-file
 - [lgtm-ok](lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — design-file
 - [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — design-file

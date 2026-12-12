@@ -2,7 +2,9 @@
 feature: project-config
 epic: agent-iteration-3
 infix: PROJECTCONFIG
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: 'b971fe6'
 resolved: '2026-12-12'
 ---
 
@@ -14,44 +16,32 @@ En tant que Nicolas, je veux changer par projet le modèle et l'effort de chaque
 
 ## Context & goal
 
-Les niveaux des agents sont fixés par le frontmatter du plugin (README, §Agents) et les défauts du harnais par le code Go; un projet ne peut rien y changer. Un projet exigeant veut opus sur storyman, un projet sobre veut haiku sur checkbot, un autre veut 8 tours de fix au lieu de 5.
+Le frontmatter des agents ne fixe plus aucun niveau (`model: inherit`, pas d'`effort`): un agent sans entrée dans `rbc.yaml` tourne sur le modèle et l'effort de l'agent principal. Les niveaux proposés vivent en commentaires du gabarit que `rbc config init` écrit, les défauts du harnais se résolvent flag, `rbc.yaml`, défaut intégré. Le harnais ne vérifie ni n'impose aucun niveau; le lanceur passe `model` et `effort` de la table injectée par le hook sur l'appel d'Agent.
 
-Décision (2026-12-11): le frontmatter des agents ne fixe plus aucun niveau, il porte `model: inherit` et aucune ligne `effort`. Un agent sans entrée dans `rbc.yaml` tourne sur le modèle et l'effort de l'agent principal. Les niveaux proposés (ceux d'hier) vivent en commentaires dans le gabarit de `rbc.yaml`; l'utilisateur décommente ce qu'il veut.
+## Delivered
 
-Exemple: la session principale tourne sur Opus 5.5 à l'effort xhigh, `rbc.yaml` fixe bsman sur `fable` à l'effort max. bsman tourne sur Fable max; tous les autres agents rbc tournent sur Opus 5.5 à xhigh.
+### Requirements
 
-Forme de `rbc.yaml`: une section `agents` (`<nom>: {model, effort}`), puis `settings`, `delivery`, `budgets` et `replay` qui reprennent les noms de clés de `harness write`; designman fixe le détail. Le hook relit le fichier à chaque événement, sans cache.
+- R-PROJECTCONFIG-01: `rbc.yaml` at the project root is the only file read; its sections are `agents`, `settings`, `delivery`, `budgets` and `replay`, all optional.
+- R-PROJECTCONFIG-02: an `agents` entry maps a workflow agent, by bare name, to a model among `sonnet`, `opus`, `haiku`, `fable` and an effort among `low`, `medium`, `high`, `xhigh`, `max`, at least one of the two.
+- R-PROJECTCONFIG-03: the harness keys accepted are `settings.rloqAnswer|stopRight|workBranch|pullRequest`, `delivery.merge|tidy`, `budgets.fixRounds|hookRelaunches|minutes` and `replay.budget`, with the values the state file accepts and a decimal > 0 for `replay.budget`.
+- R-PROJECTCONFIG-04: a file is valid or rejected whole: an unknown key, a bad value, a duplicate key or a non-YAML file yields one error naming the key and the value, or saying the file is unreadable; an empty or comments-only file reads absent.
+- R-PROJECTCONFIG-05: the workflow agents and their proposed levels live in one table of `internal/config`, kept equal to `agents/` by a test.
+- R-PROJECTCONFIG-21: `rbc config check` exits 0, 1 or 5 as in §Boundaries.
+- R-PROJECTCONFIG-22: `rbc config show` prints each agent field and harness key with its source, `session` without a value for an agent field `rbc.yaml` does not set.
+- R-PROJECTCONFIG-23: `rbc config init` writes the template at the project root and refuses an existing `rbc.yaml`, writing nothing.
+- R-PROJECTCONFIG-24: the template carries the proposed levels and the harness defaults as comments; uncommenting any subset of its value lines gives a file `config check` accepts.
+- R-PROJECTCONFIG-41: `harness write` resolves each harness key as flag, then `rbc.yaml`, then built-in default, at every launch, resume included.
+- R-PROJECTCONFIG-42: `harness write` on an invalid `rbc.yaml` exits 1 naming the key and the value, and writes neither state file, tag nor git exclusion.
+- R-PROJECTCONFIG-43: `harness replay run` takes its budget from `--budget`, then `replay.budget`, then 25.
+- R-PROJECTCONFIG-44: no command and no gate of the harness reads or checks the level an agent ran at.
+- R-PROJECTCONFIG-61: `rbc hook` appends the levels table to the context of SessionStart and of every SubagentStart when `rbc.yaml` sets at least one agent, from the file as it is at that event.
+- R-PROJECTCONFIG-62: on an invalid `rbc.yaml`, `rbc hook` injects no table and warns in `systemMessage`, the rest of its output unchanged.
+- R-PROJECTCONFIG-63: `rbc hook` shows the welcome message at the first interactive startup after installation, once per `${CLAUDE_PLUGIN_DATA}`, never per project.
+- R-PROJECTCONFIG-81: the frontmatter of every file of `agents/` carries `model: inherit` and no `effort` line.
+- R-PROJECTCONFIG-82: `agents/boss.md` gains no line and no per-agent case; the launch rule lives in the routine (documentation plan of the story).
 
-Les surcharges vont dans `rbc.yaml` à la racine du projet, pas dans CLAUDE.md, pour que `rbc` les lise et les valide. Claude peut éditer `rbc.yaml` quand il le faut. Contrainte posée: aucune nouvelle contrainte du harnais sur les niveaux; le harnais n'impose ni ne vérifie le modèle ou l'effort sous lequel tourne un agent; `rbc config show` donne les valeurs voulues, pas les valeurs appliquées.
-
-Claude Code n'offre aucune clé de settings pour fixer le modèle ou l'effort d'un agent nommé, et un agent de projet ne peut pas masquer `rbc:<agent>`. Le seul levier par projet et par agent est le lanceur (session principale, boss, tddman, storyman) qui passe `model` et `effort` sur chaque appel d'Agent pour une entrée décommentée.
-
-Faits de Claude Code:
-
-- Le paramètre `model` de l'appel d'Agent n'accepte qu'un alias: `sonnet`, `opus`, `haiku`, `fable`. `fable` désigne le modèle Fable courant; une version ne se fixe pas par l'appel. Les valeurs de `rbc.yaml` sont des alias.
-- Les valeurs d'effort permises à l'appel: `low`, `medium`, `high`, `xhigh`, `max`.
-- Ordre du modèle: paramètre `model` de l'appel, frontmatter (`inherit` laisse passer), variable `CLAUDE_CODE_SUBAGENT_MODEL`, modèle du parent. Effort: variable `CLAUDE_CODE_EFFORT_LEVEL`, paramètre `effort` de l'appel, effort de session.
-- L'effort de session s'applique à un sous-agent du même modèle, pas à un sous-agent d'un autre modèle.
-- Un sous-agent imbriqué hérite du sous-agent qui le lance, pas de l'agent principal.
-
-## Niveaux proposés et défauts du harnais
-
-Niveaux proposés, en commentaires du gabarit de `rbc.yaml` (les anciens niveaux du frontmatter):
-
-- opus, effort high: boss, designman, reviewbot
-- haiku, effort low: docman
-- sonnet, effort medium: les dix autres
-
-Harnais (`defaults()` dans `go/internal/harness/state.go`, sauf mention):
-
-- settings: `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true; `harness write --preset atw` les change
-- delivery: `branch` vide, `merge` none, `tidy` true
-- budgets: `fixRounds` 5, `hookRelaunches` 3 (aussi le budget de refus de reviewbot), `minutes` 15
-- budget du replay: 25.0 (`go/internal/harness/replay.go`)
-
-Le harnais ne fixe aucun niveau d'agent: aucun code Go ne lit `model` ni `effort`. Le seul `--model` est celui de `harness attempt`, qui refuse un second essai de fix sur le même modèle sans changement.
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-PROJECTCONFIG-1 : Given le plugin installé, When on lit le README §Agents et le gabarit de `rbc.yaml`, Then le README énonce que chaque agent suit l'agent principal sauf entrée dans `rbc.yaml`, où vivent les niveaux proposés (commentaires du gabarit) et les défauts du harnais avec l'endroit où chacun vit; le gabarit, que `rbc config init` écrit à la racine du projet sans écraser un `rbc.yaml` existant, porte les niveaux proposés en commentaires.
 - AC-PROJECTCONFIG-2 : Given un projet sans `rbc.yaml`, When les agents tournent, Then chacun tourne sur le modèle et l'effort de l'agent principal; les défauts du harnais ne changent pas; la première session après l'installation affiche un message de bienvenue unique (lien https://robusta.build/rbcompound, `rbc.yaml` optionnel pour configurer), repérée par un fichier témoin dans `${CLAUDE_PLUGIN_DATA}`, et aucune session suivante ne l'affiche, ni par démarrage ni par projet.
@@ -93,7 +83,7 @@ rbc config init [<project path>]    writes the commented template at the project
 - `rbc harness write` résout chaque valeur dans l'ordre flag, `rbc.yaml`, défaut intégré; face à un `rbc.yaml` invalide, il échoue sans rien écrire.
 - Le frontmatter de `agents/*.md` passe à `model: inherit`, sans ligne `effort`.
 
-Le groupe `rbc config` accueillera d'autres sous-commandes plus tard (par exemple `rbc config update`). Les noms `config check`, `config show` et `config init` sont proposés, designman les arrête. Le reste du plugin (agents, routine, README) est de la prose, sans API.
+Le groupe `rbc config` accueillera d'autres sous-commandes plus tard (par exemple `rbc config update`). Le reste du plugin (agents, routine, README) est de la prose, sans API.
 
 ## Decisions
 
@@ -110,10 +100,11 @@ Le groupe `rbc config` accueillera d'autres sous-commandes plus tard (par exempl
 
 ## Documentation updates
 
-- change la ligne des agents (suivent l'agent principal sauf entrée dans `rbc.yaml`, niveaux proposés dans le gabarit, défauts du harnais et où ils vivent) et un renvoi à `rbc.yaml` in `README.md` §Agents — why: les défauts sont énoncés clairement et changeables
-- create le terme `rbc.yaml` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
-- change la règle de lancement (passer `model` et `effort` de la table effective sur l'appel d'Agent; la session principale nomme son propre alias et son effort dans le prompt d'un lanceur qu'elle démarre quand la table est présente) in `skills/compound-routine/SKILL.md` — why: règle générale unique qui évite un cas par agent dans `agents/boss.md`
+- changed la ligne des agents et un renvoi à `rbc.yaml` in `README.md`
+- created le terme `rbc.yaml` in `skills/compound-routine/references/ubiquitous-language.md`
+- changed la règle de lancement in `skills/compound-routine/SKILL.md`
 - create le format de `rbc.yaml`, le gabarit commenté et les commandes in `go/cmd/rbc/rbc.archi.md` — why: nouvelle API CLI
 - create le package de lecture et de validation de `rbc.yaml` (clés, alias, résolution des sources) in `go/internal/config/config.archi.md` — why: nouveau package
 - change l'injection de la table des agents surchargés (SessionStart, SubagentStart), le message de bienvenue et son fichier témoin in `go/internal/hook/hook.archi.md` — why: nouveau comportement du hook
 - change la résolution flag, `rbc.yaml`, défaut intégré de `harness write` et l'échec sur un `rbc.yaml` invalide in `go/internal/harness/harness.archi.md` — why: nouvel ordre de résolution des valeurs
+- change `docs/agents.md` (ligne 11, anciens niveaux par agent) and `docs/boss.md` (ligne 197, budgets "set by hand", remis à zéro à chaque reprise) — why: périmés

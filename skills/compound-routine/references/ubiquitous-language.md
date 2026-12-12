@@ -9,6 +9,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - edit — a bounded change to an existing file: a line replaced, a block removed, a line appended. This is the unit a command counts when it promises to do a fixed number of things and no others, as `bulker resolve` does with one edit per entry, the empty `Answer:` line receiving the answer. The code already carries the word: `go/internal/bulker/edit.go`.
 - write — putting bytes on disk, and the half of the read/write contrast that matters for safety. "`bulkman <epic>` never opens a source for writing" is a claim about write, not about edit.
 - step — a named stage of the pipeline with a single owner: submit writes IMPLEMENTED on the design doc, docman executes the documentation plan. A step has an owner; an edit has a target. When two documents claim the same step, that is a defect to arbitrate, not a redundancy to tolerate.
+- rbc.yaml — the file at the project root that overrides, per agent, the model and effort, and the harness defaults (budgets, settings, delivery, replay). Read and validated by `rbc config`; an agent absent from it runs on the session's model and effort. Evidence: `go/internal/config/config.go`.
 - gesture is banned, a calque of the French *geste*. Every occurrence resolves to edit, write or step, or to nothing: "submit carries the IMPLEMENTED gesture" becomes "submit owns writing IMPLEMENTED".
 
 ## Documents

@@ -45,6 +45,8 @@ Launchers: tddman launches checkbot then reviewbot on its story; `storyman done`
 
 The developer calls: boss and the `*man`, and checkbot (before the code on a clean tree, after it) or reviewbot (a story path, optional `Base: <ref>`) when he wants.
 
+Launch with the model and effort of the table the hook injects (overridden agents in `rbc.yaml`): pass `model` and `effort` on the Agent call. An agent absent from the table gets the model and effort of the session; the main session names its own alias and effort in the prompt of any launcher it starts, when the table is present.
+
 Named with or without the `rbc:` prefix, each launches its agent with the request as typed; text for the user drops the prefix. Any Compound agent runs under its `rbc:` type, never `general-purpose` nor inline.
 
 ## boss

@@ -50,6 +50,8 @@ Each agent does one job and leaves a file under `features/`: the next agent star
 
 Every step is optional.
 
+Each agent runs on the model and effort of the main session. A `rbc.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `rbc config init` writes the template, with the proposed levels as comments; `rbc config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
+
 An epic that compares todo-list algorithms, one of its stories:
 
 ```

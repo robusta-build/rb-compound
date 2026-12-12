@@ -1,8 +1,9 @@
 ---
 feature: project-config
 infix: PROJECTCONFIG
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'b971fe6'
 sources: '[story](project-config.story.md), [brainstorm](project-config.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 
