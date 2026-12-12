@@ -1,8 +1,9 @@
 ---
 feature: audit-journal
 infix: AUDITJOURNAL
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'aed92fb'
 sources: '[story](audit-journal.story.md), [brainstorm](audit-journal.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 

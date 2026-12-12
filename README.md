@@ -145,6 +145,10 @@ The original [PMF Manifesto](https://programming-motherfucker.com/).
 
 Same plugin, same version, same license.
 
+## Audit journal
+
+Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the nine `kind` values: [go/internal/audit](go/internal/audit/audit.go).
+
 ## Price
 
 Try it first, then €20, once.

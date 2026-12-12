@@ -2,7 +2,9 @@
 feature: audit-journal
 epic: agent-iteration-3
 infix: AUDITJOURNAL
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: 'aed92fb'
 dependsOn: project-config, version-key
 resolved: '2026-12-12'
 ---
@@ -15,23 +17,36 @@ En tant que Nicolas, je veux activer par une clé de `rbc.yaml` un journal des a
 
 ## Contexte & objectif
 
-Le journal existe aujourd'hui hors du plugin: `action-audit`, une app Node installée globalement (`npm install -g .`), branchée à la main dans `~/.claude/settings.json` (async) sur UserPromptSubmit, PostToolUse (`Agent|SendMessage|AskUserQuestion|Edit|Write|MultiEdit|Bash`), Stop et Notification (`permission_prompt`). Il écrit `~/.claude/action-audit/<AAAA-MM>.jsonl`, global à tous les projets, 7015 lignes à ce jour; il ne marche pas très bien et n'a pas d'intérêt à conserver. Le plugin n'en fournit rien; personne dans le plugin ne le lit (seuls `baseline.go`, un script jetable et `goal-trial` le lisent). Le nom `action-audit` est laid, et ses noms d'agents sont périmés (codeman, archiman, doneman, wkman, préfixe `rb-compound:`, `bulker.mjs`, ROADMAP.md, nxt).
+Le journal `action-audit`, app Node installée à la main, sort du plugin: le `rbc hook` Go l'écrit, sans Node. Il est absent par défaut; la clé `audit` de `rbc.yaml` l'active; il écrit alors une ligne JSON par action ou interruption dans `${CLAUDE_PLUGIN_DATA}/rbc-audit/<AAAA-MM>.jsonl`, un seul journal pour tous les projets, chaque ligne portant son projet. Pas de `summary` en Go, l'ancien journal global n'est ni lu ni migré.
 
-Le journal entre dans le plugin: le `rbc hook` Go l'écrit, sans Node. Il est absent par défaut; une clé de `rbc.yaml` (nom pour designman) l'active; il écrit alors dans `rbc-audit/`, sous le dossier de données du plugin (`${CLAUDE_PLUGIN_DATA}`, `~/.claude/plugins/data`), créé à la première ligne, jamais avant; sans `${CLAUDE_PLUGIN_DATA}` dans l'environnement du hook, rien n'est écrit, le hook sort 0, sans dossier de repli. Un seul journal pour tous les projets: chaque ligne porte son projet, les statistiques se filtrent par la clé JSON `project`, pas par dossier. Pas de `summary` en Go: chacun exploite le JSONL avec ses propres outils. L'ancien journal global peut être supprimé, sans migration.
+## Livré
 
-Contraintes: les hooks d'un plugin ne sont pas conditionnels par projet. Les événements UserPromptSubmit, PostToolUse et Notification, que `hooks/hooks.json` n'enregistre pas aujourd'hui, le seront pour tous les projets: `rbc hook` doit y rendre la main aussitôt quand `rbc.yaml` n'active pas l'audit, sans cache, et rester `async`. `rbc.yaml` se lit depuis le dossier de travail de la session, comme `project-config`; un projet sans `.git` peut activer l'audit et journalise `project` vide. Stop appelle déjà `rbc hook` pour le harnais: l'audit y ajoute une seconde entrée `async` dans `hooks/hooks.json`, l'appel du harnais reste synchrone.
+### Requirements
 
-## Lignes du journal
+- R-AUDITJOURNAL-01: `rbc hook --audit` reads one event on stdin, writes nothing on stdout or stderr and exits 0 whatever happens.
+- R-AUDITJOURNAL-02: The audit is on only when the `rbc.yaml` of the event's project root is valid and holds `audit: true`, read at every event, no cache. The project root is the nearest ancestor of the event `cwd` holding `.git`, found by a `stat` walk without git call, else the `cwd` itself, as project-config reads it. No file, an empty file, `audit` absent or `false`, or an invalid file: off.
+- R-AUDITJOURNAL-03: Off, or `${CLAUDE_PLUGIN_DATA}` unset or empty: no line, no file, no folder, no git call.
+- R-AUDITJOURNAL-04: `rbc hook` without `--audit` keeps today's dispatch; with `--audit` it runs no guard and no SessionStart.
+- R-AUDITJOURNAL-21: The journal is `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, the month of the line's local `at`; the folder and the month file are created by their first line, never before. The folder holds month files only.
+- R-AUDITJOURNAL-22: One JSON object per line, fields `v`, `at`, `project`, `session`, `kind`, `agent`, `verb`, `target`, `feature`, `launcher`, `run`, `agentId` in that order, one append write; a line of 4096 bytes or more is not written.
+- R-AUDITJOURNAL-23: `v` is the RB Compound version of the executable, as story [version-key](../version-key/version-key.story.md) defines it (`0.1.0-rc.3`, `0.0.0-dev` outside a tag). The journal has no format version of its own.
+- R-AUDITJOURNAL-24: `project` is the nearest ancestor of the line's directory holding `.git`, file or directory, so a worktree gives its own root; `""` when none. The line's directory is the command directory for `git` and `bulker` (leading `cd`, `git -C`, read as the push guard reads them), else the event `cwd`.
+- R-AUDITJOURNAL-25: A failed write (folder or file not writable, disk full, line too long) is dropped: no retry, no output, exit 0.
+- R-AUDITJOURNAL-26: The hook never reads, writes or moves `~/.claude/action-audit/`, `.harness-state.json`, `.harness-reports/` or `.harness-denied.jsonl`.
+- R-AUDITJOURNAL-41: `call`: a PostToolUse of `Agent` gives one line. `agent` is `subagent_type` as received (`rbc:designman`, `Explore`, a name absent from the current list). `verb` is read on the first prompt line naming the agent: a verb of the glossary's §Workflow verbs (`update`, `resolve`, `submit`, `done`, `prepare`, `reopen`, aliases `refine` → `update`, `land` → `submit`, `refresh` → `create`), else `create` when the line names a target, else `null`. `target` is the plain word after it when `<project>/features/<slug>` or `<project>/features/*/<slug>` is a folder, or when it is a Compound document path; any other word is no target. `agentId` comes from `tool_response` when present.
+- R-AUDITJOURNAL-42: `message`: a PostToolUse of `SendMessage` gives one line, `agent` the recipient (`to`) as received.
+- R-AUDITJOURNAL-43: `write`: a PostToolUse of `Edit`, `Write` or `MultiEdit` from the main agent (no `agent_id`) on a `.epic.md`, `.story.md`, `.brainstorm.md`, `.design.md`, `.fix.md` or `.bulk.md` gives one line, `verb` `edit`, `target` the path. `agent` is the write kind: `resolution` when the edit deletes an `- Answer:` line, `status-line` when it touches the `status`, `statusDate` or `commit` key, `progress-block` when it touches `## Progress`, else `unknown`. A subagent's write gives none.
+- R-AUDITJOURNAL-44: `relaunch`: a UserPromptSubmit whose prompt, trimmed of surrounding whitespace and lowercased, equals a word of `RelaunchWords` gives one line, `agent` that word. Any other prompt gives none: `lgtm merci`, `ok.`, a slash command.
+- R-AUDITJOURNAL-45: `git`: one line per segment of a PostToolUse `Bash` or `PowerShell` command: `git commit` (`--amend` included) → `commit`; `git push` → `push`; `git merge` except `--abort`, `--quit` → `merge`; `gh pr create`, `glab mr create` → `pr`; `git worktree add` → `worktree-add`; `git worktree remove` → `worktree-remove`. `--dry-run`, or `-n` for push, gives none; every other subcommand gives none.
+- R-AUDITJOURNAL-46: `bulker`: one line per segment running `rbc bulker`: mode `resolve` when the first positional is `resolve`, else `gather` (`refresh` included); none with `--dry-run`, `--help`, `-h`, `--version` or no target. `target` is the folder name of the target, the folder of a `.epic.md` or `.bulk.md` file.
+- R-AUDITJOURNAL-47: `stop`: a Stop gives one line. `question`: a PostToolUse of `AskUserQuestion` gives one line per call. `permission`: a Notification of type `permission_prompt` gives one line; another type gives none. A Stop the ATW guard sends back, or one a background re-entry follows, still gives a `stop` line.
+- R-AUDITJOURNAL-48: Each line is built from its event alone, no per-session state: `git`, `relaunch`, `stop`, `question` and `permission` lines carry `feature` `null`. `launcher`: `user` for `relaunch`; `agent_type` as received when the event carries an `agent_id`; else `main agent`. `run`: the `agent_id` when `agent_type` is `rbc:boss`, else `null`. `feature`: from the line's own target, a story, brainstorm, design or fix path giving its folder name, a slug giving itself when `<project>/features/<slug>` or `<project>/features/*/<slug>` is a folder without `.epic.md`; else `null`. `session`: `session_id`.
+- R-AUDITJOURNAL-61: No line holds prompt text, command text, a commit message, a message body, a question or its answer, or edited text: only closed-set words, agent names as received, slugs, Compound document paths, ids and instants.
+- R-AUDITJOURNAL-81: `rbc.yaml` takes a top-level key `audit`, YAML boolean, default `false`.
+- R-AUDITJOURNAL-82: `rbc config check` exits non-zero on a value of `audit` other than `true` or `false`, naming the key and the value; `rbc config show` prints its effective value and its source, `rbc.yaml` or `default`; `rbc config get audit` prints its effective value.
+- R-AUDITJOURNAL-101: `hooks/hooks.json` registers `rbc hook --audit`, `async`, timeout 10, on UserPromptSubmit, on PostToolUse with matcher `Agent|SendMessage|AskUserQuestion|Edit|Write|MultiEdit|Bash|PowerShell`, on Notification with matcher `permission_prompt`, and as a second Stop entry; the existing entries do not change.
 
-Une ligne JSON par événement, mêmes champs que le format v2 de `action-audit`: `v`, `at`, `project`, `session`, `kind`, `agent`, `verb`, `target`, `feature`, `launcher`, `run`, `agentId`. `v` porte la version de RB Compound (0.1-rc3 aujourd'hui): le journal n'a pas de version de format propre. `project` est l'ancêtre le plus proche qui porte `.git`.
-
-- actions: `call` (appel d'Agent d'un agent du workflow), `message` (SendMessage), `write` (écriture directe de l'agent principal sur un document Compound: résolution, ligne de statut, bloc de progression), `relaunch` (tour d'un mot de l'utilisateur: lgtm, lfg, commit, ok; mêmes mots que la story `lgtm-ok` accepte comme réponse, une seule liste; seul un prompt qui est exactement ce mot, sans espaces autour ni casse, est un `relaunch`, un prompt plus long n'en est pas un), `git` (commit, push, merge, pr, worktree), `bulker`
-- interruptions: `stop`, `question`, `permission`
-- vie privée: ni texte de prompt, ni message de commit, ni commande
-- noms d'agents courants: codebot, donebot, wkbot, préfixe `rbc:`, `rbc bulker`; archiman n'existe plus; un nom absent de la liste est écrit tel que reçu
-- `kind` prend neuf valeurs, liste fermée lue par d'autres programmes: `call`, `message`, `write`, `relaunch`, `git`, `bulker`, `stop`, `question`, `permission`; il n'existe pas de valeur `interruption`
-
-## Acceptance Criteria
+### Acceptance Criteria
 
 - AC-AUDITJOURNAL-1 : Given un projet sans `rbc.yaml` ou dont la clé d'audit est absente ou fausse, When une session tourne, Then aucune ligne n'est écrite pour ce projet, aucun fichier n'est créé et `rbc hook` rend la main aussitôt sur UserPromptSubmit, PostToolUse et Notification; si `rbc.yaml` active l'audit en cours de session, l'événement suivant est journalisé sans redémarrage; avec l'audit activé dans le projet A et coupé dans le projet B, une session de B n'ajoute aucune ligne.
 - AC-AUDITJOURNAL-2 : Given la clé d'audit activée, When le premier événement journalisé survient, Then `rbc-audit/` du dossier de données du plugin est créé avec la première ligne; tant qu'aucun projet n'a journalisé, le dossier n'existe pas; la première ligne d'un nouveau mois crée `<AAAA-MM>.jsonl` dans le dossier existant.
@@ -66,21 +81,29 @@ model {
 Client code: Claude Code, qui appelle `rbc hook` sur chaque événement enregistré, et l'utilisateur.
 
 ```
-rbc hook   +3 events: UserPromptSubmit | PostToolUse | Notification  (async, exit 0 at once when the audit is off)
-           writes ${CLAUDE_PLUGIN_DATA}/rbc-audit/<AAAA-MM>.jsonl, one line per action or interruption, all projects in one journal
-rbc config check|show   knows the audit key (story project-config)
+rbc hook --audit   events: UserPromptSubmit | PostToolUse | Notification | Stop  (async, exit 0 at once when the audit is off)
+                   writes ${CLAUDE_PLUGIN_DATA}/rbc-audit/<AAAA-MM>.jsonl, one line per action or interruption, all projects in one journal
+rbc config check|show|get   knows the key audit (story project-config)
 ```
 
-La clé de `rbc.yaml`, le nom des fichiers du dossier et le découpage interne sont arrêtés par designman. Les fichiers `.harness-*` ne bougent pas et n'entrent pas dans `rbc-audit/`.
+Le Go livre `Config.Audit` (`*bool`, `AuditValues`), le package `go/internal/audit` et `hook.RunAudit`. Les fichiers `.harness-*` ne bougent pas et n'entrent pas dans `rbc-audit/`.
+
+## Décisions
+
+- 2026-12-12 — `rbc.yaml` se lit à l'ancêtre `.git` le plus proche du `cwd` de l'événement, pas au `cwd` seul. Why: le `project` de la ligne et le `rbc.yaml` désignent le même dossier (D43 du design).
+- 2026-12-12 — Pas de clé `rbc` par fichier sur le JSONL: chaque ligne porte `v`, la version de RB Compound. Why: un journal en ajout seul n'a pas de tête à réécrire.
 
 ## Documentation updates
 
-- change la section de l'audit et le dossier `rbc-audit/` in `README.md` — why: fonction nouvelle, désactivée par défaut
-- change la clé d'audit dans la référence de `rbc.yaml` in la documentation de la story `project-config` (README.md §Agents et `go/cmd/rbc/rbc.archi.md`) — why: nouvelle clé typée validée par `rbc config check`
-- change les trois événements et la sortie immédiate in `hooks/README.md` — why: le hook s'enregistre sur UserPromptSubmit, PostToolUse et Notification
-- create le terme `rbc-audit` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
-- change les trois nouveaux événements et l'entrée `async` de Stop in `go/internal/hook/hook.archi.md` et `hooks/hooks.archi.md` — why: le hook s'enregistre sur de nouveaux événements et rend la main aussitôt quand l'audit est coupé
-- create une note d'architecture du nouveau package `go/internal/audit` — why: package nouveau, il écrit le journal
+- changed la section de l'audit et le dossier `rbc-audit/` dans `README.md` (section Audit journal)
+- changed les quatre événements et la sortie immédiate dans `hooks/README.md` et `docs/boss.md`
+- created le terme `rbc-audit` dans `skills/compound-routine/references/ubiquitous-language.md`
+- change la clé `audit` dans la référence de `rbc.yaml` de `README.md` (ligne 53) et de `go/README.md` — why: nouvelle clé typée validée par `rbc config check`
+- change `go/cmd/rbc/rbc.archi.md` — why: la clé `audit` de `rbc.yaml` (docman n'écrit pas les fichiers archi)
+- change `go/internal/hook/hook.archi.md` — why: Overview, Diagram, Deps et `RunAudit` (docman n'écrit pas les fichiers archi)
+- change `go/go.archi.md` — why: le package `internal/audit` et `hook --audit`
+- change `hooks/hooks.archi.md` — why: les quatre enregistrements de l'audit
+- create une note d'architecture du package `go/internal/audit` — why: package nouveau
 
 ## Dependencies
 
