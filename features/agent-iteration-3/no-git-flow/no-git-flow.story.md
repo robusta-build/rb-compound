@@ -55,5 +55,6 @@ Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change : le r
 - change `workBranch` et `--deliver` in `go/internal/harness/README.md` — why: réglage supprimé, livraison retirée
 - change le mot `deliver` et sa phase de livraison in `agents/boss.md`, supprime `references/boss/delivery.md` — why: livrer est l'affaire de chacun
 - change la ligne de commande `boss … [on <branch>] [deliver]`, la branche attendue et la section Delivery in `docs/boss.md` (lignes 22, 23, 36, 83, 86, 150) — why: plus de branche attendue ni de livraison
+- change aussi, in `docs/boss.md`, la synopsis `resolve <target> [on <branch>]` (ligne 23, sans `on <branch>`) et §resolve — why: `resolve` ne se limite plus aux réponses, boss intègre une source extérieure (`boss resolve <integration-source>`, story `integration`) et `on <branche>` est refusé
 - change la ligne « `on <branch>` » in `skills/compound-routine/SKILL.md` §boss (ligne 52) — why: boss refuse `on <branche>`
 - change les entrées `harness` (réglage `workBranch`, `--deliver`, `check gate|forge`, `forge`) in `go/cmd/rbc/rbc.archi.md`, `go/go.archi.md` et `go/internal/harness/harness.archi.md` — why: points d'entrée et réglage retirés
