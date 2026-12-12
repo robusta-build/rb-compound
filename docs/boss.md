@@ -19,8 +19,8 @@ boss launches only storyman, bsman, designman, tddman, codebot, checkbot, epicma
 ## Commands
 
 ```
-boss [atw | all the way | rloq] <target> [on <branch>] [deliver] [until <step>]
-boss [atw | all the way | rloq] resolve <target> [on <branch>]
+boss [atw | all the way | rloq] <target> [until <step>]
+boss [atw | all the way | rloq] resolve <target>
 boss prepare [<target>] [with <path>, <path>]
 
 <target> ::= <feature>[, <feature>…] | <story path> | <epic> | new story <name>
@@ -32,8 +32,6 @@ boss prepare [<target>] [with <path>, <path>]
 - `boss seo, landing-page, deploy until brainstorm`: three brainstorms.
 - `boss benchmark`: an epic; takes its stories in the order of its To do, each once its `dependsOn` are submitted, until none can start.
 - `boss new story site-modifications`: creates the story first.
-- `boss atw landing-page on feat/landing-page`: on that branch, created if missing.
-- `boss atw benchmark deliver`: delivers the epic once every story is submitted, see [Delivery](#delivery).
 
 `until` defaults to `submit`, and a run never goes past SUBMITTED. The files are the only state: the same request run twice resumes where the first run stopped.
 
@@ -80,17 +78,17 @@ Before picking the stories, every run resolves the answers already written: from
 
 ## Branch and commits
 
-- The expected branch is the one of `on <branch>`, else `epic/<epic>` for a story of an epic, `feat/<story>` otherwise. From `main`, `master` or `develop`, boss switches to it when it exists, and creates it only when the request names it. On any other branch, it refuses.
-- A dirty tree is refused, its paths listed: commit or discard them, or run `boss prepare`.
+- boss commits on the current branch, whatever it is. It never switches, creates or compares a branch. On a detached HEAD, it commits on HEAD and says so.
+- A dirty tree, a rebase or a merge in progress is refused: commit or discard the paths listed, or run `boss prepare`.
 - A request `boss <target>` authorizes the commits of that run: one per step, the documents of several stories together, the code and the submit per story. Explicit paths only. Format `type(scope): description`, no AI attribution.
-- boss never pushes, except in pmf and in a delivery.
+- boss never pushes, except in pmf.
 
 ## Report
 
 boss's last message. The header names the target, the branch and, in atw, the mode. Then one line per story: the step reached and its last commit, or its stop.
 
 ```
-boss atw benchmark — epic/benchmark
+boss atw benchmark — main
 Stopped: motive 7 — delete-speed — tests red after two retries
     - insert-speed: SUBMITTED, commit 4f2a9c1
     - delete-speed: wip 7c1d0e2, tests red after two retries
@@ -126,7 +124,7 @@ A line is never edited nor deleted. To override a decision, add a `user` line.
 
 ## resolve
 
-`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced.
+`boss resolve <target>` carries the answers into their documents and commits them, nothing else: `docs(<epic>): resolve answers`. The answers come from the bulk when there is one, else from the documents. The chain: `storyman resolve`, `designman resolve` per design that carries an answer, `epicman resolve`, then the bulk resynced. A source that is not an epic or a story is read by the main agent and passed to boss: see `skills/compound-routine/SKILL.md` §boss.
 
 `boss atw resolve <target>` first answers the empty entries: an RLOQ gets `lgtm (boss atw)`, any other entry `lgtm (boss)`. Without `atw`, the RLOQs stay empty and the report lists them.
 
@@ -137,33 +135,13 @@ A line is never edited nor deleted. To override a decision, add a `user` line.
 Modified code or configuration not named by `with` stops the run after the document commits, and the report gives the relaunch line. The report then lists each epic: `ready`, `blocked by <items>`, or `pending RLOQ <keys>`.
 
 ```
-boss prepare benchmark — epic/benchmark
+boss prepare benchmark — main
 Commits:
     - 4f2a9c1 docs(benchmark): prepare
 Stopped: code or config modified, nothing committed for:
     - src/bench.ts
 Relaunch to commit them: boss prepare benchmark with src/bench.ts
 ```
-
-## Delivery
-
-`deliver`, in an atw run on an epic, once every story is submitted and committed: boss tidies the commits, pushes the branch, opens the pull request, waits on the merge gate and requests the auto-merge. boss never merges: the forge does, once the gate passes. A CI failure enters the fix loop, each correction a fixup commit. An open fix leaves the pull request waiting for your merge.
-
-Without `deliver`, nothing is delivered.
-
-### Forge settings
-
-boss only checks these settings; the owner sets them by hand on the forge of the repository. `rbc harness check forge [github|gitlab]` exits 0 when all are in place, else prints one line per missing or unreadable setting.
-
-GitHub:
-
-- auto-merge enabled on the repository (`auto-merge`);
-- classic branch protection on `develop`, not rulesets alone: a pull request required (`protected-branch`), a non-empty list of required status checks (`required-checks`), rules applied to administrators (`admins`).
-
-GitLab 17.7 or later:
-
-- `develop` protected, with push access set to No one, administrators included (`protected-branch`, `admins`);
-- "Pipelines must succeed" set in the merge request settings (`pipelines-must-succeed`).
 
 ## pmf
 

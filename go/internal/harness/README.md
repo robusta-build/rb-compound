@@ -1,6 +1,6 @@
 # harness
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 
 `harness` holds the state of an ATW run in `.harness-state.json`, at the root of the worktree. The Boss reads and writes it through the subcommand `harness`. The package `internal/harness` also holds the stop motives, the decision register reader, the run reports of the sub-agents, see Run reports, the refusal journal, see Refusal journal, and the replay of an epic, see Replay.
 
@@ -10,14 +10,13 @@
 
 ## Commands
 
-- `harness write --preset atw|pmf --target <slug> [--reset] [--deliver <branch>]` starts a run or resumes one. It prints `fresh <target>`, `resumed <target>`, `reset <target>` or `replaced <old target> by <target>`, then, when they apply:
+- `harness write --preset atw|pmf --target <slug> [--reset]` starts a run or resumes one. It prints `fresh <target>`, `resumed <target>`, `reset <target>` or `replaced <old target> by <target>`, then, when they apply:
   - `preset: <old> -> <new>` on a resume that switches the preset;
   - `rollback: git reset --hard pmf/<target>/avant`;
   - `warning: uncommitted changes are outside the rollback`, when tracked files are modified.
 - `--target` is the slug of a story (`features/**/<slug>/<slug>.story.md`) or of an epic (`features/**/<slug>/` holding an `*.epic.md`); `__done/`, `__future/` and `__chore/` are excluded. `--preset pmf` takes an epic only; its rollback tag is `pmf/<target>/avant`, a local lightweight tag never pushed.
 - A PMF launch sets the tag on HEAD before the first commit, in the same locked write as the state file. An existing tag is kept on a resume, or when the file already held pmf; otherwise the launch is refused and nothing is written. No tag is set while a budget is spent.
-- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an unknown argument, a state file of the previous schema without `--reset`, `--deliver` with `pmf`, an empty name, `develop` or `main`.
-- `--deliver` sets `delivery.branch`. Every `write` empties `delivery.branch` first: a delivery is given per invocation.
+- Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an unknown argument, a state file of the previous schema without `--reset`, an empty name, `develop` or `main`.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
 - `harness stop --story <slug> --motive 4|7 --detail "<text>"` records the stop of one story of the run and skips the stories that depend on it, directly or not. Exit 1 when the story is not in the run or the motive is not 4 or 7.
 - `harness finish` sets the end marker of a run that delivered its target.
@@ -87,7 +86,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - `target`: the slug of the story or epic the run works on, non-empty.
 - `owner`: the `session_id` of the session that launched the run. Empty at each `write`; the first hook event with a `session_id` on an enforced run sets it. Only that session and its Boss are bound by the turn-end and question guards; any other session of the worktree passes and leaves the counter alone. A file without `owner` (version 3) is claimed the same way.
 - `stories`: one `{story, dependsOn, status, stop?, cause?}` per story of the run, in order of discovery. `status` is `running`, `submitted`, `stopped` or `skipped`; `stop` is set when stopped, `cause` when skipped. `dependsOn` is re-read from the story file at each sync, which also adds the stories written during the run, reads `submitted` from the files, stops on an unknown dependency or a cycle (motive 4), and recomputes `skipped`.
-- `settings`: `rloqAnswer`, `stopRight`, `workBranch`, `pullRequest`. A `review` key left by an older run is dropped on read.
+- `settings`: `rloqAnswer`, `stopRight`, `pullRequest`. A `review` or `workBranch` key left by an older run is dropped on read.
 - `delivery`: `branch`, `merge`, `tidy`.
 - `budgets`: `fixRounds` (5, per bug), `hookRelaunches` (3), `minutes` (15, without progress). Non-negative integers, set by hand in the file.
 - `counters`: `fixRounds`, a map of bug key to rounds spent; `hookRelaunches`, the spent relaunches. Non-negative integers.
@@ -97,8 +96,8 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 
 Values written by each preset:
 
-- atw: `presets` `["atw"]`, `settings` `rloqAnswer` boss, `stopRight` stop-list, `workBranch` feature, `pullRequest` true; `delivery.tidy` true.
-- pmf: `presets` `["atw", "pmf"]`, `workBranch` current, `pullRequest` false; `delivery.tidy` false. The other `settings` keep the atw values.
+- atw: `presets` `["atw"]`, `settings` `rloqAnswer` boss, `stopRight` stop-list, `pullRequest` true; `delivery.tidy` true.
+- pmf: `presets` `["atw", "pmf"]`, `pullRequest` false; `delivery.tidy` false. The other `settings` keep the atw values.
 
 A resume with another preset rewrites `presets`, `settings` and `delivery.tidy` only. Counters, attempts, budgets, `delivery.merge` and the rollback tag are kept. A resume with the same preset rewrites none of them.
 

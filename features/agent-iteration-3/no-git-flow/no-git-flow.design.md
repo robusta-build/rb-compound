@@ -1,8 +1,9 @@
 ---
 feature: no-git-flow
 infix: NOGITFLOW
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'c3973d8'
 sources: '[story](no-git-flow.story.md), [brainstorm](no-git-flow.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 
