@@ -2,7 +2,9 @@
 feature: lgtm-ok
 epic: agent-iteration-3
 infix: OKANSWER
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: 'fab1571'
 resolved: '2026-12-12'
 ---
 # Story : `ok` vaut `lgtm` comme valeur d'Answer
@@ -13,13 +15,22 @@ En tant que Nicolas, je veux que `ok` écrit dans l'`Answer:` d'une Open Questio
 
 ## Context & goal
 
-Aujourd'hui seul `lgtm` signifie « la Proposition acceptée telle qu'écrite » comme valeur d'Answer. La règle vit dans `skills/open-question/SKILL.md` §Rules (ligne 53) et se recopie ailleurs : `SKILL.md` ligne 69 (un outil écrit `lgtm` ou le texte libre), `skills/compound-routine/references/ubiquitous-language.md` ligne 37 (les champs d'une entrée), `skills/compound-routine/SKILL.md` ligne 81 (§Words).
+Seul `lgtm` signifiait « la Proposition acceptée telle qu'écrite » comme valeur d'Answer, et la règle était recopiée en plusieurs endroits. `ok` est désormais un alias saisi par l'humain, défini une seule fois dans `skills/open-question/SKILL.md` §Rules; les autres mentions y renvoient. Prose seulement, aucun code Go ne change; les agents signent toujours `lgtm (<agent>)`, et `ok` n'entre pas dans §Words.
 
-Aucun code Go n'interprète `lgtm` : `bulker resolve` copie l'Answer verbatim, la seule mention est un commentaire hérité dans `go/internal/bulker/section.go:5`. Le changement est de la prose, dans les skills et les agents.
+## Delivered
 
-`ok` est une valeur saisie par l'humain. Seul `ok` est l'alias : `okay`, `oui`, `yes` sont du texte libre. Les signatures des agents restent `lgtm (<agent>)` et `lgtm (boss atw)[ : <option>]`. `ok` n'entre pas dans §Words : en conversation, « ok » garde son sens ordinaire et ne veut jamais dire « fais la chose dont on vient de parler ».
+### Requirements
 
-## Acceptance Criteria
+- R-OKANSWER-01: An Answer `ok` resolves like `lgtm`: the Proposition is carried as written and the entry deleted; when the Proposition contradicts an AC, the entry stays and the report names it.
+- R-OKANSWER-02: The acceptance values are read with case ignored, surrounding whitespace ignored and one final `.` or `!` ignored; a final `?` is not ignored.
+- R-OKANSWER-03: Any other value is free text, the human's arbitration: `ok` or `lgtm` followed by text, `ok ?`, `okay`, `oui`, `yes`, `ok (<agent>)`.
+- R-OKANSWER-21: `skills/open-question/SKILL.md` §Rules is the only place that defines the meaning of an Answer value.
+- R-OKANSWER-22: The mentions in `open-question` §Lifecycle, `ubiquitous-language.md`, `compound-routine` §Words, `agents/tddman.md` and `agents/boss.md` that describe the human's value point to §Rules.
+- R-OKANSWER-41: Agents sign `lgtm (<agent>)` and `lgtm (boss atw)[ : <option>]` only, never `ok`.
+- R-OKANSWER-42: `ok` is not a §Words entry and keeps its ordinary meaning in conversation.
+- R-OKANSWER-43: A legacy `Note: lgtm` line reads as an empty Answer; no document is migrated.
+
+### Acceptance Criteria
 
 - AC-OKANSWER-1 : Given une entrée, Open Question ou Gap, dont l'`Answer:` vaut `ok`, When la story, le design ou l'epic est resolve, Then la Proposition est portée comme pour `lgtm`, l'entrée est supprimée; si la Proposition contredit un AC, l'entrée reste et le rapport la nomme, comme pour `lgtm`.
 - AC-OKANSWER-2 : Given `ok` suivi de texte (`ok mais …`, `ok : <option>`), When l'entrée est resolve, Then c'est un texte libre, l'arbitrage propre de l'humain, comme `lgtm` suivi de texte.
@@ -31,11 +42,16 @@ Aucun code Go n'interprète `lgtm` : `bulker resolve` copie l'Answer verbatim, l
 
 Aucune API touchée : prose de skills et d'agents, aucun code Go ne change.
 
+## Decisions
+
+- 2026-12-12 — `ok` est un alias de `lgtm` défini une seule fois dans `open-question` §Rules, les autres mentions y renvoient. Why: définition unique, signatures des agents inchangées.
+
 ## Documentation updates
 
-- change la règle de l'Answer, `ok` égale `lgtm`, casse et ponctuation, texte libre in `skills/open-question/SKILL.md` §Rules (ligne 53) — why: définition unique
-- change la phrase « un outil écrit `lgtm` ou le texte libre » in `skills/open-question/SKILL.md` (ligne 69) — why: renvoyer à §Rules, valeur `lgtm` ou `ok`
-- change la définition de `lgtm` comme Answer in `skills/compound-routine/references/ubiquitous-language.md` (ligne 37) — why: renvoyer à `open-question` §Rules au lieu de recopier
-- change la mention de `lgtm` comme Answer in `skills/compound-routine/SKILL.md` §Words (ligne 81) — why: renvoyer à §Rules, sans ajouter `ok` aux mots de routine
-- change la mention « `lgtm` or `ok` takes the Proposition as written » in `README.md` (ligne 91) — why: renvoyer à `open-question` §Rules ou rester un résumé utilisateur
-- agents (`boss`, `storyman`, `designman`, `epicman`, `bsman`, `tddman`), `skills/brainstorm/SKILL.md`, `skills/relevant-oq/SKILL.md` : inchangés tant qu'ils décrivent une signature `lgtm (<agent>)`; une mention qui définit la valeur de l'humain renvoie à §Rules
+- changed la règle de l'Answer (`ok` égale `lgtm`, casse et ponctuation, texte libre) in `skills/open-question/SKILL.md` §Rules
+- changed la phrase sur la valeur écrite par un outil in `skills/open-question/SKILL.md`, renvoi à §Rules
+- changed la définition de `lgtm` comme Answer in `skills/compound-routine/references/ubiquitous-language.md`, renvoi à §Rules
+- changed la mention de `lgtm` comme Answer in `skills/compound-routine/SKILL.md` §Words, sans ajouter `ok`
+- kept la mention « `lgtm` or `ok` takes the Proposition as written » in `README.md`, résumé utilisateur
+- changed la restatement de la valeur d'acceptation in `references/designman/bulk.md`, renvoi à `open-question` §Rules
+- agents, `skills/brainstorm/SKILL.md`, `skills/relevant-oq/SKILL.md` : inchangés tant qu'ils décrivent une signature `lgtm (<agent>)`

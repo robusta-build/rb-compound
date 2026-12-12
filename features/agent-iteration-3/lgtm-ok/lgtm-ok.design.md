@@ -1,8 +1,9 @@
 ---
 feature: lgtm-ok
 infix: OKANSWER
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'fab1571'
 sources: '[story](./lgtm-ok.story.md), [brainstorm](./lgtm-ok.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: `ok` reads as `lgtm` in an Answer

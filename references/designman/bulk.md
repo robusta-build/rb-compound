@@ -11,7 +11,7 @@ The bulk is a productivity tool, not a source of truth. Truth lives in the compo
 ## Authority rule
 
 - The source document owns the question and the answer; the bulk carries the Answer until `resolve` copies it.
-- `Answer:` is born empty in the bulk too — nothing is ever prefilled. An entry signed `lgtm (<agent>)` or `lgtm (<agent> <mode>)[ : <option>]` in its source never enters the bulk. The human fills what they can during the arbitration pass; `lgtm` accepts the Proposition as-is. Partial arbitration is the normal mode: entries left empty stay pending, they never block the integration of the filled ones.
+- `Answer:` is born empty in the bulk too — nothing is ever prefilled. An entry signed `lgtm (<agent>)` or `lgtm (<agent> <mode>)[ : <option>]` in its source never enters the bulk. The human fills what they can during the arbitration pass; an acceptance value (`ok` or `lgtm`, see `open-question` §Rules) takes the Proposition as-is. Partial arbitration is the normal mode: entries left empty stay pending, they never block the integration of the filled ones.
 - On refresh, questions are rewritten from the sources and Answers already filled in the bulk are preserved. An Answer already filled in the source wins: the entry leaves the bulk, and the report names it once when the bulk carried a different answer.
 
 ## Entry identity
