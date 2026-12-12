@@ -6,7 +6,17 @@
 
 ## Audit
 
-`rbc hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `rbc.yaml` of the project, it returns at once with exit 0.
+`rbc hook --audit` is registered `async` on `UserPromptSubmit`, `PostToolUse`, `PostToolUseFailure` (`Bash|PowerShell`), `Notification` (`permission_prompt`) and on a second `Stop` entry; the harness `Stop` entry stays synchronous. Without `audit: true` in the `rbc.yaml` of the project, it returns at once with exit 0.
+
+The synchronous `rbc hook` entries also trace the run, after their stdout is written:
+
+- `Stop`: a `running` line, and a `decision` line when a guard blocks the end of turn.
+- `SubagentStart`: an `agent` start line.
+- `SubagentStop`: a `running` line, then an `agent` end line, or the `decision` line alone when a guard blocks.
+- `PreToolUse` on `Agent|SendMessage`: records the launch, no line.
+- `PreToolUse` on `SubagentHandback`: a `running` line, and a `decision` line when the report is refused.
+- `PreToolUse` on `Bash|PowerShell`: records the start of a shell call, no line.
+- `PostToolUse` and `PostToolUseFailure` on `Bash|PowerShell`: a `shell` or `test` line.
 
 ## Permissions
 

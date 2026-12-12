@@ -1,8 +1,9 @@
 ---
 feature: run-trace
 infix: RUNTRACE
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '44e6987'
 sources: '[story](run-trace.story.md), [brainstorm](run-trace.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 # Design: the trace of a `boss` run in the audit journal

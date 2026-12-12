@@ -19,7 +19,8 @@
 - Refused with exit 1, nothing written: a detached HEAD, no commit on HEAD, an unknown preset, a target that is no story, no epic or both, `pmf` on a story, a target that makes no valid tag name, an unknown argument, a state file of the previous schema without `--reset`, an empty name, `develop` or `main`.
 - `harness stop --motive 1..7 --detail "<text>"` records the stop of the run. It replaces any previous stop.
 - `harness stop --story <slug> --motive 4|7 --detail "<text>"` records the stop of one story of the run and skips the stories that depend on it, directly or not. Exit 1 when the story is not in the run or the motive is not 4 or 7.
-- `harness finish` sets the end marker of a run that delivered its target.
+- `harness finish` sets the end marker of a run that delivered its target, removes the run key and deletes a run-only file.
+- `rbc run start <target> [--reset]` is a subcommand of `rbc`, not of `harness`. It writes the run key before `harness write` and prints `created <id>` or `resumed <id>`. Exit 5 when the worktree holds the run key of another target, nothing written, unless `--reset`. Without a state file it writes a run-only file.
 - `harness read` prints the state as JSON.
 - `harness bump hookRelaunches` counts one relaunch and prints the relaunches left.
 - `harness attempt --bug <key> --model <id> [--changed "<what differs>"]` counts one correction round of a bug and prints the rounds left for it. It refuses a round on the same model with no declared change, and any round once a budget is spent.
@@ -93,6 +94,7 @@ Every `forge` command runs only with `delivery.branch` set, on that branch, neve
 - `attempts`: one `{bug, round, model, changed, at}` per accepted `attempt`, `at` in RFC 3339.
 - `stop`: `null` or `{ "motive": 1..7, "detail": "<text>" }`.
 - `finished`: end marker. The push guard turns off on it.
+- `run`: `{ "id": "<run id>", "target": "<target>" }`, written by `rbc run start`, absent outside a run. A file holding only `run` is a run-only file: `write`, `read` and the guards read it as no state. `write` keeps the key in every outcome.
 
 Values written by each preset:
 
@@ -106,7 +108,7 @@ A resume with another preset rewrites `presets`, `settings` and `delivery.tidy` 
 - One file per sub-agent run: `.harness-reports/<agent_id>.json`, at the root of the worktree.
 - An ended run followed by a new run of the same agent keeps its file as `<agent_id>.<n>.json`.
 - `version`: 1. Fields: `agent`, `story`, `status` (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`), `files`, `commands`, `tests`, `ruled`.
-- Harness part: `measured` `{start, end, seconds}`, written by the harness only; `seconds` is absent when the start was not seen. `missing` and `fault` mark a stub written when the refusal budget is spent.
+- Harness part: `measured` `{start, end, seconds, run}`, written by the harness only; `seconds` is absent when the start was not seen, `run` is the run id, `""` without run key. `missing` and `fault` mark a stub written when the refusal budget is spent.
 - The folder is excluded from git: the line `/.harness-reports/` is added once to `info/exclude` of the common git directory.
 - `ReportStore`, from `OpenReports(dir)`, is the only API on these files.
 
@@ -159,4 +161,4 @@ The forge is the host of `origin`: `github.com` is GitHub (`gh`), a host contain
 
 ## Library
 
-`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckResolved`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.
+`internal/harness` exports `StopMotive`, `Parse`, `IsValid`, the register reader `ReadRegister`, `CheckResolved`, `CheckTree`, `TidyRun`, `TidyPush`, `OpenJournal`, `CheckPermissions`, `CheckGate`, `CheckForge`, `DetectForge`, `OpenPullRequest`, `RequestAutoMerge`, `CancelAutoMerge`, `GitHubCI`, `GitLabCI`, `PrepareReplay`, `BuildReplayReport`, `WriteReplayReport`, `ReadReplayReport` and `CompareReplay`. A refused tidy returns a `*TidyFailure`, whose `Lines()` are the stdout lines. The store is `harness.Open(dir)`, which returns a `StateStore` with `StartRun`, `Run`, `Launch(LaunchRequest)`, `Read`, `Stop`, `Finish`, `Bump`, `Attempt` and `Deliver`. The report store is `OpenReports(dir)`, which returns a `ReportStore` with `Path`, `Begin`, `Check`, `Refuse`, `Complete`, `Missing` and `Ended`.

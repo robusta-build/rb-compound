@@ -37,10 +37,9 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — submitted
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — submitted
 - [epic-done](epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — submitted
+- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — submitted
 
 ## To do
-
-- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — design-file
 
 ## Décisions structurantes
 

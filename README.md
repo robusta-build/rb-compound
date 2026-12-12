@@ -147,7 +147,9 @@ Same plugin, same version, same license.
 
 ## Audit journal
 
-Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the nine `kind` values: [go/internal/audit](go/internal/audit/audit.go).
+Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
+
+The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run: `run` holds its run id, `agentId` the sub-agent concerned. A shell line carries the SHA-256 of the command, never its text.
 
 ## Price
 

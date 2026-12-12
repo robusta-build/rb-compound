@@ -32,6 +32,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - `R-<INFIX>-n` — a Requirement at the story's Infix. Deliberately untyped: functional, business or technical makes no difference to the identifier.
 - `AC-<INFIX>-n` — an Acceptance Criterion, born in the story at the story's Infix, written Given/When/Then in business language. The product owner's call: bsman challenges it, designman cites it verbatim and never writes one. A removed number is never reused.
 - entry key — `Gap-<INFIX>-n` or `OQ-<INFIX>-n`, the identity an Open Questions & Gaps entry carries in its own head line. One sequence shared by both types within a document.
+- run-trace — the audit journal lines of one `boss` run, linked by its run id: sub-agent starts and ends, hook decisions, running sub-agents, shell and test calls. Evidence: `go/internal/trace/trace.go`.
 
 ## Doubt and arbitration
 
