@@ -25,9 +25,10 @@ Le but : la branche courante est la seule branche de RBC. Le reste des règles d
 Décisions issues des questions résolues:
 - `boss … deliver` est retiré de RBC (tidy, push, pull request, porte de merge, auto-merge). Livrer dépend du flow Git de chacun, RBC ne peut pas l'imposer; chacun ajoute sa propre skill pour cela.
 - Le réglage `workBranch` est supprimé; un état écrit par une version antérieure garde la clé, ignorée à la lecture.
-- pmf pousse la branche courante : c'est un mode explicite, un push n'est pas une réintégration.
+- pmf pousse la branche courante : c'est un mode explicite, un push n'est pas une réintégration. Sans upstream, il pousse `origin <branche courante>` en le définissant.
+- `boss <cible> on <branche>` est refusé comme `deliver` (`boss refused: …`) : l'ignorer en silence commiterait ailleurs que là où l'utilisateur croit.
 
-L'epic `harness-delivery` (autre epic, non modifiée ici) a besoin d'une décision de Nicolas ou d'epicman : ses cinq stories (merge-review, branch-tidy, permission-guard, merge-gate, forge-auto-merge) décrivent la phase de livraison que `deliver` déclenchait. Elle doit être réécrite ou retirée de RBC, avec `references/boss/delivery.md`, `harness check gate|forge`, `harness forge` et `harness write --deliver`; le code livré reste sans point d'entrée dans boss.
+L'epic `harness-delivery` (autre epic, non modifiée ici) a besoin d'une décision de Nicolas ou d'epicman : ses cinq stories (merge-review, branch-tidy, permission-guard, merge-gate, forge-auto-merge) décrivent la phase de livraison que `deliver` déclenchait. Décision : l'epic est retirée de RBC, avec ses points d'entrée Go, lors d'un suivi arbitré par epicman ou Nicolas; cette story ne retire que le côté boss. Retrait avec `references/boss/delivery.md`, `harness check gate|forge`, `harness forge` et `harness write --deliver`; ce code reste sans point d'entrée dans boss d'ici là.
 
 `wk` reste un outil optionnel : wkbot ouvre un worktree `feat/<feature>` ou `epic/<epic>` sur demande de l'utilisateur, sans que le pipeline en dépende. Aucun `wk sync`.
 
@@ -37,14 +38,13 @@ L'epic `harness-delivery` (autre epic, non modifiée ici) a besoin d'une décisi
 - AC-NOGITFLOW-2 : Given les agents, le skill compound-routine et le README, When on les lit, Then aucune règle ne nomme `epic/<epic>` ou `feat/<story>` comme branche de boss, et la phrase « RBC n'impose aucun flow Git et ne réintègre rien » y figure une fois.
 - AC-NOGITFLOW-3 : Given un run par défaut, When il se termine, Then rien n'est fusionné, rebasé ni synchronisé : la réintégration de la story reste à l'utilisateur.
 - AC-NOGITFLOW-4 : Given `wk <nom>`, When l'utilisateur le lance, Then wkbot ouvre le worktree comme avant; aucune étape du pipeline ne l'exige et aucune commande `wk sync` n'existe.
-- AC-NOGITFLOW-5 : Given le réglage `workBranch`, When boss lit l'état, Then aucun comportement ne dépend plus d'une branche attendue (le réglage est supprimé, la clé d'un ancien état est ignorée à la lecture).
-- AC-NOGITFLOW-6 : Given les cas limites, When ils sont rejoués, Then HEAD détaché : boss commite sur HEAD et le dit; `main`, `master` ou `develop` : boss commite dessus sans refus; arbre sale : le refus de Phase 1 reste; hors branche `epic/<nom>` : l'epic se passe explicitement, `resolveEpic` ne le devine plus.
-
-- AC-NOGITFLOW-7 : Given `boss <cible> deliver`, When il est lancé, Then boss refuse le mot `deliver` : aucune phase de livraison (tidy, push, pull request, porte de merge, auto-merge) n'existe dans RBC; pmf pousse seulement la branche courante.
+- AC-NOGITFLOW-5 : Given le réglage `workBranch`, When boss lit l'état, Then aucun comportement ne dépend plus d'une branche attendue (le réglage est supprimé, la clé d'un ancien état est ignorée à la lecture); un ancien état portant `delivery.branch` est ignoré aussi et aucune phase de livraison ne tourne à la reprise.
+- AC-NOGITFLOW-6 : Given les cas limites, When ils sont rejoués, Then HEAD détaché : boss commite sur HEAD et le dit ; `main`, `master` ou `develop` : boss commite dessus sans refus ; arbre sale : le refus de Phase 1 reste ; rebase ou merge en cours de l'utilisateur : boss refuse comme un arbre sale et dit pourquoi ; story d'epic sur une branche étrangère sans epic nommée : boss s'arrête et demande l'epic ; worktree ouvert par `wk` : boss y commite comme ailleurs
+- AC-NOGITFLOW-7 : Given `boss <cible> deliver` ou `boss <cible> on <branche>`, When il est lancé, Then boss refuse ces mots, rien n'est écrit : aucune phase de livraison (tidy, push, pull request, porte de merge, auto-merge) n'existe dans RBC; pmf pousse seulement la branche courante.
 
 ## Boundaries
 
-Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change : le réglage `workBranch` disparaît (clé ancienne ignorée), `--deliver` et la phase de livraison de boss sont retirés. `resolveEpic` ne déduit plus l'epic de la branche sans le dire.
+Aucune API de bibliothèque touchée. Le contrat CLI `rbc harness` change : le réglage `workBranch` disparaît (clé ancienne ignorée), `--deliver` et la phase de livraison de boss sont retirés; boss refuse `deliver` et `on <branche>`. `resolveEpic` ne déduit plus l'epic de la branche sans le dire.
 
 ## Documentation updates
 

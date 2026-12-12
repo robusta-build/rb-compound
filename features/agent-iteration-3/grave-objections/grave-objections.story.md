@@ -21,12 +21,12 @@ Le but : une gravité portée par l'objection, et un relais jusqu'au rapport fin
 
 ## Acceptance Criteria
 
-- AC-GRAVEOBJECTION-1 : Given une revue, When le reviewer juge qu'une objection est grave, Then il la marque du mot `grave` après le jugement (`O2 quality grave kept: …`) dans son message final ; une objection sans marque n'est pas grave. Est grave une objection qui montre un AC non tenu, une perte ou corruption de données, ou une faille de sécurité ; le style et les doublons ne le sont jamais.
-- AC-GRAVEOBJECTION-2 : Given une objection grave encore tenue à la fin de la boucle de tddman, When tddman rend son rapport, Then le rapport la nomme avec sa gravité, son `<path>:<line>` et la clé de la RLOQ de revue.
+- AC-GRAVEOBJECTION-1 : Given une revue, When le reviewer juge qu'une objection est grave, Then il la marque du mot `grave` après le jugement (`O2 quality grave kept: …`) dans son message final ; une objection sans marque n'est pas grave. Est grave une objection qui montre un AC non tenu, une perte ou corruption de données, ou une faille de sécurité ; le style et les doublons ne le sont jamais. Le reviewer seul juge, sans seuil supplémentaire par AC.
+- AC-GRAVEOBJECTION-2 : Given une objection grave encore tenue à la fin de la boucle de tddman, When tddman rend son rapport, Then le rapport la nomme avec sa gravité, son `<path>:<line>` et la clé de la RLOQ de revue ; si la gravité diffère entre les deux appels du reviewer, la marque du dernier appel fait foi.
 - AC-GRAVEOBJECTION-3 : Given un run `boss atw` où boss tranche la RLOQ de revue d'une objection grave, When le run se termine, Then le rapport final de boss liste l'objection, la décision prise et sa signature.
 - AC-GRAVEOBJECTION-4 : Given le rapport final de boss remplacé un jour par un autre canal, When une objection grave existe, Then elle remonte par ce canal : la règle vise le rapport tant qu'il existe, jamais son nom.
 - AC-GRAVEOBJECTION-5 : Given une objection grave tenue en atw, When boss la tranche, Then le run continue : rien n'est arrêté ni bloqué à cause de la gravité.
-- AC-GRAVEOBJECTION-6 : Given les cas limites, When ils sont rejoués, Then une objection retirée ne remonte pas, même grave ; une grave corrigée puis retirée non plus ; une objection sans preuve reste nommée comme aujourd'hui, jamais grave ; hors atw rien ne change, la RLOQ attend Nicolas dans le design.
+- AC-GRAVEOBJECTION-6 : Given les cas limites, When ils sont rejoués, Then une objection retirée ne remonte pas, même grave ; une grave corrigée puis retirée non plus ; une objection sans preuve reste nommée comme aujourd'hui, jamais grave ; hors atw rien ne change, la RLOQ attend Nicolas dans le design ; deux graves tenues sur une story figurent chacune au rapport final avec sa décision et sa signature ; une grave dont la RLOQ de revue est déjà répondue par Nicolas n'est pas retranchée par boss et remonte avec sa réponse comme décision ; une ligne déjà remontée au rapport d'un run reste après qu'un run ultérieur a levé l'objection.
 
 ## Boundaries
 

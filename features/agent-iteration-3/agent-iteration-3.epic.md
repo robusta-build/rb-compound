@@ -23,23 +23,23 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 
 ## To do
 
-- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — ready
-- [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — ready
-- [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — ready
-- [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — ready
-- [lgtm-ok](lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — ready
-- [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — ready
-- [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique d'écriture d'un INFIX, bijective avec le slug des fichiers, alignée dans agents, références et Go — ready
-- [epic-sections](epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — ready
-- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — ready
-- [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — not-ready
-- [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre ni ne livre rien (`deliver` retiré) — ready
-- [free-spike](free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — ready
-- [grave-objections](grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — not-ready
-- [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — not-ready
-- [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — not-ready
-- [epic-done](epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — not-ready
-- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — not-ready
+- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — brainstorm
+- [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — brainstorm
+- [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — brainstorm
+- [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — brainstorm
+- [lgtm-ok](lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — brainstorm
+- [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — brainstorm
+- [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique d'écriture d'un INFIX, bijective avec le slug des fichiers, alignée dans agents, références et Go — brainstorm
+- [epic-sections](epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — brainstorm
+- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — brainstorm
+- [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — brainstorm
+- [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre ni ne livre rien (`deliver` retiré) — brainstorm
+- [free-spike](free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — brainstorm
+- [grave-objections](grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — brainstorm
+- [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — brainstorm
+- [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — brainstorm
+- [epic-done](epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — brainstorm
+- [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — brainstorm
 
 ## Décisions structurantes
 
@@ -54,6 +54,10 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - 2026-12-12 — epic-done ajoute le statut `cancelled` (stories et epics) et le répertoire `__cancelled/` ; cela touche `go/internal/frontmatter/schema.go`, seul code Go de la story. Réf : story epic-done
 - 2026-12-12 — annuler passe par `rbc:storyman cancel <story>` et `rbc:epicman cancel <epic>`, jamais boss ; un epic qui compte au moins une story DONE part dans `__done/` avec ses stories annulées, sinon dans `__cancelled/`. Réf : OQ-EPICDONE-4
 - 2026-12-12 — le Go de l'exécutable `rbc` écrit la clé `rbc`, dans les fichiers YAML entiers comme dans le frontmatter des documents Markdown ; un agent ne l'écrit ni ne la recopie. Réf : OQ-VERSIONKEY-5
+- 2026-12-12 — `boss <cible> on <branche>` est refusé comme `deliver` (`boss refused: …`) : l'ignorer en silence commiterait ailleurs que là où l'utilisateur croit. Réf : OQ-NOGITFLOW-2
+- 2026-12-12 — une nouvelle sous-commande `rbc run start` crée l'identifiant de run, l'écrit dans `.harness-state.json` et l'affiche ; `boss` l'appelle à son démarrage. Réf : Gap-RUNTRACE-2
+- 2026-12-12 — un epic porte une clé optionnelle `status`, seule valeur `cancelled`, absente sinon, sans `statusDate` ni `commit`. Réf : Gap-EPICDONE-1
+- 2026-12-12 — Une story `cancelled` porte `statusDate` seul (ni `commit`, ni `branch`). Réf : OQ-EPICDONE-3
 - 2026-12-11 — ordre : les dépendances d'abord (document-access avant integration, project-config avant audit-journal et ticket-key, lgtm-ok avant no-slang) ; les stories ready avant celles qui attendent une réponse.
 
 ## Hors scope

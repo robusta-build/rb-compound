@@ -23,13 +23,13 @@ Ce qui a bougé depuis la question: l'agent adverse noman, devenu nobot, n'exist
 
 ## Acceptance Criteria
 
-- AC-TICKETKEY-1 : Given une story ou une epic dont le frontmatter porte la clé `ticket`, When `rbc frontmatter check` la lit, Then elle est acceptée sans avertissement; sans clé, ou clé vide, le document reste valide.
+- AC-TICKETKEY-1 : Given une story ou une epic dont le frontmatter porte la clé `ticket`, When `rbc frontmatter check` la lit, Then elle est acceptée sans avertissement; sans clé, ou clé vide, le document reste valide; une valeur avec espace ou virgule (`SBLF 73`, `A,B`) est refusée en nommant la clé.
 - AC-TICKETKEY-2 : Given une demande de création ou de mise à jour qui donne un ticket, When storyman ou epicman écrit le document, Then la clé est écrite au frontmatter; un update qui n'en parle pas ne la modifie ni ne l'efface, et aucun agent n'en invente une.
 - AC-TICKETKEY-3 : Given un `rbc.yaml` absent ou sans l'option, When une story sans ticket est soumise, Then rien ne change: le ticket est facultatif.
 - AC-TICKETKEY-4 : Given l'option active et une story sans ticket, When `storyman submit` tourne, Then il refuse avec « ticket manquant — rien soumis » et n'écrit rien; avec un ticket, la soumission suit son cours.
 - AC-TICKETKEY-5 : Given l'option active, When une epic sans ticket avance (création, update, done), Then aucun refus; `rbc config check` rejette une valeur invalide de l'option en nommant la clé.
-- AC-TICKETKEY-6 : Given une story ou une epic qui porte un ticket, When la routine propose un message de commit (skill commit, commit de clôture de submit), Then le message porte la clé du ticket; sans ticket, le message ne change pas.
-- AC-TICKETKEY-7 : Given les cas limites, When ils sont rejoués, Then une story déjà SUBMITTED ou DONE n'est jamais refusée rétroactivement; l'option n'ajoute aucune vérification à donebot ni aux portes du harnais; aucun appel réseau ni lecture d'un tracker; une epic sans ticket dont les stories en portent ne bloque rien; la clé d'une epic ne se recopie pas dans ses stories.
+- AC-TICKETKEY-6 : Given une story ou une epic qui porte un ticket, When la routine propose un message de commit (skill commit, commit de clôture de submit), Then le message porte la clé en fin de ligne d'objet, après la description (`feat(auth): ajoute le login SBLF-73`); la clé de la story prime, sinon celle de l'epic est lue (jamais recopiée), sinon le message ne change pas.
+- AC-TICKETKEY-7 : Given les cas limites, When ils sont rejoués, Then une story déjà SUBMITTED ou DONE n'est jamais refusée rétroactivement, mais rouverte par `update` puis resoumise sans ticket elle est refusée (nouvelle soumission); une story créée avant l'activation de l'option n'est refusée qu'à sa prochaine soumission; un update qui demande un ticket vide n'efface pas celui qui existe; la clé de l'epic ne vaut pas ticket de la story pour le refus; l'option n'ajoute aucune vérification à donebot ni aux portes du harnais; aucun appel réseau ni lecture d'un tracker; une epic sans ticket dont les stories en portent ne bloque rien; la clé d'une epic ne se recopie pas dans ses stories.
 
 ## Boundaries
 
@@ -56,9 +56,18 @@ Client code: storyman (submit), epicman, le skill commit, et l'utilisateur.
 rbc frontmatter check <target>   accepts the ticket key on .story and .epic
 rbc config check [<project path>]   accepts the story-ticket option of rbc.yaml, rejects a bad value naming the key
 rbc config show  [<project path>]   shows the option with its source
+rbc config get <key>                new, name to settle: prints one effective value, read by storyman submit
 ```
 
-La clé du frontmatter se nomme `ticket`; sa valeur est une ligne de texte sans espace ni virgule, comme `SBLF-73`, sans motif imposé. Le refus de submit vit dans la condition d'entrée de `storyman submit` seule, sur une valeur lue par une commande Go; donebot ne revérifie rien. Le nom de l'option et la commande Go sont arrêtés par designman. Le reste (agents, skills, routine) est de la prose, sans API.
+La clé du frontmatter se nomme `ticket`; sa valeur est une ligne de texte sans espace ni virgule, comme `SBLF-73`, sans motif imposé. Le refus de submit vit dans la condition d'entrée de `storyman submit` seule, sur une valeur lue par une commande Go; donebot ne revérifie rien. Le nom de l'option et celui de la commande de lecture sont arrêtés par designman. Un format de message de commit lu ailleurs dans le harnais est vérifié avant d'écrire la règle. Le reste (agents, skills, routine) est de la prose, sans API.
+
+## Open Questions & Gaps
+
+- OQ-TICKETKEY-3 : Une valeur de `ticket` avec espace ou virgule est-elle refusée ou acceptée par `rbc frontmatter check`?
+- Proposition: refusée, en nommant la clé; aucun autre motif n'est imposé.
+- Rationale: la story dit « sans espace ni virgule »; sans contrôle, une clé mal formée casserait le message de commit.
+- Rloq: false
+- Answer: lgtm (storyman)
 
 ## Documentation updates
 

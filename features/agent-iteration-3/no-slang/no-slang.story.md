@@ -23,18 +23,18 @@ Certains de ces mots ne sont pas du slang mais la grammaire d'une commande (`bos
 Décisions :
 - Le sens de conversation de `lgtm` sort du plugin avec tout le slang; `lgtm` ne reste que comme valeur d'`Answer:`, avec `ok` comme équivalent accepté (définition unique dans `open-question` §Rules, story lgtm-ok).
 - `atw` n'est pas un mot à part, c'est un mode de la commande `boss` (`boss atw <cible>`, `all the way`), décrit dans `agents/boss.md` et le README. `atw` seul ne veut rien dire.
-- `rloq` est le mode par défaut de `boss`, nommé dans `agents/boss.md`; plus aucun mot `rloq` seul n'est défini comme commande. `RLOQ` reste un terme du glossaire pour la catégorie d'entrée.
+- `rloq` est le mode par défaut de `boss`, nommé dans `agents/boss.md`; plus aucun mot `rloq` seul n'est défini comme commande. La phrase de `agents/boss.md` disant que `rloq` « est accepté partout et ne change rien » est supprimée. `RLOQ` reste un terme du glossaire pour la catégorie d'entrée.
 - `pmf on|off` reste une commande décrite dans §pmf de `compound-routine`, sortie de la liste de mots.
 - `wk <feature|epic>` reste l'appel de wkbot, décrit dans `agents/wkbot.md`.
 - `oq` reste un acronyme du glossaire, plus un mot à taper.
 
 ## Acceptance Criteria
 
-- AC-NOSLANG-1 : Given le plugin installé, When on lit les skills, agents, hooks et le README, Then aucun mot de slang conversationnel n'y est défini : plus de section §Words qui déclare des mots « jamais implicites », et plus de phrase sur leur sens hors appel Compound.
+- AC-NOSLANG-1 : Given le plugin installé, When on lit les skills, agents, hooks et le README, Then aucun mot de slang conversationnel n'y est défini : plus de section §Words qui déclare des mots « jamais implicites », et plus de phrase sur leur sens hors appel Compound, ni la phrase de `agents/boss.md` qui dit `rloq` accepté partout.
 - AC-NOSLANG-2 : Given une session sans aucun raccourci dans le `CLAUDE.md` de l'utilisateur, When il pilote Compound par les commandes (`boss`, `rbc:storyman`, `wk`, `pmf on`…), Then tout le flux fonctionne.
 - AC-NOSLANG-3 : Given les mots qui sont de la grammaire de commande, When on lit leur agent ou §pmf, Then chacun y est décrit comme argument ou mode de sa commande, pas comme mot de routine.
 - AC-NOSLANG-4 : Given `lgtm` écrit dans une `Answer:`, When l'entrée est resolve, Then la Proposition est portée comme avant, `ok` valant `lgtm`; seul le sens conversationnel « fais ce dont on vient de parler » disparaît du plugin.
-- AC-NOSLANG-5 : Given les cas limites, When ils sont rejoués, Then le hook injecte une routine sans §Words; la description de `compound-routine` charge toujours sur `boss`, `pmf on`, `wk` et les noms d'agents; un utilisateur qui a ses propres raccourcis dans son `CLAUDE.md` ne les voit ni redéfinis ni contredits par le plugin; le mot « slang » ne subsiste ni dans `agents/wkbot.md` ni ailleurs dans le plugin.
+- AC-NOSLANG-5 : Given les cas limites, When ils sont rejoués, Then le hook injecte une routine sans §Words; la description de `compound-routine` charge toujours sur `boss`, `pmf on`, `wk` et les noms d'agents; un utilisateur qui a ses propres raccourcis dans son `CLAUDE.md` ne les voit ni redéfinis ni contredits par le plugin; le mot « slang » ne subsiste ni dans `agents/wkbot.md` ni ailleurs dans le plugin; un utilisateur dont le `CLAUDE.md` définit `lgtm` autrement voit `Answer: lgtm (storyman)` résolue comme Proposition acceptée, son sens à lui intact en conversation; `atw` tapé seul ne déclenche rien et ne charge pas `compound-routine`; `boss rloq <cible>` tapé par habitude lance le mode par défaut, `rloq` étant du texte libre; un projet qui a déjà `oq` ou `lgtm` dans son `CLAUDE.md` reçoit une routine injectée qui n'en définit aucun.
 
 ## Boundaries
 
