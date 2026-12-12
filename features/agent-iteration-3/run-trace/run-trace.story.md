@@ -17,7 +17,7 @@ En tant que Nicolas, je veux que le journal d'audit trace chaque sous-agent d'un
 
 Le run `boss atw peluche` (10 et 11/12/2026, projet symetries) a lancé 178 sous-agents et bloqué deux stories sur des refus de hooks. Pour comprendre pourquoi, seuls les transcripts sont complets, et il faut des scripts pour les lire. `.harness-reports/` garde la durée et le statut mais ni le parent ni l'appel d'origine; `.harness-reports/.runs/` garde un compteur `refusals` sans raison; aucun journal ne dit quels sous-agents tournaient à la fin d'un tour.
 
-Cette story étend le journal de la story `audit-journal`, sans le doubler: même dossier `rbc-audit/`, même clé d'activation de `rbc.yaml`, désactivé par défaut, même règle de vie privée, qui nomme l'empreinte de commande (SHA-256) et n'exclut que le texte de la commande, même clé JSON `project`. Elle ajoute des `kind` de ligne et remplit `run` et `agentId`, que `audit-journal` laisse libres. Les rapports `.harness-reports/` et la story `run-report` (features/harness-mechanics) ne bougent pas: elle y lit, le journal est le seul endroit écrit. AC-AUDITJOURNAL-5 reste telle quelle: l'empreinte SHA-256 n'est pas le texte de la commande. Elle ne corrige aucun des problèmes du run (refus de `SubagentStop`, boucles d'attente): elle donne de quoi les voir.
+Cette story étend le journal de la story `audit-journal`, sans le doubler: même dossier `rbc-audit/`, même clé d'activation de `rbc.yaml`, désactivé par défaut, même règle de vie privée, qui nomme l'empreinte de commande (SHA-256) et n'exclut que le texte de la commande, même clé JSON `project`. Elle ajoute des `kind` de ligne et remplit `run` et `agentId`, que `audit-journal` laisse libres. Les rapports `.harness-reports/` et la story `run-report` (features/harness-mechanics) ne changent que par la clé d'identifiant de run ajoutée (AC-RUNTRACE-6); le reste de leur contenu ne bouge pas, et le journal est le seul autre endroit écrit. AC-AUDITJOURNAL-5 reste telle quelle: l'empreinte SHA-256 n'est pas le texte de la commande. Elle ne corrige aucun des problèmes du run (refus de `SubagentStop`, boucles d'attente): elle donne de quoi les voir.
 
 Fait connu du run: un sous-agent repris garde son `agentId` et déclenche un nouveau `SubagentStart`; les rapports repris sont les `.N.json`, et 44 des 45 rapports manquants en venaient. Aucune trace réelle de la charge de `SubagentStop` n'existe, car `rbc hook` ne journalise jamais son entrée. De cette charge, la trace garde quatre champs: id, type et statut de l'agent, type d'agent des tâches de fond; jamais la commande, la description ni l'entrée entière, qui peuvent contenir des secrets.
 
@@ -28,7 +28,7 @@ Fait connu du run: un sous-agent repris garde son `agentId` et déclenche un nou
 - sous-agents en cours: ceux encore actifs à un rapport ou à une fin de tour, ainsi que ce que `background_tasks` en contient
 - shell: pour chaque appel, sa catégorie (tests, build, git, autre) et un SHA-256 de la commande, jamais son texte; durée, code de sortie (dont 143), passages en arrière-plan à 180 s, tâches de fond, processus laissés derrière un agent terminé (un shell lancé en arrière-plan par l'agent et non terminé à son `SubagentStop`, lu dans les événements de hook, sans liste de processus par système)
 - tests: durée des runs de la catégorie tests et nombre d'agents actifs; nombre d'agents actifs tiré des lignes de début et de fin déjà suivies dans l'état du harness, non d'un décompte de processus; charge machine (load average) notée à chaque événement sur Mac et Linux, rien sur Windows
-- run: un identifiant commun créé au démarrage de `boss` par la nouvelle sous-commande `rbc run start`, qui l'écrit dans `.harness-state.json` et l'affiche; les rapports écrits en fichier et le journal le reprennent; rien dans le frontmatter des documents; vide hors `boss`; un run se ferme à la fin de `boss` ou quand l'état est effacé
+- run: un identifiant commun créé au démarrage de `boss` par la nouvelle sous-commande `rbc run start`, qui l'écrit dans `.harness-state.json` et l'affiche; les rapports écrits en fichier et le journal le reprennent; rien dans le frontmatter des documents; vide hors `boss`; chaque run de `boss` en reçoit un, y compris en rloq (où `rbc run start` n'écrit que la clé de run, les réglages n'étant pas lus par `boss`); dans un même worktree, `rbc run start` ne remplace jamais l'identifiant d'un run non terminé; un run se ferme à la fin de `boss` ou quand l'état est effacé
 
 ## Acceptance Criteria
 
@@ -68,6 +68,7 @@ Client code: Claude Code, qui appelle `rbc hook`, et `rbc:boss`, qui appelle `rb
 rbc hook   +kinds in rbc-audit/<AAAA-MM>.jsonl: agent (start|end), decision, running, shell, test
            run and agentId filled; same activation key and journal as audit-journal
 rbc run start   new: creates the run id, writes it into .harness-state.json, prints it
+                 every boss run, rloq included; never replaces an unfinished run id in a worktree
 ```
 
 Les noms de `kind`, de champs, de codes de raison, de hooks et de la sous-commande sont arrêtés par designman. Les fichiers `.harness-state.json` et les rapports reçoivent la clé d'identifiant de run, ajoutée.
@@ -77,6 +78,8 @@ Les noms de `kind`, de champs, de codes de raison, de hooks et de la sous-comman
 - change les nouveaux `kind`, `run` et `agentId` dans la section de l'audit de `README.md` — why: le journal ne dit plus seulement les actions et interruptions
 - change la liste des événements et ce qu'ils journalisent in `hooks/README.md` — why: `SubagentStart`, `SubagentStop` et refus des gardes écrivent dans le journal
 - change l'identifiant de run in la documentation de `.harness-state.json` et des rapports — why: clé ajoutée
+- change la liste des sous-commandes (`rbc run start`) in `go/go.archi.md` — why: nouvelle sous-commande du CLI
+- create `go/internal/trace/trace.archi.md` — why: nouveau package `internal/trace`
 - create le terme `run-trace` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
 
 ## Dependencies
