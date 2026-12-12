@@ -17,7 +17,7 @@ reviewbot (`agents/reviewbot.md` §Judgements) rend deux jugements, conformité 
 
 Décision du 2026-12-11 (OQ-QUALITYGATES-6 de `quality-gates-epic`) : l'agent adverse n'a rien à voir avec designman. Il intervient après tddman, qui lance la review, et cette review comprend toujours une vérification de sécurité et de performance. Pas de déclenchement à la demande, pas de drapeau posé par le design.
 
-Les deux jugements sont distincts, `security` et `performance`, chacun `pass` ou `fail`, avec la même ligne d'objection que `quality`. Les objections de sécurité sont corrigées par tddman. Pour la performance, pas de suroptimisation : le code reste simple et lisible; seul un gros problème de performance justifie une modification importante, et si tddman n'y arrive pas, le jugement vaut `fail`.
+Les deux jugements sont distincts, `security` et `performance`, chacun `pass` ou `fail`, avec la même ligne d'objection que `quality`. Les objections de sécurité sont corrigées par tddman. Pour la performance, pas de suroptimisation : le code reste simple et lisible; seul un gros problème de performance justifie une modification importante, et si tddman n'y arrive pas, le jugement vaut `fail`. Aucun seuil n'est fixé pour reconnaître un gros problème : reviewbot fait au mieux, il sera revu de fond en comble plus tard.
 
 Le reste du cycle ne bouge pas : tddman lance reviewbot après ses tests et répond aux objections en boucle; reviewbot ne lance aucun test et n'écrit rien. Une story qui ne touche que la documentation est relue comme les autres.
 
@@ -32,14 +32,6 @@ Le reste du cycle ne bouge pas : tddman lance reviewbot après ses tests et rép
 ## Boundaries
 
 Aucune API touchée : prose d'agent, aucun code Go ne change. La Review que tddman lit gagne les jugements `security` et `performance`, au format d'objection de `quality`.
-
-## Open Questions & Gaps
-
-- OQ-REVIEWSECURITY-3 : À quoi reviewbot reconnaît-il un gros problème de performance, qui justifie `fail`, d'un défaut mineur qu'il ne relève pas ?
-- Proposition: reviewbot ne relève que ce qui change l'ordre de grandeur du coût (boucle imbriquée sur des données non bornées, requête par élément, lecture complète d'un gros fichier), preuve `<chemin>:<ligne>` à l'appui; le reste n'est pas une objection.
-- Rationale: la réponse demande un code simple et lisible; un seuil par ordre de grandeur évite les objections de micro-optimisation.
-- Rloq: true
-- Answer:
 
 ## Documentation updates
 

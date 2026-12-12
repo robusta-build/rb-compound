@@ -23,7 +23,7 @@ Décisions:
 - La clé `rbc` entre aussi dans le frontmatter des documents Markdown, en plus des fichiers YAML entiers: c'est là qu'elle est la plus utile. Les documents existants restent sans clé, sans migration.
 - La version s'écrit en semver, `0.1.0-rc.3`: le tag git sans le `v`.
 - Source unique: le dernier tag git, injecté à la construction par `cmd/build` dans l'exécutable; `rbc version` l'affiche et le Go l'écrit. `plugin.json` et le code n'ont rien à synchroniser.
-- Dans les fichiers YAML entiers (bulk, `rbc.yaml`), le Go écrit la clé; un agent ne l'écrit ni ne la recopie.
+- Le Go écrit la clé `rbc`, dans les fichiers YAML entiers (bulk, `rbc.yaml`) comme dans le frontmatter des documents Markdown; un agent ne l'écrit ni ne la recopie.
 
 Les lignes du journal d'audit (`rbc-audit/`) sont du JSON, pas du YAML: leur champ `v` reprend la même version, sans clé `rbc`.
 
@@ -36,7 +36,7 @@ Les lignes du journal d'audit (`rbc-audit/`) sont du JSON, pas du YAML: leur cha
 
 ## Acceptance Criteria
 
-- AC-VERSIONKEY-1 : Given un fichier YAML entier écrit par l'exécutable `rbc`, ou le frontmatter d'un document Markdown créé ou réécrit, When il est écrit, Then sa première clé est `rbc`, en minuscules, avec la version de RB Compound qui l'écrit, au format `0.1.0-rc.3`.
+- AC-VERSIONKEY-1 : Given un fichier YAML entier, ou le frontmatter d'un document Markdown créé ou réécrit, écrit par le Go de l'exécutable `rbc`, When il est écrit, Then sa première clé est `rbc`, en minuscules, avec la version de RB Compound qui l'écrit, au format `0.1.0-rc.3`.
 - AC-VERSIONKEY-2 : Given `rbc version`, When la commande tourne sur un exécutable construit par `go run ./cmd/build build`, Then elle affiche la version de RB Compound, la même que celle de la clé `rbc`.
 - AC-VERSIONKEY-3 : Given un projet qui mélange des documents sans clé `rbc` (les documents existants, jamais migrés) et des documents de versions différentes, When les agents et le harness les lisent, Then aucun ne refuse, ne corrige ni ne signale la version; `rbc config check` accepte un `rbc.yaml` sans la clé.
 - AC-VERSIONKEY-4 : Given un document YAML déjà écrit, When RB Compound le réécrit, Then la clé `rbc` porte la version du réécrivant et le reste du document n'est pas modifié.
@@ -66,15 +66,7 @@ model {
 rbc version   exit 0   stdout: <os>/<arch> <version de RB Compound>
 ```
 
-Les documents YAML écrits par le Go sont un format que d'autres programmes lisent: la clé `rbc` en première position en est le contrat.
-
-## Open Questions & Gaps
-
-- OQ-VERSIONKEY-5 : Qui écrit la clé `rbc` du frontmatter des documents Markdown, les agents ou le Go, et à quelle écriture ?
-- Proposition: l'agent qui crée ou réécrit le document la lit par `rbc version` et l'écrit en première clé du frontmatter; un document non réécrit reste sans clé. Le Go ne l'écrit que dans les fichiers YAML entiers.
-- Rationale: les documents Markdown sont écrits par les agents, pas par le Go; la décision « le Go seul écrit la clé » ne vaut donc que pour les fichiers YAML entiers.
-- Rloq: true
-- Answer:
+Les documents YAML et les frontmatters Markdown écrits par le Go sont un format que d'autres programmes lisent: la clé `rbc` en première position en est le contrat.
 
 ## Documentation updates
 

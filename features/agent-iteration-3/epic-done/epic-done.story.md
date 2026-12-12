@@ -19,6 +19,8 @@ Conséquences observées : `features/agent-iteration` garde 17 stories DONE jama
 
 Le but : demander `done` sur un epic termine l'epic, sans lier son archivage à celui d'une story. Décisions : un seul appel `rbc:donebot <epic>` archive les stories terminées puis l'epic, et archiver une story range aussi son brainstorm et son design file; `donebot` reçoit l'epic comme cible directe; un epic qui garde une story ni DONE ni cancelled reste en place. Le statut `cancelled` existe pour les stories et les epics et compte comme terminé pour l'archivage de l'epic.
 
+Annuler : `rbc:storyman cancel <story>` et `rbc:epicman cancel <epic>`, jamais boss. `storyman cancel` écrit `cancelled` et lance donebot, qui déplace la story dans `__cancelled/` avec son brainstorm et son design file, puis archive l'epic si elle devient complète. `epicman cancel` passe en `cancelled` les stories ni DONE ni cancelled et rend `Launch: rbc:donebot <epic>`. Ni checkbot ni Definition of Done : annuler n'est pas livrer. Un epic qui compte au moins une story DONE part dans `__done/`, même annulé, avec ses stories annulées; un epic sans story DONE part dans `__cancelled/`. La ligne d'epic gagne le statut `cancelled`, rangée dans Fait comme `done`.
+
 Aucun agent nouveau; epicman n'a pas l'outil Agent et rend un appel `Launch:` comme pour checkbot.
 
 ## Acceptance Criteria
@@ -28,22 +30,15 @@ Aucun agent nouveau; epicman n'a pas l'outil Agent et rend un appel `Launch:` co
 - AC-EPICDONE-3 : Given un epic qui garde une story ni DONE ni cancelled, When `done` est demandé, Then les stories terminées sont archivées, l'epic reste en place et le rapport nomme les stories qui le retiennent.
 - AC-EPICDONE-4 : Given un epic archivé, When on lit le projet, Then les chemins sont réécrits, les documents `*.fix.md` sont rangés avec lui et son `<epic>.bulk.md` est supprimé, comme pour l'archivage d'aujourd'hui.
 - AC-EPICDONE-5 : Given les cas limites, When ils sont rejoués, Then une story refusée par un fix ouvert reste SUBMITTED et retient l'epic; `Checkbot: green <sha>` absent ou périmé donne un seul `Launch: rbc:checkbot after <paths>` pour tout l'epic; `rbc:storyman done <feature>` sur une story seule archive toujours son epic quand il devient complet; un epic déjà archivé ne change rien.
-- AC-EPICDONE-6 : Given une story ou un epic au statut `cancelled`, When l'archivage tourne, Then la story cancelled compte comme terminée pour l'epic, et la story ou l'epic cancelled est déplacé dans `__cancelled/`, répertoire créé seulement quand il y a quelque chose à y mettre.
+- AC-EPICDONE-6 : Given une story ou un epic au statut `cancelled`, When l'archivage tourne, Then la story cancelled compte comme terminée pour l'epic, et la story ou l'epic cancelled est déplacé dans `__cancelled/`, répertoire créé seulement quand il y a quelque chose à y mettre; `rbc:storyman cancel <story>` et `rbc:epicman cancel <epic>` y mènent sans checkbot ni Definition of Done, et un epic annulé qui compte une story DONE part dans `__done/` avec ses stories annulées.
 
 ## Boundaries
 
 Aucune API publique touchée. Prose des agents `epicman`, `storyman` et `donebot`, de la routine et du README. Le statut `cancelled` (stories et epics) s'ajoute au jeu de statuts validé par `rbc frontmatter` (`go/internal/frontmatter/schema.go`) : ce seul code Go change.
 
-## Open Questions & Gaps
-
-- OQ-EPICDONE-4 : Quelle commande fait passer une story ou un epic à `cancelled`, et l'archive-t-elle aussitôt dans `__cancelled/` ?
-- Proposition : `rbc:epicman cancel <epic | story>` écrit `cancelled` et rend `Launch: rbc:donebot` qui déplace vers `__cancelled/`.
-- Rationale : la réponse à OQ-EPICDONE-2 fixe le statut et le répertoire mais nomme aucun déclencheur.
-- Rloq: true
-- Answer:
-
 ## Documentation updates
 
+- create le mode `cancel` in `agents/epicman.md` et `agents/storyman.md` — why: `rbc:epicman cancel <epic>` et `rbc:storyman cancel <story>`, sans checkbot; ligne d'epic `cancelled` rangée dans Fait
 - change §Mode 4 `rbc:epicman done <epic>` in `agents/epicman.md` — why: l'archivage n'est plus laissé à `storyman done`, il rend `Launch: rbc:donebot <epic>`
 - change §3 Archive an epic in `agents/donebot.md` — why: l'epic est une cible directe, plus seulement une suite d'archivage de story; stories archivées avec brainstorm et design; `__cancelled/`
 - change `go/internal/frontmatter/schema.go` et la doc du frontmatter — why: statut `cancelled` pour stories et epics
