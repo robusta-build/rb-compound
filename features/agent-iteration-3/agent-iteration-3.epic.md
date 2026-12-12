@@ -34,7 +34,7 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — ready
 - [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — not-ready
 - [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre ni ne livre rien (`deliver` retiré) — ready
-- [free-spike](free-spike/free-spike.story.md) — un spike est du code fait hors pipeline ; annuler la story ou retirer la notion de spike — not-ready
+- [free-spike](free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — ready
 - [grave-objections](grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — not-ready
 - [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — not-ready
 - [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — not-ready
@@ -48,7 +48,7 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 - 2026-12-11 — audit-journal ajoute trois événements à `rbc hook` (UserPromptSubmit, PostToolUse, Notification, async) et écrit `${CLAUDE_PLUGIN_DATA}/rbc-audit/<AAAA-MM>.jsonl` ; la clé d'audit vit dans `rbc.yaml` (story project-config). Réf : OQ-AUDITJOURNAL-1
 - 2026-12-11 — la story integration est scindée : `document-access` d'abord, puis `integration`, qui en dépend (`dependsOn: document-access`). Réf : OQ-INTEGRATION-4
 - 2026-12-11 — l'itération 3 reprend les stories non finies de l'itération 2 et ajoute une story par réponse de Nicolas à d'anciennes Open Questions d'epics archivées (COMPOUNDPLUGIN, QUALITYGATES, WORKTREESYNC, INTEGRATION, BULKERYAML, AUDITJOURNAL).
-- 2026-12-12 — un spike n'est pas une story : c'est du code fait à côté, hors du pipeline, sans déclaration de spike ; le harnais n'intervient pas. free-spike perd ses critères de gates levées et attend de savoir si elle est annulée ou réduite au retrait de la notion de spike des agents. Réf : OQ-FREESPIKE-1
+- 2026-12-12 — un spike n'est pas une story : c'est du code fait à côté, hors du pipeline, sans déclaration de spike ; le harnais n'intervient pas. free-spike perd ses critères de gates levées et devient le retrait de la notion de spike des agents. Réf : OQ-FREESPIKE-1
 - 2026-12-12 — `boss … deliver` est retiré de RBC : livrer dépend du flow Git de chacun, chacun ajoute sa propre skill. L'epic `harness-delivery` (`features/harness-delivery/`) doit être modifiée en conséquence (réécrite ou retirée) ; cette modification est hors de cette epic : no-git-flow en dépend sans la porter. Réf : OQ-NOGITFLOW-1
 - 2026-12-12 — le harnais, et non l'IA de boss, crée l'identifiant de run au démarrage de `boss` et l'écrit dans `.harness-state.json`, la trace et les rapports en fichier ; rien dans le frontmatter des documents ; vide hors `boss`. Réf : OQ-RUNTRACE-3
 - 2026-12-12 — epic-done ajoute le statut `cancelled` (stories et epics) et le répertoire `__cancelled/` ; cela touche `go/internal/frontmatter/schema.go`, seul code Go de la story. Réf : story epic-done
