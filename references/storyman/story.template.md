@@ -7,7 +7,7 @@ Owner: `rbc:storyman`. The agent reads this file at every write and never copies
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 - The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rbc:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
 - Optional frontmatter key `resolved: 'YYYY-MM-DD'`, the date of the last resolve, written by storyman (§Resolved key) and never by hand in a new story; absent means no resolve ran. The legacy name `reintegration` is still read.
-- Infix hard rules: 5 letters min, 15 max, identifiable by a human, never initials (RP forbidden, REGPROVISION correct). Derive it readably from the feature name; it prefixes the R-/AC- of the design file.
+- Infix hard rules: uppercase words joined by single underscores, none leading, trailing or doubled; at least 5 letters, at most 18 characters underscores included; never initials (RP forbidden, REGPROVISION correct). It is the slug in uppercase with `-` turned into `_` (`skyscraper-watch` gives `SKYSCRAPER_WATCH`); it prefixes the R-/AC- of the design file.
 
 The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
 

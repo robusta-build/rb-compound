@@ -2,16 +2,14 @@ package bulker
 
 import (
 	"fmt"
-	"regexp"
 
 	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
-
-var infixGrammar = regexp.MustCompile(`^[A-Z]{5,15}$`)
 
 // frontmatterInfix reads the metadata only: Parse runs on the whole text, its repairs are ignored, a refusal or an infix outside
 // the grammar is one warning and the body is read instead.
-func frontmatterInfix(text, path string) (infix string, warnings []string) {
+func frontmatterInfix(text, path string) (found string, warnings []string) {
 	doc, _, err := frontmatter.Parse(text)
 	if err != nil {
 		if le, ok := err.(*frontmatter.LineError); ok {
@@ -23,8 +21,8 @@ func frontmatterInfix(text, path string) (infix string, warnings []string) {
 	if !ok {
 		return "", nil
 	}
-	if !infixGrammar.MatchString(value) {
-		return "", []string{fmt.Sprintf("%s: frontmatter infix %q is not 5 to 15 uppercase letters — infix read from the body", path, value)}
+	if !infix.Valid(value) {
+		return "", []string{fmt.Sprintf("%s: frontmatter infix %q breaks the infix rule: %s — infix read from the body", path, value, infix.Rule)}
 	}
 	return value, nil
 }

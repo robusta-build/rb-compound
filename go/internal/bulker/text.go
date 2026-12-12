@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 // jsSpaceSet is the JavaScript space set, the one `\s` and `trim()` cover: RE2 `\s` is ASCII only.
@@ -118,8 +120,7 @@ func multilineText(text string) string { return lineTerminators.Replace(text) }
 
 var (
 	lastUpdateRe = regexp.MustCompile(`(?m)^\*\*Last update:\*\*` + jsSpace + `*(` + jsNotSpace + `*)` + jsSpace + `*$`)
-	epicInfixRe  = regexp.MustCompile(`(?m)^# Epic ([A-Z]{5,15})` + jsSpace + `*$`)
-	boldInfixRe  = regexp.MustCompile(`(?m)^\*\*Infix` + jsSpace + `*:\*\*` + jsSpace + `*([A-Z]{5,15})` + jsSpace + `*$`)
+	boldInfixRe  = regexp.MustCompile(`(?m)^\*\*Infix` + jsSpace + `*:\*\*` + jsSpace + `*(` + infix.Shape + `)` + jsSpace + `*$`)
 )
 
 func lastUpdateOf(text string) string {
@@ -129,9 +130,9 @@ func lastUpdateOf(text string) string {
 	return ""
 }
 
-// boldInfixOf is the infix of the `**Infix:** ABCDE` marker, "" when the text carries none.
+// boldInfixOf is the infix of the `**Infix:** ABCDE` marker, under the infix rule, "" when the text carries none.
 func boldInfixOf(text string) string {
-	if m := boldInfixRe.FindStringSubmatch(multilineText(text)); m != nil {
+	if m := boldInfixRe.FindStringSubmatch(multilineText(text)); m != nil && infix.Valid(m[1]) {
 		return m[1]
 	}
 	return ""

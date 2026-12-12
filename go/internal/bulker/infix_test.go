@@ -10,6 +10,7 @@ import (
 
 	"github.com/robusta-build/rb-compound/go/internal/bulker"
 	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 // Variants of the frozen corpus are built by the test with frontmatter.Stringify, never stored: the same
@@ -149,18 +150,32 @@ func TestAFrontmatterThatParseRefusesDoesNotFailTheDocument(t *testing.T) {
 }
 
 func TestAFrontmatterInfixOutsideTheGrammarWarnsAndFallsBackToTheBody(t *testing.T) {
-	for _, value := range []string{"lowercase", "ABCD", "ABCDEFGHIJKLMNOP", "ÉCOLEXX", "AB-CDE"} {
+	for _, value := range []string{"lowercase", "ABCD", "ABCDEFGHIJKLMNOPQRS", "ÉCOLEXX", "AB-CDE", "_AGENTLEVELS", "AGENTLEVELS_", "AGENT__LEVELS", "agent_levels", "A_B_C_D", "A_B_C", "ABCDEFGHIJKLM_NOPQR"} {
 		t.Run(value, func(t *testing.T) {
 			f := newFeature(t, map[string]string{"feat.story.md": withInfix(t, story("**Infix:** BULKER", section), value)})
 
 			report := bulker.Gather(f.dir, f.opts())
 
-			want := fmt.Sprintf("%s: frontmatter infix %q is not 5 to 15 uppercase letters — infix read from the body", f.path("feat.story.md"), value)
+			want := fmt.Sprintf("%s: frontmatter infix %q breaks the infix rule: "+infix.Rule+" — infix read from the body", f.path("feat.story.md"), value)
 			if report.ExitCode != 0 || len(report.Warnings) != 1 || report.Warnings[0] != want {
 				t.Errorf("%+v, want %q", report, want)
 			}
 			if !strings.Contains(f.read("feat.bulk.md"), "## Story BULKER\n") {
 				t.Errorf("infix from the body:\n%s", f.read("feat.bulk.md"))
+			}
+		})
+	}
+}
+
+func TestAFrontmatterInfixInsideTheRuleIsRead(t *testing.T) {
+	for _, value := range []string{"REGPROVISION", "AGENT_LEVELS", "A_B_C_D_EFGHI", "ABCDEFGH_I_JKLMNOP", "ABCDEFGH_IJKLMNOPQ", "ABCDE"} {
+		t.Run(value, func(t *testing.T) {
+			f := newFeature(t, map[string]string{"feat.story.md": withInfix(t, story("**Infix:** BULKER", section), value)})
+
+			report := bulker.Gather(f.dir, f.opts())
+
+			if len(report.Warnings) != 0 || !strings.Contains(f.read("feat.bulk.md"), "## Story "+value+"\n") {
+				t.Errorf("%+v\n%s", report.Warnings, f.read("feat.bulk.md"))
 			}
 		})
 	}
@@ -172,6 +187,8 @@ func TestTheInfixFallsBackFromTheFrontmatterToTheMarkerThenTheFirstKey(t *testin
 		{"marker, frontmatter without infix", "---\nfeature: feat\n---\n" + story("**Infix:** MARKERXX", section), "## Story MARKERXX\n"},
 		{"marker with the French spacing", story("**Infix :** MARKERXX", section), "## Story MARKERXX\n"},
 		{"first key", story("", section), "## Story BULKER\n"},
+		{"marker with underscores", story("**Infix:** AGENT_LEVELS", section), "## Story AGENT_LEVELS\n"},
+		{"marker of 4 letters is no marker", story("**Infix:** ABCD", section), "## Story BULKER\n"},
 		{"nothing", "# S\n\n## Open Questions & Gaps\n\n- Open Question 1 : q ?\n", "## Story FEAT\n"},
 	}
 	for _, c := range cases {

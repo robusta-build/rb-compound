@@ -198,7 +198,7 @@ func TestSpent(t *testing.T) {
 	}
 }
 
-func TestPackageImportsOnlyFrontmatterAndConfig(t *testing.T) {
+func TestPackageImportsOnlyFrontmatterConfigAndInfix(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	for _, f := range files {
 		src, err := os.ReadFile(f)
@@ -210,7 +210,7 @@ func TestPackageImportsOnlyFrontmatterAndConfig(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, imp := range parsed.Imports {
-			allowed := strings.HasSuffix(imp.Path.Value, `/internal/frontmatter"`) || strings.HasSuffix(imp.Path.Value, `/internal/config"`)
+			allowed := strings.HasSuffix(imp.Path.Value, `/internal/frontmatter"`) || strings.HasSuffix(imp.Path.Value, `/internal/config"`) || strings.HasSuffix(imp.Path.Value, `/internal/infix"`)
 			if strings.Contains(imp.Path.Value, ".") && !allowed {
 				t.Errorf("%s imports %s", f, imp.Path.Value)
 			}

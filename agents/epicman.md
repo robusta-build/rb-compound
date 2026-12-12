@@ -108,7 +108,7 @@ An epic in the old format (a `## Stories de l'epic` / `## Stories of the epic` s
 
 ## The Infix of the epic
 
-The `infix` key carries the human infix that prefixes the epic-level identifiers. Hard rules: **5 letters minimum, 15 maximum**, identifiable by a human at first glance — never initials (`RP` forbidden; `REGPROVISION` correct). Better too many letters than too few. You choose it yourself in creation mode (a readable derivation of the epic name) and it never changes afterwards: brainstorm, designman and the stories reuse it as is. Each story also carries its own `infix` (set by storyman), which prefixes the `R-`/`AC-` of its design file.
+The `infix` key carries the human infix that prefixes the epic-level identifiers. Rule, as in [ubiquitous-language.md](${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/ubiquitous-language.md) §Identifiers: uppercase words joined by single underscores, none leading, trailing or doubled; at least 5 letters, at most 18 characters underscores included; never initials (`RP` forbidden; `REGPROVISION` correct). The infix and the slug derive from each other: `skyscraper-watch` gives `SKYSCRAPER_WATCH`. At creation you derive the epic infix from the epic slug; a name the slug grammar refuses (a digit, under 5 letters, over 18 characters) is shortened, or its digit removed, before the slug is written. It never changes afterwards: brainstorm, designman and the stories reuse it as is. Each story also carries its own `infix` (set by storyman), which prefixes the `R-`/`AC-` of its design file.
 
 
 

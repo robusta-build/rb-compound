@@ -1,6 +1,9 @@
 // Package file doc — the deterministic check of a story or a design before the Boss commits it.
 //
 // Design: features/agent-iteration/agent-iteration.fix.md (FIX-AGENTITERATION-2)
+//
+// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Requirements: R-INFIXGRAMMAR-41
 package harness
 
 import (
@@ -9,6 +12,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 // DocFailure is one failed fact of one document.
@@ -36,7 +41,7 @@ var designSections = []docSection{
 	{"Acceptance Criteria", []string{"Acceptance Criteria"}},
 }
 
-var acKey = regexp.MustCompile(`AC-[A-Z0-9]+-[0-9]+`)
+var acKey = regexp.MustCompile(`AC-` + infix.Loose + `-[0-9]+`)
 
 // CheckDoc returns the failed facts of a `*.story.md` or `*.design.md`; empty means pass.
 // Sections are read as titles at line start (levels 2 and 3), outside fenced blocks.

@@ -286,6 +286,7 @@ Write **a single file**: `<feature>.story.md`. Additional writes allowed, and on
 - If an explicit path is given as input → use it.
 - If the target already exists → enrich it without losing the useful content (do not keep the initial story verbatim).
 - If no slug is obvious, propose a short and descriptive slug from the story.
+- Slug and infix of a new story follow [ubiquitous-language.md](${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/ubiquitous-language.md) §Identifiers: lowercase words joined by single hyphens, no digit, at least 5 letters, at most 18 characters hyphens included, never initials; the `infix` key is written with the value derived from the slug (`skyscraper-watch` gives `SKYSCRAPER_WATCH`). A name the grammar refuses is shortened, or its digit removed, before the slug is written.
 
 ### Template
 

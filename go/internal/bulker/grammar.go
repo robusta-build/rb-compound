@@ -3,6 +3,8 @@ package bulker
 import (
 	"regexp"
 	"strings"
+
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 // The entry grammar, one line at a time:
@@ -15,7 +17,7 @@ import (
 // sep is ":" or " :", whichever the source wrote, so a line renders back byte for byte.
 
 const (
-	keySource    = `(?:Gap|OQ)-[A-Z]{5,15}-[1-9][0-9]*`
+	keySource    = `(?:Gap|OQ)-` + infix.Shape + `-[1-9][0-9]*`
 	legacySource = `(?:Gap|Open Question) [1-9][0-9]*`
 )
 
@@ -49,7 +51,17 @@ func parseLine(re *regexp.Regexp, line string) *labelledLine {
 }
 
 // parseHeadLine is an entry head line, keyed or legacy.
-func parseHeadLine(line string) *labelledLine { return parseLine(headRe, line) }
+func parseHeadLine(line string) *labelledLine {
+	head := parseLine(headRe, line)
+	if head != nil && isKeyLabel(head.label) && parseKey(head.label) == nil {
+		return nil
+	}
+	return head
+}
+
+func isKeyLabel(label string) bool {
+	return strings.HasPrefix(label, "Gap-") || strings.HasPrefix(label, "OQ-")
+}
 
 // parseFieldLine is a recognised field line; `Note` is legacy noise.
 func parseFieldLine(line string) *labelledLine { return parseLine(fieldRe, line) }
@@ -63,6 +75,9 @@ func parseKey(label string) *entryKey {
 		return nil
 	}
 	parts := strings.Split(label, "-")
+	if !infix.Valid(parts[1]) {
+		return nil
+	}
 	return &entryKey{infix: parts[1], text: label}
 }
 

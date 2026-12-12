@@ -8,6 +8,9 @@
 //
 // Design: features/agent-iteration-2/__done/answer-resolve/answer-resolve.design.md
 // Requirements: R-ANSWERRESOLVE-01, R-ANSWERRESOLVE-02, R-ANSWERRESOLVE-03, R-ANSWERRESOLVE-04, R-ANSWERRESOLVE-05, R-ANSWERRESOLVE-06, R-ANSWERRESOLVE-07
+//
+// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Requirements: R-INFIXGRAMMAR-21, R-INFIXGRAMMAR-22, R-INFIXGRAMMAR-23, R-INFIXGRAMMAR-24
 package bulker
 
 import (

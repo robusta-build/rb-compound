@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 var replayLimits = []string{
@@ -227,7 +229,7 @@ func endsWithQuestion(text string) bool {
 type fileEntry struct{ file, key, head string }
 
 var (
-	entryHead = regexp.MustCompile(`^-\s+(?:\*\*)?((?:OQ|Gap)-[A-Za-z0-9]+-\d+)(?:\*\*)?:(?:\*\*)?\s*(.*)$`)
+	entryHead = regexp.MustCompile(`^-\s+(?:\*\*)?((?:OQ|Gap)-` + infix.Loose + `-\d+)(?:\*\*)?:(?:\*\*)?\s*(.*)$`)
 	entryRloq = regexp.MustCompile(`(?i)^-\s+(?:\*\*)?rloq(?:\*\*)?\s*:\s*(?:\*\*)?\s*true\b`)
 )
 

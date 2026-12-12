@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration/submit-with-fix/submit-with-fix.design.md
 // Requirements: R-SUBMITFIX-41, R-SUBMITFIX-61
+//
+// Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
+// Requirements: R-INFIXGRAMMAR-41
 package harness
 
 import (
@@ -15,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/rb-compound/go/internal/infix"
 )
 
 // FixEntry is one entry of a fix document; Line is the 1-based line of its head.
@@ -35,8 +39,8 @@ type SubmittedWithFix struct {
 var ErrInvalidFixPath = errors.New("not an epic, an epic directory or a story")
 
 var (
-	fixHead      = regexp.MustCompile(`^## (FIX-[A-Za-z0-9]+-[0-9]+)\b`)
-	submittedFix = regexp.MustCompile(`submitted with fix (FIX-[A-Za-z0-9]+-[0-9]+)`)
+	fixHead      = regexp.MustCompile(`^## (FIX-` + infix.Loose + `-[0-9]+)\b`)
+	submittedFix = regexp.MustCompile(`submitted with fix (FIX-` + infix.Loose + `-[0-9]+)`)
 	fixSuffix    = ".fix.md"
 )
 

@@ -8,6 +8,8 @@ func TestHeadLineKeepsTheSeparatorAndTheTextVerbatim(t *testing.T) {
 		{"- OQ-ABCDEFGHIJKLMNO-12 : y ", "OQ-ABCDEFGHIJKLMNO-12", " :", " y "},
 		{"- Open Question 3 : z", "Open Question 3", " :", " z"},
 		{"- Gap 10:", "Gap 10", ":", ""},
+		{"- OQ-AGENT_LEVELS-2: x", "OQ-AGENT_LEVELS-2", ":", " x"},
+		{"- Gap-ABCDEFGHI_JKLMNOPQ-3: x", "Gap-ABCDEFGHI_JKLMNOPQ-3", ":", " x"},
 	}
 	for _, c := range cases {
 		got := parseHeadLine(c.line)
@@ -16,7 +18,7 @@ func TestHeadLineKeepsTheSeparatorAndTheTextVerbatim(t *testing.T) {
 		}
 	}
 	for _, line := range []string{
-		"- OQ-abcde-1: x", "- Gap-ABCD-1: x", "- Gap-ABCDEFGHIJKLMNOP-1: x", "Gap-ABCDE-1: x", "- Gap-ABCDE-0: x",
+		"- OQ-abcde-1: x", "- Gap-ABCD-1: x", "- Gap-ABCDEFGHIJKLMNOPQRS-1: x", "- OQ-A_B_C-1: x", "- OQ-AGENT__LEVELS-1: x", "- OQ-_AGENTLEVELS-1: x", "- OQ-AGENTLEVELS_-1: x", "Gap-ABCDE-1: x", "- Gap-ABCDE-0: x",
 		"- Gap-ABCDE-1 x", "-  Gap-ABCDE-1: x", "- Open Question: x", "- Gap-ABCDE-1: x\xE2\x80\xA8y", "",
 	} {
 		if got := parseHeadLine(line); got != nil {
