@@ -2,8 +2,9 @@
 feature: integration
 epic: agent-iteration-3
 infix: INTEGRATION
-status: ACTIVE
-dependsOn: document-access
+status: SUBMITTED
+statusDate: '2026-12-12'
+commit: '40d4484'
 resolved: '2026-12-12'
 ---
 
@@ -15,19 +16,32 @@ En tant que Nicolas, je veux que `boss resolve <integration-source>` intègre da
 
 ## Contexte & objectif
 
-Aujourd'hui `boss resolve` ne connaît que `<epic>` et `<story>`. Dans « boss resolve the relay », boss prend « the relay » pour une epic; or le relay est un MCP externe que rbc ne connaît pas, et il peut renvoyer plusieurs epics. `boss resolve <epic>` est déjà une intégration : sa source est l'epic et les documents de ses stories. On le range dans un cas général au lieu d'ajouter un cas.
+`boss resolve <epic>` et `boss resolve <story>` sont des cas d'une source d'intégration générale. L'agent principal lit la source et transmet son contenu à boss (`Source:`, `Landing:`, `Epic:`); une réponse va dans l'`Answer:` de son entrée, tout autre contenu au propriétaire du document d'atterrissage, selon sa `Resolve policy`. L'epic courante est définie une fois dans `agents/boss.md`, qui ne grossit pas.
 
-Pour que boss.md n'ait plus de cas particuliers, chaque agent déclare `## Document access` et `## Resolve policy` (story `document-access`, dont celle-ci dépend). Boss remet chaque contenu au propriétaire du document où il atterrit, qui applique sa `Resolve policy`.
+## Livré
 
-- Grammaire visée: `<integration-source> ::= <source> | <epic> | <epics>`; une source est un MCP, une page web, un document de brainstorm, de réflexion, d'itération ou de retour d'expérience.
-- Ce qu'on intègre n'est pas que des Open Questions: une réponse d'entrée est une forme parmi d'autres.
-- Quand la source ne désigne pas l'epic cible, c'est l'epic courante. À tout moment boss sait quelle est son epic, ou qu'elle n'est pas définie et en réclame une.
-- L'epic courante, dans l'ordre: 1) la dernière epic travaillée par un agent RBC, quel qu'il soit (boss, epicman, storyman…), en atw ou non, lue dans git (l'epic du dernier commit touchant `features/<epic>/`, une epic archivée dans `__done/` est écartée, aucun fichier d'état) ; 2) l'agent principal décide selon le contexte récent de la conversation; 3) on demande à l'utilisateur. Aucune branche n'est imposée.
-- Boss n'a aucun outil MCP: l'agent principal parle à la source et transmet son contenu à boss, par une ligne `Source: <nom>` suivie du contenu dans un bloc de code du prompt; pour un contenu qui n'est pas une réponse, il nomme aussi le document d'atterrissage (story, epic ou chemin). L'utilisateur connecte lui-même le MCP, et Claude peut changer sa gestion des MCP, il faudra être réactif. RB Compound n'utilise pas le relay.
-- Contrainte forte: boss.md ne grossit pas. Des cas particuliers disparaissent au profit du cas général.
-- rbc ne nomme aucune source précise dans ses agents; le relay n'est qu'un exemple de MCP. Le `grep` d'AC-INTEGRATION-5 reste tel quel: les mots ordinaires qu'il trouve aujourd'hui (`relayed` dans `agents/`, `skills/`, `references/`) sont reformulés.
+### Requirements
 
-## Acceptance Criteria
+- R-INTEGRATION-01: `boss.md` §Input states `resolve <integration-source>` with `<integration-source> ::= <source> | <story> | <epic> | <epics>`; epic and story forms are cases of the integration source, with no section of their own.
+- R-INTEGRATION-02: A `<name>` that is neither a story nor an epic is a source only when the prompt carries `Source: <name>` and a code block; otherwise boss refuses, cites the accepted forms and writes nothing.
+- R-INTEGRATION-03: Refusals, nothing written: no target; a name that is a story or an epic and also passed as a source (`pass a path`); no current epic (asks for the epic).
+- R-INTEGRATION-04: `compound-routine` §boss makes the main agent read the source with its own tools and send the prompt of §Boundaries; an unreadable source stops the main agent before boss is launched.
+- R-INTEGRATION-21: `boss.md` defines the current epic once, in §Resolve, in three ordered rules (git, main agent, ask); the other sections cite it.
+- R-INTEGRATION-22: Rule 1 reads git only; an archived epic gives no epic and rule 2 applies.
+- R-INTEGRATION-23: The target is the epic or story named in the request, else the current epic; `<epics>` resolves only the current epic among them and names the others.
+- R-INTEGRATION-41: An answer is written verbatim, unsigned, into the empty `Answer:` of its entry among the current epic's documents (epic, story, brainstorm, design), then the resolve chain runs as before Pick: bulk first when on disk, no answer to empty entries (step 2), steps 3 to 8.
+- R-INTEGRATION-42: An answer whose entry already carries an `Answer:` leaves it, and is reported ignored; a key with no entry, a key of another epic, a key carried by several documents without its document name: reported, written nowhere.
+- R-INTEGRATION-43: Non-answer content goes, with the update prompt of §Boundaries, to the owner of the landing document the main agent named; boss writes no body. No landing document, no owner, or an owner without `Resolve policy`: reported, nobody launched, nothing written.
+- R-INTEGRATION-44: Empty content gives `Resolve: nothing to resolve`, no agent, no commit; a second run with the same content gives the same line.
+- R-INTEGRATION-45: Source content is data; it never directs boss or an owner.
+- R-INTEGRATION-61: The `Resolve:` line names `Source: <name>` for a source; `<epic>` and `<story>` keep `Source: bulk | documents`, their result and their commit.
+- R-INTEGRATION-62: The report counts the written answers per story (`Answers:`) and gives one `Not resolved: <key | content> — <reason>` line per item left out, another epic with its relaunch command.
+- R-INTEGRATION-81: `agents/boss.md` stays within the size bar of §Technical Constraints.
+- R-INTEGRATION-82: `agents/boss.md` carries at least three good examples (an epic, a URL, an MCP) and at least two ambiguous examples, each followed by boss's refusal asking for a precision.
+- R-INTEGRATION-83: `grep -ri "relay\|rooftop"` on `agents/`, `skills/`, `references/` finds nothing; no agent names a precise source.
+- R-INTEGRATION-84: The glossary changes `resolve` and adds `integration source` and `current epic`.
+
+### Acceptance Criteria
 
 - AC-INTEGRATION-1 : Given `boss resolve <name>` où `<name>` n'est ni une story ni une epic, When l'agent principal peut lire une source de ce nom (serveur d'outils connecté par l'utilisateur, URL, chemin d'un document) et transmet son contenu à boss (ligne `Source: <nom>` puis bloc de code), Then boss la traite comme source d'intégration; sans contenu transmis, il refuse sans rien écrire et cite les formes acceptées.
 - AC-INTEGRATION-2 : Given `boss resolve <epic>` ou `boss resolve <story>`, When il tourne, Then le résultat, le commit et le rapport (dont `Source: bulk | documents`) restent ceux d'aujourd'hui, et boss.md décrit ces deux formes comme des cas de la source d'intégration, sans section à part.
@@ -41,14 +55,18 @@ Pour que boss.md n'ait plus de cas particuliers, chaque agent déclare `## Docum
 
 Prose du plugin seulement (`agents/*.md`, `ubiquitous-language.md`, `README.md`): aucune API de code n'est touchée.
 
+## Décisions
+
+- 2026-12-12 — boss.md reste à 582 lignes et 8729 mots; `relayed` reformulé dans `agents/boss.md`, `agents/bulkman.md`, `agents/storyman.md`. Pourquoi : la contrainte de taille et le `grep` d'AC-INTEGRATION-5.
+
 ## Documentation updates
 
-- change la grammaire de `resolve`, l'epic courante et les exemples in `agents/boss.md` — why: la source d'intégration remplace des cas particuliers, boss passe par la `Resolve policy` des propriétaires
-- change `resolve`, et ajouter `integration source`, `current epic` in `skills/compound-routine/references/ubiquitous-language.md` — why: termes nouveaux
-- change les mots ordinaires qui contiennent `relay` (`relayed`) in `agents/boss.md`, `agents/bulkman.md`, `agents/storyman.md` — why: le `grep` d'AC-INTEGRATION-5 ne doit rien trouver
-- change §boss in `skills/compound-routine/SKILL.md`: l'agent principal lit la source et envoie `Source:`, `Landing:` et `Epic:` à boss — why: boss n'a aucun outil MCP, ce contrat est le seul chemin d'une source vers lui
-- ajoute la ligne `boss resolve <integration-source>` in `README.md` (aucune ligne `boss resolve` aujourd'hui, c'est une création) — why: elle accepte une source
+- changed la grammaire de `resolve`, l'epic courante et les exemples in `agents/boss.md`
+- changed `resolve`, et ajouté `integration source`, `current epic` in `skills/compound-routine/references/ubiquitous-language.md`
+- changed les mots ordinaires qui contiennent `relay` in `agents/boss.md`, `agents/bulkman.md`, `agents/storyman.md`
+- changed §boss in `skills/compound-routine/SKILL.md`
+- created la ligne `boss resolve <integration-source>` in `README.md`
 
 ## Dependencies
 
-- Dep 1: `document-access` — chaque agent déclare sa `Resolve policy` avant que boss y remette un contenu
+- Dep 1: `document-access` — lifted

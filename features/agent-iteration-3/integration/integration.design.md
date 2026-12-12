@@ -1,8 +1,9 @@
 ---
 feature: integration
 infix: INTEGRATION
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '40d4484'
 sources: '[story](./integration.story.md), [brainstorm](./integration.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 
