@@ -26,7 +26,7 @@ Gathering and `resolve` share one removal rule: an entry leaves the bulk when it
 
 `<target>` is required. It accepts an epic folder, an `<epic>.epic.md` or an `<epic>.bulk.md`, relative or absolute, with either path separator.
 
-The folder is scanned recursively for `*.epic.md`, `*.story.md`, `*.brainstorm.md`, `*.design.md` and legacy `*.prd.md`. `__done/`, `_done/`, `__future/`, `__chore/`, `node_modules/`, `dist/` and dotted entries are skipped at any depth. A folder with no `.epic.md` is a feature standing alone, and its folder name names its bulk.
+The folder is scanned recursively for `*.epic.md`, `*.story.md`, `*.brainstorm.md`, `*.design.md` and legacy `*.prd.md`. `__done/`, `__cancelled/`, `_done/`, `__future/`, `__chore/`, `node_modules/`, `dist/` and dotted entries are skipped at any depth. A folder with no `.epic.md` is a feature standing alone, and its folder name names its bulk.
 
 The project boundary is the nearest ancestor of the working directory carrying a `CLAUDE.md` or a `.claude/` directory. A target resolving outside it, symlinks followed, is refused before any file is read.
 

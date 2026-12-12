@@ -59,7 +59,7 @@ var requiredKeys = map[DocKind][]string{
 }
 
 var optionalKeys = map[DocKind][]string{
-	"epic":       {"dependsOn", "ticket"},
+	"epic":       {"dependsOn", "ticket", "status"},
 	"brainstorm": {"feature"},
 	"story":      {"resolved", "dependsOn", "ticket"},
 }
@@ -67,7 +67,7 @@ var optionalKeys = map[DocKind][]string{
 // carriedBy lists, per kind and status-carried key, the statuses that carry it.
 var carriedBy = map[DocKind]map[string][]string{
 	"story": {
-		"statusDate": {"SUBMITTED", "DONE"},
+		"statusDate": {"SUBMITTED", "DONE", "cancelled"},
 		"commit":     {"SUBMITTED", "DONE"},
 		"branch":     {"DONE"},
 	},
@@ -78,7 +78,8 @@ var carriedBy = map[DocKind]map[string][]string{
 }
 
 var statusSets = map[DocKind][2][]string{
-	"story":  {{"ACTIVE", "SUBMITTED", "DONE"}, {"LANDED", "READY"}},
+	"epic":   {{"cancelled"}, nil},
+	"story":  {{"ACTIVE", "SUBMITTED", "DONE", "cancelled"}, {"LANDED", "READY"}},
 	"design": {{"DRAFT", "APPROVED", "IMPLEMENTED"}, nil},
 	"fix":    {{"OPEN", "CLOSED"}, nil},
 }
@@ -117,7 +118,7 @@ func currentStatus(status string) string {
 	return status
 }
 
-// Statuses gives the written words, then the legacy words; both empty for epic and brainstorm.
+// Statuses gives the written words, then the legacy words; epic has `cancelled` only, brainstorm none.
 func Statuses(kind DocKind) (written, legacy []string) {
 	set := statusSets[kind]
 	return slices.Clone(set[0]), slices.Clone(set[1])

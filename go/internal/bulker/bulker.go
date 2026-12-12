@@ -11,6 +11,9 @@
 //
 // Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-21, R-INFIXGRAMMAR-22, R-INFIXGRAMMAR-23, R-INFIXGRAMMAR-24
+//
+// Design: features/agent-iteration-3/epic-done/epic-done.design.md
+// Requirements: R-EPICDONE-82
 package bulker
 
 import (

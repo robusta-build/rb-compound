@@ -110,7 +110,7 @@ func TestCheckFixesReadsOnlySubmittedAndLandedStories(t *testing.T) {
 	for status, slug := range map[string]string{"DONE": "d", "ACTIVE": "a", "LANDED": "l"} {
 		mkdirPut(t, dir, "features/x/"+slug+"/"+slug+".story.md", storyWithDecisions(status, withFixLine("FIX-X-1")))
 	}
-	for _, skipped := range []string{"__done", "__future", "__chore"} {
+	for _, skipped := range []string{"__done", "__cancelled", "__future", "__chore"} {
 		mkdirPut(t, dir, "features/x/"+skipped+"/s/s.story.md", storyWithDecisions("SUBMITTED", withFixLine("FIX-X-1")))
 	}
 	found, _ := CheckFixes(filepath.Join(dir, "features/x"))

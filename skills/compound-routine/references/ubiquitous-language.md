@@ -49,12 +49,12 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 ## States and locations
 
 - Status — the `status` key of the frontmatter, the marker in fallback (`frontmatter.md`, §Frontmatter of `compound-routine`). Three ladders:
-  - story ACTIVE → SUBMITTED → DONE. Ready to code reads ACTIVE with an APPROVED design doc. DONE informs and never gates. A legacy LANDED reads SUBMITTED, a legacy READY reads ACTIVE.
+  - story ACTIVE → SUBMITTED → DONE, or `cancelled` (abandoned: `storyman cancel` from ACTIVE or READY, `epicman cancel` from any status except DONE). Ready to code reads ACTIVE with an APPROVED design doc. DONE informs and never gates. A legacy LANDED reads SUBMITTED, a legacy READY reads ACTIVE.
   - design doc DRAFT → APPROVED → IMPLEMENTED: implementation starts on APPROVED only, and `storyman submit` alone writes IMPLEMENTED.
   - fix document OPEN → CLOSED: OPEN while one entry has an empty `Fixed:`.
-  - An epic has no Status: it reads the Status of its stories. A brainstorm has none either: it is disposable.
+  - An epic has no Status of its own: it reads the Status of its stories, except `cancelled`, the only value its block may carry. A brainstorm has none either: it is disposable.
 - Definition of Done — the single list of criteria that moves a story to DONE, common to every story: `agents/donebot.md` §1 Finished and tested, read by storyman done and epicman done, applied by donebot. Distinct from the Acceptance Criteria, which are the story's own and gate submit. A story carries no Definition of done section.
-- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all three when they scan `features/`.
+- done is a location — `__done/`, legacy spelling `_done/`. Distinct from DONE, the story state: `donebot` moves a DONE (or SUBMITTED) story's directory there. Never a filename suffix: documents keep their name forever and the directory move is the marker. `__cancelled/` is the same for abandoned work: `cancelled` is a status of a story or an epic, `donebot` moves it to `__cancelled/`. `__chore/` (the worktree init script, the worktree story) and `__future/` (stories or epics set aside) are locations too, neither a feature nor an epic. Agents skip all four when they scan `features/`.
 
 ## Workflow verbs
 
@@ -66,7 +66,7 @@ A term earns an entry when it names something the pipeline acts on. `docman` add
 - submit — `storyman submit <feature>`, run by the human or `boss` on a committed, user-validated feature. Story → SUBMITTED, design doc → IMPLEMENTED. Push and merge request stay human; in pmf, boss pushes the current branch. Hidden alias: `land`.
 - prepare — `boss prepare [<target>] [with <path>, …]`: makes the repository ready for boss runs, by committing the dirty Compound documents per owner, then updating the target.
 - submitted with fix — a SUBMITTED story whose `## Decisions` name an open entry of its owner's fix document (`submitted with fix <key>`, English whatever the language). DONE waits for that entry's `- Fixed:`; `rbc harness check fixes` lists the open keys.
-- done — `storyman done <feature>`, run by the human, merged or not; `epicman done <epic>` across an epic. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`.
+- done — `storyman done <feature>`, run by the human, merged or not; `epicman done <epic>` across an epic, which ends on `Launch: rbc:donebot <epic>`. Story SUBMITTED → DONE, then `donebot` archives it into `__done/`. cancel — `storyman cancel <story>`, `epicman cancel <epic>`: `cancelled` written without Definition of Done, then `donebot` archives into `__cancelled/`.
 - `fixman <target>` — run by the human or the main agent: captures a bug into `<owner>.fix.md`, document OPEN. tddman stamps `Fixed:`, and the last stamp flips it CLOSED.
 - `fixman reopen <target> : <key> : <why>` — a fix that did not hold: `Fixed:` emptied, document back to OPEN.
 - `bulkman <epic>` — run by the human: gathers the epic's pending entries into `<epic>.bulk.md`. No Status moves. Hidden alias: `refresh`.

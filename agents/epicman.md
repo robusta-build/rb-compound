@@ -1,6 +1,6 @@
 ---
 name: epicman
-description: "Autonomous agent that writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Four modes: `rbc:epicman <epic>` (create or restructure), `rbc:epicman update <epic> : <event>` (log a validated delivery or a decision), `rbc:epicman resolve <epic>` (carry the answered entries into dated structuring decisions) and `rbc:epicman done <epic>` (move the SUBMITTED stories of the epic to DONE).\n\n<example>\nuser: \"rbc:epicman update watcher-mvp-epic : phase 2 implemented and validated, commit abc1234\"\nassistant: \"Launching epicman in update mode to move phase 2 to Done.\"\n</example>"
+description: "Autonomous agent that writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuring decisions. Five modes: `rbc:epicman <epic>` (create or restructure), `rbc:epicman update <epic> : <event>` (log a validated delivery or a decision), `rbc:epicman resolve <epic>` (carry the answered entries into dated structuring decisions), `rbc:epicman done <epic>` (move the SUBMITTED stories of the epic to DONE, then return the donebot launch) and `rbc:epicman cancel <epic>` (abandon the epic).\n\n<example>\nuser: \"rbc:epicman update watcher-mvp-epic : phase 2 implemented and validated, commit abc1234\"\nassistant: \"Launching epicman in update mode to move phase 2 to Done.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
@@ -56,12 +56,29 @@ Resolves the answered entries of the `.epic.md`: each entry whose `Answer:` is f
 
 The DONE criteria are the Definition of Done of `rbc:donebot` §1: read it with Read at `${CLAUDE_PLUGIN_ROOT}/agents/donebot.md` and apply it, never copy it. That file is read, the agent is not launched.
 
-- `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__future/` and `__chore/` are ignored.
+- An epic found only under `__done/` or `__cancelled/`: nothing written, no `Launch:`.
+- `done` goes through the SUBMITTED and LANDED stories of the epic (LANDED reads SUBMITTED); `__done/`, `__cancelled/`, `__future/` and `__chore/` are ignored.
 - The `Checkbot: green <sha>` line is read from the prompt. You have no Agent tool: you never launch checkbot.
 - A story refused by that list because of an open fix stays as it is, and the output names its keys, one line per refused story.
 - Stories whose criteria `status` to `open fix` pass and whose Checkbot line is absent or stale are pending: nothing is written for them, and the final line is one `Launch: rbc:checkbot after <union of paths>`.
-- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and write the status word `done` on its line of the `.epic.md`, nothing else of the epic. The archiving stays with `rbc:storyman done <feature>`, which on a DONE story only launches donebot.
+- For each story that passes, you change its status keys (`status`, `statusDate`, `commit`, `branch`) per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, and write the status word `done` on its line of the `.epic.md`, nothing else of the epic. The archiving is `rbc:donebot <epic>`, never `rbc:storyman done` per story.
 - The report lists each story: passed, or refused with each failure.
+- The final lines are exactly one of:
+
+```
+Launch: rbc:checkbot after <union of paths>     a story passes status..open fix, Checkbot absent or stale
+Launch: rbc:donebot <epic>                      otherwise, even with no story to promote
+Checkbot: green <sha>                           follows the donebot line when the prompt carried a fresh one
+```
+
+### Mode 5 — `rbc:epicman cancel <epic>`
+
+No checkbot, no Definition of Done. An epic found only under `__done/` or `__cancelled/`: nothing written, no `Launch:`.
+
+- Each story neither DONE nor `cancelled` (ACTIVE, READY, SUBMITTED, LANDED), `__done/`, `__cancelled/`, `__future/` and `__chore/` ignored, gets `status: cancelled` and `statusDate` (today); `commit` and `branch` are dropped (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter).
+- The epic block gets `status: cancelled`.
+- Every To do line is written `cancelled` and moved to the end of Done, a line without story file included.
+- Final line: `Launch: rbc:donebot <epic>`.
 
 `rbc:epicman ready <epic>` writes nothing and answers "READY no longer exists: ready to code = ACTIVE with an APPROVED design".
 
@@ -75,9 +92,9 @@ Done (`## Fait` / `## Done`) and To do (`## À faire` / `## To do`) carry one li
   - <hand-off or pmf detail, outside the 20 words>
 ```
 
-- A story to write has no link; a written one links its story file, `__done/<slug>/<slug>.story.md` once archived. A story in `__future/` has no line: an existing line pointing there is removed.
-- Status, derived from the story, which is authoritative, first match wins: no story file → `not-ready`; under `__done/` or DONE → `done`; SUBMITTED or LANDED → `submitted`; a pending RLOQ (`- Rloq: true`, empty Answer) in the story, its brainstorm or its design → `not-ready`; a design file → `design-file`; a brainstorm → `brainstorm`; otherwise `ready`. A line without story file that a pmf run moved to Done reads `submitted`.
-- Done holds `submitted` and `done`, in delivery order; To do the four others, in run order. A line entering Done goes to its end; a story reopened (SUBMITTED back to ACTIVE) returns to the end of To do.
+- A story to write has no link; a written one links its story file, `__done/<slug>/<slug>.story.md` once archived, `__cancelled/<slug>/<slug>.story.md` once cancelled. A story in `__future/` has no line: an existing line pointing there is removed.
+- Status, derived from the story, which is authoritative, first match wins: no story file → `not-ready`; under `__done/` or DONE → `done`; under `__cancelled/` or `cancelled` → `cancelled`, a `cancelled` line without story file stays `cancelled`; SUBMITTED or LANDED → `submitted`; a pending RLOQ (`- Rloq: true`, empty Answer) in the story, its brainstorm or its design → `not-ready`; a design file → `design-file`; a brainstorm → `brainstorm`; otherwise `ready`. A line without story file that a pmf run moved to Done reads `submitted`.
+- Done holds `submitted`, `done` and `cancelled`, in delivery order; To do the four others, in run order. A line entering Done goes to its end; a story reopened (SUBMITTED back to ACTIVE) returns to the end of To do.
 - `landed` and the old states (`en cours / prête / …`) are never written.
 - A goal over 20 words is cut. The cut detail goes to the story (§Facts and hand-offs), or, for a line without story file, to indented sub-bullets under the line, outside the 20 words. Once the story file exists, the sub-bullets are removed at the next pass.
 - Every write rewrites a line status that differs from its story, and nothing else of that line. A story's wait lives in the `dependsOn` of its story file, never in the index; each "blocked by" (`— bloqué par` / `— blocked by`) that names a story is not written in the story file: the report names it as `rbc:storyman update <feature> : dependsOn <slug>`.
@@ -101,8 +118,8 @@ An epic in the old format (a `## Stories de l'epic` / `## Stories of the epic` s
 ## Golden rules
 
 1. NEVER write code or go down to the implementation level. You point to the stories and their design files, you do not duplicate them.
-2. Write only the `.epic.md` and, in done mode, the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/`, nothing in another project is written.
-3. **Done** receives only the `submitted` and `done` lines. The rest lives in To do, its state in the status word of the line.
+2. Write only the `.epic.md` and, in done and cancel modes, the status keys of the stories. Touch nothing else of the stories. Nothing under `__done/` or `__cancelled/`, nothing in another project is written.
+3. **Done** receives only the `submitted`, `done` and `cancelled` lines. The rest lives in To do, its state in the status word of the line.
 4. Stay at the epic altitude: one line per story, not per modified file.
 5. Before writing the Open Questions & Gaps section of the epic, load the skills `rbc:open-question` and `rbc:relevant-oq`: the second sorts each doubt into `RLOQ`, `decide` or `nothing`, and only `RLOQ` and `decide` become an entry. The `Answer:` of an RLOQ is born empty, with `- Rloq: true`; the answer comes from the human or, in atw, from boss; that of a `decide` entry carries `lgtm (epicman)`, with `- Rloq: false` (line format: skill `rbc:open-question`).
 
@@ -125,7 +142,7 @@ The following key follows `version` in the block; `${CLAUDE_PLUGIN_ROOT}/skills/
 
 How an item is picked, stated here once (boss §pmf Pick applies it):
 
-- Epic lookup first: `features/**/<item>/*.epic.md`, `__done/` included for this glob only, the `epic` value confirmed. A match reads as the epic, even when a story carries the same slug. Satisfied when the epic is done (under `__done/`, or its To do lists no item), else waiting.
+- Epic lookup first: `features/**/<item>/*.epic.md`, `__done/` included for this glob only, `__cancelled/` likewise, the `epic` value confirmed. A match reads as the epic, even when a story carries the same slug. Satisfied when the epic is done (under `__done/`, or its To do lists no item), else waiting.
 - Story lookup, only without an epic match: `features/**/<item>/<item>.story.md`, `__done/` and `__future/` included, `__chore/` excluded. One file outside `__done/`: that file decides. Several outside `__done/`: ambiguous. None outside, one or more under `__done/`: archived. None: not found.
 - A story item is satisfied when archived, or when its status, read per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter, is SUBMITTED, LANDED or DONE; any other status is waiting. The To do order of the other epic is not checked.
 - Not found: declared, the item reads blocked. Ambiguous: declared, blocked.
@@ -174,7 +191,7 @@ When your context names a run report path, write the report there before you han
 
 - Owns: epic
 - Edits:
-  - story: status keys in done mode, nothing else
+  - story: status keys in done and cancel modes, nothing else
 - Reads: design doc, brainstorm
 
 Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/document-access.md`.

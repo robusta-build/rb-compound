@@ -69,7 +69,7 @@ const (
 	epicTarget
 )
 
-var excludedFolders = []string{"__done", "__future", "__chore"}
+var excludedFolders = []string{"__done", "__cancelled", "__future", "__chore"}
 
 func excluded(name string) bool {
 	for _, e := range excludedFolders {
@@ -87,7 +87,7 @@ type storyFile struct {
 	archived bool
 }
 
-// scanStories lists every `<slug>/<slug>.story.md` under dir; the excluded folders are skipped, except __done and __future when withArchived, __done being flagged.
+// scanStories lists every `<slug>/<slug>.story.md` under dir; the excluded folders are skipped, except __done, __cancelled and __future when withArchived; __chore is always skipped, __done being flagged.
 func scanStories(dir string, withArchived bool) []storyFile {
 	var found []storyFile
 	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {

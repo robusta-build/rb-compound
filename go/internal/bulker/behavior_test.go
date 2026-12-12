@@ -298,6 +298,7 @@ func TestSkippedFoldersAndFixDocumentsAreNotScanned(t *testing.T) {
 	f := newFeature(t, map[string]string{
 		"feat.story.md":           q,
 		"__done/x.story.md":       q,
+		"__cancelled/x.story.md":  q,
 		"_done/x.story.md":        q,
 		"__future/x.story.md":     q,
 		"__chore/x.story.md":      q,

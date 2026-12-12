@@ -17,7 +17,7 @@ func epicScene(t *testing.T) string {
 		"features/ep/ep.epic.md", "features/ep/ep.fix.md", "features/ep/ep.bulk.md",
 		"features/ep/s1/s1.story.md", "features/ep/s1/s1.brainstorm.md", "features/ep/s1/s1.design.md", "features/ep/s1/notes.md",
 		"features/ep/s2/s2.story.md", "features/ep/s2/s2.fix.md",
-		"features/ep/__done/old/old.story.md", "features/ep/.hidden/h.story.md",
+		"features/ep/__done/old/old.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/.hidden/h.story.md",
 		"features/other/other.epic.md", "features/other/o/o.story.md",
 		"features/solo/solo.story.md", "features/solo/solo.fix.md",
 		"src/main.go",
@@ -75,9 +75,9 @@ func TestCheckCleanEpicTargetToleratesEveryCompoundDocumentUnderItsFolder(t *tes
 
 func TestCheckCleanEpicTargetRefusesOtherFilesSkippedFoldersAndOtherEpics(t *testing.T) {
 	dir := epicScene(t)
-	dirty(t, dir, "features/ep/s1/notes.md", "features/ep/__done/old/old.story.md", "features/ep/.hidden/h.story.md", "features/other/o/o.story.md", "features/ep/s1/s1.story.md")
+	dirty(t, dir, "features/ep/s1/notes.md", "features/ep/__done/old/old.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/.hidden/h.story.md", "features/other/o/o.story.md", "features/ep/s1/s1.story.md")
 	wantTarget(t, dir, []string{"features/ep"},
-		"features/ep/.hidden/h.story.md", "features/ep/__done/old/old.story.md", "features/ep/s1/notes.md", "features/other/o/o.story.md")
+		"features/ep/.hidden/h.story.md", "features/ep/__cancelled/gone/gone.story.md", "features/ep/__done/old/old.story.md", "features/ep/s1/notes.md", "features/other/o/o.story.md")
 }
 
 func TestCheckCleanSeveralTargetsAndTargetsRelativeToTheWorkingDirectory(t *testing.T) {

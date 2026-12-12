@@ -129,7 +129,7 @@ func storiesUnder(root string) []string {
 		switch {
 		case err != nil:
 			return nil
-		case d.IsDir() && (d.Name() == "__done" || d.Name() == "__future" || d.Name() == "__chore"):
+		case d.IsDir() && (d.Name() == "__done" || d.Name() == "__cancelled" || d.Name() == "__future" || d.Name() == "__chore"):
 			return filepath.SkipDir
 		case !d.IsDir() && strings.HasSuffix(d.Name(), storySuffix):
 			stories = append(stories, p)

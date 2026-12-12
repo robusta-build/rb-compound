@@ -58,7 +58,7 @@ Migrate(kind DocKind, text string) (Migration, error)
 Check(kind DocKind, file, text string) []Finding
 Validate(kind DocKind, key, value string) (Reason, bool)
 KeyPresence(kind DocKind, key, status string) Presence
-Statuses(kind DocKind) (written, legacy []string)
+Statuses(kind DocKind) (written, legacy []string)   // epic: cancelled only; brainstorm: none
 ```
 
 ## Dependencies

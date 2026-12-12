@@ -118,7 +118,7 @@ func isUnmerged(xy string) bool {
 
 var compoundSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md"}
 
-var skippedEpicFolders = map[string]bool{"__done": true, "__future": true, "__chore": true}
+var skippedEpicFolders = map[string]bool{"__done": true, "__cancelled": true, "__future": true, "__chore": true}
 
 // toleranceOf is the predicate of the tolerated paths, in the `/` form of git status; a *FieldError when a target is none of a story file, an epic file, an epic folder.
 func toleranceOf(dir, top string, targets []string) (func(string) bool, error) {
@@ -207,7 +207,7 @@ func parentFolder(folder string) string {
 	return trimmed[:strings.LastIndex(trimmed, "/")+1]
 }
 
-// epicTolerance: every Compound document under the epic folder, `__done/`, `__future/`, `__chore/` and dotted folders skipped.
+// epicTolerance: every Compound document under the epic folder, `__done/`, `__cancelled/`, `__future/`, `__chore/` and dotted folders skipped.
 func epicTolerance(folder string) func(string) bool {
 	return func(path string) bool {
 		if !strings.HasPrefix(path, folder) {

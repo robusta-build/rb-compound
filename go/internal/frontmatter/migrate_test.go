@@ -219,3 +219,18 @@ func TestRbcIsOptionalForEveryKindAndAnyValueIsValid(t *testing.T) {
 		}
 	}
 }
+
+func TestMigrateCancelledStoryMarkerReadsStatusAndStatusDate(t *testing.T) {
+	m := migrate(t, "story", "# S\n**Status :** cancelled (2026-12-12)\n")
+	if m.Text != "---\nrbc: 0.1.0-rc.3\nstatus: cancelled\nstatusDate: '2026-12-12'\n---\n# S\n" {
+		t.Errorf("%q", m.Text)
+	}
+}
+
+func TestMigrateLegacyEpicStatusBecomesAnOutOfSetError(t *testing.T) {
+	m := migrate(t, "epic", "# E\n**Epic :** e\n**Infix :** E\n**Version :** MVP\n**Status :** DONE\n")
+	got := shorts(Check("epic", "e", m.Text))
+	if len(got) != 1 || got[0].Reason != StatusOutOfSet {
+		t.Errorf("%q %v", m.Text, got)
+	}
+}

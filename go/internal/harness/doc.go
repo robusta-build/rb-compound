@@ -4,6 +4,9 @@
 //
 // Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-41
+//
+// Design: features/agent-iteration-3/epic-done/epic-done.design.md
+// Requirements: R-EPICDONE-82
 package harness
 
 import (

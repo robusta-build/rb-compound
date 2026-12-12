@@ -27,7 +27,7 @@ A story is one feature: `features/<epic>/<feature>/<feature>.story.md`, or `feat
 5. Commit: yours.
 6. Submit: `storyman submit <feature>` runs docman, sets the design IMPLEMENTED and the story SUBMITTED, updates the epic, and proposes a closing commit.
 7. Push and merge: yours.
-8. Done, merged or not: `storyman done <feature>`, or `epicman done <epic>` for every submitted story of an epic. Refused while a criterion of the Definition of Done fails; donebot then archives the feature into `__done/`.
+8. Done, merged or not: `storyman done <feature>`, or `epicman done <epic>` for every submitted story of an epic. Refused while a criterion of the Definition of Done fails; donebot then archives the feature into `__done/`. `epicman done` archives the finished stories of the epic, then the epic. To abandon, `storyman cancel <story>` or `epicman cancel <epic>`: `cancelled` is written without checkbot nor Definition of Done, and donebot archives into `__cancelled/`.
 
 Every document is optional. The brainstorm and the bulk are throwable.
 
@@ -53,7 +53,8 @@ Writes and maintains `<epic>.epic.md`: the statement, Done, To do, the structuri
 - `epicman <epic>`: creates the epic, or puts an existing one back in shape.
 - `epicman update <epic> : <event>`: logs a validated delivery or a decision. A submit moves the story's line to Done.
 - `epicman resolve <epic>`: turns the answered entries of the epic into dated structuring decisions.
-- `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done.
+- `epicman done <epic>`: moves the SUBMITTED stories of the epic to DONE, each once it passes the Definition of Done, then returns one `Launch: rbc:donebot <epic>`.
+- `epicman cancel <epic>`: writes `cancelled` on the stories neither DONE nor cancelled, on the epic and on its To do lines, then returns `Launch: rbc:donebot <epic>`.
 
 ### storyman
 
@@ -64,6 +65,7 @@ Writes and maintains `<feature>.story.md`, short and actionable, without dialogu
 - `storyman resolve <feature | epic>`: carries the answered entries into the body; for an epic, one pass per story that carries one.
 - `storyman submit <feature>`: closes an implemented and validated feature: docman, design IMPLEMENTED, story SUBMITTED, `epicman update`. It proposes a closing commit and runs none.
 - `storyman done <feature>`: launches checkbot, checks the Definition of Done, writes DONE, then launches donebot.
+- `storyman cancel <story>`: writes `cancelled` on an ACTIVE or READY story, then launches donebot; refused on a DONE, SUBMITTED or LANDED story.
 
 ### bsman
 
@@ -127,7 +129,7 @@ The bulk format is in `go/internal/bulker/README.md`.
 
 ### donebot
 
-Launched by `storyman done` once DONE is written. It checks the feature against the Definition of Done, moves it into `__done/`, rewrites every path pointing into it, and archives the epic with its last story. It never commits.
+Launched by `storyman done`, `storyman cancel`, or on the `Launch: rbc:donebot <epic>` line of `epicman done` and `epicman cancel`. On a feature it checks the Definition of Done, moves it into `__done/` (a cancelled one into `__cancelled/`, without the check) and rewrites every path pointing into it. On an epic it archives each finished story with its brainstorm, design file and fix documents, then the epic when no story retains it and its To do is empty: into `__done/`, or `__cancelled/` when no story is DONE. It never commits.
 
 The Definition of Done: the story SUBMITTED, its status commit merged into the integration branch, every design IMPLEMENTED, every Documentation updates bullet delivered, no open entry in the story or the design, the story's line in the epic's Done, and no open fix.
 

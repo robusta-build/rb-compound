@@ -23,19 +23,20 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Status sets
 
-- `.story`: `ACTIVE`, `SUBMITTED`, `DONE`. Legacy, read only: `LANDED` reads as `SUBMITTED`, `READY` as `ACTIVE`.
+- `.story`: `ACTIVE`, `SUBMITTED`, `DONE`, `cancelled` (lowercase). Legacy, read only: `LANDED` reads as `SUBMITTED`, `READY` as `ACTIVE`.
 - `.design`: `DRAFT`, `APPROVED`, `IMPLEMENTED`.
 - `.fix`: `OPEN`, `CLOSED`.
-- `.epic`, `.brainstorm`: no status; a `status` key there is an unknown key.
+- `.epic`: optional `status`, sole value `cancelled`; any other value is a `status-out-of-set` error.
+- `.brainstorm`: no status; a `status` key there is an unknown key.
 
 ## Presence per kind
 
-- `.epic`: required `epic`, `infix`, `version`; optional `dependsOn`, `ticket`.
-- `.story`: required `feature`, `infix`, `status`; optional `dependsOn` and `ticket` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `resolved` with any status, the date of the last resolve (legacy name `reintegration`, read as `resolved`; both present, `resolved` wins). A status without its date is valid.
+- `.epic`: required `epic`, `infix`, `version`; optional `dependsOn`, `ticket`, `status` (`cancelled` only; no `statusDate`, no `commit`).
+- `.story`: required `feature`, `infix`, `status`; optional `dependsOn` and `ticket` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `statusDate` only with `cancelled`; optional `branch` with `DONE`; optional `resolved` with any status, the date of the last resolve (legacy name `reintegration`, read as `resolved`; both present, `resolved` wins). A status without its date is valid.
 - `.design`: required `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
 - `.brainstorm`: required `infix`; optional `feature`.
 - `.fix`: required `owner`, `infix`, `status`.
-- A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `status` in an epic, `resolved` outside a story.
+- A key absent from its kind's row, or carried by another status, is an unknown key. Example: `epic` in a story, `commit` in a cancelled story, `resolved` outside a story.
 - `lastUpdate` is no key of the schema: it is an unknown key like any third-party key. `check` reports it as a warning (`unknown-key`, exit 0); `Stringify` and `migrate` keep its line byte for byte, after the known keys; no agent writes it.
 
 ## Writing
@@ -89,7 +90,7 @@ Only the header zone counts: the lines before the first `## ` heading. A marker 
 - Only the header markers move. The body does not change.
 - Every file is checked before any write. Each write goes to a temporary file next to the target, then renames it over the target.
 - Documents: `.epic`, `.story`, `.design`, `.brainstorm`, `.fix`. `.bulk.md` and `.prd.md` are never read.
-- The walk includes `__done/` and `__future/`; it skips `_done/`, `__chore/`, `node_modules/`, `dist/`, entries starting with a dot, and symlinks.
+- The walk includes `__done/`, `__cancelled/` and `__future/`; it skips `_done/`, `__chore/`, `node_modules/`, `dist/`, entries starting with a dot, and symlinks.
 - The program does not read git.
 - `--dry-run` writes nothing and lists the files a real run would write, archives included.
 - `--json` prints one object on stdout.

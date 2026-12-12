@@ -76,6 +76,7 @@ func TestEpicTargetListsActiveAndReadyStoriesInDiscoveryOrder(t *testing.T) {
 	putStory(t, dir, "e", "d", "DONE", "")
 	putStory(t, dir, "e", "draft", "WIP", "")
 	putStory(t, dir, "e/__done", "old", "ACTIVE", "")
+	putStory(t, dir, "e/__cancelled", "abandoned", "ACTIVE", "")
 	putStory(t, dir, "e/__future", "later", "ACTIVE", "")
 	putStory(t, dir, "e/__chore", "chore", "ACTIVE", "")
 	putStory(t, dir, "other", "elsewhere", "ACTIVE", "")
@@ -111,6 +112,7 @@ func TestTargetLookupRefusals(t *testing.T) {
 	putStory(t, dir, "e", "both", "ACTIVE", "")
 	putEpic(t, dir, "both")
 	putStory(t, dir, "e/__done", "archived", "DONE", "")
+	putStory(t, dir, "e/__cancelled", "abandoned", "ACTIVE", "")
 	for name, c := range map[string]struct {
 		req    LaunchRequest
 		reason string
@@ -119,6 +121,7 @@ func TestTargetLookupRefusals(t *testing.T) {
 		"empty":          {LaunchRequest{Preset: ATW}, "required"},
 		"story and epic": {LaunchRequest{Preset: ATW, Target: "both"}, "both is a story and an epic"},
 		"archived":       {LaunchRequest{Preset: ATW, Target: "archived"}, "no story or epic archived"},
+		"cancelled":      {LaunchRequest{Preset: ATW, Target: "abandoned"}, "no story or epic abandoned"},
 		"pmf on a story": {LaunchRequest{Preset: PMF, Target: "a"}, "pmf runs an epic"},
 		"pmf on both":    {LaunchRequest{Preset: PMF, Target: "both"}, "both is a story and an epic"},
 		"pmf unknown":    {LaunchRequest{Preset: PMF, Target: "nope"}, "no story or epic nope"},
@@ -275,6 +278,17 @@ func TestSyncStopsAStoryWithAnUnknownDependency(t *testing.T) {
 	}
 	if c := st.Stories[2]; c.Status != StoryStopped || c.Stop.Detail != "dependsOn unknown: twin" {
 		t.Errorf("c: %+v", c)
+	}
+}
+
+func TestSyncKnowsACancelledStoryAsADependency(t *testing.T) {
+	s, dir := epicRepo(t)
+	putStory(t, dir, "e/__cancelled", "gone", "cancelled", "")
+	putStory(t, dir, "e", "a", "ACTIVE", "gone")
+	launch(t, s, ATW, "e", false)
+	st, _ := s.Sync()
+	if st.Stories[0].Stop != nil {
+		t.Fatalf("a: %+v", st.Stories[0])
 	}
 }
 

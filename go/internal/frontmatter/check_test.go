@@ -133,3 +133,22 @@ func TestCheckTicketKey(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckCancelledEpicIsValidAndOtherEpicStatusIsAnError(t *testing.T) {
+	ok := "---\nepic: e\ninfix: E\nversion: MVP\nstatus: cancelled\n---\n"
+	if fs := Check("epic", "e", ok); len(fs) != 0 {
+		t.Errorf("%v", fs)
+	}
+	got := shorts(Check("epic", "e", "---\nepic: e\ninfix: E\nversion: MVP\nstatus: DONE\n---\n"))
+	if want := []shortFinding{{5, "error", StatusOutOfSet, "status"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("%v", got)
+	}
+}
+
+func TestCheckCancelledStoryCarriesStatusDateOnly(t *testing.T) {
+	text := "---\nfeature: f\ninfix: X\nstatus: cancelled\nstatusDate: '2026-12-12'\ncommit: 'abc1234'\n---\n"
+	got := shorts(Check("story", "s", text))
+	if want := []shortFinding{{6, "warning", UnknownKey, "commit"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("%v", got)
+	}
+}

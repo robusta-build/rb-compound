@@ -35,7 +35,13 @@ func TestKeyPresencePerKind(t *testing.T) {
 		{"epic", "version", "", "required"},
 		{"epic", "module", "", "unknown"},
 		{"epic", "dependsOn", "", "optional"},
-		{"epic", "status", "", "unknown"},
+		{"epic", "status", "", "optional"},
+		{"epic", "status", "cancelled", "optional"},
+		{"epic", "statusDate", "cancelled", "unknown"},
+		{"epic", "commit", "cancelled", "unknown"},
+		{"story", "statusDate", "cancelled", "optional"},
+		{"story", "commit", "cancelled", "unknown"},
+		{"story", "branch", "cancelled", "unknown"},
 		{"epic", "feature", "", "unknown"},
 		{"story", "status", "", "required"},
 		{"story", "statusDate", "DONE", "optional"},
@@ -77,17 +83,18 @@ func TestKeyPresencePerKind(t *testing.T) {
 
 func TestStatuses(t *testing.T) {
 	w, l := Statuses("story")
-	if !reflect.DeepEqual(w, []string{"ACTIVE", "SUBMITTED", "DONE"}) || !reflect.DeepEqual(l, []string{"LANDED", "READY"}) {
+	if !reflect.DeepEqual(w, []string{"ACTIVE", "SUBMITTED", "DONE", "cancelled"}) || !reflect.DeepEqual(l, []string{"LANDED", "READY"}) {
 		t.Errorf("story %v %v", w, l)
 	}
 	w, l = Statuses("design")
 	if !reflect.DeepEqual(w, []string{"DRAFT", "APPROVED", "IMPLEMENTED"}) || len(l) != 0 {
 		t.Errorf("design %v %v", w, l)
 	}
-	for _, k := range []DocKind{"epic", "brainstorm"} {
-		if w, l := Statuses(k); len(w)+len(l) != 0 {
-			t.Errorf("%s %v %v", k, w, l)
-		}
+	if w, l := Statuses("epic"); !reflect.DeepEqual(w, []string{"cancelled"}) || len(l) != 0 {
+		t.Errorf("epic %v %v", w, l)
+	}
+	if w, l := Statuses("brainstorm"); len(w)+len(l) != 0 {
+		t.Errorf("brainstorm %v %v", w, l)
 	}
 }
 
@@ -110,6 +117,10 @@ func TestValidate(t *testing.T) {
 		{"story", "status", "LANDED", true, ""},
 		{"story", "status", "WIP", false, StatusOutOfSet},
 		{"design", "status", "DONE", false, StatusOutOfSet},
+		{"story", "status", "cancelled", true, ""},
+		{"story", "status", "CANCELLED", false, StatusOutOfSet},
+		{"epic", "status", "cancelled", true, ""},
+		{"epic", "status", "DONE", false, StatusOutOfSet},
 		{"epic", "version", "MVP", true, ""},
 		{"epic", "version", "V3", false, BadValue},
 		{"fix", "grain", "anything", true, ""},

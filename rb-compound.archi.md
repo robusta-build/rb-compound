@@ -94,7 +94,7 @@ rbc:donebot [<feature>]
 rbc:wkbot wk <name> | wk open <name> | wk close <name>
 ```
 
-- Outputs: `<epic>.epic.md`, `<feature>.story.md`, `<feature>.brainstorm.md`, `<epic>.bulk.md` and the `Answer:` lines copied back into their sources, `<feature>.design.md` in DRAFT, the code and tests of an APPROVED design, `<owner>.fix.md` and the `Fixed:` line of its entries, the documentation of a story's plan, `*.archi.md` and package headers, a feature or epic moved into `__done/` with the paths pointing into it rewritten, a linked worktree and its one-block report.
+- Outputs: `<epic>.epic.md`, `<feature>.story.md`, `<feature>.brainstorm.md`, `<epic>.bulk.md` and the `Answer:` lines copied back into their sources, `<feature>.design.md` in DRAFT, the code and tests of an APPROVED design, `<owner>.fix.md` and the `Fixed:` line of its entries, the documentation of a story's plan, `*.archi.md` and package headers, a feature or epic moved into `__done/` or `__cancelled/` with the paths pointing into it rewritten, a linked worktree and its one-block report.
 - `storyman resolve <epic>` launches `rbc:storyman` per story; `submit` launches `rbc:docman`, `rbc:archiman` and `rbc:epicman`, `done` launches `rbc:donebot`. An agent the session does not list stops the sequence at its step.
 - tddman and codebot never write the design doc: their final report hands the `## Progress` counts to the main agent.
 - A subagent without the Agent tool returns the launch lines to its caller.

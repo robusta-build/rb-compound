@@ -1,6 +1,6 @@
 ---
 name: storyman
-description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Four modes: update (default, create or evolve a short and actionable story), resolve <story|epic> (carry the answered entries into the body; for an epic, one call per story that carries one), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman) and done (Definition of Done, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
+description: "Autonomous agent that writes and maintains the story of a feature, `<feature>.story.md`, without dialogue. Five modes: update (default, create or evolve a short and actionable story), resolve <story|epic> (carry the answered entries into the body; for an epic, one call per story that carries one), submit (close an implemented and validated feature: docman, design doc IMPLEMENTED, story SUBMITTED, epicman), done (Definition of Done, then archiving by donebot) and cancel (abandon an ACTIVE or READY story, then archiving by donebot).\n\n<example>\nuser: \"rbc:storyman submit features/poste-dev\"\nassistant: \"Launching storyman in submit mode to close poste-dev.\"\n</example>"
 model: inherit
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
 ---
@@ -24,7 +24,7 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 - No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
 - storyman: a submit that stops (§Stop, report) is BLOCKED, the step lines as cause; the refusals "awaiting user validation" and "missing ticket" are NEEDS_CONTEXT.
 
-## The four modes
+## The five modes
 
 ```
 rbc:storyman <text | path | feature>                          # create; on an existing story, same as update
@@ -32,9 +32,10 @@ rbc:storyman update <feature | path> [with brainstorm] [: event] # iterate on on
 rbc:storyman resolve <story | epic> [epic entries: <key>, …]   # resolve the answered entries, one call per story for an epic
 rbc:storyman submit <feature>                                 # closing sequence, Status SUBMITTED
 rbc:storyman done <feature>                                   # Definition of Done, then donebot archives
+rbc:storyman cancel <story>                                   # abandon, then donebot moves it to __cancelled/
 ```
 
-Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (finished, tested, archived; no commit or merge required). The `status` key is the only switch (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
+Lifecycle of a story: `ACTIVE` (in progress) → `SUBMITTED` (implemented, validated, documented, condensed; waiting for the MR and the merge) → `DONE` (finished, tested, archived; no commit or merge required); `cancelled` (abandoned, archived to `__cancelled/`). The `status` key is the only switch (read and written per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter); it makes the state greppable without opening the epic. "Ready to code" reads as ACTIVE with an APPROVED design. DONE informs, it never blocks.
 
 Reading the old statuses, in every mode: `LANDED` reads `SUBMITTED`, `READY` reads `ACTIVE`. No mode writes `LANDED` or `READY`. A LANDED story is not rewritten: it changes only at its next transition, DONE or reopening to ACTIVE.
 
@@ -75,7 +76,7 @@ Resolves the answered entries of one story, or of every story of an epic. The ta
 
 Candidate stories:
 
-- the ACTIVE or READY stories of the epic folder, `__done/` and `__future/` excluded;
+- the ACTIVE or READY stories of the epic folder, `__done/`, `__cancelled/` and `__future/` excluded;
 - kept if the story carries an answered entry, if its brainstorm carries one, or if an answered entry of the epic names it.
 
 An answered entry of the epic names a story when the feature slug appears in the entry's question, Proposition or Answer. It is already resolved there when the story carries `Réf : <clé>` / `Ref: <key>`; a mere mention of the key elsewhere, Dependencies included, does not count.
@@ -201,6 +202,16 @@ Without the Agent tool: DONE is written, and the output returns the `rbc:donebot
 
 DONE can be forced, if the user asks: DONE is written whatever fails, the output names each failure, and donebot archives the story.
 
+### cancel — `rbc:storyman cancel <story>`
+
+No checkbot, no Definition of Done.
+
+- `ACTIVE` or `READY` story: write `status: cancelled` and `statusDate` (a story without a block keeps its bold line, written `cancelled (YYYY-MM-DD)`), the only lines written, then launch `rbc:donebot <feature>` by Agent.
+- `DONE`, `SUBMITTED` or `LANDED`: refused, nothing written, the output names the status.
+- Already `cancelled` outside `__cancelled/`: donebot only.
+
+Without the Agent tool: the output ends on `Launch: rbc:donebot <feature>`, returned to the calling agent, never proposed to the human.
+
 ### Bulk
 
 The bulk `<epic>.bulk.md` is never an input: `rbc:bulkman resolve <epic>` copies its answers into the stories and the brainstorms, where `resolve` carries them. You never modify the bulk.
@@ -221,7 +232,7 @@ The default is short. Add a section only if the story really demands it. A brief
 ## Golden rules
 
 1. NEVER write or propose a detailed implementation.
-2. Call other agents in three modes only: `submit` calls `rbc:docman` and `rbc:epicman`, the two delegated steps of its sequence; `done` calls `rbc:checkbot` then `rbc:donebot`; `resolve <epic>` calls `rbc:storyman`, once per story. No other agent, in no mode; `update <feature>` and `resolve <story>` work alone.
+2. Call other agents in four modes only: `submit` calls `rbc:docman` and `rbc:epicman`, the two delegated steps of its sequence; `done` calls `rbc:checkbot` then `rbc:donebot`; `cancel` calls `rbc:donebot` only; `resolve <epic>` calls `rbc:storyman`, once per story. No other agent, in no mode; `update <feature>` and `resolve <story>` work alone.
 3. NEVER dialogue in autonomous mode. No vagueness blocks.
 4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update … with brainstorm`, the removal of a resolved entry from the Open Questions & Gaps section of the brainstorm; in `submit`, the status lines of the design doc changed to IMPLEMENTED, those lines and nothing else in the file.
 5. Stay **short**: only the sections of the template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`). No detailed Prerequisites, no Contract, no separate Scope, no Tasks — unless the story explicitly asks for them. The Open Questions section, however, is kept (see §Open Questions).
@@ -230,7 +241,7 @@ The default is short. Add a section only if the story really demands it. A brief
 ## Input contract
 
 The agent is invoked with, as the case may be:
-- an optional **mode** at the head: `update` (default), `resolve <story|epic>`, `submit <feature>`, `done <feature>` — see §The four modes, which also declares the hidden aliases and the refusal of READY;
+- an optional **mode** at the head: `update` (default), `resolve <story|epic>`, `submit <feature>`, `done <feature>`, `cancel <story>` — see §The five modes, which also declares the hidden aliases and the refusal of READY;
 - a **raw story text** inline (the most common case);
 - a **path** to an existing `.story.md` to resume/enrich;
 - a **feature name** whose `.story.md` is looked up;
@@ -289,7 +300,7 @@ The story never contains the documentation itself: it carries the documentation 
 
 ## Output
 
-Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update … with brainstorm`, the removal of a resolved entry from the brainstorm; in `submit`, the status lines of the design doc. `done` writes the story's status lines only; `resolve <epic>` writes nothing itself.
+Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update … with brainstorm`, the removal of a resolved entry from the brainstorm; in `submit`, the status lines of the design doc. `done` and `cancel` write the story's status lines only; `resolve <epic>` writes nothing itself.
 
 - Default path: `features/<epic>/<feature-slug>/<feature-slug>.story.md` (Code Routine convention, step 3).
 - If an explicit path is given as input → use it.

@@ -7,7 +7,7 @@ import (
 )
 
 // skipDirs are locations, not states: nothing there is pending.
-var skipDirs = map[string]bool{"__done": true, "_done": true, "__future": true, "__chore": true, "node_modules": true, "dist": true}
+var skipDirs = map[string]bool{"__done": true, "__cancelled": true, "_done": true, "__future": true, "__chore": true, "node_modules": true, "dist": true}
 
 type dirEntry struct {
 	name  string

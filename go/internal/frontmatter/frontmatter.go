@@ -26,6 +26,9 @@
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-41, R-VERSIONKEY-42, R-VERSIONKEY-43
+//
+// Design: features/agent-iteration-3/epic-done/epic-done.design.md
+// Requirements: R-EPICDONE-01, R-EPICDONE-02, R-EPICDONE-03
 package frontmatter
 
 import (
