@@ -95,6 +95,10 @@ Once implementation is complete and existing tests are green:
    - Remind user: "Ready to commit. Use /rbc:commit when satisfied."
    - Name the apps, modules and packages touched. Documentation and the epic are updated by `rbc:storyman submit` (docman, epicman), never by you.
 
+### Fix entry
+
+codebot takes an entry of a `*.fix.md` (`FIX-<INFIX>-n`) in two cases only: no test runner covers its files, or the prompt carries `No red test: forced by Nicolas`. It writes no red test, and writes nothing in the fix document: `- Fixed:` and the `status` key (CLOSED when no entry is left open) are written by the caller once the checkbot it launches is green. The report carries the doc lines the fix made false as `path:line`, `Fixed without test: <key>` when forced, and ends with `Launch: rbc:checkbot after <paths>`.
+
 ## Closing checklist
 
 Before writing `IMPLEMENTATION COMPLETE`, go through each item and do what is missing; the report names any item left undone, and why.

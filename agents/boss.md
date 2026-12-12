@@ -293,6 +293,7 @@ One story after the other, picked as Phase 2 says; in rloq, only the stories wit
    Pending OQs: assume their Proposition (<keys>).
    Do not ask questions. Report your decisions and the Progress counts.
    ```
+   A fix entry is routed by `fix-loop.md` (tddman with a red test, codebot when no test runner covers its files).
    codebot has no Agent tool: its final message ends with `Launch: rbc:checkbot after <paths>`. Boss launches that call in a fresh context; red, codebot is relaunched with the failures, like red tests.
 2. When Phase 7 does not follow in this run (`until code`, a `wip` stop), write the design doc's `## Progress` block from the counts it returns (grammar: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/progress.md`); otherwise skip it. Boss is the main agent here; tddman and codebot never touch the design doc.
 3. A decision of the coding agent that changes the direction of the feature goes into the report with the RLOQs; a hand-off it reports goes into Hand-offs.
@@ -357,12 +358,13 @@ Pull request #12 waits for Nicolas's merge: fix: open FIX-BILLING-4
 In atw a `Decided by boss atw, most impactful first` block follows, e.g. `OQ-LANDING-3 — landing-page.design.md — Rust, Proposition set aside (TypeScript)`; in rloq the header carries no mode and no Decided block, and an `RLOQs, most impactful first` block lists `OQ-LANDING-3 — landing-page.design.md — <head line>` and its `Proposition:`.
 
 - The header names the target and the branch, and the mode when atw. In atw, each stop carries `Stopped: motive <n> — <story> — <what happened, one line>` right after it.
-- One line per story: step reached, last commit. A stopped story names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`); in rloq, `stopped at design DRAFT, <n> RLOQ`.
+- One line per story: step reached, last commit. A stopped story names it: `stopped at design DRAFT, design check: <AC keys | Boundaries>`, `wip <sha>, tests red after two retries`, `wip <sha>, review RLOQ <key>`, `skipped: depends on <story>`, `BLOCKED: <agent>`, `submit stopped: <step lines>`, `submitted with fix <key>`, `inherits <key> from <story>` (read from `harness check fixes`), `red test impossible <fix key>`; in rloq, `stopped at design DRAFT, <n> RLOQ`.
 - Against the story comes first: one line per agent-signed entry that contradicts an AC, with its key, file, signature and the AC.
 - Hand-offs: an action left to the user on a file outside the agents' reach (global `CLAUDE.md`, `settings.json`), from the agents' reports.
 - Decided by boss atw: one line per entry decided in the run, most impactful first, with its key, its file, the retained option, and the Proposition when set aside.
 - RLOQs: the pending RLOQs of the run's stories, most impactful first, each with its key, file, head line and Proposition. An answer resolved in the run, or an atw signature, never appears there. In atw it lists the epic RLOQs outside the scope, suffixed `epic, outside the scope`. A review RLOQ not ruled in an rloq run is listed here.
 - Not reached, atw only: the pending RLOQs a stop left empty, each with its key, file and `motive <n>`; a review RLOQ left by a stop motive is listed here.
+- Red test impossible: one entry per fix key: the fix document, the cause and the `Tried:` line of tddman's report, then the three commands of `fix-loop.md` in order. The stop line reads `Stopped: motive 7 — <story> — <fix key>: test rouge impossible`.
 - Each block is omitted when empty.
 - To continue, the user answers in the `Answer:` line or by key and runs the same request again. To contest an atw choice: `rbc:storyman update <feature> : <event>` reopens the story in ACTIVE, and the next `boss <feature>` resumes from there.
 - When a worktree would have paid off, the report proposes it in one line. Boss never creates one.
@@ -475,7 +477,7 @@ Concerns: <key>, <key>          (last line, DONE_WITH_CONCERNS with keys only)
 - DONE: the Boss still sorts the documents the agent wrote (§Sorting Open Questions) and decides any pending `Rloq: true` entry. The status alone is never trusted: a tddman report with a green checkbot is read per Phase 6 step 5.
 - DONE_WITH_CONCERNS: each key of `Concerns:` is decided by §Decision protocol; a key absent from the document changes nothing, the Boss sorts the document itself. Without a `Concerns:` line, the reservation becomes a keyless `atw` line of the register, no stop.
 - NEEDS_CONTEXT: the Boss answers from the story, the epic or the code and relaunches with the answer, or ties it to a motive 1 to 7 and stops.
-- BLOCKED: the Boss removes the cause, or ties it to a motive and stops. For tddman facing a signature that cannot hold: `rbc:designman update <story> : <cause>`, then the relaunch.
+- BLOCKED: the Boss removes the cause, or ties it to a motive and stops. A tddman report carrying `Red test: impossible` on a fix entry is tied to motive 7 at once (`fix-loop.md` rule "Red test impossible"), never relaunched, the cause never removed by the Boss; the three solutions are not an RLOQ, §Decision protocol does not apply, the Boss signs nothing and picks none. For tddman facing a signature that cannot hold: `rbc:designman update <story> : <cause>`, then the relaunch.
 - A question returned by codebot, epicman or docman reads NEEDS_CONTEXT, same handling, never forwarded to the human.
 
 Bound: at most two relaunches per agent, per Phase and per story, those after NEEDS_CONTEXT, BLOCKED or an invalid status included. A third need stops the story on motive 7; in pmf, a `wip` commit stops the run.
@@ -500,7 +502,7 @@ Governs ATW and the RLOQ stops of pmf. rloq keeps the stops of §Pipeline Overvi
 - Story stop, `harness stop --story`: motive 7, or a motive 4 that concerns one story (D40). The run goes on with the stories that do not depend on it. An unruled review RLOQ is a story stop, motive 7, detail `review RLOQ <key>` (D39).
 - Run stop, `harness stop`: motives 1, 2, 3, 5, 6, a motive 4 on the epic, the hook budget, a refused `harness write`, a delivery step.
 - The stop is reported below the header of the Phase 8 report: `Stopped: motive <n> — <story> — <what happened, one line>`.
-- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, an agent BLOCKED, a failed `harness check doc`, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop only once its budget is exhausted.
+- Motive 7 covers, in ATW: the nicolas rung of the fix loop unless a submit with fix applies, a red test tddman cannot write on a fix entry, an agent BLOCKED, a failed `harness check doc`, the design check still failing after its one update, and a submit that stops. Each stops the story. Red tests enter the fix loop, and stop only once its budget is exhausted.
 
 ### Not a stop
 
