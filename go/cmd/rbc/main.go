@@ -1,4 +1,4 @@
-// Command rbc — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker`, `harness` and `config`.
+// Command rbc — the executable of the plugin; it registers `version`, `frontmatter`, `hook`, `bulker`, `harness`, `config` and `run`.
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-42, R-GOFOUNDATION-43
@@ -74,6 +74,9 @@
 //
 // Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-04, R-AUDITJOURNAL-82
+//
+// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Requirements: R-RUNTRACE-61
 package main
 
 import (
@@ -104,7 +107,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 }
 
 func commands() []cli.Command {
-	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}, harnessCommand{}, configCommand{}}
+	return []cli.Command{versionCommand{}, frontmattercmd.Command{}, hookCommand{}, bulker.Command{}, harnessCommand{}, configCommand{}, runCommand{}}
 }
 
 func main() {

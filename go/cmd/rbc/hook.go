@@ -23,8 +23,12 @@ func (hookCommand) Name() string { return "hook" }
 // Run is the hook command; with `--audit` it journals the event (RunAudit) and nothing else; else SessionStart, the ATW guards, the run report guards, the push guard and the refusal journal; arguments after `hook` are ignored.
 func (hookCommand) Run(args []string, stdio cli.Stdio) int {
 	if slices.Contains(args, "--audit") {
-		return hook.RunAudit(stdio, hook.Deps{Env: os.LookupEnv, Now: time.Now, Audit: audit.Open, AuditConfig: config.Load, Version: rbcversion.Current()})
+		deps := hook.Deps{Env: os.LookupEnv, Now: time.Now, Open: harness.Open, Audit: audit.Open, AuditConfig: config.Load, Version: rbcversion.Current()}
+		deps.Trace = hook.NewTracer(deps)
+		return hook.RunAudit(stdio, deps)
 	}
-	return hook.Run(stdio, hook.Deps{Env: os.LookupEnv, Executable: os.Executable, Draw: rand.Float64,
-		Open: harness.Open, Reports: harness.OpenReports, Journal: harness.OpenJournal, Now: time.Now, Config: loadConfig})
+	deps := hook.Deps{Env: os.LookupEnv, Executable: os.Executable, Draw: rand.Float64, Open: harness.Open, Reports: harness.OpenReports,
+		Journal: harness.OpenJournal, Now: time.Now, Config: loadConfig, Audit: audit.Open, AuditConfig: config.Load, Version: rbcversion.Current()}
+	deps.Trace = hook.NewTracer(deps)
+	return hook.Run(stdio, deps)
 }

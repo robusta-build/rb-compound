@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/rb-compound/go/internal/trace"
 )
 
 const reportFormat = "Fields of the JSON file: version (1), agent (your agent type), story (the story slug; the epic slug or the target of your prompt when you work on no story), " +
@@ -26,7 +27,11 @@ func runReportStart(ev Event, scope Scope) (Verdict, error) {
 	if err != nil {
 		return Verdict{}, err
 	}
-	path, err := reports.Begin(ev.AgentID, scope.Now)
+	run := ""
+	if id := scope.Store.Run(); id != nil {
+		run = *id
+	}
+	path, err := reports.Begin(ev.AgentID, scope.Now, run)
 	if err != nil {
 		return Verdict{}, err
 	}
@@ -67,11 +72,11 @@ func runReportEnd(ev Event, scope Scope) (Verdict, error) {
 	case !errors.Is(fault, harness.ErrNoReport) && !errors.As(fault, &fieldFault):
 		return Verdict{}, fault
 	case finalEnd:
-		return Verdict{}, reports.Missing(ev.AgentID, ev.AgentType, scope.Now, fault.Error())
+		return missingReport(reports, ev, scope, fault)
 	}
 	left, err := reports.Refuse(ev.AgentID, scope.State.Budgets.HookRelaunches)
 	if errors.Is(err, harness.ErrBudgetExhausted) {
-		return Verdict{}, reports.Missing(ev.AgentID, ev.AgentType, scope.Now, fault.Error())
+		return missingReport(reports, ev, scope, fault)
 	}
 	if err != nil {
 		return Verdict{}, err
@@ -80,7 +85,19 @@ func runReportEnd(ev Event, scope Scope) (Verdict, error) {
 	if err != nil {
 		return Verdict{}, err
 	}
-	return Verdict{Block: true, Reason: reportReason(path, fault, left)}, nil
+	reason := trace.ReportRefused
+	if ev.HookEventName == "SubagentStop" {
+		reason = trace.ReportLate
+	}
+	return Verdict{Block: true, Reason: reportReason(path, fault, left), Decision: &trace.Decision{Guard: trace.RunReport, Reason: reason, Blocked: true}}, nil
+}
+
+// missingReport writes the stub of a report that never came; it blocks nothing.
+func missingReport(reports harness.ReportStore, ev Event, scope Scope, fault error) (Verdict, error) {
+	if err := reports.Missing(ev.AgentID, ev.AgentType, scope.Now, fault.Error()); err != nil {
+		return Verdict{}, err
+	}
+	return Verdict{Decision: &trace.Decision{Guard: trace.RunReport, Reason: trace.ReportMissing}}, nil
 }
 
 func reportReason(path string, fault error, left int) string {

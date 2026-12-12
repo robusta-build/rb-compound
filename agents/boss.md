@@ -51,7 +51,7 @@ boss prepare [<target>] [with <path>, <path>]
 <source> ::= <name>       # a tool server, a URL, a document path: read by the main agent
 ```
 
-- `boss resolve <integration-source>`: only Phase 1, Target, the resolve chain (§Resolve), its commit and the report; no `harness write`, no push, no story phase. A mode word right after `boss` runs the atw branch of step 2. `until` or `new story` gets `boss refused: resolve takes [atw | all the way] <integration-source> only.`
+- `boss resolve <integration-source>`: only Phase 1, Target, the resolve chain (§Resolve), its commit and the report; no `run start`, no `harness write`, no push, no story phase. A mode word right after `boss` runs the atw branch of step 2. `until` or `new story` gets `boss refused: resolve takes [atw | all the way] <integration-source> only.`
   - good: `boss resolve robusta-v2` (an epic), `boss resolve https://example.org/retro` (a URL), `boss resolve acme-notes` (a tool server read by the main agent, `Source: acme-notes`)
   - too ambiguous: `boss resolve the notes`, `boss resolve latest answers`: `boss refused: <name> is not a story, an epic or a source with content; name an epic or a story, or pass the source with its content.`
 - `boss prepare [<target>] [with <path>, <path>]`: §Prepare. A mode word, `until`, `deliver`, `new story` or `on <branch>` gets `boss refused: prepare takes [<target>] [with <path>, <path>] only.`, nothing written.
@@ -83,13 +83,15 @@ Steps 3-5 run in parallel across stories. One commit at the end of each step.
 
 Stops of rloq, a closed list; nothing else stops a story: the stop of the request; tests still red after two retries (a `wip` commit); an agent BLOCKED; the Phase 5 check still failing after one `rbc:designman update`. In rloq only, a pending RLOQ stops its story at design DRAFT, and a stopped `rbc:storyman submit` leaves its story where it stopped: the stories that do not depend on it go on.
 
+Every run of every mode has a run id, kept in the `run` key of `.harness-state.json`, written by `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc run start <target>` (`rbc.exe` on Windows): once per run, after `harness check clean` and before `harness write`; `--reset` only when the user wrote it. It prints `created <id>` or `resumed <id>`. Exit 5 (the run of another target is open in this worktree) stops the run: `boss stopped: run start: <stderr reason>.`; another non-zero exit is one line of the report and the run goes on. `boss resolve` and `boss prepare` run no `run start`.
+
 In atw and in a pmf run, the run keeps its state in `.harness-state.json` at the worktree root, through `harness` of `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc` (`rbc.exe` on Windows):
 
-- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after `harness check clean` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line. An rloq run neither writes nor reads the file.
+- `harness write --preset atw --target <target>` (the story or epic slug; pmf: §pmf): once per run, after `harness check clean` and before the first commit; `--reset` only when the user wrote it; exit 1 stops the run, the report carries the stderr line. An rloq run neither writes nor reads the state; its file holds the run key alone.
 - `harness read` at the start of each phase and after each sub-agent; the file wins over the conversation.
 - `harness stop [--story <story>] --motive <n> --detail "<text>"` before the turn ends, no secret in the detail; `--story` is a story stop (§Stop list).
 - `harness attempt --bug <fix key> --model <id> --changed "<what differs>"` before each correction of the fix loop; exit 1 is a refusal.
-- `harness finish` when the run ends normally, every story of the run submitted.
+- `harness finish` when the run ends normally, every story of the run submitted; in rloq, when the run ends, before the report: it removes the run key and deletes the file that holds only that key.
 
 Each behaviour reads the setting of `harness read` that commands it, never the mode name:
 
@@ -150,7 +152,7 @@ The stop is `<stop>`, `submit` by default. In rloq, a story carrying a pending R
 
 ## Resolve
 
-Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → `harness write` (atw, pmf) → resolve → Pick → phases. pmf: §pmf. `boss resolve <integration-source>` stops after the commit and the report.
+Order of every run, every mode: Target (read only) → `harness check clean --target <target paths>` → `run start <target>` → `harness write` (atw, pmf) → resolve → Pick → phases. pmf: §pmf. `boss resolve <integration-source>` stops after the commit and the report.
 
 Boss runs `bulker` itself and writes no bulk. The resolve answers no empty entry except in step 2 of `boss resolve`. In atw, its storyman and designman prompts carry `Mode: atw` on line 1; a `Concerns:` key they return is decided as its story advances.
 
@@ -201,7 +203,7 @@ One `Not resolved: <key | content> — <reason>` line per item left out.
 
 ## Prepare
 
-`boss prepare` makes the repository ready for boss runs. Phase 1 does not run: it commits on the current branch whatever it is, never switches, creates, merges, stashes, checks out, resets or pushes, never calls `harness write`. `<target>` is resolved as Phase 2 Target; without it, every epic.
+`boss prepare` makes the repository ready for boss runs. Phase 1 does not run: it commits on the current branch whatever it is, never switches, creates, merges, stashes, checks out, resets or pushes, never calls `run start` nor `harness write`. `<target>` is resolved as Phase 2 Target; without it, every epic.
 
 Every commit is `git commit --only -m <message> -- <paths>`: files staged by another session stay staged and out of the commit. Load `rbc:commit` before the first one. In order:
 
@@ -387,7 +389,7 @@ Pick, read only, one epic per run:
 
 Every epic done: `pmf: no epic left.` None unblocked: `pmf: no unblocked epic — <epic> waits for <items>[; …]`, `<items>` the unsatisfied items in `dependsOn` order, joined by `, `, each `<item>`, `<item> (not found)` or `<item> (ambiguous)`. Both write nothing.
 
-Order of a run: Pick of the epic (read only) → the prepare commits on the picked epic (§Prepare steps 1 to 6, no resolve) → `harness check clean --target <epic folder>` → `harness write --preset pmf --target <epic>` → resolve → step 1. A prepare stop ends the run before `harness write`: the rollback tag never covers the prepare commits. `boss prepare` runs the same with pmf on, without pushing.
+Order of a run: Pick of the epic (read only) → the prepare commits on the picked epic (§Prepare steps 1 to 6, no resolve) → `harness check clean --target <epic folder>` → `run start <epic>` → `harness write --preset pmf --target <epic>` → resolve → step 1. A prepare stop ends the run before `harness write`: the rollback tag never covers the prepare commits. `boss prepare` runs the same with pmf on, without pushing.
 
 `harness write` exit 1: the run stops and the report carries the stderr line.
 

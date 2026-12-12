@@ -98,3 +98,53 @@ func TestRelaunchWords(t *testing.T) {
 		t.Fatal(RelaunchWords)
 	}
 }
+
+func appended(t *testing.T, l Line) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := Open(dir, "v").Append(l); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "rbc-audit", l.At.Format("2006-01")+".jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func TestTheFieldsOfRunTraceAreOmittedWhenAbsent(t *testing.T) {
+	got := appended(t, Line{Kind: KindAgent, At: time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)})
+	if strings.Contains(got, "parent") || strings.Contains(got, "load") || strings.Contains(got, "tasks") || strings.Contains(got, "active") {
+		t.Fatalf("got %s", got)
+	}
+}
+
+func TestAnEmptyParentIsWrittenAndDiffersFromAnAbsentOne(t *testing.T) {
+	empty := ""
+	got := appended(t, Line{Kind: KindAgent, At: time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC), Parent: &empty, Origin: "Agent", ToolUseID: "toolu_01"})
+	if !strings.Contains(got, `"parent":"","origin":"Agent"`) || !strings.Contains(got, `"toolUseId":"toolu_01"`) {
+		t.Fatalf("got %s", got)
+	}
+}
+
+func TestARunningLineWritesEmptyListsAndTheKeptTaskFields(t *testing.T) {
+	at := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	got := appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{}, WithTasks: true})
+	if !strings.Contains(got, `"active":[]`) || !strings.Contains(got, `"tasks":[]`) {
+		t.Fatalf("got %s", got)
+	}
+	got = appended(t, Line{Kind: KindRunning, At: at, Active: []ActiveAgent{{"a1", "rbc:tddman"}}, Tasks: []Task{{"t1", "local_agent", "running", "rbc:checkbot"}}})
+	if !strings.Contains(got, `"active":[{"agentId":"a1","agent":"rbc:tddman"}]`) || !strings.Contains(got, `"tasks":[{"id":"t1","type":"local_agent","status":"running","agentType":"rbc:checkbot"}]`) {
+		t.Fatalf("got %s", got)
+	}
+}
+
+func TestZeroValuesOfSecondsExitBlockedAndLoadAreWritten(t *testing.T) {
+	zero, no, load := 0, false, 0.0
+	got := appended(t, Line{Kind: KindShell, At: time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC), Seconds: &zero, Exit: &zero, Blocked: &no, Load: &load})
+	for _, want := range []string{`"blocked":false`, `"seconds":0`, `"exit":0`, `"load":0`} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %s in %s", want, got)
+		}
+	}
+}

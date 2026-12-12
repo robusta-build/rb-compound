@@ -1,6 +1,8 @@
 package harness
 
 import (
+	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -40,6 +42,12 @@ type Launch struct {
 	Dirty     bool   // this call set the tag with uncommitted tracked changes
 }
 
+// RunStart is the result of StartRun.
+type RunStart struct {
+	ID      string
+	Resumed bool
+}
+
 // StateStore reads and writes the state file of one worktree.
 type StateStore interface {
 	// Read returns the state with defaults filled; ErrAbsent, or a *FieldError for an invalid file.
@@ -65,6 +73,11 @@ type StateStore interface {
 	// Attempt counts one correction round of bug and returns the rounds left for it;
 	// a *Refusal, a *FieldError or ErrAbsent leaves the file unchanged.
 	Attempt(bug, model, changed string) (remaining int, err error)
+	// StartRun resumes the run key of the same target, else writes a new key (a run-only file when no state file exists);
+	// the key of another target is ErrRunOpen (a *RunOpenError) and nothing is written, unless reset. Adds the git exclusion; ErrLocked.
+	StartRun(target string, now time.Time, reset bool) (RunStart, error)
+	// Run is the id of the run key; nil without it or when the file is unreadable, never fails.
+	Run() *string
 	// Update is the locked read-modify-write the other methods use.
 	Update(change func(*State) error) error
 }
@@ -143,7 +156,9 @@ func (s *store) Launch(req LaunchRequest) (Launch, error) {
 			return readErr
 		}
 		absent := readErr != nil
+		runKey := s.runKey()
 		next, outcome := s.nextState(cfg, req, old, absent)
+		next.Run = runKey
 		syncStories(s.root, &next)
 		result = Launch{Outcome: outcome.Outcome, OldTarget: outcome.OldTarget}
 		if outcome.Outcome == Resumed {
@@ -263,7 +278,86 @@ func (s *store) StopStory(story string, stop Stop) error {
 }
 
 func (s *store) Finish() error {
-	return s.Update(func(st *State) error { st.Finished = true; return nil })
+	return s.locked(func() error {
+		data, err := os.ReadFile(s.path())
+		if err == nil && isRunOnly(data) {
+			return os.Remove(s.path())
+		}
+		st, err := s.Read()
+		if err != nil {
+			return err
+		}
+		return s.apply(st, func(st *State) error { st.Finished, st.Run = true, nil; return nil })
+	})
+}
+
+func isRunOnly(data []byte) bool {
+	var present map[string]json.RawMessage
+	return json.Unmarshal(data, &present) == nil && runOnly(present)
+}
+
+// runKey reads the run key of the file, nil when absent or unreadable.
+func (s *store) runKey() *RunKey {
+	data, err := os.ReadFile(s.path())
+	if err != nil {
+		return nil
+	}
+	var file struct {
+		Run *RunKey `json:"run"`
+	}
+	if json.Unmarshal(data, &file) != nil {
+		return nil
+	}
+	return file.Run
+}
+
+func (s *store) Run() *string {
+	if key := s.runKey(); key != nil && key.ID != "" {
+		return &key.ID
+	}
+	return nil
+}
+
+func (s *store) StartRun(target string, now time.Time, reset bool) (RunStart, error) {
+	var out RunStart
+	err := s.locked(func() error {
+		if key := s.runKey(); key != nil && !reset {
+			if key.Target != target {
+				return &RunOpenError{ID: key.ID, Target: key.Target}
+			}
+			out = RunStart{ID: key.ID, Resumed: true}
+			return nil
+		}
+		key := &RunKey{ID: newRunID(now), Target: target}
+		out = RunStart{ID: key.ID}
+		if err := excludeFromGit(s.root, excludeLine); err != nil {
+			return err
+		}
+		return s.writeRun(key)
+	})
+	return out, err
+}
+
+// writeRun sets the run key on the existing state, or writes a run-only file when none exists.
+func (s *store) writeRun(key *RunKey) error {
+	st, err := s.Read()
+	if errors.Is(err, ErrAbsent) {
+		data, _ := json.MarshalIndent(struct {
+			Run *RunKey `json:"run"`
+		}{key}, "", "  ")
+		return s.writeRaw(append(data, '\n'))
+	}
+	if err != nil {
+		return err
+	}
+	st.Run = key
+	return s.write(st)
+}
+
+func newRunID(now time.Time) string {
+	var b [2]byte
+	_, _ = rand.Read(b[:])
+	return fmt.Sprintf("%s-%x", now.UTC().Format("20060102T150405Z"), b)
 }
 
 func (s *store) Bump(counter Counter) (int, error) {
@@ -314,13 +408,15 @@ func (s *store) acquire(lock string) error {
 	}
 }
 
-func (s *store) write(st State) error {
+func (s *store) write(st State) error { return s.writeRaw(encodeState(st)) }
+
+func (s *store) writeRaw(data []byte) error {
 	tmp := s.path() + ".tmp"
 	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
 	}
-	_, err = f.Write(encodeState(st))
+	_, err = f.Write(data)
 	if err == nil {
 		err = f.Sync()
 	}

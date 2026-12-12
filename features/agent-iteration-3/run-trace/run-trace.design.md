@@ -305,3 +305,11 @@ Edge cases to test:
 
 - Depends on: [audit-journal](../audit-journal/audit-journal.design.md) — journal writer, `rbc hook --audit`, audit key, `PostToolUse` registration, privacy rule.
 - Touches the guards of [run-report](../../harness-mechanics/run-report/run-report.design.md) and the state store of `internal/harness`.
+
+## Open Questions & Gaps
+
+- OQ-RUNTRACE-1: reviewbot holds an objection on go/internal/trace/trace.go (the design's probe run was not done, the payload keys of background shells, task lists and failures are guessed): keep the code as written or change it as asked?
+- Proposition: keep the code: the guessed keys sit in `taskIDOf`, `tasksOf` and `exitOf`, degrade to absent fields, and a probe run in a live session fixes them.
+- Rationale: reviewbot: the payloads were never recorded, so the tests only agree with the code (AC-RUNTRACE-4); tddman: no agent of the run can record a payload, and stopping the story would block the requirements that do not depend on those keys.
+- Rloq: true
+- Answer: lgtm (boss atw)

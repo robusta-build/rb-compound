@@ -1,4 +1,4 @@
-// Package hook — the hook command: SessionStart context and reminder, the ATW guards of Stop, SubagentStop and PreToolUse, the run report guards of SubagentStart, SubagentStop and PreToolUse, the push guard of PreToolUse on Bash and PowerShell, and the refusal journal of PermissionDenied.
+// Package hook — the hook command: SessionStart context and reminder, the ATW guards of Stop, SubagentStop and PreToolUse, the run report guards of SubagentStart, SubagentStop and PreToolUse, the push guard of PreToolUse on Bash and PowerShell, the refusal journal of PermissionDenied, and the trace of each event after its verdict.
 //
 // Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02, R-FRONTHOOK-21, R-FRONTHOOK-22, R-FRONTHOOK-23, R-FRONTHOOK-24, R-FRONTHOOK-41, R-FRONTHOOK-42, R-FRONTHOOK-43, R-FRONTHOOK-44, R-FRONTHOOK-45, R-FRONTHOOK-46, R-FRONTHOOK-61
@@ -23,6 +23,9 @@
 //
 // Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-01, R-AUDITJOURNAL-02, R-AUDITJOURNAL-03, R-AUDITJOURNAL-04, R-AUDITJOURNAL-24, R-AUDITJOURNAL-26, R-AUDITJOURNAL-41, R-AUDITJOURNAL-42, R-AUDITJOURNAL-43, R-AUDITJOURNAL-44, R-AUDITJOURNAL-45, R-AUDITJOURNAL-46, R-AUDITJOURNAL-47, R-AUDITJOURNAL-48, R-AUDITJOURNAL-61
+//
+// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Requirements: R-RUNTRACE-21, R-RUNTRACE-22, R-RUNTRACE-23, R-RUNTRACE-41, R-RUNTRACE-42, R-RUNTRACE-63, R-RUNTRACE-82, R-RUNTRACE-83
 package hook
 
 import (
@@ -41,6 +44,7 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/config"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/rb-compound/go/internal/trace"
 )
 
 const (
@@ -80,6 +84,7 @@ type Deps struct {
 	Audit       func(dataDir, version string) audit.Journal // nil: nothing journaled
 	AuditConfig func(dir string) (config.Config, error)     // config.Load of the project root of the event (nearest .git ancestor, else cwd), no git call; errors on an invalid rbc.yaml
 	Version     string                                      // the RB Compound version written in each audit line
+	Trace       trace.Tracer                                // nil: nothing traced; NewTracer(deps) in production
 }
 
 // Run reads stdin once and dispatches on hook_event_name: the push guard, the refusal journal, the ATW guards, else the SessionStart hook.

@@ -36,6 +36,7 @@ type Measured struct {
 	Start   string `json:"start,omitempty"`
 	End     string `json:"end"`
 	Seconds *int   `json:"seconds,omitempty"`
+	Run     string `json:"run"` // "" without a run key
 }
 
 // ReportRuling is one decision of the run, same fields as the epic's ruling.
@@ -78,8 +79,8 @@ type reportStub struct {
 type ReportStore interface {
 	// Path is the absolute path of the current report; ErrInvalidAgentID for an unsafe id.
 	Path(agentID string) (string, error)
-	// Begin records the start of a run: kept for a run not ended, a new run after an ended one.
-	Begin(agentID string, now time.Time) (path string, err error)
+	// Begin records the start of a run and its run id: kept for a run not ended, a new run after an ended one; Complete and Missing write the id as measured.run.
+	Begin(agentID string, now time.Time, run string) (path string, err error)
 	// Check reads the current report: nil, ErrNoReport, a *FieldError naming the fault, or an I/O error.
 	Check(agentID string) error
 	// Refuse counts one refusal of the current run; ErrBudgetExhausted when budget is reached, count unchanged.
@@ -94,6 +95,7 @@ type ReportStore interface {
 
 type runRecord struct {
 	Start    string `json:"start,omitempty"`
+	Run      string `json:"run,omitempty"`
 	Refusals int    `json:"refusals"`
 	Ended    bool   `json:"ended"`
 }
@@ -158,7 +160,7 @@ func (r *reportStore) writeRecord(agentID string, rec runRecord) error {
 	return writeAtomic(r.recordPath(agentID), append(data, '\n'))
 }
 
-func (r *reportStore) Begin(agentID string, now time.Time) (string, error) {
+func (r *reportStore) Begin(agentID string, now time.Time, run string) (string, error) {
 	path, err := r.Path(agentID)
 	if err != nil {
 		return "", err
@@ -178,7 +180,7 @@ func (r *reportStore) Begin(agentID string, now time.Time) (string, error) {
 			return "", err
 		}
 	}
-	return path, r.writeRecord(agentID, runRecord{Start: stamp(now)})
+	return path, r.writeRecord(agentID, runRecord{Start: stamp(now), Run: run})
 }
 
 func (r *reportStore) archive(agentID, path string) error {
@@ -294,7 +296,7 @@ func (r *reportStore) measured(agentID string, now time.Time) (*Measured, runRec
 	if err != nil {
 		return nil, rec, err
 	}
-	m := &Measured{Start: rec.Start, End: stamp(now)}
+	m := &Measured{Start: rec.Start, End: stamp(now), Run: rec.Run}
 	if start, perr := time.Parse(time.RFC3339, rec.Start); perr == nil {
 		seconds := max(0, int(now.Sub(start).Seconds()))
 		m.Seconds = &seconds

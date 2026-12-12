@@ -81,13 +81,13 @@ func TestPathRefusesAnUnsafeAgentID(t *testing.T) {
 
 func TestBeginCreatesTheFolderAndExcludesItFromGit(t *testing.T) {
 	rs, dir := openReports(t)
-	if _, err := rs.Begin("a1", at0); err != nil {
+	if _, err := rs.Begin("a1", at0, ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".harness-reports", ".runs", "a1.json")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := rs.Begin("a2", at0); err != nil {
+	if _, err := rs.Begin("a2", at0, ""); err != nil {
 		t.Fatal(err)
 	}
 	exclude, _ := os.ReadFile(filepath.Join(dir, ".git", "info", "exclude"))
@@ -101,8 +101,8 @@ func TestBeginCreatesTheFolderAndExcludesItFromGit(t *testing.T) {
 
 func TestBeginKeepsTheStartOfARunNotEnded(t *testing.T) {
 	rs, _ := openReports(t)
-	_, _ = rs.Begin("a1", at0)
-	_, _ = rs.Begin("a1", at0.Add(time.Hour))
+	_, _ = rs.Begin("a1", at0, "")
+	_, _ = rs.Begin("a1", at0.Add(time.Hour), "")
 	writeReport(t, rs, "a1", validReport)
 	if err := rs.Complete("a1", at0.Add(90*time.Second)); err != nil {
 		t.Fatal(err)
@@ -117,7 +117,7 @@ func TestBeginAfterAnEndedRunArchivesTheReport(t *testing.T) {
 	rs, dir := openReports(t)
 	for i := 0; i < 3; i++ {
 		start := at0.Add(time.Duration(i) * time.Hour)
-		if _, err := rs.Begin("a1", start); err != nil {
+		if _, err := rs.Begin("a1", start, ""); err != nil {
 			t.Fatal(err)
 		}
 		if ended, _ := rs.Ended("a1"); ended {
@@ -185,7 +185,7 @@ func TestCheckAcceptsEachStatusAndMeasuredFromTheAgent(t *testing.T) {
 
 func TestCompleteReplacesTheMeasuredPartOfTheAgent(t *testing.T) {
 	rs, _ := openReports(t)
-	_, _ = rs.Begin("a1", at0)
+	_, _ = rs.Begin("a1", at0, "")
 	writeReport(t, rs, "a1", strings.Replace(validReport, `"ruled"`, `"measured":{"start":"fake","end":"fake","seconds":9999},"missing":true,"ruled"`, 1))
 	if err := rs.Complete("a1", at0.Add(1049*time.Second)); err != nil {
 		t.Fatal(err)
@@ -223,7 +223,7 @@ func TestCompleteWithoutARecordedStartWritesTheEndOnly(t *testing.T) {
 
 func TestSecondsNeverNegativeAndWholeSeconds(t *testing.T) {
 	rs, _ := openReports(t)
-	_, _ = rs.Begin("a1", at0)
+	_, _ = rs.Begin("a1", at0, "")
 	writeReport(t, rs, "a1", validReport)
 	if err := rs.Complete("a1", at0.Add(-5*time.Second)); err != nil {
 		t.Fatal(err)
@@ -231,7 +231,7 @@ func TestSecondsNeverNegativeAndWholeSeconds(t *testing.T) {
 	if s := readReport(t, rs, "a1")["measured"].(map[string]any)["seconds"].(float64); s != 0 {
 		t.Errorf("seconds %v", s)
 	}
-	_, _ = rs.Begin("b", at0)
+	_, _ = rs.Begin("b", at0, "")
 	writeReport(t, rs, "b", validReport)
 	_ = rs.Complete("b", at0.Add(1999*time.Millisecond))
 	if s := readReport(t, rs, "b")["measured"].(map[string]any)["seconds"].(float64); s != 1 {
@@ -241,7 +241,7 @@ func TestSecondsNeverNegativeAndWholeSeconds(t *testing.T) {
 
 func TestRefuseCountsUpToTheBudget(t *testing.T) {
 	rs, _ := openReports(t)
-	_, _ = rs.Begin("a1", at0)
+	_, _ = rs.Begin("a1", at0, "")
 	for want := 2; want >= 0; want-- {
 		left, err := rs.Refuse("a1", 3)
 		if err != nil || left != want {
@@ -267,7 +267,7 @@ func TestRefuseWithoutARecordCreatesOneWithoutStart(t *testing.T) {
 
 func TestMissingWritesTheStubAndEndsTheRun(t *testing.T) {
 	rs, _ := openReports(t)
-	_, _ = rs.Begin("a1", at0)
+	_, _ = rs.Begin("a1", at0, "")
 	writeReport(t, rs, "a1", `garbage`)
 	if err := rs.Missing("a1", "rbc:tddman", at0.Add(10*time.Second), "no report"); err != nil {
 		t.Fatal(err)
@@ -296,7 +296,7 @@ func TestEndedIsFalseWithoutRecord(t *testing.T) {
 
 func TestTheStoreNeverTouchesTheStateFile(t *testing.T) {
 	rs, dir := openReports(t)
-	_, _ = rs.Begin("a1", at0)
+	_, _ = rs.Begin("a1", at0, "")
 	_, _ = rs.Refuse("a1", 3)
 	if _, err := os.Stat(filepath.Join(dir, StateFile)); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("state file: %v", err)

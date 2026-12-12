@@ -10,6 +10,7 @@ import (
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/rb-compound/go/internal/trace"
 )
 
 const (
@@ -35,6 +36,8 @@ type Verdict struct {
 	Block   bool
 	Reason  string
 	Context string // additionalContext, SubagentStart only
+	// Decision is what the trace records of the verdict; set by the guards that block, deny, stop on the budget or write a stub.
+	Decision *trace.Decision
 }
 
 // Scope is what a guard sees: the store, the state read, the caller class, the plugin root, the report store and the clock.
@@ -92,6 +95,7 @@ func runGuards(stdio cli.Stdio, deps Deps, ev Event) int {
 		enc.SetEscapeHTML(false)
 		_ = enc.Encode(out)
 	}
+	record(deps, ev, verdict.Decision)
 	return 0
 }
 
@@ -103,7 +107,7 @@ func joinBlocks(a, b string) string {
 }
 
 func decide(deps Deps, ev Event) (Verdict, error) {
-	if deps.Open == nil {
+	if deps.Open == nil || launchesAgent(ev) {
 		return Verdict{}, nil
 	}
 	store, err := deps.Open(ev.Cwd)
@@ -131,7 +135,7 @@ func decide(deps Deps, ev Event) (Verdict, error) {
 		if err != nil {
 			return Verdict{}, err
 		}
-		if verdict.Block || verdict.Context != "" {
+		if verdict.Block || verdict.Context != "" || verdict.Decision != nil {
 			return verdict, nil
 		}
 	}
@@ -235,12 +239,16 @@ func atwTurnEnd(ev Event, scope Scope) (Verdict, error) {
 	}
 	remaining, err := scope.Store.Bump(harness.HookRelaunches)
 	if errors.Is(err, harness.ErrBudgetExhausted) {
-		return Verdict{}, scope.Store.Stop(harness.Stop{Motive: harness.EscalationBudgetExhausted, Detail: budgetStopDetail})
+		if err := scope.Store.Stop(harness.Stop{Motive: harness.EscalationBudgetExhausted, Detail: budgetStopDetail}); err != nil {
+			return Verdict{}, err
+		}
+		return Verdict{Decision: &trace.Decision{Guard: trace.AtwTurnEnd, Reason: trace.BudgetExhausted}}, nil
 	}
 	if err != nil {
 		return Verdict{}, err
 	}
-	return Verdict{Block: true, Reason: turnEndReason(scope.Root, remaining, state.Running())}, nil
+	return Verdict{Block: true, Reason: turnEndReason(scope.Root, remaining, state.Running()),
+		Decision: &trace.Decision{Guard: trace.AtwTurnEnd, Reason: trace.TurnEnd, Blocked: true}}, nil
 }
 
 // atwQuestion refuses the question tool until the run is over.
@@ -255,7 +263,7 @@ func atwQuestion(ev Event, scope Scope) (Verdict, error) {
 	if harness.RunOver(state) {
 		return Verdict{}, nil
 	}
-	return Verdict{Block: true, Reason: questionReason(scope.Root)}, nil
+	return Verdict{Block: true, Reason: questionReason(scope.Root), Decision: &trace.Decision{Guard: trace.AtwQuestion, Reason: trace.Question, Blocked: true}}, nil
 }
 
 // atwStatus refuses the report of a Compound sub-agent that does not end with a status block.
@@ -275,7 +283,7 @@ func atwStatus(ev Event, scope Scope) (Verdict, error) {
 	if validStatus(report) {
 		return Verdict{}, nil
 	}
-	return Verdict{Block: true, Reason: statusReason}, nil
+	return Verdict{Block: true, Reason: statusReason, Decision: &trace.Decision{Guard: trace.AtwStatus, Reason: trace.Status, Blocked: true}}, nil
 }
 
 const statusReason = "The report must end with the status block: a last line `Status: DONE`, `Status: DONE_WITH_CONCERNS`, `Status: NEEDS_CONTEXT` or `Status: BLOCKED` (exactly, at column 0), " +

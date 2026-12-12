@@ -20,6 +20,8 @@ type Event struct {
 	Prompt               string
 	ToolResponse         json.RawMessage
 	NotificationType     string
+	ToolUseID            string
+	Error                string
 }
 
 func parseEvent(stdin string) Event {
@@ -47,6 +49,8 @@ func parseEvent(stdin string) Event {
 		Prompt:               text("prompt"),
 		ToolResponse:         fields["tool_response"],
 		NotificationType:     text("notification_type"),
+		ToolUseID:            text("tool_use_id"),
+		Error:                text("error"),
 	}
 	_ = json.Unmarshal(fields["stop_hook_active"], &ev.StopHookActive)
 	_ = json.Unmarshal(fields["background_tasks"], &ev.BackgroundTasks)

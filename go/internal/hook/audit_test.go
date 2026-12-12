@@ -226,7 +226,7 @@ func TestAuditCallReadsVerbAndTarget(t *testing.T) {
 	}
 }
 
-func TestAuditCallCarriesAgentIdAndBossRun(t *testing.T) {
+func TestAuditCallCarriesTheAgentIDAndNoRunWithoutARunKey(t *testing.T) {
 	e := newAuditEnv(t, "audit: true\n")
 	ev := toolEv("Agent", map[string]any{"subagent_type": "rbc:tddman", "prompt": "rbc:tddman x"})
 	ev["tool_response"] = map[string]any{"agentId": "af81"}
@@ -234,7 +234,7 @@ func TestAuditCallCarriesAgentIdAndBossRun(t *testing.T) {
 	ev["agent_type"] = "rbc:boss"
 	e.fire(ev)
 	l := e.one()
-	if l["agentId"] != "af81" || l["launcher"] != "rbc:boss" || l["run"] != "bossrun1" {
+	if l["agentId"] != "af81" || l["launcher"] != "rbc:boss" || l["run"] != nil {
 		t.Fatalf("%v", l)
 	}
 }

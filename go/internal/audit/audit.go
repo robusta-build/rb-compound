@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration-3/audit-journal/audit-journal.design.md
 // Requirements: R-AUDITJOURNAL-21, R-AUDITJOURNAL-22, R-AUDITJOURNAL-23, R-AUDITJOURNAL-25, R-AUDITJOURNAL-44
+//
+// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Requirements: R-RUNTRACE-45, R-RUNTRACE-63
 package audit
 
 import (
@@ -25,6 +28,11 @@ const (
 	KindStop       Kind = "stop"
 	KindQuestion   Kind = "question"
 	KindPermission Kind = "permission"
+	KindAgent      Kind = "agent"
+	KindDecision   Kind = "decision"
+	KindRunning    Kind = "running"
+	KindShell      Kind = "shell"
+	KindTest       Kind = "test"
 )
 
 // RelaunchWords are the prompts that relaunch a run, the only list in Go.
@@ -38,7 +46,22 @@ const (
 	maxLine = 4096
 )
 
-// Line is one journal entry; a nil pointer is written null, v is set by the journal.
+// ActiveAgent is one agent started and not ended, in a `running` line.
+type ActiveAgent struct {
+	AgentID string `json:"agentId"`
+	Agent   string `json:"agent"`
+}
+
+// Task is one background task of a `running` line: the four kept fields.
+type Task struct {
+	ID        string `json:"id"`
+	Type      string `json:"type"`
+	Status    string `json:"status"`
+	AgentType string `json:"agentType"`
+}
+
+// Line is one journal entry; a nil pointer of the twelve first fields is written null, v is set by the journal.
+// The fields from Parent on are written only when set; Parent is the one string whose empty value is written.
 type Line struct {
 	Kind     Kind
 	At       time.Time
@@ -51,6 +74,24 @@ type Line struct {
 	Launcher string
 	Run      *string
 	AgentID  *string
+
+	Parent    *string
+	Origin    string
+	Event     string
+	Guard     string
+	Reason    string
+	Blocked   *bool
+	Status    string
+	Category  string
+	SHA256    string
+	Seconds   *int
+	Exit      *int
+	ToolUseID string
+	TaskID    string
+	Active    any // []ActiveAgent in a `running` line, the count of agents in a `test` line; nil: absent
+	Tasks     []Task
+	WithTasks bool // writes `tasks` even when empty
+	Load      *float64
 }
 
 type wire struct {
@@ -66,6 +107,23 @@ type wire struct {
 	Launcher string  `json:"launcher"`
 	Run      *string `json:"run"`
 	AgentID  *string `json:"agentId"`
+
+	Parent    *string  `json:"parent,omitempty"`
+	Origin    string   `json:"origin,omitempty"`
+	Event     string   `json:"event,omitempty"`
+	Guard     string   `json:"guard,omitempty"`
+	Reason    string   `json:"reason,omitempty"`
+	Blocked   *bool    `json:"blocked,omitempty"`
+	Status    string   `json:"status,omitempty"`
+	Category  string   `json:"category,omitempty"`
+	SHA256    string   `json:"sha256,omitempty"`
+	Seconds   *int     `json:"seconds,omitempty"`
+	Exit      *int     `json:"exit,omitempty"`
+	ToolUseID string   `json:"toolUseId,omitempty"`
+	TaskID    string   `json:"taskId,omitempty"`
+	Active    any      `json:"active,omitempty"`
+	Tasks     *[]Task  `json:"tasks,omitempty"`
+	Load      *float64 `json:"load,omitempty"`
 }
 
 // Journal appends lines under <dataDir>/rbc-audit.
@@ -79,7 +137,12 @@ func Open(dataDir, version string) Journal {
 // Append writes one newline-terminated JSON object in one append write, creating the folder and the month file; nothing is written on an error.
 func (j Journal) Append(l Line) error {
 	w := wire{j.version, l.At.Format("2006-01-02T15:04:05.000-07:00"), l.Project, l.Session, l.Kind,
-		l.Agent, l.Verb, l.Target, l.Feature, l.Launcher, l.Run, l.AgentID}
+		l.Agent, l.Verb, l.Target, l.Feature, l.Launcher, l.Run, l.AgentID,
+		l.Parent, l.Origin, l.Event, l.Guard, l.Reason, l.Blocked, l.Status, l.Category, l.SHA256, l.Seconds, l.Exit, l.ToolUseID, l.TaskID, l.Active, nil, l.Load}
+	if l.WithTasks || len(l.Tasks) > 0 {
+		tasks := append([]Task{}, l.Tasks...)
+		w.Tasks = &tasks
+	}
 	data, err := json.Marshal(w)
 	if err != nil {
 		return err

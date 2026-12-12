@@ -5,6 +5,9 @@
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-41, R-PROJECTCONFIG-42, R-PROJECTCONFIG-43, R-PROJECTCONFIG-44
+//
+// Design: features/agent-iteration-3/run-trace/run-trace.design.md
+// Requirements: R-RUNTRACE-61, R-RUNTRACE-62, R-RUNTRACE-64
 package harness
 
 import (
@@ -94,6 +97,13 @@ type State struct {
 	Attempts []Attempt  `json:"attempts"`
 	Stop     *Stop      `json:"stop"`
 	Finished bool       `json:"finished"`
+	Run      *RunKey    `json:"run,omitempty"`
+}
+
+// RunKey identifies the `boss` run of a worktree: written by `rbc run start`, removed by `harness finish`.
+type RunKey struct {
+	ID     string `json:"id"`
+	Target string `json:"target"`
 }
 
 // FieldError names the faulty field by its JSON path.
@@ -109,7 +119,17 @@ var (
 	ErrNotRepository   = errors.New("not a git repository")
 	ErrBudgetExhausted = errors.New("budget exhausted")
 	ErrLocked          = errors.New("state file locked")
+	ErrRunOpen         = errors.New("run of another target is open")
 )
+
+// RunOpenError is the refusal of StartRun: the run key of another target is open in the worktree.
+type RunOpenError struct{ ID, Target string }
+
+func (e *RunOpenError) Error() string {
+	return "run " + e.ID + " of " + e.Target + " is open in this worktree"
+}
+
+func (e *RunOpenError) Is(target error) bool { return target == ErrRunOpen }
 
 // Enforced is true when the state binds the Boss: not finished and stopRight is stop-list.
 func (s State) Enforced() bool { return !s.Finished && s.Settings.StopRight == "stop-list" }
@@ -185,6 +205,9 @@ func decodeState(data []byte) (State, error) {
 	if err := json.Unmarshal(data, &present); err != nil {
 		return State{}, decodeError(err)
 	}
+	if runOnly(present) {
+		return State{}, ErrAbsent
+	}
 	if _, ok := present["batch"]; ok {
 		return State{}, &FieldError{"batch", "unknown field"}
 	}
@@ -223,6 +246,12 @@ func decodeState(data []byte) (State, error) {
 	}
 	s.Version = schemaVersion
 	return s, nil
+}
+
+// runOnly is true for a file whose only key is `run`: it reads as no state.
+func runOnly(present map[string]json.RawMessage) bool {
+	_, ok := present["run"]
+	return ok && len(present) == 1
 }
 
 // dropLegacySettings removes the `review` and `workBranch` keys of `settings`, whatever their value: those settings no longer exist.

@@ -11,6 +11,7 @@ import (
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/harness"
+	"github.com/robusta-build/rb-compound/go/internal/trace"
 )
 
 var protectedBranches = []string{"develop", "main", "master"}
@@ -23,29 +24,35 @@ type dirState struct {
 	known bool
 }
 
-// runPushGuard refuses a push of a protected branch from a Bash or PowerShell command while an ATW run binds the worktree.
+// runPushGuard refuses a push of a protected branch from a Bash or PowerShell command while an ATW run binds the worktree; the trace follows the verdict.
 func runPushGuard(stdio cli.Stdio, deps Deps, ev Event) int {
+	decision := pushGuard(stdio, deps, ev)
+	record(deps, ev, decision)
+	return 0
+}
+
+func pushGuard(stdio cli.Stdio, deps Deps, ev Event) *trace.Decision {
 	command := commandField(ev.ToolInput)
 	if !strings.Contains(strings.ToLower(command), "push") {
-		return 0
+		return nil
 	}
 	binds, err := pushGuardBinds(deps, ev.Cwd)
 	if err != nil {
 		fmt.Fprintf(stdio.Err, "rbc hook: %s\n", strings.Join(strings.Fields(err.Error()), " "))
-		return 0
+		return nil
 	}
 	if !binds {
-		return 0
+		return nil
 	}
 	reason := pushVerdict(ev.ToolName, command, ev.Cwd, gitBranch)
 	if reason == "" {
-		return 0
+		return nil
 	}
 	appendRefusal(stdio, deps, ev, harness.SourceGuard, command, reason)
 	enc := json.NewEncoder(stdio.Out)
 	enc.SetEscapeHTML(false)
 	_ = enc.Encode(outputOf("PreToolUse", Verdict{Block: true, Reason: reason}))
-	return 0
+	return &trace.Decision{Guard: trace.Push, Reason: trace.PushRefused, Blocked: true}
 }
 
 // pushGuardBinds reads the state file of the worktree of cwd: absent, finished or pmf lets through, anything else binds.

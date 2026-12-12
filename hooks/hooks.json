@@ -63,6 +63,20 @@
         ]
       }
     ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc",
+            "args": ["hook", "--audit"],
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "permission_prompt",
@@ -103,7 +117,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "AskUserQuestion|SubagentHandback",
+        "matcher": "AskUserQuestion|SubagentHandback|Agent|SendMessage",
         "hooks": [
           {
             "type": "command",

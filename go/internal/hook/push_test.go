@@ -602,7 +602,11 @@ func TestHooksJSONWiresThePushGuardAndTheJournal(t *testing.T) {
 		}
 		return false
 	}
-	if !has("PreToolUse", "Bash|PowerShell") || !has("PermissionDenied", "") || !has("PreToolUse", "AskUserQuestion|SubagentHandback") {
+	if !has("PreToolUse", "Bash|PowerShell") || !has("PermissionDenied", "") || !has("PreToolUse", "AskUserQuestion|SubagentHandback|Agent|SendMessage") {
 		t.Errorf("hooks.json: %+v", conf.Hooks)
+	}
+	failure := conf.Hooks["PostToolUseFailure"]
+	if len(failure) != 1 || failure[0].Matcher != "Bash|PowerShell" || len(failure[0].Hooks) != 1 || len(failure[0].Hooks[0].Args) != 2 || failure[0].Hooks[0].Args[1] != "--audit" || failure[0].Hooks[0].Timeout != 10 {
+		t.Errorf("PostToolUseFailure: %+v", failure)
 	}
 }

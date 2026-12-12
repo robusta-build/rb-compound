@@ -12,37 +12,35 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 )
 
-// RunAudit journals one hook event when the rbc.yaml of its cwd turns the audit on; it prints nothing and returns 0 whatever happens.
+// RunAudit journals one hook event when the rbc.yaml of its cwd turns the audit on, and traces the shell calls; it prints nothing and returns 0 whatever happens.
 func RunAudit(stdio cli.Stdio, deps Deps) (code int) {
 	defer func() { _ = recover() }()
 	ev := parseEvent(readStdin(stdio.In))
-	dataDir, _ := deps.Env("CLAUDE_PLUGIN_DATA")
-	if dataDir == "" || ev.Cwd == "" || deps.Audit == nil || deps.AuditConfig == nil || !auditable(ev) {
+	if !auditable(ev) {
 		return 0
 	}
-	root := findProject(ev.Cwd)
-	if root == "" {
-		root = ev.Cwd
-	}
-	cfg, err := deps.AuditConfig(root)
-	if err != nil || cfg.Audit == nil || !*cfg.Audit {
+	journal, ok := auditJournal(deps, ev.Cwd)
+	if !ok {
 		return 0
 	}
 	now := time.Now
 	if deps.Now != nil {
 		now = deps.Now
 	}
-	journal := deps.Audit(dataDir, deps.Version)
+	run := runOf(deps, ev.Cwd)
 	for _, l := range auditLines(ev) {
-		l.At, l.Session = now(), ev.SessionID
+		l.At, l.Session, l.Run = now(), ev.SessionID, run
 		_ = journal.Append(l)
+	}
+	if ev.HookEventName == "PostToolUse" || ev.HookEventName == "PostToolUseFailure" {
+		record(deps, ev, nil)
 	}
 	return 0
 }
 
 func auditable(ev Event) bool {
 	switch ev.HookEventName {
-	case "UserPromptSubmit", "Stop", "Notification", "PostToolUse":
+	case "UserPromptSubmit", "Stop", "Notification", "PostToolUse", "PostToolUseFailure":
 		return true
 	}
 	return false
@@ -60,9 +58,6 @@ func nilIfEmpty(s string) *string {
 // auditLines builds the lines of one event from the event alone; At and Session are set by the caller.
 func auditLines(ev Event) []audit.Line {
 	base := audit.Line{Project: findProject(ev.Cwd), Launcher: launcherOf(ev)}
-	if ev.AgentType == "rbc:boss" && ev.AgentID != "" {
-		base.Run = ptr(ev.AgentID)
-	}
 	switch ev.HookEventName {
 	case "Stop":
 		base.Kind = audit.KindStop
