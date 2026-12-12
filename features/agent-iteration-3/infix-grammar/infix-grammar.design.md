@@ -1,8 +1,9 @@
 ---
 feature: infix-grammar
 infix: INFIXGRAMMAR
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: 'eb41a1c'
 sources: '[story](infix-grammar.story.md), [brainstorm](infix-grammar.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 

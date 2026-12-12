@@ -1,6 +1,6 @@
 # bulker
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-12
 
 `bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into a single `<epic>.bulk.md`, and copies the Answers a human filled there back into the documents they came from.
 
@@ -32,7 +32,7 @@ The project boundary is the nearest ancestor of the working directory carrying a
 
 ### Infix
 
-The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the infix rule of package `internal/infix`: uppercase words joined by single underscores, none leading, trailing or doubled; at least 5 letters, at most 18 characters underscores included; never initials. A value outside the rule is one warning quoting the rule. Otherwise the infix comes from the bold marker `**Infix :**`, under the same rule, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line). The slug and the infix derive from each other (`skyscraper-watch`, `SKYSCRAPER_WATCH`): `<slug>.bulk.md` is found from the epic infix by that derivation. A frontmatter that does not parse is reported as a warning and does not stop the run.
+The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the rule of package `internal/infix` (ubiquitous-language.md §Identifiers). A value outside the rule is one warning and does not stop the run; a frontmatter that does not parse is reported the same way. Otherwise the infix comes from the bold marker `**Infix :**`, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line). `<slug>.bulk.md` is found from the epic infix, by the slug derivation (`SKYSCRAPER_WATCH` gives `skyscraper-watch`).
 
 ### Entries
 
