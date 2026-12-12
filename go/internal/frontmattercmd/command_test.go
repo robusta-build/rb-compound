@@ -13,7 +13,7 @@ import (
 
 const legacyStory = "# Story : a\n\n**Last update :** 2026-11-28\n**Feature :** a\n**Infix :** A\n**Status :** ACTIVE\n\n## Goal\n\ntext\n"
 
-const migratedStory = "---\nfeature: a\ninfix: A\nstatus: ACTIVE\n---\n# Story : a\n\n\n## Goal\n\ntext\n"
+const migratedStory = "---\nrbc: 0.0.0-dev\nfeature: a\ninfix: A\nstatus: ACTIVE\n---\n# Story : a\n\n\n## Goal\n\ntext\n"
 
 // project writes files under a fresh Claude project and returns its root, symlinks evaluated.
 func project(t *testing.T, files map[string]string) string {
@@ -163,7 +163,7 @@ func TestMigrateWalksTheTreeAndSkipsTheRest(t *testing.T) {
 			t.Errorf("%s was touched", name)
 		}
 	}
-	if got := read(t, root, "features/a/a.design.md"); !strings.HasPrefix(got, "---\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
+	if got := read(t, root, "features/a/a.design.md"); !strings.HasPrefix(got, "---\nrbc: 0.0.0-dev\nfeature: a\ninfix: A\nstatus: APPROVED\nstatusDate: '2026-08-08'\n---\n# D\nStatus note: validated by the human\n") {
 		t.Errorf("%q", got)
 	}
 	if !strings.Contains(out, "7 written, 0 conflict, 0 unchanged\n") {
@@ -247,10 +247,10 @@ func TestMigrateKeepsBOMAndEndings(t *testing.T) {
 	if code, _, _ := run(t, root, "migrate", "f"); code != 0 {
 		t.Fatal(code)
 	}
-	if got := read(t, root, "f/a.story.md"); got != "\uFEFF---\r\nfeature: a\r\ninfix: A\r\n---\r\n# S\r\n" {
+	if got := read(t, root, "f/a.story.md"); got != "\uFEFF---\r\nrbc: 0.0.0-dev\r\nfeature: a\r\ninfix: A\r\n---\r\n# S\r\n" {
 		t.Errorf("%q", got)
 	}
-	if got := read(t, root, "f/b.story.md"); got != "---\nfeature: a\ninfix: A\n---\n# S\n" {
+	if got := read(t, root, "f/b.story.md"); got != "---\nrbc: 0.0.0-dev\nfeature: a\ninfix: A\n---\n# S\n" {
 		t.Errorf("%q", got)
 	}
 }

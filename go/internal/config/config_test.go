@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
 func write(t *testing.T, content string) string {
@@ -221,5 +223,23 @@ func TestTemplateCarriesTheStoriesSectionCommented(t *testing.T) {
 	tpl := Template(harnessDefaults())
 	if !strings.Contains(tpl, "# stories:\n#   ticketRequired: false") || !strings.Contains(tpl, "storyman submit refuses a story without ticket") {
 		t.Fatalf("%s", tpl)
+	}
+}
+
+func TestTemplateOpensWithTheRbcKey(t *testing.T) {
+	tpl := Template(harnessDefaults())
+	if !strings.HasPrefix(tpl, "rbc: "+rbcversion.Current()+"\n") {
+		t.Errorf("%q", tpl[:40])
+	}
+	if _, err := Load(write(t, tpl)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLoadAcceptsAnyRbcValueAndItsAbsence(t *testing.T) {
+	for _, text := range []string{"rbc: banana\n", "rbc: 0.2.0\nsettings:\n", "settings:\n"} {
+		if _, err := Load(write(t, text)); err != nil {
+			t.Errorf("%q: %v", text, err)
+		}
 	}
 }

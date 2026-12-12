@@ -23,6 +23,9 @@
 //
 // Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
 // Requirements: R-TICKETKEY-01, R-TICKETKEY-02, R-TICKETKEY-03, R-TICKETKEY-04
+//
+// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Requirements: R-VERSIONKEY-41, R-VERSIONKEY-42, R-VERSIONKEY-43
 package frontmatter
 
 import (
@@ -90,11 +93,11 @@ func (e *LineError) Error() string {
 
 const bomMark = "\uFEFF"
 
-var keys = []string{"feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
+var keys = []string{"rbc", "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 
 var legacyNames = map[string][]string{"resolved": {"reintegration"}}
 
-// Keys returns the 13 known keys in writing order.
+// Keys returns the 14 known keys in writing order.
 func Keys() []string { return append([]string(nil), keys...) }
 
 // Aliases gives the key, then its legacy names; [key] for any other key.

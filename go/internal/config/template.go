@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
 var templateSections = []string{"settings", "delivery", "budgets", "replay"}
@@ -12,6 +14,7 @@ var templateSections = []string{"settings", "delivery", "budgets", "replay"}
 // Template is the commented file: every section header live and every value line commented, except the stories section, commented whole; harnessDefaults is harness.Effective of an empty Config.
 func Template(harnessDefaults []Value) string {
 	var b strings.Builder
+	b.WriteString(rbcversion.Key + ": " + rbcversion.Current() + "\n")
 	b.WriteString("# Compound project configuration. Uncomment the lines you want to change.\n")
 	b.WriteString("# An agent without a line follows the model and the effort of the main session.\n\n")
 	b.WriteString("agents:\n")

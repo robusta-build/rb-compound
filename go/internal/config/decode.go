@@ -3,6 +3,8 @@ package config
 import (
 	"strconv"
 
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
+
 	"go.yaml.in/yaml/v3"
 )
 
@@ -15,6 +17,8 @@ func decode(top *yaml.Node) (Config, error) {
 	for _, s := range sections {
 		var err error
 		switch s.name {
+		case rbcversion.Key:
+			continue
 		case "agents":
 			err = decodeSection("agents", s.value, func(e entry) error { return c.decodeAgent(e) })
 		case "settings":

@@ -68,6 +68,9 @@
 //
 // Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
 // Requirements: R-NOGITFLOW-42, R-NOGITFLOW-62, R-NOGITFLOW-81
+//
+// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Requirements: R-VERSIONKEY-21
 package main
 
 import (
@@ -78,6 +81,7 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/bulker"
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
 // sources is set at link time by cmd/build.
@@ -92,7 +96,7 @@ func (versionCommand) Run(_ []string, stdio cli.Stdio) int {
 	if len(prefix) > 12 {
 		prefix = prefix[:12]
 	}
-	fmt.Fprintf(stdio.Out, "rbc %s/%s %s\n", runtime.GOOS, runtime.GOARCH, prefix)
+	fmt.Fprintf(stdio.Out, "rbc %s/%s %s %s\n", runtime.GOOS, runtime.GOARCH, rbcversion.Current(), prefix)
 	return 0
 }
 

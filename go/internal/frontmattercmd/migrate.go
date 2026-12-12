@@ -6,6 +6,7 @@ import (
 
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
 type report struct {
@@ -101,7 +102,7 @@ func (r *report) plan(docs []document) []pendingWrite {
 			problems++
 			continue
 		}
-		m, err := frontmatter.Migrate(d.kind, string(text))
+		m, err := frontmatter.Migrate(d.kind, string(text), rbcversion.Current())
 		if le, ok := err.(*frontmatter.LineError); ok {
 			r.Unreadable = append(r.Unreadable, unreadable{File: d.rel, Line: le.Line, Reason: string(le.Reason)})
 			problems++

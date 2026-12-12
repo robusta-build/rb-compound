@@ -2,6 +2,9 @@
 //
 // Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-02, R-GOFOUNDATION-03, R-GOFOUNDATION-04, R-GOFOUNDATION-61, R-GOFOUNDATION-62, R-GOFOUNDATION-63
+//
+// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Requirements: R-VERSIONKEY-02, R-VERSIONKEY-03, R-VERSIONKEY-04
 package main
 
 import (
@@ -25,6 +28,17 @@ const (
 )
 
 type compileFunc func(pkg, goos, goarch, out, ldflags string) error
+
+// tagFunc gives the last reachable version tag of the repository holding goDir; false without one.
+type tagFunc func(goDir string) (string, bool)
+
+const versionVar = "github.com/robusta-build/rb-compound/go/internal/rbcversion.version"
+
+func gitTag(goDir string) (string, bool) {
+	out, err := exec.Command("git", "-C", goDir, "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*").Output()
+	tag := strings.TrimSpace(string(out))
+	return tag, err == nil && tag != ""
+}
 
 func sha(b []byte) string {
 	sum := sha256.Sum256(b)
@@ -107,7 +121,7 @@ func goCompiler(goDir string) compileFunc {
 }
 
 // build writes the seven files of go/bin/, then the record last.
-func build(goDir string, compile compileFunc, stdout io.Writer) error {
+func build(goDir string, compile compileFunc, tag tagFunc, stdout io.Writer) error {
 	fp, err := currentFingerprint(goDir)
 	if err != nil {
 		return err
@@ -117,17 +131,21 @@ func build(goDir string, compile compileFunc, stdout io.Writer) error {
 		return err
 	}
 	ldflags := "-s -w -buildid= -X main.sources=" + fp
+	rbcFlags := ldflags
+	if t, ok := tag(goDir); ok {
+		rbcFlags += " -X " + versionVar + "=" + strings.TrimPrefix(t, "v")
+	}
 	type step struct {
-		name, pkg, goos, goarch string
+		name, pkg, goos, goarch, ldflags string
 	}
 	var steps []step
 	for _, p := range platform.Targets() {
-		steps = append(steps, step{p.FileName(), "./cmd/rbc", p.OS, p.Arch})
+		steps = append(steps, step{p.FileName(), "./cmd/rbc", p.OS, p.Arch, rbcFlags})
 	}
-	steps = append(steps, step{launcherExe, "./cmd/launch", "windows", "amd64"})
+	steps = append(steps, step{launcherExe, "./cmd/launch", "windows", "amd64", ldflags})
 	for _, s := range steps {
 		out := filepath.Join(bin, s.name)
-		if err := compile(s.pkg, s.goos, s.goarch, out, ldflags); err != nil {
+		if err := compile(s.pkg, s.goos, s.goarch, out, s.ldflags); err != nil {
 			return fmt.Errorf("%s: %w", s.name, err)
 		}
 		if err := os.Chmod(out, 0o755); err != nil {
@@ -241,7 +259,7 @@ func run(args []string, dir string, stdout, stderr io.Writer) int {
 	if args[0] == "check" {
 		return check(root, stdout, stderr)
 	}
-	if err := build(goDir, goCompiler(goDir), stdout); err != nil {
+	if err := build(goDir, goCompiler(goDir), gitTag, stdout); err != nil {
 		fmt.Fprintln(stderr, "build:", err)
 		return 4
 	}

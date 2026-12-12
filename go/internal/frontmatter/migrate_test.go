@@ -8,7 +8,7 @@ import (
 
 func migrate(t *testing.T, kind DocKind, text string) Migration {
 	t.Helper()
-	m, err := Migrate(kind, text)
+	m, err := Migrate(kind, text, testVersion)
 	if err != nil {
 		t.Fatalf("Migrate: %v", err)
 	}
@@ -18,7 +18,7 @@ func migrate(t *testing.T, kind DocKind, text string) Migration {
 func TestMigrateMovesTheHeaderZoneIntoANewBlock(t *testing.T) {
 	text := "# Story : x\n\n**Feature :** x\n**Infix :** X\n**Status :** DONE (2026-11-20, commit 4ba3c6a on main)\n\n## Goal\n\n**Infix :** Y\n"
 	m := migrate(t, "story", text)
-	want := "---\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
+	want := "---\nrbc: 0.1.0-rc.3\nfeature: x\ninfix: X\nstatus: DONE\nstatusDate: '2026-11-20'\ncommit: '4ba3c6a'\nbranch: 'main'\n---\n# Story : x\n\n\n## Goal\n\n**Infix :** Y\n"
 	if !m.Changed || m.Text != want {
 		t.Errorf("changed %v\n%q", m.Changed, m.Text)
 	}
@@ -29,7 +29,7 @@ func TestMigrateMovesTheHeaderZoneIntoANewBlock(t *testing.T) {
 
 func TestMigrateStatusNoteReplacesTheStatusLine(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :** X\n**Status :** ACTIVE (reopened: scope changed)\n## A\n")
-	want := "---\ninfix: X\nstatus: ACTIVE\n---\n# S\nStatus note: reopened: scope changed\n## A\n"
+	want := "---\nrbc: 0.1.0-rc.3\ninfix: X\nstatus: ACTIVE\n---\n# S\nStatus note: reopened: scope changed\n## A\n"
 	if m.Text != want {
 		t.Errorf("%q", m.Text)
 	}
@@ -37,7 +37,7 @@ func TestMigrateStatusNoteReplacesTheStatusLine(t *testing.T) {
 
 func TestMigrateRepeatedMarkerStaysInTheBody(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :** A\n**Infix :** B\n## A\n")
-	if m.Text != "---\ninfix: A\n---\n# S\n**Infix :** B\n## A\n" {
+	if m.Text != "---\nrbc: 0.1.0-rc.3\ninfix: A\n---\n# S\n**Infix :** B\n## A\n" {
 		t.Errorf("%q", m.Text)
 	}
 	if !reflect.DeepEqual(m.Repeated, []MarkerLine{{Line: 3, Key: "infix"}}) {
@@ -64,7 +64,7 @@ func TestMigrateWithoutMarkerReturnsTheTextWhateverItsBlock(t *testing.T) {
 
 func TestMigrateExistingBlockWins(t *testing.T) {
 	m := migrate(t, "story", "---\ninfix: X\n---\n# S\n**Infix :** X\n**Feature :** f\n## A\n")
-	if !m.Changed || m.Text != "---\nfeature: f\ninfix: X\n---\n# S\n## A\n" {
+	if !m.Changed || m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n# S\n## A\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
@@ -83,12 +83,12 @@ func TestMigrateConflictLeavesTheTextAndListsEveryConflict(t *testing.T) {
 
 func TestMigrateKeepsBOMAndTheEndingOfTheFirstLine(t *testing.T) {
 	cases := []struct{ name, in, want string }{
-		{"crlf", "# S\r\n**Infix :** X\n## A\n", "---\r\ninfix: X\r\n---\r\n# S\r\n## A\n"},
-		{"lf then crlf", "# S\n**Infix :** X\r\n## A\r\n", "---\ninfix: X\n---\n# S\n## A\r\n"},
-		{"bom", "\uFEFF# S\r\n**Infix :** X\r\n", "\uFEFF---\r\ninfix: X\r\n---\r\n# S\r\n"},
-		{"no ending", "**Infix :** X", "---\ninfix: X\n---\n"},
-		{"existing block crlf", "---\r\nfeature: f\r\n---\r\n# S\r\n**Infix :** X\r\n", "---\r\nfeature: f\r\ninfix: X\r\n---\r\n# S\r\n"},
-		{"existing block with bom", "\uFEFF---\nfeature: f\n---\n**Infix :** X\n", "\uFEFF---\nfeature: f\ninfix: X\n---\n"},
+		{"crlf", "# S\r\n**Infix :** X\n## A\n", "---\r\nrbc: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n## A\n"},
+		{"lf then crlf", "# S\n**Infix :** X\r\n## A\r\n", "---\nrbc: 0.1.0-rc.3\ninfix: X\n---\n# S\n## A\r\n"},
+		{"bom", "\uFEFF# S\r\n**Infix :** X\r\n", "\uFEFF---\r\nrbc: 0.1.0-rc.3\r\ninfix: X\r\n---\r\n# S\r\n"},
+		{"no ending", "**Infix :** X", "---\nrbc: 0.1.0-rc.3\ninfix: X\n---\n"},
+		{"existing block crlf", "---\r\nfeature: f\r\n---\r\n# S\r\n**Infix :** X\r\n", "---\r\nrbc: 0.1.0-rc.3\r\nfeature: f\r\ninfix: X\r\n---\r\n# S\r\n"},
+		{"existing block with bom", "\uFEFF---\nfeature: f\n---\n**Infix :** X\n", "\uFEFF---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n"},
 	}
 	for _, c := range cases {
 		if m := migrate(t, "story", c.in); m.Text != c.want {
@@ -99,27 +99,27 @@ func TestMigrateKeepsBOMAndTheEndingOfTheFirstLine(t *testing.T) {
 
 func TestMigrateAppliesAndListsTheRepairsOfTheBlock(t *testing.T) {
 	m := migrate(t, "story", "---\n# a comment\ninfix: X\n---\n**Feature :** f\n")
-	if m.Text != "---\nfeature: f\ninfix: X\n---\n" || len(m.Repairs) != 1 || m.Repairs[0].Kind != Comment {
+	if m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\n---\n" || len(m.Repairs) != 1 || m.Repairs[0].Kind != Comment {
 		t.Errorf("%q %v", m.Text, m.Repairs)
 	}
 }
 
 func TestMigrateDoesNotInventMissingKeysAndWritesLegacyStatusAsRead(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Status :** LANDED (2026-05-01, commit abc1234)\n")
-	if m.Text != "---\nstatus: LANDED\nstatusDate: '2026-05-01'\ncommit: 'abc1234'\n---\n# S\n" {
+	if m.Text != "---\nrbc: 0.1.0-rc.3\nstatus: LANDED\nstatusDate: '2026-05-01'\ncommit: 'abc1234'\n---\n# S\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
 
 func TestMigrateEmptyMarkerValueMigratesTheLineWithoutKey(t *testing.T) {
 	m := migrate(t, "story", "# S\n**Infix :**\n**Feature :** f\n")
-	if !m.Changed || m.Text != "---\nfeature: f\n---\n# S\n" {
+	if !m.Changed || m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: f\n---\n# S\n" {
 		t.Errorf("%q", m.Text)
 	}
 }
 
 func TestMigrateFailsOnAnUnreadableBlock(t *testing.T) {
-	m, err := Migrate("story", "---\ninfix:\n  - a\n---\n**Feature :** f\n")
+	m, err := Migrate("story", "---\ninfix:\n  - a\n---\n**Feature :** f\n", testVersion)
 	le, ok := err.(*LineError)
 	if !ok || le.Reason != StructuredValue || le.Line != 2 || m.Changed {
 		t.Errorf("%v %v", err, m)
@@ -148,11 +148,74 @@ func TestMigrateKeepsEveryOtherBodyByte(t *testing.T) {
 }
 
 func TestMigrateLeavesAModuleMarkerAsBodyText(t *testing.T) {
-	m, err := Migrate("epic", "# E\n\n**Module :** go\n")
+	m, err := Migrate("epic", "# E\n\n**Module :** go\n", testVersion)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(m.Text, "module:") || !strings.Contains(m.Text, "**Module :** go") {
 		t.Errorf("%q", m.Text)
+	}
+}
+
+const testVersion = "0.1.0-rc.3"
+
+func TestMigrateWritesRbcFirstOnAChangedDocument(t *testing.T) {
+	m := migrate(t, "story", "# S\n\n**Feature :** x\n\n## G\n")
+	if !strings.HasPrefix(m.Text, "---\nrbc: 0.1.0-rc.3\nfeature: x\n---\n") {
+		t.Errorf("%q", m.Text)
+	}
+}
+
+func TestMigrateReplacesAnyPreviousRbcValueAndKeepsItFirstOnce(t *testing.T) {
+	for _, old := range []string{"banana", "0.2.0"} {
+		text := "---\ninfix: X\nfoo: bar\nrbc: " + old + "\n---\n# S\n\n**Feature :** x\n"
+		m := migrate(t, "story", text)
+		want := "---\nrbc: 0.1.0-rc.3\nfeature: x\ninfix: X\nfoo: bar\n---\n# S\n\n"
+		if m.Text != want {
+			t.Errorf("%s: %q", old, m.Text)
+		}
+	}
+}
+
+func TestMigrateLeavesAnUnchangedDocumentByteForByteRbcIncluded(t *testing.T) {
+	text := "---\nfeature: x\nrbc: 0.0.1\n---\n# S\n"
+	m := migrate(t, "story", text)
+	if m.Changed || m.Text != text {
+		t.Errorf("%v %q", m.Changed, m.Text)
+	}
+}
+
+func TestMigrateKeepsThirdPartyKeysBesideRbc(t *testing.T) {
+	m := migrate(t, "story", "---\nproject: p\nmodule: m\n---\n**Feature :** x\n")
+	if m.Text != "---\nrbc: 0.1.0-rc.3\nfeature: x\nproject: p\nmodule: m\n---\n" {
+		t.Errorf("%q", m.Text)
+	}
+}
+
+func TestMigrateRepeatedRbcLineKeepsTheFirstValueRepairedAndWritesOne(t *testing.T) {
+	m := migrate(t, "story", "---\nrbc: 1\nrbc: 2\n---\n**Feature :** x\n")
+	if strings.Count(m.Text, "rbc:") != 1 || !strings.Contains(m.Text, "rbc: 0.1.0-rc.3\n") {
+		t.Errorf("%q", m.Text)
+	}
+	if len(m.Repairs) != 1 || m.Repairs[0].Kind != RepeatedKey || m.Repairs[0].Text != "rbc: 2" {
+		t.Errorf("%v", m.Repairs)
+	}
+}
+
+func TestRbcIsOptionalForEveryKindAndAnyValueIsValid(t *testing.T) {
+	for _, kind := range []DocKind{"epic", "story", "design", "brainstorm", "fix"} {
+		for _, status := range []string{"", "DONE", "DRAFT"} {
+			if KeyPresence(kind, "rbc", status) != Optional {
+				t.Errorf("%s %s", kind, status)
+			}
+		}
+		if _, ok := Validate(kind, "rbc", "banana"); !ok {
+			t.Errorf("%s: banana", kind)
+		}
+		for _, f := range Check(kind, "f", "---\nrbc: banana\n---\n") {
+			if f.Key == "rbc" {
+				t.Errorf("%s: %v", kind, f)
+			}
+		}
 	}
 }

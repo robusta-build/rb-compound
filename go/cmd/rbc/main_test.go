@@ -13,11 +13,11 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/frontmattercmd"
 )
 
-func TestVersionPrintsOSArchAndTwelveHexOfTheFingerprint(t *testing.T) {
+func TestVersionPrintsOSArchVersionAndTwelveHexOfTheFingerprint(t *testing.T) {
 	sources = "0123456789abcdef0123"
 	out := &bytes.Buffer{}
 	code := versionCommand{}.Run(nil, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
-	want := "rbc " + runtime.GOOS + "/" + runtime.GOARCH + " 0123456789ab\n"
+	want := "rbc " + runtime.GOOS + "/" + runtime.GOARCH + " 0.0.0-dev 0123456789ab\n"
 	if code != 0 || out.String() != want {
 		t.Errorf("code %d, out %q, want %q", code, out.String(), want)
 	}
@@ -31,7 +31,7 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 		t.Fatal(err)
 	}
 	exe := filepath.Join(dir, "rbc-test")
-	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789", "-o", exe, ".")
+	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789 -X github.com/robusta-build/rb-compound/go/internal/rbcversion.version=0.1.0-rc.3", "-o", exe, ".")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
@@ -39,7 +39,7 @@ func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(string(got), " abcdef012345\n") {
+	if !strings.HasSuffix(string(got), " 0.1.0-rc.3 abcdef012345\n") {
 		t.Errorf("got %q", got)
 	}
 	if err := exec.Command(exe).Run(); err == nil {

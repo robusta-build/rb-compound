@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-func TestKeysAreTheThirteenInWritingOrder(t *testing.T) {
-	want := []string{"feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
+func TestKeysAreTheFourteenInWritingOrder(t *testing.T) {
+	want := []string{"rbc", "feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 	if !reflect.DeepEqual(Keys(), want) {
 		t.Errorf("got %v", Keys())
 	}
@@ -115,22 +115,22 @@ func TestDroppedMarkersMapToNoKeyAndMigrateRemovesTheirLine(t *testing.T) {
 			t.Errorf("%q: %v %q %v", c.line, meta, note, ok)
 		}
 	}
-	m, err := Migrate("brainstorm", "# B\n\n**Date :** 2026-11-28\n**Infix :** B\n\n## A\n")
+	m, err := Migrate("brainstorm", "# B\n\n**Date :** 2026-11-28\n**Infix :** B\n\n## A\n", testVersion)
 	if err != nil || !m.Changed || len(m.Conflicts) != 0 {
 		t.Fatalf("%v %+v", err, m)
 	}
-	if want := "---\ninfix: B\n---\n# B\n\n\n## A\n"; m.Text != want {
+	if want := "---\nrbc: 0.1.0-rc.3\ninfix: B\n---\n# B\n\n\n## A\n"; m.Text != want {
 		t.Errorf("%q", m.Text)
 	}
 }
 
 func TestMigrateKeepsLastUpdateOfAnotherProjectByteForByte(t *testing.T) {
 	text := "---\nfeature: f\nlastUpdate:   2026-01-01\ninfix: X\ntool: \"t\"\n---\n# S\n**Last update:** 2026-02-02\n"
-	m, err := Migrate("story", text)
+	m, err := Migrate("story", text, testVersion)
 	if err != nil || len(m.Conflicts) != 0 {
 		t.Fatalf("%v %+v", err, m)
 	}
-	want := "---\nfeature: f\ninfix: X\nlastUpdate:   2026-01-01\ntool: \"t\"\n---\n# S\n"
+	want := "---\nrbc: 0.1.0-rc.3\nfeature: f\ninfix: X\nlastUpdate:   2026-01-01\ntool: \"t\"\n---\n# S\n"
 	if m.Text != want {
 		t.Errorf("%q", m.Text)
 	}

@@ -95,6 +95,9 @@ func KeyPresence(kind DocKind, key, status string) Presence {
 	if slices.Contains(optionalKeys[kind], key) {
 		return Optional
 	}
+	if key == "rbc" {
+		return Optional
+	}
 	if kind == "design" && key == "sources" {
 		return Optional
 	}

@@ -95,7 +95,7 @@ func fingerprintOf(t *testing.T, goDir string) (string, error) {
 func TestBuildWritesSevenFilesThenTheFingerprintLast(t *testing.T) {
 	_, goDir := newRepo(t)
 	var out bytes.Buffer
-	if err := build(goDir, stubCompile, &out); err != nil {
+	if err := build(goDir, stubCompile, noTag, &out); err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
@@ -125,7 +125,7 @@ func TestBuildFailureNamesTheTargetAndNeverWritesTheFingerprint(t *testing.T) {
 		}
 		return stubCompile(pkg, goos, goarch, out, ldflags)
 	}
-	err := build(goDir, failing, &bytes.Buffer{})
+	err := build(goDir, failing, noTag, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), "rbc-linux-amd64") {
 		t.Fatalf("err %v", err)
 	}
@@ -137,7 +137,7 @@ func TestBuildFailureNamesTheTargetAndNeverWritesTheFingerprint(t *testing.T) {
 func TestBuildTwiceOnTheSameSourcesGivesTheSameBytes(t *testing.T) {
 	_, goDir := newRepo(t)
 	read := func() string {
-		if err := build(goDir, stubCompile, &bytes.Buffer{}); err != nil {
+		if err := build(goDir, stubCompile, noTag, &bytes.Buffer{}); err != nil {
 			t.Fatal(err)
 		}
 		b, _ := os.ReadFile(filepath.Join(goDir, "bin", "fingerprint.txt"))
@@ -150,7 +150,7 @@ func TestBuildTwiceOnTheSameSourcesGivesTheSameBytes(t *testing.T) {
 
 func commitBuild(t *testing.T, root, goDir string) {
 	t.Helper()
-	if err := build(goDir, stubCompile, &bytes.Buffer{}); err != nil {
+	if err := build(goDir, stubCompile, noTag, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	git(t, root, "add", "-A")
@@ -183,7 +183,7 @@ func TestCheckSourcesModifiedWithoutRebuildExits3(t *testing.T) {
 
 func TestCheckBuildNotCommittedExits3EvenWhenTheWorkingTreeIsInSync(t *testing.T) {
 	root, goDir := newRepo(t)
-	if err := build(goDir, stubCompile, &bytes.Buffer{}); err != nil {
+	if err := build(goDir, stubCompile, noTag, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	code, out := runCheck(root)
@@ -211,5 +211,50 @@ func TestRunUsage(t *testing.T) {
 	}
 	if code := run([]string{"check"}, t.TempDir(), &out, &errb); code != 1 {
 		t.Errorf("outside a repository: code %d", code)
+	}
+}
+
+func noTag(string) (string, bool) { return "", false }
+
+func TestBuildInjectsTheTagWithoutItsVInTheRbcExecutablesOnly(t *testing.T) {
+	_, goDir := newRepo(t)
+	tag := func(string) (string, bool) { return "v0.1.0-rc.3", true }
+	if err := build(goDir, stubCompile, tag, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	const flag = "-X github.com/robusta-build/rb-compound/go/internal/rbcversion.version=0.1.0-rc.3"
+	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc-linux-amd64"))
+	if !strings.Contains(string(exe), flag) {
+		t.Errorf("rbc executable: %s", exe)
+	}
+	launcher, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc.exe"))
+	if strings.Contains(string(launcher), "rbcversion") {
+		t.Errorf("launcher: %s", launcher)
+	}
+}
+
+func TestBuildWithoutATagInjectsNothingAndSucceeds(t *testing.T) {
+	_, goDir := newRepo(t)
+	if err := build(goDir, stubCompile, noTag, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	exe, _ := os.ReadFile(filepath.Join(goDir, "bin", "rbc-linux-amd64"))
+	if strings.Contains(string(exe), "rbcversion") {
+		t.Errorf("%s", exe)
+	}
+}
+
+func TestGitTagReadsTheLastReachableTagWhateverTheCommitsAfterIt(t *testing.T) {
+	root, goDir := newRepo(t)
+	if _, ok := gitTag(goDir); ok {
+		t.Error("tag found in a repository without tags")
+	}
+	git(t, root, "tag", "v0.1.0-rc.3")
+	put(t, filepath.Join(goDir, "main.go"), "package main // more\n")
+	git(t, root, "commit", "-q", "-am", "more")
+	put(t, filepath.Join(goDir, "main.go"), "package main // again\n")
+	git(t, root, "commit", "-q", "-am", "again")
+	if got, ok := gitTag(goDir); !ok || got != "v0.1.0-rc.3" {
+		t.Errorf("got %q %v", got, ok)
 	}
 }

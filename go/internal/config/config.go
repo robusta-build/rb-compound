@@ -8,6 +8,9 @@
 //
 // Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
 // Requirements: R-NOGITFLOW-41
+//
+// Design: features/agent-iteration-3/version-key/version-key.design.md
+// Requirements: R-VERSIONKEY-61, R-VERSIONKEY-62
 package config
 
 import (
