@@ -79,3 +79,6 @@ Les documents YAML et les frontmatters Markdown écrits par le Go sont un format
 - change `rbc version` dans `go/cmd/rbc/rbc.archi.md` — why: la commande affiche la version de RB Compound
 - change le schéma du frontmatter dans `skills/compound-routine/references/frontmatter.md` — why: la clé `rbc` est admise en première position
 - create le terme `rbc` (clé de version) dans `skills/compound-routine/references/ubiquitous-language.md` — why: un seul mot pour tous les documents YAML
+- change `README.md` §Releases — why: l'ordre d'une release, tagger en local, reconstruire `go/bin`, committer, déplacer le tag, pousser le tag (Réf : Gap-VERSIONKEY-6)
+- change `go/internal/frontmatter/frontmatter.archi.md` — why: 13 clés et la nouvelle signature de `Migrate`
+- change `go/go.archi.md` — why: le nouveau package `internal/rbcversion`

@@ -46,7 +46,8 @@ Prose du plugin seulement (`agents/*.md`, `ubiquitous-language.md`, `README.md`)
 - change la grammaire de `resolve`, l'epic courante et les exemples in `agents/boss.md` — why: la source d'intégration remplace des cas particuliers, boss passe par la `Resolve policy` des propriétaires
 - change `resolve`, et ajouter `integration source`, `current epic` in `skills/compound-routine/references/ubiquitous-language.md` — why: termes nouveaux
 - change les mots ordinaires qui contiennent `relay` (`relayed`) in `agents/boss.md`, `agents/bulkman.md`, `agents/storyman.md` — why: le `grep` d'AC-INTEGRATION-5 ne doit rien trouver
-- change la commande `boss resolve` in `README.md` — why: elle accepte une source
+- change §boss in `skills/compound-routine/SKILL.md`: l'agent principal lit la source et envoie `Source:`, `Landing:` et `Epic:` à boss — why: boss n'a aucun outil MCP, ce contrat est le seul chemin d'une source vers lui
+- ajoute la ligne `boss resolve <integration-source>` in `README.md` (aucune ligne `boss resolve` aujourd'hui, c'est une création) — why: elle accepte une source
 
 ## Dependencies
 

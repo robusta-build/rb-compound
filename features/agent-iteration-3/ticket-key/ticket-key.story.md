@@ -75,4 +75,5 @@ La clé du frontmatter se nomme `ticket`; sa valeur est une ligne de texte sans 
 - change la clé et le refus de submit in `agents/storyman.md` — why: condition d'entrée de `submit`
 - change l'option et son gabarit commenté in `go/cmd/rbc/rbc.archi.md` — why: nouvelle valeur de `rbc.yaml`
 - change le TODO final in `skills/commit/SKILL.md` — why: le ticket du contexte entre dans le message
+- change le compte des clés connues (« 12 known keys ») et la liste des clés par type de document in `go/internal/frontmatter/frontmatter.archi.md` — why: la clé `ticket` s'ajoute à la story et à l'epic
 - change la ligne de `rbc.yaml` in `README.md` — why: l'option est une valeur par projet

@@ -30,10 +30,12 @@ Le but : une gravité portée par l'objection, et un relais jusqu'au rapport fin
 
 ## Boundaries
 
-Aucune API touchée : prose d'agents (`agents/reviewbot.md`, `agents/tddman.md`, `agents/boss.md`), aucun code Go ne lit la Review.
+Le prompt et le message final d'un agent sont l'API bibliothèque du package `agents`, comme dans tdd-review-loop. Modifiée ici : la grammaire de la Review (mot `grave`, `agents/reviewbot.md`) et les lignes de rapport de tddman et de boss (`agents/tddman.md`, `agents/boss.md`). Aucun code Go ne lit la Review.
 
 ## Documentation updates
 
 - change la grammaire de la Review, mot `grave` et critères de gravité in `agents/reviewbot.md` — why: le reviewer est seul à marquer
 - change la boucle de revue et le rapport in `agents/tddman.md` — why: porter la marque dans l'`Objection` de la boucle et nommer les graves tenues
 - change le rapport final et le Decision register in `agents/boss.md` — why: lister les objections graves tranchées en atw
+- ajoute l'entrée objection, la marque grave in `skills/compound-routine/references/ubiquitous-language.md` — why: le mot `grave` entre dans le langage commun
+- ajoute le bloc `Grave objections` in `docs/boss.md`, blocs du rapport — why: documenter ce que Nicolas lit à la fin d'un run atw

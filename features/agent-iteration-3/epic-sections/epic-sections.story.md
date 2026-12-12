@@ -2,6 +2,7 @@
 feature: epic-sections
 epic: agent-iteration-3
 infix: EPICSECTIONS
+dependsOn: integration
 status: ACTIVE
 resolved: '2026-12-12'
 ---
@@ -39,5 +40,6 @@ Prose du plugin seulement (`references/epicman/epic.template.md`, `skills/compou
 
 - change la clé `contextArchitecture` de §Epic, `## Epic` de §Shared, et ajouter les anciens titres aux marqueurs hérités in `skills/compound-routine/references/headers.md` — why: deux noms neufs identiques dans les deux séries, anciens noms lus seulement
 - change `## Epic` en `## Feature Statement`, `## Context & target architecture` en `## Context`, et la liste des sections obligatoires in `references/epicman/epic.template.md` — why: gabarit écrit par epicman
+- change la phrase sur la série française in `references/epicman/epic.template.md`: elle dit que les titres listés en §Shared sont copiés tels quels — why: `## Feature Statement` et `## Context` restent en anglais dans une epic française
 - change la règle des sections laissées telles quelles in `agents/epicman.md`: une phrase, les trois anciens titres restent comme écrits à la restructuration et à chaque passe — why: sans elle l'étape de restructuration les renommerait
 - change toute autre mention de ces titres in `agents/`, `skills/`, `references/` et `README.md` (grep) — why: un seul nom par section

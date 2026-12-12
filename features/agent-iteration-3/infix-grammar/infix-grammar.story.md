@@ -70,3 +70,4 @@ model {
 - change la définition d'Infix in `skills/compound-routine/references/ubiquitous-language.md` — why: même règle, un seul énoncé, avec la relation au slug
 - change la règle dure de l'infix in `references/storyman/story.template.md` — why: même règle, exemple avec underscore et slug correspondant
 - change §Infix in `go/internal/bulker/README.md` — why: la grammaire lue change, et le bulk `<slug>.bulk.md` se retrouve depuis l'infix
+- change la liste des packages in `go/go.archi.md` — why: le nouveau package `internal/infix` (grammaire de l'infix, passage slug et infix) y est décrit, fixé par le design

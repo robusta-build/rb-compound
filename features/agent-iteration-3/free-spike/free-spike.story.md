@@ -36,3 +36,5 @@ Aucune API touchée. Deux fichiers d'agents changent: `agents/codebot.md` et `ag
 
 - `agents/codebot.md`: retirer « For spikes, prototypes » de la description, « Often the work is a spike » (ligne 11), la règle « No test for throwaway spike code », « A spike follows the same rules » (ligne 45) et `Spike: yes/no` du rapport.
 - `agents/boss.md`: la règle de lancement devient « tddman, ou codebot quand la story n'a pas de design file ».
+- `docs/boss.md`: étape 6 du pipeline, « codebot for a spike or a story without design » devient « codebot for a story without design ».
+- `docs/agents.md`: §codebot, « a spike, a prototype, or an API not yet clear » perd « a spike »: codebot sert une story sans design ou une API pas encore claire.

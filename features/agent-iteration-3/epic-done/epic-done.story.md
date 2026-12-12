@@ -37,7 +37,9 @@ Aucun agent nouveau; epicman n'a pas l'outil Agent et rend un appel `Launch:` co
 
 ## Boundaries
 
-Aucune API publique touchée. Prose des agents `epicman`, `storyman` et `donebot`, de la routine et du README. Le statut `cancelled` s'ajoute au jeu de statuts des stories validé par `rbc frontmatter` (`go/internal/frontmatter/schema.go`), avec `statusDate` seul; l'epic gagne une clé optionnelle `status`, seule valeur `cancelled`, sans `statusDate` ni `commit` : ce seul code Go change.
+Aucune API publique touchée. Prose des agents `epicman`, `storyman` et `donebot`, de la routine et du README. Le statut `cancelled` s'ajoute au jeu de statuts des stories validé par `rbc frontmatter` (`go/internal/frontmatter/schema.go`), avec `statusDate` seul; l'epic gagne une clé optionnelle `status`, seule valeur `cancelled`, sans `statusDate` ni `commit`.
+
+Tout scan de `features/`, Go (`internal/bulker`, `internal/harness`) comme agents, saute `__cancelled/` comme `__done/`, sauf le parcours du frontmatter qui continue de le vérifier. Le code Go touché n'est donc plus seulement `schema.go` : les dossiers exclus du bulker et de harness (résolution de cible, recherche d'epic, `check fixes`, tolérance de `tidy`) suivent.
 
 ## Documentation updates
 
@@ -47,6 +49,11 @@ Aucune API publique touchée. Prose des agents `epicman`, `storyman` et `donebot
 - change `go/internal/frontmatter/schema.go` et la doc du frontmatter — why: statut `cancelled` pour stories et epics
 - change §Routine étape 8 in `skills/compound-routine/SKILL.md` — why: décrire done par epic comme archivant stories et epic
 - change la section done du `README.md` — why: même description, par story et par epic
+- change `skills/compound-routine/references/ubiquitous-language.md` — why: « An epic has no Status » devient faux avec la clé `status: cancelled`; ajouter `__cancelled/` et le verbe `cancel`
+- change `skills/compound-routine/SKILL.md` §Agents — why: les statuts de ligne d'epic gagnent `cancelled`; `storyman cancel` lance donebot
+- change `agents/boss.md` — why: boss ne lance jamais `cancel`; dossiers exclus des scans, `__cancelled/` comme `__done/`
+- change §The index de `agents/epicman.md` — why: dérivation du statut de ligne et contenu de Done avec `cancelled`
+- change `go/internal/frontmatter/frontmatter.archi.md` — why: statuts `cancelled` de la story et de l'epic, parcours qui vérifie encore `__cancelled/`
 
 ## Dependencies
 

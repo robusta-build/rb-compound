@@ -47,6 +47,9 @@ Aucune API touchée : prose de skills, d'agents et de README, aucun code Go ne c
 - change `agents/wkbot.md` (description) — why: « the slang `wk` » devient « the call `wk` »
 - change `agents/boss.md` et `README.md` — why: décrire `atw` et le mode par défaut comme arguments de `boss`, sans renvoi à §Words
 - change la ligne « Not the roadmap `prepare` removed by drop-roadmap-prepare » in `skills/compound-routine/references/ubiquitous-language.md` (ligne 62) — why: reliquat du roadmap et de `nxt` retirés (Gap-COMPOUNDPLUGIN-20), dans le même nettoyage du glossaire
+- change §Words in `docs/agents.md` — why: retirer la liste de mots, « never implicit » et « ordinary sense », garder la grammaire des commandes
+- change « its words » in §Hooks of `docs/boss.md` — why: le hook n'injecte plus de mots, seulement la routine
+- change « the routine words » of the package `compound-routine` in `rb-compound.archi.md` — why: le package ne porte plus de liste de mots
 - change la ligne sur `lgtm` de §Words dans `skills/compound-routine/references/ubiquitous-language.md` si elle y est recopiée — why: définition unique dans `open-question` §Rules
 
 ## Dependencies

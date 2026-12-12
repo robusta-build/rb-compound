@@ -103,6 +103,7 @@ Le groupe `rbc config` accueillera d'autres sous-commandes plus tard (par exempl
 - 2026-12-11 — le message de bienvenue s'affiche une seule fois, à la première session après l'installation. Why: Claude Code n'a pas de hook d'installation; à chaque démarrage ce serait du bruit.
 - 2026-12-11 — le harnais ne vérifie pas le niveau d'un agent et n'en impose aucun. Why: contrainte posée par Nicolas; le harnais ne gagne aucune contrainte sur les niveaux.
 - 2026-12-12 — la table injectée nomme les agents surchargés avec leurs valeurs et dit « modèle et effort de la session » pour les autres, sans valeur chiffrée. Why: le Go ne lit ni modèle ni effort de session, une valeur devinée serait fausse. Réf : Gap-PROJECTCONFIG-1
+- 2026-12-12 — la session principale nomme son propre alias de modèle et son effort dans le prompt d'un lanceur qu'elle démarre, quand la table des agents est présente; la règle est celle de la routine. Why: le Go ne lit pas la session, seule la session connaît ses valeurs. Réf : Gap-PROJECTCONFIG-1
 - 2026-12-12 — `rbc.yaml` a une section `agents` (`<nom>: {model, effort}`), puis `settings`, `delivery`, `budgets` et `replay` aux noms de clés de `harness write`. Why: un seul vocabulaire.
 - 2026-12-12 — `rbc harness write` échoue sur un `rbc.yaml` invalide, clé et valeur nommées, sans rien écrire; le hook n'injecte rien et avertit. Why: des défauts appliqués en silence cacheraient l'erreur.
 - 2026-12-11 — le frontmatter des agents devient `model: inherit` sans `effort`; les niveaux proposés passent en commentaires du gabarit de `rbc.yaml`. Why: décision de Nicolas; sans entrée, un agent suit l'agent principal.
@@ -111,5 +112,8 @@ Le groupe `rbc config` accueillera d'autres sous-commandes plus tard (par exempl
 
 - change la ligne des agents (suivent l'agent principal sauf entrée dans `rbc.yaml`, niveaux proposés dans le gabarit, défauts du harnais et où ils vivent) et un renvoi à `rbc.yaml` in `README.md` §Agents — why: les défauts sont énoncés clairement et changeables
 - create le terme `rbc.yaml` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
-- change la règle de lancement (passer `model` et `effort` de la table effective sur l'appel d'Agent) in `skills/compound-routine/SKILL.md` — why: règle générale unique qui évite un cas par agent dans `agents/boss.md`
+- change la règle de lancement (passer `model` et `effort` de la table effective sur l'appel d'Agent; la session principale nomme son propre alias et son effort dans le prompt d'un lanceur qu'elle démarre quand la table est présente) in `skills/compound-routine/SKILL.md` — why: règle générale unique qui évite un cas par agent dans `agents/boss.md`
 - create le format de `rbc.yaml`, le gabarit commenté et les commandes in `go/cmd/rbc/rbc.archi.md` — why: nouvelle API CLI
+- create le package de lecture et de validation de `rbc.yaml` (clés, alias, résolution des sources) in `go/internal/config/config.archi.md` — why: nouveau package
+- change l'injection de la table des agents surchargés (SessionStart, SubagentStart), le message de bienvenue et son fichier témoin in `go/internal/hook/hook.archi.md` — why: nouveau comportement du hook
+- change la résolution flag, `rbc.yaml`, défaut intégré de `harness write` et l'échec sur un `rbc.yaml` invalide in `go/internal/harness/harness.archi.md` — why: nouvel ordre de résolution des valeurs

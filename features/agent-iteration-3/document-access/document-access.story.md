@@ -39,5 +39,7 @@ Prose du plugin seulement (`agents/*.md`, `ubiquitous-language.md`, `README.md`)
 ## Documentation updates
 
 - create `## Document access` et `## Resolve policy` in chaque `agents/*.md` — why: interface agent / documents, titres identiques
+- change `agents/epicman.md` (§Facts and hand-offs, §The index, golden rule 2) — why: epicman n'écrit dans une story que ses clés de statut en mode done; `dependsOn` et les lignes Decisions passent à storyman par son rapport (`rbc:storyman update <feature> : <fait>`)
+- create `skills/compound-routine/references/document-access.md` — why: les règles de redéfinition par CLAUDE.md, écrites une fois et pointées par chaque agent
 - create `document owner` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
 - change la redéfinition de ces sections par CLAUDE.md in `README.md` — why: le projet peut adapter l'interface

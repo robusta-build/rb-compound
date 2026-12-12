@@ -39,3 +39,5 @@ Aucune API touchée : prose d'agents et de références, aucun code Go ne change
 - change l'étape Tests et la tâche fix in `agents/tddman.md` — why: test rouge obligatoire sur une entrée de fix, rendre la main sans réessayer
 - change la voie de fix sans test runner in `agents/codebot.md` — why: codebot ne prend un fix que sans test runner ou en passage en force
 - change les phases Fix in `agents/boss.md` — why: lecture du rapport de tddman, arrêt, solutions proposées
+- change la phrase du cycle fix (« tddman or codebot implements it and stamps `Fixed:` ») in `docs/agents.md` — why: tddman par défaut, codebot sans test runner ou en passage en force, et l'appelant qui a lancé l'agent tamponne `Fixed:` après un checkbot vert
+- change la phrase « tddman fills it » in `agents/fixman.md` §The fix document — why: `Fixed:` est écrit par l'appelant qui a lancé l'agent, après un checkbot vert, non par tddman seul

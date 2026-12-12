@@ -3,7 +3,7 @@ feature: audit-journal
 epic: agent-iteration-3
 infix: AUDITJOURNAL
 status: ACTIVE
-dependsOn: project-config
+dependsOn: project-config, version-key
 resolved: '2026-12-12'
 ---
 
@@ -79,7 +79,10 @@ La clé de `rbc.yaml`, le nom des fichiers du dossier et le découpage interne s
 - change la clé d'audit dans la référence de `rbc.yaml` in la documentation de la story `project-config` (README.md §Agents et `go/cmd/rbc/rbc.archi.md`) — why: nouvelle clé typée validée par `rbc config check`
 - change les trois événements et la sortie immédiate in `hooks/README.md` — why: le hook s'enregistre sur UserPromptSubmit, PostToolUse et Notification
 - create le terme `rbc-audit` in `skills/compound-routine/references/ubiquitous-language.md` — why: terme nouveau
+- change les trois nouveaux événements et l'entrée `async` de Stop in `go/internal/hook/hook.archi.md` et `hooks/hooks.archi.md` — why: le hook s'enregistre sur de nouveaux événements et rend la main aussitôt quand l'audit est coupé
+- create une note d'architecture du nouveau package `go/internal/audit` — why: package nouveau, il écrit le journal
 
 ## Dependencies
 
 - Dep 1: `project-config` — la clé d'audit vit dans `rbc.yaml`, lu et validé par cette story
+- Dep 2: `version-key` — le champ `v` porte la version de RB Compound que cette story met dans l'exécutable
