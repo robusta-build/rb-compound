@@ -5,6 +5,7 @@ Owner: `rbc:epicman`. The agent reads this file at every write and never copies 
 - Mandatory: Feature Statement, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
+- `ticket`: optional tracker key of the epic, written only from a request, never copied into a story.
 - `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list. The epic is an index: no `## Stories of the epic`, no delivery history.
 

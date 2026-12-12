@@ -1,5 +1,7 @@
 package config
 
+import "strconv"
+
 // AgentDefault is a workflow agent with the level the template proposes.
 type AgentDefault struct {
 	Name     string
@@ -46,4 +48,12 @@ func field(key, value string) Value {
 		return Value{Key: key, Source: Session}
 	}
 	return Value{Key: key, Source: FromFile, Value: value}
+}
+
+// StoryValues gives the effective stories options: stories.ticketRequired, false by default.
+func StoryValues(c Config) []Value {
+	if c.Stories.TicketRequired == nil {
+		return []Value{{Key: "stories.ticketRequired", Source: Default, Value: "false"}}
+	}
+	return []Value{{Key: "stories.ticketRequired", Source: FromFile, Value: strconv.FormatBool(*c.Stories.TicketRequired)}}
 }

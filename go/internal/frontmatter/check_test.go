@@ -106,3 +106,30 @@ func TestCheckBoldMarkerOnlyInTheHeaderZoneAndNeverFromABom(t *testing.T) {
 		t.Errorf("%v", fs)
 	}
 }
+
+func TestCheckTicketKey(t *testing.T) {
+	story := "---\nfeature: f\ninfix: X\nticket: SBLF-73\nstatus: ACTIVE\n---\n"
+	if fs := Check("story", "a.story.md", story); len(fs) != 0 {
+		t.Fatalf("story: %v", fs)
+	}
+	epic := "---\nepic: e\ninfix: E\nticket: salf-89\nversion: MVP\n---\n"
+	if fs := Check("epic", "a.epic.md", epic); len(fs) != 0 {
+		t.Fatalf("epic: %v", fs)
+	}
+	bad := "---\nfeature: f\ninfix: X\nticket: SBLF 73\nstatus: ACTIVE\n---\n"
+	fs := Check("story", "a.story.md", bad)
+	if len(fs) != 1 || fs[0].Reason != BadValue || fs[0].Key != "ticket" || fs[0].Severity != SeverityError {
+		t.Fatalf("bad: %+v", fs)
+	}
+	design := "---\nfeature: f\ninfix: X\nticket: A\nstatus: DRAFT\n---\n"
+	fs = Check("design", "a.design.md", design)
+	if len(fs) != 1 || fs[0].Reason != UnknownKey || fs[0].Key != "ticket" {
+		t.Fatalf("design: %+v", fs)
+	}
+	empty := "---\nfeature: f\ninfix: X\nticket:\nstatus: ACTIVE\n---\n"
+	for _, f := range Check("story", "a.story.md", empty) {
+		if f.Severity == SeverityError {
+			t.Fatalf("empty ticket: %+v", f)
+		}
+	}
+}

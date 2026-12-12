@@ -112,6 +112,10 @@ The `infix` key carries the human infix that prefixes the epic-level identifiers
 
 
 
+## Ticket
+
+The `ticket` key of the epic frontmatter, after `infix` (`${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter). Create, update and done write it when the request gives a non-empty value, replacing an existing one; a request that names none, or an empty one, leaves the key as it is. You never invent a key, never copy it into a story, read no tracker, and refuse nothing for a missing ticket.
+
 ## Dependencies
 
 The following key follows `version` in the block; `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter governs their reading and writing. An existing epic without a block keeps its markers (mode 1 changes none of them to keys).

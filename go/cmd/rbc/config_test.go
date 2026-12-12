@@ -58,10 +58,10 @@ func TestConfigShow(t *testing.T) {
 	putRbc(t, dir, "agents:\n  bsman: {model: fable}\nbudgets: {fixRounds: 8}\n")
 	code, out, _ := runConfig(t, dir, "show")
 	lines := strings.Split(strings.TrimSpace(out), "\n")
-	if code != 0 || len(lines) != 38 || lines[0] != "agents.boss.model session" {
+	if code != 0 || len(lines) != 39 || lines[0] != "agents.boss.model session" {
 		t.Fatalf("%d, %d lines, %q", code, len(lines), lines[0])
 	}
-	for _, want := range []string{"agents.bsman.model rbc.yaml fable", "agents.bsman.effort session", "settings.rloqAnswer default boss", "budgets.fixRounds rbc.yaml 8", "replay.budget default 25"} {
+	for _, want := range []string{"agents.bsman.model rbc.yaml fable", "agents.bsman.effort session", "settings.rloqAnswer default boss", "budgets.fixRounds rbc.yaml 8", "replay.budget default 25", "stories.ticketRequired default false"} {
 		if !strings.Contains("\n"+out, "\n"+want+"\n") {
 			t.Errorf("missing %q", want)
 		}
@@ -107,5 +107,36 @@ func TestConfigCheckErrorStaysOnOneLine(t *testing.T) {
 	putRbc(t, dir, "settings: {rloqAnswer: \"a\\nb\"}\n")
 	if _, out, _ := runConfig(t, dir, "check"); strings.Count(out, "\n") != 1 {
 		t.Fatalf("%q", out)
+	}
+}
+
+func TestConfigGet(t *testing.T) {
+	dir := t.TempDir()
+	if code, out, _ := runConfig(t, dir, "get", "stories.ticketRequired"); code != 0 || out != "false\n" {
+		t.Fatalf("default: %d %q", code, out)
+	}
+	putRbc(t, dir, "stories: {ticketRequired: true}\nbudgets: {fixRounds: 8}\nagents:\n  bsman: {model: fable}\n")
+	for key, want := range map[string]string{"stories.ticketRequired": "true\n", "budgets.fixRounds": "8\n", "agents.bsman.model": "fable\n", "agents.boss.model": "session\n"} {
+		if code, out, _ := runConfig(t, dir, "get", key, dir); code != 0 || out != want {
+			t.Errorf("%s: %d %q", key, code, out)
+		}
+	}
+	for _, args := range [][]string{{"get"}, {"get", "nope"}, {"get", "stories.ticketRequired", dir, "extra"}} {
+		if code, out, errs := runConfig(t, dir, args...); code != 5 || out != "" || strings.Count(errs, "\n") != 1 {
+			t.Errorf("%v: %d %q %q", args, code, out, errs)
+		}
+	}
+	putRbc(t, dir, "stories: {ticketRequired: yes}\n")
+	code, out, errs := runConfig(t, dir, "get", "stories.ticketRequired")
+	if code != 1 || out != "" || errs != "rbc.yaml: stories.ticketRequired: yes: must be true or false\n" {
+		t.Fatalf("invalid: %d %q %q", code, out, errs)
+	}
+}
+
+func TestConfigCheckRefusesABadTicketRequired(t *testing.T) {
+	dir := t.TempDir()
+	putRbc(t, dir, "stories: {ticketRequired: maybe}\n")
+	if code, out, _ := runConfig(t, dir, "check"); code != 1 || out != "rbc.yaml: stories.ticketRequired: maybe: must be true or false\n" {
+		t.Fatalf("%d %q", code, out)
 	}
 }

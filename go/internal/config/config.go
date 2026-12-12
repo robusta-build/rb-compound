@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-01, R-PROJECTCONFIG-02, R-PROJECTCONFIG-03, R-PROJECTCONFIG-04, R-PROJECTCONFIG-05, R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
+//
+// Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
+// Requirements: R-TICKETKEY-21, R-TICKETKEY-22, R-TICKETKEY-23, R-TICKETKEY-25
 package config
 
 import (
@@ -45,6 +48,9 @@ type BudgetsOverride struct{ FixRounds, HookRelaunches, Minutes *int }
 
 type ReplayOverride struct{ Budget *float64 }
 
+// StoriesOverride holds the stories section of rbc.yaml; a nil field reads the default.
+type StoriesOverride struct{ TicketRequired *bool }
+
 // Config is the content of a valid rbc.yaml, empty when the file is absent.
 type Config struct {
 	Agents   map[string]Level
@@ -52,6 +58,7 @@ type Config struct {
 	Delivery DeliveryOverride
 	Budgets  BudgetsOverride
 	Replay   ReplayOverride
+	Stories  StoriesOverride
 }
 
 type Source string

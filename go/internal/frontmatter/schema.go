@@ -59,9 +59,9 @@ var requiredKeys = map[DocKind][]string{
 }
 
 var optionalKeys = map[DocKind][]string{
-	"epic":       {"dependsOn"},
+	"epic":       {"dependsOn", "ticket"},
 	"brainstorm": {"feature"},
-	"story":      {"resolved", "dependsOn"},
+	"story":      {"resolved", "dependsOn", "ticket"},
 }
 
 // carriedBy lists, per kind and status-carried key, the statuses that carry it.
@@ -125,6 +125,7 @@ var (
 	commitPattern   = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
 	linkPattern     = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
 	slugListPattern = regexp.MustCompile(`^[^\s,]+(, [^\s,]+)*$`)
+	ticketPattern   = regexp.MustCompile(`^[^\s,]+$`)
 )
 
 // Validate is ok when value fits the key's grammar; otherwise the reason.
@@ -152,6 +153,10 @@ func Validate(kind DocKind, key, value string) (reason Reason, ok bool) {
 		}
 	case "dependsOn":
 		if (kind == "story" || kind == "epic") && !slugListPattern.MatchString(value) {
+			return BadValue, false
+		}
+	case "ticket":
+		if !ticketPattern.MatchString(value) {
 			return BadValue, false
 		}
 	case "sources":

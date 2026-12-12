@@ -25,6 +25,13 @@ func TestKeyPresencePerKind(t *testing.T) {
 		key, status string
 		want        Presence
 	}{
+		{"story", "ticket", "", "optional"},
+		{"story", "ticket", "ACTIVE", "optional"},
+		{"story", "ticket", "DONE", "optional"},
+		{"epic", "ticket", "", "optional"},
+		{"design", "ticket", "APPROVED", "unknown"},
+		{"brainstorm", "ticket", "", "unknown"},
+		{"fix", "ticket", "OPEN", "unknown"},
 		{"epic", "version", "", "required"},
 		{"epic", "module", "", "unknown"},
 		{"epic", "dependsOn", "", "optional"},
@@ -118,6 +125,12 @@ func TestValidate(t *testing.T) {
 		{"design", "sources", "[a, b](./a.md)", false, CommaInLink},
 		{"design", "sources", "[a](./a,b.md)", false, CommaInLink},
 		{"story", "feature", "anything: at all", true, ""},
+		{"story", "ticket", "SBLF-73", true, ""},
+		{"epic", "ticket", "salf-89", true, ""},
+		{"story", "ticket", "#89", true, ""},
+		{"story", "ticket", "SBLF 73", false, BadValue},
+		{"epic", "ticket", "A,B", false, BadValue},
+		{"story", "ticket", "A\tB", false, BadValue},
 	}
 	for _, c := range cases {
 		reason, ok := Validate(c.kind, c.key, c.value)

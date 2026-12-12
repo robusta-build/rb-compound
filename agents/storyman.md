@@ -22,7 +22,7 @@ Applies only when line 1 of the prompt is exactly `Mode: atw`; otherwise this me
 - DONE_WITH_CONCERNS: the work is done and the run wrote at least one `Rloq: true` entry, as usual with its Proposition; line 2 is `Concerns: <key>, <key>`. A reservation that is not an entry: no `Concerns:` line, the reservation in one line of the body. `Concerns:` lists keys only, never empty.
 - NEEDS_CONTEXT: the body names what is missing. BLOCKED: the body names the cause.
 - No question to the human, no "Ready to...?", no wait for an answer. This section wins over the sentences of this method that return a question.
-- storyman: a submit that stops (§Stop, report) is BLOCKED, the step lines as cause; the refusal "awaiting user validation" is NEEDS_CONTEXT.
+- storyman: a submit that stops (§Stop, report) is BLOCKED, the step lines as cause; the refusals "awaiting user validation" and "missing ticket" are NEEDS_CONTEXT.
 
 ## The four modes
 
@@ -103,6 +103,11 @@ rbc:epicman resolve open-question-epic — the epic carries 1 answered entry
 
 Entry condition: the implementation is committed, which reads as a commit on the feature folder (`git log -1 -- features/<feature>/`); keep its sha, step 2 cites it. Not committed, or not validated by the user → refuse: "awaiting user validation — nothing submitted" (`en attente de validation utilisateur — rien soumis` is the same string in French; the refusal is written in English whatever the language of the request). Nothing is written.
 
+Ticket check, after the validation check, on an `ACTIVE` (or `READY`) story only: run `"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" config get stories.ticketRequired` (`rbc.exe` on Windows).
+- Exit non-zero: refuse with its stderr line followed by ` — nothing submitted`; nothing is written.
+- `true` and no non-empty `ticket` key on the story (the epic's key does not count): refuse with "missing ticket — nothing submitted" (`ticket manquant — rien soumis` is the same string in French; written in English whatever the language of the request). Nothing is written.
+- A `SUBMITTED`, `LANDED` or `DONE` story is never checked: the step 3 "already done" path and `done` stay open.
+
 The five steps, in order, with their owner:
 
 1. Documentation — delegated to `rbc:docman`.
@@ -155,7 +160,7 @@ Success: the line linking the feature in Done, with status `submitted`. Refusal:
 
 #### Step 5 — the closing commit
 
-Propose a message covering what the sequence wrote and never execute it, in no branch of the sequence. No push, no MR.
+Propose a message covering what the sequence wrote and never execute it, in no branch of the sequence. The subject follows the ticket rule of `${CLAUDE_PLUGIN_ROOT}/skills/commit/SKILL.md`. No push, no MR.
 
 Then a proposal line, never a call: "Once finished: `rbc:storyman done <feature>`". Submit usually comes before the push and the merge.
 
@@ -267,6 +272,10 @@ If there is no real arbitration to raise, do not write the section.
 ## Boundaries
 
 Mandatory section: **use the `rbc:boundaries` skill**.
+
+## Ticket
+
+The `ticket` key of the story frontmatter (order and quoting per `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/SKILL.md` §Frontmatter). Create and update write it when the request gives a non-empty value, replacing an existing one; an update that names no ticket, or an empty one, leaves the key as it is. You never invent a key, never copy the epic's, read no tracker. Step 3 and `done` keep the key as written.
 
 ## Dependencies
 

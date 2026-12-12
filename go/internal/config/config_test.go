@@ -192,3 +192,33 @@ func TestInitExclusive(t *testing.T) {
 		t.Fatalf("file changed: %q", b)
 	}
 }
+
+func TestStoriesTicketRequired(t *testing.T) {
+	c, err := Load(write(t, "stories: {ticketRequired: true}\n"))
+	if err != nil || c.Stories.TicketRequired == nil || !*c.Stories.TicketRequired {
+		t.Fatalf("%+v %v", c, err)
+	}
+	if v := StoryValues(c); len(v) != 1 || v[0] != (Value{"stories.ticketRequired", FromFile, "true"}) {
+		t.Fatalf("%v", v)
+	}
+	if v := StoryValues(Config{}); v[0] != (Value{"stories.ticketRequired", Default, "false"}) {
+		t.Fatalf("%v", v)
+	}
+	for content, want := range map[string]string{
+		"stories: {ticketRequired: yes}\n":      "stories.ticketRequired: yes: must be true or false",
+		"stories: {ticketRequired: \"true\"}\n": "stories.ticketRequired: true: must be true or false",
+		"stories: {ticketRequired: 1}\n":        "stories.ticketRequired: 1: must be true or false",
+		"stories: {other: 1}\n":                 "stories.other: 1: unknown key",
+	} {
+		if _, err := Load(write(t, content)); err == nil || err.Error() != want {
+			t.Errorf("%q: %v", content, err)
+		}
+	}
+}
+
+func TestTemplateCarriesTheStoriesSectionCommented(t *testing.T) {
+	tpl := Template(harnessDefaults())
+	if !strings.Contains(tpl, "# stories:\n#   ticketRequired: false") || !strings.Contains(tpl, "storyman submit refuses a story without ticket") {
+		t.Fatalf("%s", tpl)
+	}
+}

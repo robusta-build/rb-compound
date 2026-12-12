@@ -2,6 +2,9 @@
 //
 // Design: features/agent-iteration-3/project-config/project-config.design.md
 // Requirements: R-PROJECTCONFIG-21, R-PROJECTCONFIG-22, R-PROJECTCONFIG-23, R-PROJECTCONFIG-24
+//
+// Design: features/agent-iteration-3/ticket-key/ticket-key.design.md
+// Requirements: R-TICKETKEY-23, R-TICKETKEY-24, R-TICKETKEY-26
 package main
 
 import (
@@ -15,15 +18,18 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/harness"
 )
 
-const configUsage = "usage: config check|show|init [<project path>]"
+const configUsage = "usage: config check|show|init [<project path>] | config get <key> [<project path>]"
 
 // configCommand is the subcommand `config`; an empty Cwd reads the working directory.
 type configCommand struct{ Cwd string }
 
 func (configCommand) Name() string { return "config" }
 
-// Run dispatches `config check|show|init`: 0 done, 1 invalid or refused, 5 bad usage.
+// Run dispatches `config check|show|get|init`: 0 done, 1 invalid or refused, 5 bad usage.
 func (c configCommand) Run(args []string, stdio cli.Stdio) int {
+	if len(args) > 0 && args[0] == "get" {
+		return c.get(args[1:], stdio)
+	}
 	if len(args) == 0 || len(args) > 2 {
 		return configUsageError(stdio, configUsage)
 	}
@@ -81,7 +87,7 @@ func configShow(root string, stdio cli.Stdio) int {
 		return 1
 	}
 	var lines []string
-	for _, v := range append(config.AgentValues(cfg), harness.Effective(cfg)...) {
+	for _, v := range effective(cfg) {
 		line := v.Key + " " + string(v.Source)
 		if v.Source != config.Session {
 			line += " " + v.Value
@@ -90,6 +96,37 @@ func configShow(root string, stdio cli.Stdio) int {
 	}
 	fmt.Fprintln(stdio.Out, strings.Join(lines, "\n"))
 	return 0
+}
+
+func effective(cfg config.Config) []config.Value {
+	return append(append(config.AgentValues(cfg), harness.Effective(cfg)...), config.StoryValues(cfg)...)
+}
+
+// get prints the effective value of one dotted key: 0 printed, 1 invalid rbc.yaml, 5 bad usage.
+func (c configCommand) get(args []string, stdio cli.Stdio) int {
+	if len(args) == 0 || len(args) > 2 {
+		return configUsageError(stdio, "get takes a key and an optional project path")
+	}
+	root, ok := c.root(args[1:], stdio)
+	if !ok {
+		return exitCheckUsage
+	}
+	cfg, err := config.Load(root)
+	if err != nil {
+		fmt.Fprintln(stdio.Err, config.Line(err))
+		return 1
+	}
+	for _, v := range effective(cfg) {
+		if v.Key == args[0] {
+			value := v.Value
+			if v.Source == config.Session {
+				value = string(config.Session)
+			}
+			fmt.Fprintln(stdio.Out, value)
+			return 0
+		}
+	}
+	return configUsageError(stdio, fmt.Sprintf("unknown key %q", args[0]))
 }
 
 func configInit(root string, stdio cli.Stdio) int {

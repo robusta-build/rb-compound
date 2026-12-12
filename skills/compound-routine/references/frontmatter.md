@@ -18,6 +18,7 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 - `version`: `POC`, `MVP`, `V1`, `V2`.
 - `feature`, `epic`, `infix`, `branch`, `owner`: one-line text.
 - `dependsOn`: on an `.epic`, epic ids or story slugs; on a `.story`, feature slugs; items without space or comma, joined by `, `.
+- `ticket`: one run of characters without whitespace or comma, copied verbatim (`SBLF-73`, `salf-89`); a value starting with a YAML indicator (`#`, `&`, `*`, `!`, `%`, `@`, `` ` ``) is single-quoted. An empty `ticket:` reads as absent.
 - `sources`: relative markdown links joined by `, `; free text may follow them.
 
 ## Status sets
@@ -29,8 +30,8 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Presence per kind
 
-- `.epic`: required `epic`, `infix`, `version`; optional `dependsOn`.
-- `.story`: required `feature`, `infix`, `status`; optional `dependsOn` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `resolved` with any status, the date of the last resolve (legacy name `reintegration`, read as `resolved`; both present, `resolved` wins). A status without its date is valid.
+- `.epic`: required `epic`, `infix`, `version`; optional `dependsOn`, `ticket`.
+- `.story`: required `feature`, `infix`, `status`; optional `dependsOn` and `ticket` with any status; optional `statusDate` and `commit` with `SUBMITTED`, `LANDED` or `DONE`; optional `branch` with `DONE`; optional `resolved` with any status, the date of the last resolve (legacy name `reintegration`, read as `resolved`; both present, `resolved` wins). A status without its date is valid.
 - `.design`: required `feature`, `infix`, `status`; optional `statusDate` with `APPROVED` or `IMPLEMENTED`, `commit` with `IMPLEMENTED`, `sources` with any status.
 - `.brainstorm`: required `infix`; optional `feature`.
 - `.fix`: required `owner`, `infix`, `status`.
@@ -39,8 +40,8 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Writing
 
-- The writer knows the 12 keys whatever the kind of the document.
-- Key order: `feature`, `epic`, `infix`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
+- The writer knows the 13 keys whatever the kind of the document.
+- Key order: `feature`, `epic`, `infix`, `ticket`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
 - Quoting: single quotes, an inner `'` doubled. Always on `statusDate`, `commit`, `branch`, `resolved` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `resolved` stays.
 - An unknown key read without repair is kept byte for byte.

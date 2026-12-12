@@ -6,6 +6,7 @@ Owner: `rbc:storyman`. The agent reads this file at every write and never copies
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 - The optional business section survives submit if it stays true. A LANDED story reads SUBMITTED. `rbc:storyman done` changes only the status keys: `status: DONE`, `statusDate`, `commit`, `branch`.
+- Optional frontmatter key `ticket`, the tracker key of the story (`SBLF-73`), written only from a request, never invented nor copied from the epic.
 - Optional frontmatter key `resolved: 'YYYY-MM-DD'`, the date of the last resolve, written by storyman (§Resolved key) and never by hand in a new story; absent means no resolve ran. The legacy name `reintegration` is still read.
 - Infix hard rules: uppercase words joined by single underscores, none leading, trailing or doubled; at least 5 letters, at most 18 characters underscores included; never initials (RP forbidden, REGPROVISION correct). It is the slug in uppercase with `-` turned into `_` (`skyscraper-watch` gives `SKYSCRAPER_WATCH`); it prefixes the R-/AC- of the design file.
 

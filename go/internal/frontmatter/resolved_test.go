@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-func TestKeysAreTheTwelveInWritingOrder(t *testing.T) {
-	want := []string{"feature", "epic", "infix", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
+func TestKeysAreTheThirteenInWritingOrder(t *testing.T) {
+	want := []string{"feature", "epic", "infix", "ticket", "status", "statusDate", "commit", "branch", "resolved", "version", "dependsOn", "owner", "sources"}
 	if !reflect.DeepEqual(Keys(), want) {
 		t.Errorf("got %v", Keys())
 	}

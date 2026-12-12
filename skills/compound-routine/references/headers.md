@@ -98,6 +98,7 @@ Invocation arguments, either form with the same meaning. Documentation and launc
 Refusals another agent matches are fixed strings, written in English whatever the language of the request. The French forms are read only.
 
 - epicmanRefusal: `en attente de validation utilisateur — rien journalisé` | `awaiting user validation — nothing logged`
+- storymanTicketRefusal: `ticket manquant — rien soumis` | `missing ticket — nothing submitted`
 - storymanRefusal: `en attente de validation utilisateur — rien soumis` | `awaiting user validation — nothing submitted`
 
 ## Shared

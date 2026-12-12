@@ -9,7 +9,7 @@ import (
 
 var templateSections = []string{"settings", "delivery", "budgets", "replay"}
 
-// Template is the commented file: every section header live, every value line commented; harnessDefaults is harness.Effective of an empty Config.
+// Template is the commented file: every section header live and every value line commented, except the stories section, commented whole; harnessDefaults is harness.Effective of an empty Config.
 func Template(harnessDefaults []Value) string {
 	var b strings.Builder
 	b.WriteString("# Compound project configuration. Uncomment the lines you want to change.\n")
@@ -26,6 +26,7 @@ func Template(harnessDefaults []Value) string {
 			}
 		}
 	}
+	b.WriteString("\n# stories:\n#   ticketRequired: false   # true: storyman submit refuses a story without ticket\n")
 	return b.String()
 }
 

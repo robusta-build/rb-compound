@@ -25,6 +25,8 @@ func decode(top *yaml.Node) (Config, error) {
 			err = decodeSection("budgets", s.value, c.decodeBudget)
 		case "replay":
 			err = decodeSection("replay", s.value, c.decodeReplay)
+		case "stories":
+			err = decodeSection("stories", s.value, c.decodeStory)
 		default:
 			err = &KeyError{s.name, written(s.value), "unknown key"}
 		}
@@ -166,4 +168,11 @@ func (c *Config) decodeReplay(e entry) error {
 	}
 	c.Replay.Budget = &v
 	return nil
+}
+
+func (c *Config) decodeStory(e entry) error {
+	if e.name != "ticketRequired" {
+		return &KeyError{"stories." + e.name, written(e.value), "unknown key"}
+	}
+	return setBool(&c.Stories.TicketRequired, "stories.ticketRequired", e)
 }

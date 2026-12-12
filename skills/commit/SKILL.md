@@ -93,5 +93,11 @@ FEAT(Auth): Add Things # wrong case
 feat: lot of things done \n - feat1 \feat2 - ...  # too detailed
 ```
 
-//TODO: if a ticket number or code is obviously in the context of the commit, add it. Like `feat(auth): Logs with user #89`, or `fix(auth): change box to dropdown salf-89`   
+## Ticket
+
+The subject ends with ` <ticket>` after the description (`feat(auth): add login SBLF-73`), the value copied verbatim.
+
+- Source: the `ticket` key of the story of the commit (named by the task, or whose folder holds the committed documents), else of its epic (nearest folder above holding an `*.epic.md`), read in the file and never copied into the story; else the subject is unchanged.
+- A commit covering several stories carries the ticket of their common epic, else no key; never several keys.
+- A `fixup! <subject>` subject is not rewritten.
 
