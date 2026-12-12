@@ -2,13 +2,13 @@
 
 Owner: `rbc:epicman`. The agent reads this file at every write and never copies it.
 
-- Mandatory: Epic, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
+- Mandatory: Feature Statement, Boundaries, Done, To do, Structuring decisions. Before writing, the agent checks that none is missing; a mandatory section missing from an existing document is recreated, never left missing.
 - Optional: the others. Omitted when they bring nothing, never left empty.
 - The order of the sections is the template's. No section outside the template unless truly necessary.
 - `version`: the current version of the epic. `dependsOn`: the epic ids separated by `, `, omitted when empty, never an empty value.
 - Done and To do are always two separate sections, never a mixed checkbox list. The epic is an index: no `## Stories of the epic`, no delivery history.
 
-The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`.
+The headers below are the English series. In a French project each header and label is written through the French series of `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/headers.md`, except the headers that file lists in §Shared: they are copied verbatim, never translated.
 
 ---- Start of the template
 
@@ -22,11 +22,11 @@ dependsOn: <epic ids>
 
 # Epic : <Short, telling title>
 
-## Epic
+## Feature Statement
 
 <As a <role>, I want <capability> so that <benefit>. A narrative wording is acceptable if the format sounds wrong.>
 
-## Context & target architecture
+## Context
 
 <Optional. The minimum to understand the epic without opening the stories: the problem, the target architecture (a short ASCII diagram if useful), the major constraints. Condense as the epic moves forward — what is delivered no longer needs to be justified here.>
 

@@ -27,7 +27,7 @@ You create the `.epic.md` or you put an existing file back in shape.
 
 1. Locate the epic folder (`features/<epic-slug>/` by default).
 2. Explore the folder: story subfolders, `*.story.md`, `*.design.md`, `*.brainstorm.md`. Look at `git log --oneline` on the folder to date what is delivered.
-3. Restructure the content to the template **without losing useful information**. The existing analysis content (target architecture, phase plan, open questions, out of scope) is kept if still true, condensed if it has been settled, deleted if it is stale — a settled decision migrates to Structuring decisions (`## Décisions structurantes` / `## Structuring decisions`). A section outside the template, found in an existing epic, stays byte for byte: neither synchronized, nor deleted.
+3. Restructure the content to the template **without losing useful information**. The existing analysis content (target architecture, phase plan, open questions, out of scope) is kept if still true, condensed if it has been settled, deleted if it is stale — a settled decision migrates to Structuring decisions (`## Décisions structurantes` / `## Structuring decisions`). A section outside the template, found in an existing epic, stays byte for byte: neither synchronized, nor deleted. The legacy epic titles of `headers.md` §Epic (`epicStatement`, `contextArchitecture`) stay as written at restructure and at every pass of every mode; for the mandatory-section check, `epicStatement` counts as `## Feature Statement`, which is never added next to it.
 4. Write the whole index: Done and To do, one line per story (§The index). Each fact and hand-off of the old epic goes where §Facts and hand-offs says.
 5. Write the `dependsOn` key of the block, according to §Dependencies.
 

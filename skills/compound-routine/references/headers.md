@@ -1,8 +1,8 @@
 # Headers — the French and English series
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 
-Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`. The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
+Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`; `features/agent-iteration-3/epic-sections/epic-sections.design.md` (R-EPICSECTIONS-01, R-EPICSECTIONS-02, R-EPICSECTIONS-03, R-EPICSECTIONS-04). The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
 
 Line grammar: one marker per line, `- <key>: `<fr>` | `<en>``. Keys are unique across the file. A marker with two French forms gets two lines with distinct keys. The French column is copied byte for byte from the documents written before the English series existed.
 
@@ -42,7 +42,6 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 
 ## Epic
 
-- contextArchitecture: `## Contexte & architecture cible` | `## Context & target architecture`
 - done: `## Fait` | `## Done`
 - todo: `## À faire` | `## To do`
 - structuringDecisions: `## Décisions structurantes` | `## Structuring decisions`
@@ -53,9 +52,16 @@ A header no reader knows is ordinary prose: the section is kept as found and no 
 - dependsOmitted: `<ids d'epics séparés par des virgules — ligne omise sans dépendance>` | `<epic ids separated by commas — line omitted without a dependency>`
 - dependsBlock: `Dépendances :` | `Dependencies:`
 
+In an epic of the French series, `## Feature Statement` and `## Context` stay in English (§Shared); every other header is French. A reader takes the statement from `## Feature Statement`, else from the legacy `epicStatement`; the context from `## Context`, else from `contextArchitecture`. An epic carrying an old and a new title is read on the new one, the old section kept as written.
+
 ### Legacy markers
 
-Read only (migration by epicman, boss Pick on an old epic), never written; the six line statuses of §Shared replace them.
+The two titles below are read, never written, never migrated: an epic keeps them byte for byte. `epicStatement` decides no language, its two forms being identical: the reader skips it for §Project language.
+
+- epicStatement: `## Epic` | `## Epic`
+- contextArchitecture: `## Contexte & architecture cible` | `## Context & target architecture`
+
+The line markers below are read only (migration by epicman, boss Pick on an old epic), never written; the six line statuses of §Shared replace them.
 
 - storiesOfEpic: `## Stories de l'epic` | `## Stories of the epic`
 - blockedBy: `— bloqué par` | `— blocked by`
@@ -109,7 +115,8 @@ Strings identical in both series. The bold markers are read in fallback only, as
 - `**Depends on :**`
 - `**Owner :**`
 - `## Story`
-- `## Epic`
+- `## Feature Statement`
+- `## Context`
 - `## Acceptance Criteria`
 - `## Boundaries`
 - `## Open Questions & Gaps`
