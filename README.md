@@ -50,7 +50,7 @@ Each agent does one job and leaves a file under `features/`: the next agent star
 
 Every step is optional.
 
-Each agent runs on the model and effort of the main session. A `rbc.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `rbc config init` writes the template, with the proposed levels as comments; `rbc config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
+Each agent runs on the model and effort of the main session. A `rbc.yaml` at the project root sets them per agent, and the harness defaults (budgets, settings, delivery, replay). `stories.ticketRequired: true` makes a ticket key mandatory to submit a story (epics stay optional). `rbc config init` writes the template, opening with the `rbc` version key and the proposed levels as comments; `rbc config check` validates it. The harness defaults live in `defaults()` in `go/internal/harness/state.go`.
 
 An epic that compares todo-list algorithms, one of its stories:
 
@@ -161,6 +161,8 @@ Releases are git tags, listed on the [tags page](https://github.com/robusta-buil
 ```
 
 Without a tag, the plugin follows the commits of `main`, fetched by `/plugin marketplace update robusta-build`. To change tag, run `/plugin marketplace remove robusta-build`, which also uninstalls the plugin and its license number, then add the marketplace with the new tag and install the plugin again. The new content loads at the next session.
+
+To release: tag the commit locally, rebuild `go/bin`, commit it, move the tag onto that commit, then push the tag.
 
 ## License
 

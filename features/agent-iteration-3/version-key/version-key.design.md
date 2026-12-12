@@ -1,8 +1,9 @@
 ---
 feature: version-key
 infix: VERSIONKEY
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-12'
+commit: '5a83486'
 sources: '[story](./version-key.story.md), [brainstorm](./version-key.brainstorm.md), [epic](../agent-iteration-3.epic.md)'
 ---
 

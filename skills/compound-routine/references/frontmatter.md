@@ -40,8 +40,9 @@ Each `.epic`, `.story`, `.design`, `.brainstorm` and `.fix` document opens with 
 
 ## Writing
 
-- The writer knows the 13 keys whatever the kind of the document.
-- Key order: `feature`, `epic`, `infix`, `ticket`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
+- The writer knows the 14 keys whatever the kind of the document.
+- Key order: `rbc`, `feature`, `epic`, `infix`, `ticket`, `status`, `statusDate`, `commit`, `branch`, `resolved`, `version`, `dependsOn`, `owner`, `sources`, then the unknown keys in read order.
+- `rbc` is the version key: the version of RB Compound that wrote the block, in semver without the `v` (`0.1.0-rc.3`), or `0.0.0-dev` outside a git tag. The Go writes it on every block it writes or rewrites; an agent never writes it. A hand-written `rbc` moves to first position on rewrite. No tool checks it, and documents written before the key carry none.
 - Quoting: single quotes, an inner `'` doubled. Always on `statusDate`, `commit`, `branch`, `resolved` and `sources`. On another value when its plain form starts with a YAML indicator, contains `: ` or ` #`, ends with `:`, or starts or ends with a space.
 - A status change removes `statusDate`, `commit` and `branch`, then writes those the new status carries; `resolved` stays.
 - An unknown key read without repair is kept byte for byte.
