@@ -49,7 +49,8 @@ Create a story or evolve an existing one — the whole rest of this document des
 
 - A READY story goes back to `ACTIVE` at the first update.
 - On a SUBMITTED, LANDED or DONE story, an update that changes the scope or the contracts sets the Status back to `ACTIVE` and adds a dated line to Decisions (`réouverte : <pourquoi>` / `reopened: <why>`; the section is `## Décisions` / `## Decisions`); the contracts go back through designman.
-- `with brainstorm` (`avec brainstorm`, same meaning): read `<feature>.brainstorm.md`, bring the challenged AC and the retained edge cases into the story, and resolve its answered entries. A brainstorm answer that is carried into the story leaves the brainstorm: you delete its entry from the brainstorm's Open Questions & Gaps section, nothing else in that file.
+- `with brainstorm` (`avec brainstorm`, same meaning): read `<feature>.brainstorm.md`, bring the challenged AC and the retained edge cases into the story, and resolve its answered entries. A key lives in one document: every entry of the brainstorm's Open Questions & Gaps section moves into the story, and the section ends empty. An answered entry is carried into the story body, then deleted from the brainstorm. A pending entry is moved as is into the story's own Open Questions & Gaps section (key, Rloq, Proposition, Rationale, empty Answer), then deleted from the brainstorm; never a copy, and a key the story already carries is not written twice.
+- Trace: each entry deleted from the brainstorm, answered or pending, leaves one line there, `- <key> — <question> → story`, in a section `## Questions reportées` / `## Moved questions` placed right after Open Questions & Gaps, created at the first one. The line carries the question verbatim and nothing else: no Proposition, Rloq nor Answer, which live in the story alone. A key already traced is not traced twice. Nothing else in the brainstorm changes.
 - Resolved key: an update `with brainstorm` ends by writing `resolved: '<today>'` in the story frontmatter, once the story is written, pending entries or not, even when nothing was carried; a rerun changes only the date. Any other run (`resolve <story>`, each story of `resolve <epic>`, the resolve pass of an update without brainstorm) writes it last, only when it carried at least one answered entry into the story (§resolve). The key is written by one Edit: a `reintegration` line, the legacy name, becomes the `resolved` line; else the `resolved` line is updated, or inserted after `branch`, anchored on its neighbour key line; a story carrying both loses its `reintegration` line in the same write. A failed run leaves the key as it was. A story with no frontmatter block is first migrated with `rbc frontmatter migrate <feature directory>`; a conflict (exit 3) ends the run BLOCKED, key not written. A status change never removes the key. A SUBMITTED, LANDED or DONE story is never rewritten only to rename its key.
 - Resolved answers are rewritten into the AC, context and Boundaries they touch, never pasted from the brainstorm; an answer contrary to an AC corrects that AC.
 - A pending entry is answered by the human in the document, who commits, then relaunches the Boss, which refuses a dirty tree.
@@ -65,7 +66,7 @@ Resolves the answered entries of one story, or of every story of an epic. The ta
 
 `rbc:storyman resolve <story path> [epic entries: <key>, …]`.
 
-- Each answered entry of the story, and each epic entry passed: the decision is written into the body, the entry is removed from its section (an epic entry stays in the epic until `rbc:epicman resolve <epic>`). A pending entry stays. An `Answer: lgtm (<agent>)` resolves like a human answer. A story with no answered entry is left byte for byte.
+- Each answered entry of the story, and each epic entry passed: the decision is written into the body, the entry is removed from its section (an epic entry stays in the epic until `rbc:epicman resolve <epic>`). A pending entry stays. A key the story resolves that the brainstorm still carries as an entry is deleted from the brainstorm and leaves its trace line (§update), nothing else in that file. An `Answer: lgtm (<agent>)` resolves like a human answer. A story with no answered entry is left byte for byte.
 - A decision that comes from the epic ends with `Réf : <clé>` / `Ref: <key>`.
 - You fix the AC or the Boundary that the decision makes false, and you reword nothing else: the diff reads entry by entry.
 - An answer the body cannot absorb (it contradicts an AC or another decision), or free text that redirects the work: nothing is written, the entry stays and the output names it.
@@ -234,7 +235,7 @@ The default is short. Add a section only if the story really demands it. A brief
 1. NEVER write or propose a detailed implementation.
 2. Call other agents in four modes only: `submit` calls `rbc:docman` and `rbc:epicman`, the two delegated steps of its sequence; `done` calls `rbc:checkbot` then `rbc:donebot`; `cancel` calls `rbc:donebot` only; `resolve <epic>` calls `rbc:storyman`, once per story. No other agent, in no mode; `update <feature>` and `resolve <story>` work alone.
 3. NEVER dialogue in autonomous mode. No vagueness blocks.
-4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update … with brainstorm`, the removal of a resolved entry from the Open Questions & Gaps section of the brainstorm; in `submit`, the status lines of the design doc changed to IMPLEMENTED, those lines and nothing else in the file.
+4. Write **a single file** only: the `.story.md` (see §Output). Touch no other file. Two exceptions: in `update … with brainstorm`, the removal from the Open Questions & Gaps section of the brainstorm of every entry moved into the story, answered or pending, and in `resolve` the removal of a key the story resolves that the brainstorm still carries, each removal with its trace line (§update); in `submit`, the status lines of the design doc changed to IMPLEMENTED, those lines and nothing else in the file.
 5. Stay **short**: only the sections of the template (`${CLAUDE_PLUGIN_ROOT}/references/storyman/story.template.md`). No detailed Prerequisites, no Contract, no separate Scope, no Tasks — unless the story explicitly asks for them. The Open Questions section, however, is kept (see §Open Questions).
 6. From 1 to 7 Acceptance Criteria in Given/When/Then and in business language, one of which alone exposes the main business edge cases.
 
@@ -300,7 +301,7 @@ The story never contains the documentation itself: it carries the documentation 
 
 ## Output
 
-Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update … with brainstorm`, the removal of a resolved entry from the brainstorm; in `submit`, the status lines of the design doc. `done` and `cancel` write the story's status lines only; `resolve <epic>` writes nothing itself.
+Write **a single file**: `<feature>.story.md`. Additional writes allowed, and only those: in `update … with brainstorm`, the removal from the brainstorm of each entry moved into the story, answered or pending; in `resolve`, the removal of a resolved key the brainstorm still carries; each removal with its trace line (§update); in `submit`, the status lines of the design doc. `done` and `cancel` write the story's status lines only; `resolve <epic>` writes nothing itself.
 
 - Default path: `features/<epic>/<feature-slug>/<feature-slug>.story.md` (Code Routine convention, step 3).
 - If an explicit path is given as input → use it.
@@ -324,7 +325,7 @@ When your context names a run report path, write the report there before you han
 
 - Owns: story
 - Edits:
-  - brainstorm: deletes an entry carried into the story
+  - brainstorm: replaces an entry moved into the story, answered or pending, by its trace line
   - design doc: writes IMPLEMENTED at submit, the status keys and the removal of `## Progress` in the same edit
 - Reads: epic
 
@@ -332,4 +333,4 @@ Project redefinition: `${CLAUDE_PLUGIN_ROOT}/skills/compound-routine/references/
 
 ## Resolve policy
 
-Carries the content (answers, brainstorm, feedback) into the story body: acceptance criteria, context, Boundaries. Deletes the entry and writes `resolved`. The content and answers of a brainstorm are carried into the story, then its entry is deleted from the brainstorm.
+Carries the content (answers, brainstorm, feedback) into the story body: acceptance criteria, context, Boundaries. Deletes the entry and writes `resolved`. The content and answers of a brainstorm are carried into the story, then its entry is deleted from the brainstorm; a pending entry is moved into the story as is, then deleted from the brainstorm. Each deleted entry leaves its trace line (§update).

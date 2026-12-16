@@ -98,7 +98,7 @@ func gatheringWarnings(plan refreshPlan) []string {
 	for _, ref := range plan.keyless {
 		out = append(out, "keyless entry carried on its legacy identity: `"+ref.Head+"` in "+ref.Source+" — key it before `bulker resolve`")
 	}
-	return out
+	return append(out, plan.duplicates...)
 }
 
 func answeredInSource(plan refreshPlan) []SkippedEntry {

@@ -89,3 +89,36 @@ Que le rapport d'un agent sans outil d'écriture existe quand même, sans passer
 - Contrainte : le texte du hook ne cite plus Write pour un agent qui ne l'a pas.
 
 - Fixed:
+
+## FIX-AGENTITERTHREE-4 — Une clé OQ vit dans le brainstorm et dans la story (P2)
+
+### Problem
+
+Une clé OQ ou Gap doit exister dans un seul document à la fois. Après `update with brainstorm`, les entrées en attente sont copiées dans la story et restent dans le brainstorm.
+
+### Context
+
+    brainstorm (RLOQ en attente)
+        │  storyman update with brainstorm : copie, n'efface que les entrées répondues
+        ▼
+    story (clé K)  +  brainstorm (clé K, Answer vide)
+        │  storyman resolve : reporte la réponse dans la story seulement
+        ▼
+    bulker : clé K comptée deux fois ──► epicman : story not-ready malgré ses réponses
+
+Projet rooftop, epic ide-platform (2026-12-12) : bsman a écrit des RLOQ dans 7 brainstorms ; 2 storymen sur 7 les ont retirées du brainstorm, 5 les y ont laissées. Résultat : 16 entrées à Answer vide dans 5 brainstorms, 39 occurrences du bulk pour 23 clés, 3 stories `not-ready` alors que toutes leurs questions ont une réponse. Cause : agents/storyman.md:52 ne retire qu'une entrée répondue et reportée, le report d'une entrée en attente n'est pas prévu.
+
+### Intended fix
+
+Une clé n'existe que dans un document : la mise à jour depuis le brainstorm déplace chaque entrée dans la story, sans copie, et la résolution purge le brainstorm. Le bulk signale un doublon et garde celui de la story.
+
+### Fix proposal
+
+- Retenu : `update with brainstorm` vide la section du brainstorm (répondue : reportée dans le corps puis supprimée ; en attente : déplacée telle quelle, Answer vide) ; `resolve` supprime la clé restée au brainstorm.
+- Retenu : chaque entrée supprimée laisse au brainstorm une ligne `- <clé> — <question> → story`, sous `## Questions reportées`, pour garder la trace des questions sans seconde source.
+- Retenu : le bulker émet un warning pour une clé présente dans deux documents et ne garde que celle de la story ; coût : agents/storyman.md (§update, §resolve) et go/internal/bulker.
+- Écarté : laisser les entrées en attente au brainstorm ; l'outil externe qui pousse les OQ vers le téléphone ne lit que les epics et les stories.
+- Contrainte : les exceptions d'écriture de la Golden rule 4 et de §Output couvrent la suppression de toute entrée déplacée, pas seulement répondue ; le glossaire suit si un terme change.
+- Contrainte : test = brainstorm à entrée en attente, `update with brainstorm`, entrée dans la story, et seulement sa ligne de trace au brainstorm ; pas encore de suite d'eval, le bulker a sa suite Go.
+
+- Fixed: 2026-12-12

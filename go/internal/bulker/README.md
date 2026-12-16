@@ -74,6 +74,7 @@ The source documents are the truth and the bulk is disposable.
 - Line endings are kept per file, CRLF included, and a BOM survives.
 - The output is deterministic: sorted scans, no locale, no wall clock. The CLI passes the date in.
 - A keyless entry is gathered on its legacy identity, source path plus question text, and named once in the report. `resolve` refuses it. `bulker` never writes a key into a source.
+- A key met in two documents of the epic is kept once, in the bulk, from the document that owns it: the epic, then the story, the design, the brainstorm, by path within a kind. Each other occurrence is dropped and named as a warning in the report.
 
 ## Development
 

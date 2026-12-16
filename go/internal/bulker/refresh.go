@@ -21,6 +21,7 @@ type refreshPlan struct {
 	pending          []EntryRef
 	keyless          []EntryRef
 	answeredInSource []EntryRef // dropped from the bulk while it carried another answer than the source's
+	duplicates       []string   // a key met in two documents: the later occurrence is dropped
 }
 
 // bulkEntryOf: the source owns the question, the bulk carries the answer until it is copied.
@@ -90,10 +91,37 @@ func orderSources(sources []*sourceDoc, relativise func(string) string) []*sourc
 	return ordered
 }
 
+func keyText(e *entry) string {
+	if e.key == nil {
+		return ""
+	}
+	return e.key.text
+}
+
+// keyOwners maps each key to the source that keeps it: the epic, then the story, the design, the brainstorm, by path within a kind.
+func keyOwners(sources []*sourceDoc, relativise func(string) string) map[string]*sourceDoc {
+	rank := map[docKind]int{kindEpic: 0, kindStory: 1, kindDesign: 2, kindBrainstorm: 3}
+	ordered := orderSources(sources, relativise)
+	sort.SliceStable(ordered, func(i, j int) bool { return rank[ordered[i].kind] < rank[ordered[j].kind] })
+	owners := map[string]*sourceDoc{}
+	for _, source := range ordered {
+		if source.section == nil {
+			continue
+		}
+		for _, e := range source.section.entries {
+			if e.key != nil && owners[e.key.text] == nil {
+				owners[e.key.text] = source
+			}
+		}
+	}
+	return owners
+}
+
 // planRefresh drops every source entry whose Answer is filled and deletes the bulk when nothing remains.
 func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) refreshPlan {
 	var docs []*bulkDoc
 	plan := refreshPlan{}
+	owners := keyOwners(sources, o.relativise)
 
 	for _, source := range orderSources(sources, o.relativise) {
 		if source.section == nil || len(source.section.entries) == 0 {
@@ -111,6 +139,10 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 		}
 		var merged []*entry
 		for _, e := range source.section.entries {
+			if owner := owners[keyText(e)]; e.key != nil && owner != source {
+				plan.duplicates = append(plan.duplicates, "key `"+e.key.text+"` is in "+sourcePath+" and in "+o.relativise(owner.path)+" — the bulk keeps "+o.relativise(owner.path)+"'s")
+				continue
+			}
 			previous := findPrevious(previousDoc, e)
 			if isFilled(e.answer) {
 				if answeredDifferently(e, previous) {
