@@ -33,7 +33,7 @@ features/          <-- folder for rbc features
       insert-speed.design.md
 ```
 
-The documents have <INFIX>, such as
+Every epic and story has an INFIX, an uppercase tag found in the keys of its documents, such as `BENCH` in `OQ-BENCH-2`.
 
 ## Six agents, from the epic to the docs
 
@@ -41,10 +41,10 @@ The documents have <INFIX>, such as
 
 Each agent does one job and leaves a file under `features/`: the next agent starts from it.
 
-- `epicman create <epic>: context + feature `:  write the main goal of the featur and track the stories progress.
-- `storyman create <story>` writes mode details of what the feature must do, with its acceptance criteria: `<story>.story.md`.
-- `bsman <feature>` challenges the story before any code: `<story>.brainstorm.md`. `storyman resovle` brings the result back into the story.
-- `designman <story>` works out how the feature meets the existing code. It's recommended to keep a light version of the design file into the project documentation. All R-<INFIX>-n of the design files are concrete requirements, and the code or tools can track these requirements.
+- `epicman create <epic> : context + feature` writes the main goal of the feature and tracks the progress of its stories: `<epic>.epic.md`.
+- `storyman create <story>` writes in more detail what the feature must do, with its acceptance criteria: `<story>.story.md`.
+- `bsman <feature>` challenges the story before any code: `<story>.brainstorm.md`. `storyman resolve` brings the result back into the story.
+- `designman <story>` works out how the feature meets the existing code. It's recommended to keep a light version of the design file in the project documentation. All `R-<INFIX>-n` of the design files are concrete requirements, and the code or tools can track these requirements.
 - `tddman <story>` writes the tests, sees them fail, then writes the code. checkbot runs the build, lint and tests; reviewbot reviews the diff against the story.
 - `storyman submit <story>` runs docman, which rewrites the docs to what shipped, and sets the story SUBMITTED.
 
@@ -92,9 +92,9 @@ The steering wheel:
 
 An `RLOQ`, a **R**e**L**evant **O**pen **Q**uestion, would change the direction of the feature: you need to be more careful with it.
 
-`resolve` action on a document integrate the Answer into the appropriate document and deletes the entry.
+The `resolve` action on a document integrates the Answer into the appropriate document and deletes the entry.
 
-`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back. `epicman resolve <epic>` will integrate directly the bulk into the appropriate document.
+`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back. `epicman resolve <epic>` integrates the bulk directly into the appropriate documents.
 
 ## Boss: one command, the whole pipeline
 
