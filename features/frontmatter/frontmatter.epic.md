@@ -43,17 +43,6 @@ Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'e
   [rewritten: frontmatter-hook]
 ```
 
-## Stories de l'epic
-
-- `frontmatter-schema` : les clés (une série anglaise), leurs types, la table marqueur gras vers clé, `.fix.md` compris (landed)
-- `frontmatter-go` : fondation Go, module unique `go/`, exécutable à sous-commandes, binaires dans `go/bin/` par plateforme construits d'une source et commités dans le dépôt, lancement du bon binaire par OS sans shell depuis `hooks.json` et les skills (landed)
-- `frontmatter-parser` : lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé, skill `rb-compound:frontmatter` livré par `frontmatter-migrate` (landed)
-- `frontmatter-migrate` : migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` (landed)
-- `frontmatter-hook` : le hook `SessionStart` réécrit en Go (landed)
-- `frontmatter-bulker` : bulker réécrit en Go, lisant le frontmatter, marqueurs gras en repli (landed)
-- `frontmatter-agents` : templates, skills, agents et README passent au frontmatter, marqueurs gras en repli (landed)
-- `frontmatter-dogfood` : migration des `features/` de rb-compound (landed)
-
 ## Boundaries
 
 Zoom : les packages du plugin. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms sont des esquisses, fixés par designman.
@@ -90,22 +79,19 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 
 ## Fait
 
-- 2026-11-28 — `frontmatter-schema` : le schéma du frontmatter est livré et validé (14 clés, matrice par type de document, table marqueur gras vers clé, statut composite décomposé, `check` et ses codes de sortie), documenté dans `skills/compound-routine/references/frontmatter.md` (commit 1d43c0c).
-- 2026-11-28 — `frontmatter-go` : la fondation Go est livrée et validée (module `go/`, cinq binaires par plateforme et entrées de lancement `go/bin/rb-compound` et `go/bin/rb-compound.exe` commités, sous-commande `version`, construction `go run ./cmd/build build`, contrôle `go run ./cmd/build check` lancé à la main au submit quand les commits touchent `go/`), documentée dans `go/README.md` et `go/go.archi.md` (commit 8229f13).
-- 2026-11-28 — `frontmatter-parser` : le package `go/internal/frontmatter` est livré et validé (lecture stricte sur `go.yaml.in/yaml/v3` puis réparation ligne à ligne rapportée, écriture, valeur structurée en erreur nommant la ligne) avec la sous-commande `frontmatter` (usage seul) (commit a2c99ff). Le skill `rb-compound:frontmatter` (R-FRONTPARSER-82, AC-FRONTPARSER-6) est livré par `frontmatter-migrate`.
-- 2026-11-28 — `frontmatter-migrate` : `frontmatter migrate` et `frontmatter check` sont livrés et validés (migration des marqueurs gras vers le frontmatter, contrôle contre le schéma), avec le skill `rb-compound:frontmatter` laissé par `frontmatter-parser` (R-FRONTPARSER-82, AC-FRONTPARSER-6) ; README §Skills et `rb-compound.archi.md` à jour (commit 27767bf).
-- 2026-11-28 — `frontmatter-hook` : le hook `SessionStart` tourne dans l'exécutable Go (`go/bin/rb-compound hook`), livré et validé ; `hooks/session-start.mjs` et `hooks/license.mjs` sont supprimés (commit d98f339). Contrôle du chemin sous Windows à faire sur un PC.
-- 2026-11-28 — `frontmatter-bulker` : bulker est la sous-commande `bulker` de l'exécutable Go (`go/internal/bulker`), livrée et validée ; elle lit la clé `infix` du frontmatter, le marqueur gras en repli. `bulker/` (TypeScript), `skills/bulkman-method/scripts/` et `@masala/parser` sont supprimés : Node n'est plus nécessaire au plugin (README §Compatibility et §bulker, `rb-compound.archi.md` et docs Go à jour) (commit 2dcec6d).
-- 2026-11-28 — `frontmatter-agents` : les templates, skills `*-method`, `compound-routine` et le README écrivent et lisent le frontmatter, marqueurs gras en repli ; règle unique dans `skills/compound-routine/SKILL.md` §Frontmatter, alignée sur `references/frontmatter.md`. Aucun programme ne change (commit de472b3).
-- 2026-11-28 — `frontmatter-dogfood` : les 121 documents de `features/` sont migrés vers le frontmatter, livré et validé ; `check` donne les 6 erreurs et 7 warnings attendus, le second run n'écrit rien (commit 0993667). Une lecture `nxt` reste à faire par Nicolas.
+- [frontmatter-schema](frontmatter-schema/frontmatter-schema.story.md) — Les clés du frontmatter (une série anglaise), leurs types et la table marqueur gras vers clé, `.fix.md` compris — submitted
+- [frontmatter-go](frontmatter-go/frontmatter-go.story.md) — Fondation Go : module unique `go/`, exécutable à sous-commandes, binaires par plateforme commités dans `go/bin/`, lancés par OS sans shell — submitted
+- [frontmatter-parser](frontmatter-parser/frontmatter-parser.story.md) — Lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé — submitted
+- [frontmatter-migrate](frontmatter-migrate/frontmatter-migrate.story.md) — Migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` — submitted
+- [frontmatter-hook](frontmatter-hook/frontmatter-hook.story.md) — Le hook `SessionStart` réécrit en Go — submitted
+- [frontmatter-bulker](frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — submitted
+- [frontmatter-agents](frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — submitted
+- [frontmatter-dogfood](frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — submitted
 
 ## À faire
 
-- Contrôle du lancement de `go/bin/rb-compound hook` sous Windows (chemin, lanceur `.exe`) — à faire sur un PC, suite de `frontmatter-hook`
-- Lecture `nxt` sur `features/` migré — à faire par Nicolas, suite de `frontmatter-dogfood`
-- Épique de retrait du repli sur les marqueurs gras — à écrire quand tous les projets sont migrés
-- [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — not-ready
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — not-ready
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — ready
+- [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
 
 ## Décisions structurantes
 
