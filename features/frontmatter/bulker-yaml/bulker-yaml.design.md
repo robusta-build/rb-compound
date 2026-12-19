@@ -1,8 +1,9 @@
 ---
 feature: bulker-yaml
 infix: BULKERYAML
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-19'
+commit: '4bfa247'
 sources: '[story](./bulker-yaml.story.md), [brainstorm](./bulker-yaml.brainstorm.md), [epic](../frontmatter.epic.md)'
 ---
 

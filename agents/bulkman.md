@@ -17,7 +17,7 @@ You never write a file. Not the bulk, not a source document. If you find yoursel
 
 `<target>` is required and never inferred by the command — a command that searches for its own target is a command that writes into the wrong epic. So you resolve it, and this is the part worth your attention:
 
-- Accept an epic slug, a folder, an `<epic>.epic.md` or an `<epic>.bulk.md`. Relative or absolute, either path separator: the same invocation has to work on macOS and on Windows 11.
+- Accept an epic slug, a folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`. Relative or absolute, either path separator: the same invocation has to work on macOS and on Windows 11.
 - A bare slug means `features/<slug>/`. Confirm the folder exists before running rather than letting the command fail on exit 1.
 - Ambiguous or missing: several `*.bulk.md` under `features/**` and no argument → take the most recently modified and say which one. No candidate at all → stop and say so; do not guess.
 - The target must sit inside the current Claude project. The command refuses otherwise with exit 2, but you should not be sending it there in the first place.
@@ -58,9 +58,9 @@ An entry exiting 126 or 127 (no executable for the platform, no execute permissi
 Exit codes are the contract; the prose is not parsed.
 
 - 0 — success, including a no-op run
-- 1 — usage error: unknown command, missing or unreadable target
+- 1 — usage error: unknown command, missing or unreadable target; or a gathering refused: an unreadable bulk form, a `conflict` or an `unrepresentable` text, as defined under 3. Nothing was written
 - 2 — safety refusal: the target resolves outside the current Claude project
-- 3 — preflight failure, `resolve` only: an unparsable document, a keyless entry to apply, or a question that changed in its source (`drift`). Nothing was written, neither a source nor the bulk
+- 3 — preflight failure, `resolve` only: an unparsable document or bulk form, a keyless entry to apply, a question that changed in its source (`drift`), two different filled Answers for one entry in the YAML and the Markdown form (`conflict`), or a YAML Answer the Markdown cannot carry (`unrepresentable`). Nothing was written, neither a source nor the bulk
 - 4 — I/O failure during the write phase; the sources are written before the bulk, and the report lists the files already replaced. A second `rbc:bulkman resolve <epic>` repairs it
 
 A preflight failure is not an error to work around. The command refused because applying those entries would risk a wrong write, and the fix is human: clean the offending entry or key it. Report each refused entry's key and `label` verbatim from the JSON report, and stop. A `drift` refusal names its keys and sends the human to `rbc:bulkman <epic>`, which keeps the answer, then to a re-read of the question before resolving again.

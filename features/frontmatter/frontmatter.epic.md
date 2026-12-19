@@ -95,11 +95,14 @@ Client code: `cmd/rbc`, qui n'appelle que `Command`.
 
 ```ts
 // internal/bulker/command.go, enregistré par cmd/rbc
+type Form = "yaml" | "markdown";                 // FormYAML, FormMarkdown (bulker-yaml)
+type Options, Report
+
 interface Command {
-  Name(): string;              // `bulker`
-  Run(args: string[]): number; // rassemble dans les formes nommées, résout ou convertit ; code de sortie
+  Name(): string;                                // `bulker`
+  Run(args: string[], stdio: cli.Stdio): number; // rassemble dans les formes nommées, résout ou convertit ; code de sortie
 }
-// exportés : Gather, Resolve (frontmatter-bulker) ; Convert, un fichier de bulk (bulker-yaml)
+// exportés : Gather(target, forms, opts), Resolve(target, opts) (frontmatter-bulker, formes nommées par bulker-yaml) ; Convert(bulkFile, to, opts), un fichier de bulk (bulker-yaml)
 ```
 
 ### CLI API of package `bulker` — modified
@@ -109,9 +112,10 @@ Sous-commande `bulker` de l'exécutable `rbc` (`bulker.Command`), modifiée par 
 ```
 rbc bulker <target> (--yaml | --markdown) [--json] [--dry-run]
 rbc bulker resolve <target> [--json] [--dry-run] [--if-exists]
-rbc bulker convert <bulk file> --to yaml|md [--dry-run]
+rbc bulker convert <bulk file> --to yaml|md [--json] [--dry-run]
+rbc bulker --help | --version
 fichiers : <slug>.bulk.yaml (YAML 0.2) et <slug>.bulk.md (Markdown), dans le dossier de l'epic
-codes : 0 fait, 1 usage, 2 hors du projet, 3 préflight, 4 écriture
+codes : 0 fait, 1 usage ou rassemblement et conversion refusés, 2 hors du projet, 3 préflight de resolve, 4 écriture
 stdout : le rapport, --json version 2
 ```
 
@@ -129,10 +133,10 @@ Client code: `rbc:bulkman` (`--markdown`), `rbc:boss` (une forme par fichier pr�
 - [frontmatter-bulker](frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-agents](frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-dogfood](frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — submitted
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — submitted
 
 ## À faire
 
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — brainstorm
 - [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
 
 ## Décisions structurantes
