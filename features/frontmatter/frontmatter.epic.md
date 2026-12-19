@@ -136,11 +136,11 @@ Client code: `rbc:bulkman` (`--markdown`, `--yaml` sur `rbc:bulkman <epic> yaml`
 - [frontmatter-bulker](frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-agents](frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-dogfood](frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — submitted
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — submitted
 
 ## À faire
 
 - [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — design-file
 
 ## Décisions structurantes
 

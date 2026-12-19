@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-19
 
-The YAML form of an epic's bulk, `<epic>.bulk.yaml`, in the epic folder next to the Markdown form `<epic>.bulk.md`. A client tool reads it, fills its `answer` fields and calls the CLI: `rbc bulker <target> --yaml` creates or rebuilds it, `rbc bulker resolve <target>` copies its filled Answers into their sources ([README.md](README.md)).
+The YAML form of an epic's bulk, `<epic>.bulk.yaml`, in the epic folder next to the Markdown form `<epic>.bulk.md`. An external client gets it by `rbc:bulkman <epic> yaml` in a Claude Code session or by `rbc bulker <target> --yaml`, fills its `answer` fields, then `rbc bulker resolve <target>` copies them into their sources. Once on disk, it is rewritten by every run of `rbc bulker`; `rbc bulker <target> --if-exists` rebuilds the forms on disk and creates none ([README.md](README.md)).
 
 ## Template
 
@@ -39,7 +39,7 @@ questions:
 In this order, each absent when there is no value:
 
 - `rbc` — the version key: the version of `rbc` that last wrote the file, a plain scalar ([frontmatter.md](../../../skills/compound-routine/references/frontmatter.md) §Writing). A run that changes nothing else keeps it.
-- `project`, `module` — infixes ([ubiquitous-language.md](../../../skills/compound-routine/references/ubiquitous-language.md) §Identifiers). Written by the client tool; `rbc bulker` keeps them and never produces them.
+- `project`, `module` — infixes ([ubiquitous-language.md](../../../skills/compound-routine/references/ubiquitous-language.md) §Identifiers). Written by the external client; `rbc bulker` keeps them and never produces them.
 - `epic`, `infix`, `title`, `featureStatement`, `context` — rebuilt from the epic at each write; its frontmatter is not embedded. `epic` is the epic's frontmatter key `epic`, else the slug of its file; `infix` its infix. `title` is its first level-1 heading, without an `Epic :` or `Epic:` prefix. `featureStatement` and `context` are the bodies of its `## Feature Statement` and `## Context` sections, else of the legacy titles of [headers.md](../../../skills/compound-routine/references/headers.md) §Legacy markers. A feature folder with no epic gives only `infix`, the infix of its story.
 - Unknown keys — kept with their value, in their read order.
 - `questions` — the entries.
@@ -74,4 +74,4 @@ Refused, nothing written, exit 3 in `rbc bulker resolve` and 1 in a gathering or
 
 ## Representability
 
-A YAML text bound for the Markdown form or a source loses its trailing line breaks. One that still holds a blank line, a line the entry grammar reads (an entry head, a field line, a `- Word:` line, a heading), a CR, U+2028 or U+2029 is refused (`unrepresentable`). A run that writes only the YAML form never refuses it. A client tool keeps an Answer to one paragraph.
+A YAML text bound for the Markdown form or a source loses its trailing line breaks. One that still holds a blank line, a line the entry grammar reads (an entry head, a field line, a `- Word:` line, a heading), a CR, U+2028 or U+2029 is refused (`unrepresentable`). A run that writes only the YAML form never refuses it. An external client keeps an Answer to one paragraph.

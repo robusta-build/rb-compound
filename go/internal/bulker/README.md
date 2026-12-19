@@ -6,11 +6,11 @@
 
 ## In rb-compound
 
-`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `rbc:bulkman` and `rbc:boss` run it from the plugin root, through the entry of the platform. Below, `bulker` stands for that command.
+`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `rbc:bulkman` and `rbc:boss` run it from the plugin root, through the entry of the platform: `rbc:bulkman <epic>` gathers with `--markdown`, `rbc:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. An external client gets the YAML form by `rbc:bulkman <epic> yaml` or by `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
 
 ## Commands
 
-- `bulker <target> (--yaml | --markdown) [--json] [--dry-run]` gathers the entries into the forms named: `--yaml` the YAML form, `--markdown` the Markdown form, both flags both. A gathering without either is a usage error. It never opens a source for writing.
+- `bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]` gathers the entries into the forms named: `--yaml` the YAML form, `--markdown` the Markdown form, both flags both; `--if-exists` alone names none and rewrites the forms on disk only, creating none. A gathering with none of the three is a usage error. It never opens a source for writing.
 - `bulker resolve <target> [--json] [--dry-run] [--if-exists]` copies each filled Answer of the bulk into the empty `Answer:` line of its source entry, then rebuilds each form on disk from the sources.
 - `bulker convert <bulk file> --to yaml|md [--json] [--dry-run]` writes the other form of `<bulk file>`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml` on disk, from the forms on disk and the epic. It reads no source.
 - `bulker --help` and `bulker --version` print and exit 0.
@@ -19,7 +19,7 @@ The round trip is `bulker <target> --markdown`, then arbitration by hand in the 
 
 Every run reads the Answers of each form on disk before writing anything, then writes the forms asked and rewrites each form on disk. Two different filled Answers for one entry across the forms refuse the run (`conflict`).
 
-With no form on disk, `resolve` copies nothing and gathers the Markdown form from the sources, saying so; it never creates the YAML form. With `--if-exists`, it exits 0 and writes nothing.
+With no form on disk, `resolve` copies nothing and gathers the Markdown form from the sources, saying so; it never creates the YAML form.
 
 Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries an Answer. A form left with no entry is deleted.
 
@@ -63,12 +63,12 @@ A source document refuses a `- Yaml:` line like any unknown field line.
 - `--to yaml|md` (`convert` only) names the form to write.
 - `--json` prints the report as one JSON object, `version: 2`. `bulk` is the Markdown form; `bulkYaml`, same shape, is the YAML form, present when the run asks for it or finds it on disk. Script against this form; the prose form is for humans.
 - `--dry-run` computes the whole run and writes nothing. The report is the one the real run would have produced.
-- `--if-exists` (`resolve` only) returns at once when no form is on disk.
+- `--if-exists` (gathering and `resolve`) returns at once when no form is on disk: exit 0, no source read, nothing written.
 
 ## Exit codes
 
 - 0: success, a no-op run included.
-- 1: usage error: unknown command or option, missing or double target, no form on a gathering, a flag given to a command it does not apply to, a target that does not exist or is not an epic folder, an `.epic.md`, a `.bulk.md` or a `.bulk.yaml`. Also a gathering or a conversion refused: a form on disk it cannot read, a `conflict`, or an `unrepresentable` text ([BULK-FORMAT.md](BULK-FORMAT.md) §Representability). Nothing was written.
+- 1: usage error: unknown command or option, missing or double target, a gathering with no form and no `--if-exists`, a flag given to a command it does not apply to, a target that does not exist or is not an epic folder, an `.epic.md`, a `.bulk.md` or a `.bulk.yaml`. Also a gathering or a conversion refused: a form on disk it cannot read, a `conflict`, or an `unrepresentable` text ([BULK-FORMAT.md](BULK-FORMAT.md) §Representability). Nothing was written.
 - 2: safety refusal: the target resolves outside the Claude project.
 - 3: preflight failure, `resolve` only. Nothing was written, neither a source nor a form.
 - 4: I/O failure during the write phase. The report names the file that failed and lists the files already replaced.

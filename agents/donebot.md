@@ -73,7 +73,7 @@ Verdict:
 
 The check runs after every story archive, whatever the target (`rbc:donebot <feature>` included), and on an epic target even with no story to archive.
 
-When no story retains the epic (every story is in its `__done/`, `__cancelled/`, `__future/` or `__chore/`, the last two ignored) and its To do section (`## À faire` / `## To do`) is empty, archive the epic itself with the same path rewriting, its fix documents moved with it, and delete its `<epic>.bulk.md`:
+When no story retains the epic (every story is in its `__done/`, `__cancelled/`, `__future/` or `__chore/`, the last two ignored) and its To do section (`## À faire` / `## To do`) is empty, archive the epic itself with the same path rewriting, its fix documents moved with it, and delete its bulk, each `<epic>.bulk.*` file of the epic folder:
 
 - at least one story in `<epic>/__done/`: `features/__done/<epic>/`;
 - none: `features/__cancelled/<epic>/`, `status: cancelled` written in its block when absent.
