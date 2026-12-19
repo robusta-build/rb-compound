@@ -52,7 +52,7 @@ model {
   }
   frontmatterSkill = external 'skill rbc:frontmatter'
   bulkAgents = external 'agents rbc:bulkman, rbc:boss'
-  clientTool = external 'outil client (Skyscraper, relay)'
+  clientTool = external 'client externe'
   frontmatterSkill -> frontmatter 'CLI'
   bulkAgents -> bulker 'CLI'
   clientTool -> bulker 'CLI'
@@ -110,18 +110,21 @@ interface Command {
 Sous-commande `bulker` de l'exécutable `rbc` (`bulker.Command`), modifiée par `bulker-yaml`.
 
 ```
-rbc bulker <target> (--yaml | --markdown) [--json] [--dry-run]
+rbc bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]
 rbc bulker resolve <target> [--json] [--dry-run] [--if-exists]
 rbc bulker convert <bulk file> --to yaml|md [--json] [--dry-run]
 rbc bulker --help | --version
-fichiers : <slug>.bulk.yaml (YAML 0.2) et <slug>.bulk.md (Markdown), dans le dossier de l'epic
-codes : 0 fait, 1 usage ou rassemblement et conversion refusés, 2 hors du projet, 3 préflight de resolve, 4 écriture
+fichiers : <epic>.bulk.yaml (YAML 0.2, plat : rbc, project, module, epic,
+           infix, title, featureStatement, context, questions)
+           <epic>.bulk.md (Markdown), dans le dossier de l'epic
+codes : 0 fait, 1 usage ou rassemblement et conversion refusés, 2 hors du projet,
+        3 préflight de resolve, 4 écriture
 stdout : le rapport, --json version 2
 ```
 
-Sans `--yaml` ni `--markdown` : erreur d'usage, pas de défaut. `resolve` et `convert` lisent l'une ou l'autre forme. Toute écriture lit les Answers de chaque forme sur disque et réécrit chaque forme présente en plus des formes demandées ; deux Answers remplies différentes pour une même entrée arrêtent l'écriture sans rien écrire : code 3 dans `resolve`, code 1 dans un rassemblement ou une conversion.
+Un rassemblement porte au moins `--yaml`, `--markdown` ou `--if-exists`, sinon c'est une erreur d'usage, il n'y a pas de défaut (`--yaml --markdown` écrit les deux). `--if-exists`, dans un rassemblement comme dans `resolve` : sans forme sur disque, code 0 et rien d'écrit ; seule, elle reconstruit les formes sur disque sans en créer. `<target>` accepte aussi `<epic>.bulk.yaml`, comme `<epic>.bulk.md` ; `resolve` et `convert` lisent l'une ou l'autre forme. Toute écriture lit les Answers de chaque forme sur disque et réécrit chaque forme présente en plus des formes demandées ; deux Answers remplies différentes pour une même entrée arrêtent l'écriture sans rien écrire : code 3 dans `resolve`, code 1 dans un rassemblement ou une conversion.
 
-Client code: `rbc:bulkman` (`--markdown`), `rbc:boss` (une forme par fichier présent sur disque, jamais de création de la forme YAML), l'outil client, qui crée la forme YAML en appelant le CLI.
+Client code: `rbc:bulkman` (`--markdown`, `--yaml` sur `rbc:bulkman <epic> yaml`), `rbc:boss` (`--if-exists`, aucune forme nommée) ; un client externe appelle le CLI ou bulkman, crée la forme YAML et y ajoute `project` et `module`.
 
 ## Fait
 
@@ -133,11 +136,11 @@ Client code: `rbc:bulkman` (`--markdown`), `rbc:boss` (une forme par fichier pr�
 - [frontmatter-bulker](frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-agents](frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — submitted
 - [frontmatter-dogfood](frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — submitted
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — submitted
 
 ## À faire
 
 - [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — design-file
 
 ## Décisions structurantes
 
@@ -167,9 +170,10 @@ Client code: `rbc:bulkman` (`--markdown`), `rbc:boss` (une forme par fichier pr�
 - 2026-12-10 — L'épique se rouvre pour deux stories, `rbc-standard` et `bulker-yaml`, demandées par Nicolas depuis le projet Rooftop. `rbc-standard` : RBC est un standard, une clé de frontmatter inconnue ajoutée par un outil tiers n'est jamais une erreur et n'est jamais retirée ni réordonnée par un écrivain, contrat écrit pour les tiers (source : OQ-STDCREATION-2 de l'epic `standard-creation` de Rooftop). `bulker-yaml` : `rbc bulker` produit le bulk d'epic en YAML 0.2, qui devient la base, un modèle unique, deux adaptateurs YAML et Markdown, conversions dans les deux sens par le code de `bulker`, jamais par un agent, Skyscraper n'ajoute que `project` et `module` (source : Gap-OQFORMAT-6 de la story `oq-bulk-format` de Rooftop). Pourquoi : le package `bulker` figure dans les Boundaries de l'épique et le schéma du frontmatter y est défini. Les stories portent leur attente dans leur `dependsOn` (`resolved-key`, `answer-resolve`).
 
 - 2026-12-19 — Le bulk YAML 0.2 s'écrit dans `<slug>.bulk.yaml`, dans le dossier de l'epic à côté de `<slug>.bulk.md`, et `resolve` et `convert` l'acceptent comme cible. Pourquoi : même nom, même dossier, l'extension dit la forme. Réf : Gap-BULKERYAML-6
-- 2026-12-19 — Boss reconstruit chaque forme du bulk présente sur disque, `--yaml` quand la forme YAML existe, `--markdown` quand la forme Markdown existe, et ne crée jamais la forme YAML : l'outil client la crée en appelant le CLI. Pourquoi : un fichier sur disque est le seul signal que boss lit sans connaître l'outil. Réf : Gap-BULKERYAML-8
 - 2026-12-19 — Toute écriture de `bulker` (rassemblement, conversion, resolve) lit les Answers de chaque forme sur disque et réécrit chaque forme présente en plus de celles demandées ; une Answer remplie dans une seule forme est gardée, deux Answers remplies différentes pour une même entrée arrêtent l'écriture sans rien écrire, code 3 dans `resolve`, code 1 dans un rassemblement ou une conversion. Pourquoi : les formes ne divergent jamais, et 3 reste le code du seul préflight de `resolve`. Réf : OQ-BULKERYAML-10
 - 2026-12-19 — Le modèle du bulk et ses deux adaptateurs, YAML et Markdown, sont du code interne de `go/internal/bulker`, derrière `Command` ; `Convert` rejoint `Gather` et `Resolve` parmi les exportés. Pourquoi : `cmd/rbc` n'appelle que `Command`, et aucun second client du module `go` n'a besoin du modèle. Réf : OQ-BULKERYAML-11
+- 2026-12-19 — `bulker-yaml` se rouvre (commit `c60c65d`) : parmi les agents, seul `rbc:bulkman` connaît la forme YAML du bulk, `rbc:bulkman <epic> yaml` rassemble en YAML et `rbc:bulkman <epic>` en Markdown. Boss applique les Answers par `rbc bulker resolve <epic> --if-exists` et resynchronise par `rbc bulker <epic> --if-exists`, sans nommer de forme ; donebot supprime chaque `<epic>.bulk.*` ; `harness check clean` compte `<epic>.bulk.yaml` comme le bulk de son epic. Pourquoi : décision de Nicolas, la forme YAML sert les clients externes, pas la routine. Remplace la décision du 2026-12-19 « Boss reconstruit chaque forme du bulk présente sur disque, `--yaml`… `--markdown`… » (Gap-BULKERYAML-8).
+- 2026-12-19 — Un rassemblement accepte `--if-exists` : il reconstruit les formes sur disque sans en créer, et n'écrit rien sans forme sur disque (code 0) ; sans `--yaml`, `--markdown` ni `--if-exists`, c'est une erreur d'usage (code 1). Pourquoi : l'option existe déjà dans `resolve` et garde son sens, rien quand aucun bulk n'est sur disque.
 
 ## Hors scope
 
