@@ -12,16 +12,17 @@ const version = "0.7.0"
 
 const usage = `bulker — the Compound bulk round trip, as a deterministic command
 
-  bulker <target> (--yaml | --markdown) [--json] [--dry-run]     gather the Open Questions & Gaps into the forms named
-  bulker resolve <target> [--json] [--dry-run] [--if-exists]     copy filled Answers into their sources, then rebuild each form on disk
-  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]   write the other form of a bulk file
+  bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]                 copy filled Answers into their sources, then rebuild each form on disk
+  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]               write the other form of a bulk file
   bulker --help | --version
 
 A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
-<epic>.bulk.md, both flags write both. Every run also rewrites each form on disk,
-after reading the Answers of each.
+<epic>.bulk.md, both flags write both; --if-exists alone names none and rewrites
+the forms on disk only. Every run also rewrites each form on disk, after reading
+the Answers of each.
 
---if-exists (resolve only): with no form on disk, exit 0 and write nothing.
+--if-exists (a gathering or resolve): with no form on disk, exit 0 and write nothing.
 
 <target> is required and never inferred: an epic folder, an <epic>.epic.md, an
 <epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path
@@ -139,8 +140,8 @@ func targetName(command string) string {
 // flagError is a flag given to a command it does not apply to.
 func flagError(p parsedArgs) string {
 	switch {
-	case p.ifExists && p.command != "resolve":
-		return "--if-exists applies to resolve only"
+	case p.ifExists && p.command == "convert":
+		return "--if-exists applies to a gathering or resolve only"
 	case len(p.forms) > 0 && p.command != "refresh":
 		return "--yaml and --markdown apply to a gathering only"
 	case p.hasTo && p.command != "convert":
@@ -149,11 +150,11 @@ func flagError(p parsedArgs) string {
 	return ""
 }
 
-// formError checks the forms once the target is known: a gathering names one, a conversion turns a bulk file into the other.
+// formError checks the forms once the target is known: a gathering names one or `--if-exists`, a conversion turns a bulk file into the other.
 func formError(p parsedArgs) string {
 	switch p.command {
 	case "refresh":
-		if len(p.forms) == 0 {
+		if len(p.forms) == 0 && !p.ifExists {
 			return noFormMessage
 		}
 	case "convert":

@@ -139,12 +139,12 @@ func TestBothFormsCarryTheSameEntriesAndTheMarkdownOnlyWhatTheEpicDoesNotGive(t 
 }
 
 func TestAGatheringWithoutAFormReadsAndWritesNothing(t *testing.T) {
-	f := newFeature(t, map[string]string{"feat.story.md": "# S\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: a\n- Answer: x\n- Answer: y\n"})
+	f := newFeature(t, map[string]string{"feat.story.md": unparsableStory})
 	before := snapshot(t, f.dir)
 
 	report := bulker.Gather(f.dir, nil, f.opts())
 
-	if report.ExitCode != 1 || len(report.Unparsable) != 0 || len(report.Warnings) != 1 || report.Warnings[0] != "a gathering names its form: --yaml, --markdown or both" {
+	if report.ExitCode != 1 || len(report.Unparsable) != 0 || len(report.Warnings) != 1 || report.Warnings[0] != "a gathering names its form: --yaml, --markdown, or --if-exists to rebuild the forms on disk" {
 		t.Fatalf("%+v", report)
 	}
 	unchanged(t, before, f.dir)

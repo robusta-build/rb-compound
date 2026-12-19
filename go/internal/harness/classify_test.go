@@ -71,6 +71,18 @@ func TestClassifyCleanADeletedBulkIsClassifiedByItsFolder(t *testing.T) {
 	wantClasses(t, classified(t, dir, "features/ep"), "target features/ep/ep.bulk.md")
 }
 
+func TestTheYamlFormOfTheBulkIsACompoundDocumentOfItsEpic(t *testing.T) {
+	dir := epicScene(t)
+	mkdirPut(t, dir, "features/ep/ep.bulk.yaml", "questions: []\n")
+	commitAll(t, dir)
+	dirty(t, dir, "features/ep/ep.bulk.yaml")
+
+	wantTarget(t, dir, []string{"features/ep"})
+	wantTarget(t, dir, []string{"features/ep/s1/s1.story.md"}, "features/ep/ep.bulk.yaml")
+	wantClasses(t, classified(t, dir, "features/ep"), "target features/ep/ep.bulk.yaml")
+	wantClasses(t, classified(t, dir), "epic:ep features/ep/ep.bulk.yaml")
+}
+
 func TestClassifyCleanIgnoresUntrackedAndAnUnmergedDocumentIsOther(t *testing.T) {
 	dir := epicScene(t)
 	put(t, dir, "untracked.md", "x\n")
