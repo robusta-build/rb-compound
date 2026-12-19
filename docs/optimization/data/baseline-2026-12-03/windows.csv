@@ -1,0 +1,2 @@
+start,end,sessions,costUSD,storiesSubmitted,costPerStoryUSD,compoundAgentsUSD,mainUSD,otherAgentsUSD,opusShare,outputTokensPerStory,cacheWriteTokensPerStory,cacheReadTokensPerStory,agentRuns,reviewbotRuns,reviewsRefused,fixEntriesOpened,storiesReopened
+2026-12-03,2026-12-17,22,3123.41,131,23.84,2602.09,502.58,18.74,0.829,368318,2525640,38590128,3178,411,273,30,1
