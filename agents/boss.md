@@ -178,7 +178,7 @@ Chain, for every form and for the step before Pick (which skips step 2):
 4. `rbc:storyman resolve <epic>`, the epic answers passed to the stories they name; for a story, `rbc:storyman resolve <story>` (`rbc:storyman update <story> with brainstorm` when its brainstorm carries an answered entry). Several named stories: the same per story, one commit.
 5. `rbc:designman resolve <story>` per design that carries an answered entry.
 6. `rbc:epicman resolve <epic>` last. An epic with no answered story entry runs only this step, and the report says so.
-7. A bulk on disk: `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <epic folder>`, the bulk resynced with the resolves.
+7. A bulk on disk: `${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <epic folder>` in one call, with `--yaml` when `<epic>.bulk.yaml` exists and `--markdown` when `<epic>.bulk.md` exists, the bulk resynced with the resolves. Boss never creates the YAML form.
 8. Commit.
 
 Non-answer content goes in the same run, before step 8, to the owner of the `Landing:` document: the agent whose `Owns:` is its kind in `## Document access` (a brainstorm: storyman, never bsman; the project `CLAUDE.md` redefinition wins), which applies its `## Resolve policy`. Boss writes no body. Prompt: `rbc:<owner> update <document path> : integration from <source name>` (`Mode: atw` first for storyman and designman in atw), then the content verbatim in a code block. No `Landing:`, no owner, or an owner without `## Resolve policy`: reported, nobody launched. fixman is launched in an ATW run only, else the report names the command.

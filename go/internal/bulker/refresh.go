@@ -2,13 +2,6 @@ package bulker
 
 import "sort"
 
-type refreshOptions struct {
-	bulkPath   string
-	slug       string
-	today      string
-	relativise func(path string) string // source path as the bulk records it: relative to the bulk, forward slashes
-}
-
 type fileEdit struct {
 	kind    string // "write" or "delete"
 	path    string
@@ -16,16 +9,15 @@ type fileEdit struct {
 }
 
 type refreshPlan struct {
-	edits            []fileEdit
-	bulkAction       string
+	docs             []*bulkDoc
+	epicInfix        string // the Markdown `# Epic`: the epic's infix, else the first document's
 	pending          []EntryRef
-	keyless          []EntryRef
 	answeredInSource []EntryRef // dropped from the bulk while it carried another answer than the source's
 	duplicates       []string   // a key met in two documents: the later occurrence is dropped
 }
 
-// bulkEntryOf: the source owns the question, the bulk carries the answer until it is copied.
-func bulkEntryOf(source *entry, previous *entry) *entry {
+// bulkEntryOf: the source owns the question and its rbc, the bulk carries the answer and the unknown keys until it is copied.
+func bulkEntryOf(source *entry, previous *entry, rbc string) *entry {
 	answer := &labelledLine{label: "Answer", sep: ":"}
 	if previous != nil && isFilled(previous.answer) {
 		for _, f := range previous.fields {
@@ -47,6 +39,13 @@ func bulkEntryOf(source *entry, previous *entry) *entry {
 	copied := *source
 	copied.answer = answer.text
 	copied.fields = append(fields, answer)
+	copied.extras = nil
+	if previous != nil {
+		copied.extras = previous.extras.without("rbc")
+	}
+	if rbc != "" {
+		copied.extras = append(yamlFields{{"rbc", plainString(rbc)}}, copied.extras...)
+	}
 	return &copied
 }
 
@@ -117,17 +116,18 @@ func keyOwners(sources []*sourceDoc, relativise func(string) string) map[string]
 	return owners
 }
 
-// planRefresh drops every source entry whose Answer is filled and deletes the bulk when nothing remains.
-func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) refreshPlan {
+// planRefresh is the bulk the sources give, every source entry whose Answer is filled dropped, the Answers and unknown keys of
+// previous kept.
+func planRefresh(sources []*sourceDoc, existing *bulkFile, relativise func(string) string) refreshPlan {
 	var docs []*bulkDoc
-	plan := refreshPlan{}
-	owners := keyOwners(sources, o.relativise)
+	plan := refreshPlan{pending: []EntryRef{}}
+	owners := keyOwners(sources, relativise)
 
-	for _, source := range orderSources(sources, o.relativise) {
+	for _, source := range orderSources(sources, relativise) {
 		if source.section == nil || len(source.section.entries) == 0 {
 			continue
 		}
-		sourcePath := o.relativise(source.path)
+		sourcePath := relativise(source.path)
 		var previousDoc *bulkDoc
 		if existing != nil {
 			for _, d := range existing.docs {
@@ -140,7 +140,7 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 		var merged []*entry
 		for _, e := range source.section.entries {
 			if owner := owners[keyText(e)]; e.key != nil && owner != source {
-				plan.duplicates = append(plan.duplicates, "key `"+e.key.text+"` is in "+sourcePath+" and in "+o.relativise(owner.path)+" — the bulk keeps "+o.relativise(owner.path)+"'s")
+				plan.duplicates = append(plan.duplicates, "key `"+e.key.text+"` is in "+sourcePath+" and in "+relativise(owner.path)+" — the bulk keeps "+relativise(owner.path)+"'s")
 				continue
 			}
 			previous := findPrevious(previousDoc, e)
@@ -150,11 +150,8 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 				}
 				continue
 			}
-			bulkEntry := bulkEntryOf(e, previous)
+			bulkEntry := bulkEntryOf(e, previous, source.rbc)
 			ref := refOf(bulkEntry, sourcePath)
-			if bulkEntry.key == nil {
-				plan.keyless = append(plan.keyless, ref)
-			}
 			if !isFilled(bulkEntry.answer) {
 				plan.pending = append(plan.pending, ref)
 			}
@@ -165,32 +162,15 @@ func planRefresh(sources []*sourceDoc, existing *bulkFile, o refreshOptions) ref
 		}
 	}
 
-	if len(docs) == 0 {
-		plan.bulkAction = "none"
-		if existing != nil {
-			plan.bulkAction = "deleted"
-			plan.edits = []fileEdit{{kind: "delete", path: o.bulkPath}}
-		}
-		return plan
-	}
-
-	epicInfix := ""
+	plan.docs = docs
 	for _, d := range docs {
 		if d.kind == kindEpic {
-			epicInfix = d.infix
+			plan.epicInfix = d.infix
 			break
 		}
 	}
-	if epicInfix == "" {
-		epicInfix = docs[0].infix
+	if plan.epicInfix == "" && len(docs) > 0 {
+		plan.epicInfix = docs[0].infix
 	}
-	// `Last update` is the only line a same-day rerun would move, so an otherwise identical bulk keeps its stamp and its mtime
-	// rather than being rewritten.
-	if existing != nil && renderBulk(epicInfix, o.slug, existing.lastUpdate, docs) == existing.text {
-		plan.bulkAction = "unchanged"
-		return plan
-	}
-	plan.bulkAction = "written"
-	plan.edits = []fileEdit{{kind: "write", path: o.bulkPath, content: renderBulk(epicInfix, o.slug, o.today, docs)}}
 	return plan
 }

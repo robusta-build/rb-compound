@@ -14,7 +14,7 @@ func TestAKeyInTwoDocumentsWarnsAndTheBulkKeepsTheStorys(t *testing.T) {
 		"feat.brainstorm.md": "# Brainstorm\n\n**Infix:** BULKER\n" + section,
 	})
 
-	report := bulker.Gather(f.dir, f.opts())
+	report := bulker.Gather(f.dir, markdown, f.opts())
 
 	bulk := f.read("feat.bulk.md")
 	if n := strings.Count(bulk, "OQ-BULKER-1"); n != 1 {
@@ -32,5 +32,19 @@ func TestAKeyInTwoDocumentsWarnsAndTheBulkKeepsTheStorys(t *testing.T) {
 	}
 	if !warned {
 		t.Errorf("no duplicate warning: %v", report.Warnings)
+	}
+}
+
+func TestTheYamlFormKeepsAKeyOnceUnderTheStory(t *testing.T) {
+	f := newFeature(t, map[string]string{
+		"feat.story.md":      story("**Infix:** BULKER", section),
+		"feat.brainstorm.md": "# Brainstorm\n\n**Infix:** BULKER\n" + section,
+	})
+
+	bulker.Gather(f.dir, yamlOnly, f.opts())
+
+	entries := entriesOf(t, f.read("feat.bulk.yaml"))
+	if len(entries) != 1 || entries[0]["source"] != "feat.story.md" {
+		t.Errorf("%v", entries)
 	}
 }

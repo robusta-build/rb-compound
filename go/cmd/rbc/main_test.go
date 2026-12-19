@@ -91,7 +91,7 @@ func TestBulkerIsRegisteredAfterFrontmatterAndRunsItsHelp(t *testing.T) {
 	}
 	out := &bytes.Buffer{}
 	code := cli.Dispatch(commands(), []string{"bulker", "--version"}, cli.Stdio{Out: out, Err: &bytes.Buffer{}})
-	if code != 0 || out.String() != "0.6.0\n" {
+	if code != 0 || out.String() != "0.7.0\n" {
 		t.Errorf("code %d, out %q", code, out.String())
 	}
 }

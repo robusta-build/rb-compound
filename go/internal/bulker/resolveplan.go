@@ -6,8 +6,10 @@ import (
 )
 
 var refusalLabels = map[string]string{
-	"no-key": "no key — key it in its source by hand, resolve never guesses",
-	"drift":  "question no longer matches its source — run `bulker <target>`, then re-read the question",
+	"no-key":          "no key — key it in its source by hand, resolve never guesses",
+	"drift":           "question no longer matches its source — run `bulker <target>`, then re-read the question",
+	"conflict":        "filled with two different Answers in the YAML and the Markdown form — keep one",
+	"unrepresentable": "a YAML text the Markdown cannot carry: a blank line, a line the entry grammar reads, a CR, U+2028 or U+2029 — keep it one paragraph",
 }
 
 func slugOf(sourcePath string) string {
@@ -77,8 +79,10 @@ func preflight(bulk *bulkFile, lookup lookupFunc, unparsable []ParseError) *pref
 			if e.key == nil {
 				// A wrong match is the one failure that destroys real work, so `resolve` never guesses.
 				refused = append(refused, RefusedEntry{ref, "no-key", refusalLabels["no-key"]})
-			} else if source := lookup(doc, e); source != nil && source.question != e.question {
+			} else if source := lookup(doc, e); source != nil && markdownValue(source.headLine) != markdownValue(e.headLine) {
 				refused = append(refused, RefusedEntry{ref, "drift", refusalLabels["drift"]})
+			} else if answer := fieldOf(e, "Answer"); source != nil && answer != nil && answer.yaml != nil && !representable(*answer.yaml) {
+				refused = append(refused, RefusedEntry{ref, "unrepresentable", refusalLabels["unrepresentable"]})
 			}
 		}
 	}

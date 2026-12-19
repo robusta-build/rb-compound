@@ -16,6 +16,12 @@ import (
 
 const today = "2026-08-08"
 
+var (
+	markdown = []bulker.Form{bulker.FormMarkdown}
+	yamlOnly = []bulker.Form{bulker.FormYAML}
+	twoForms = []bulker.Form{bulker.FormYAML, bulker.FormMarkdown}
+)
+
 // newProject is an empty project: a CLAUDE.md and a features folder, under the real path of a temp dir.
 func newProject(t *testing.T) string {
 	t.Helper()

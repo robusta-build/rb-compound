@@ -1,0 +1,26 @@
+convert needs --to yaml or --to md
+
+bulker — the Compound bulk round trip, as a deterministic command
+
+  bulker <target> (--yaml | --markdown) [--json] [--dry-run]     gather the Open Questions & Gaps into the forms named
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]     copy filled Answers into their sources, then rebuild each form on disk
+  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]   write the other form of a bulk file
+  bulker --help | --version
+
+A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
+<epic>.bulk.md, both flags write both. Every run also rewrites each form on disk,
+after reading the Answers of each.
+
+--if-exists (resolve only): with no form on disk, exit 0 and write nothing.
+
+<target> is required and never inferred: an epic folder, an <epic>.epic.md, an
+<epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path
+separator. <bulk file> is an <epic>.bulk.md or an <epic>.bulk.yaml on disk.
+
+Exit codes are the machine contract:
+  0  success, a no-op run included
+  1  usage error: unknown option, no target, two targets, no form, or a target that cannot be read;
+     or a gathering or a conversion refused — nothing was written
+  2  safety refusal: the target resolves outside the current Claude project
+  3  preflight failure (resolve only) — nothing was written
+  4  I/O failure during the write phase; the report lists the files already replaced

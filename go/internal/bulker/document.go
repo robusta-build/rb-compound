@@ -5,38 +5,40 @@ import (
 
 	"github.com/robusta-build/rb-compound/go/internal/frontmatter"
 	"github.com/robusta-build/rb-compound/go/internal/infix"
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
-// frontmatterInfix reads the metadata only: Parse runs on the whole text, its repairs are ignored, a refusal or an infix outside
-// the grammar is one warning and the body is read instead.
-func frontmatterInfix(text, path string) (found string, warnings []string) {
+// frontmatterOf reads the metadata only: Parse runs on the whole text, its repairs are ignored, a refusal or an infix outside
+// the grammar is one warning and the body is read instead. rbc is the version key, "" when absent.
+func frontmatterOf(text, path string) (found, rbc string, warnings []string) {
 	doc, _, err := frontmatter.Parse(text)
 	if err != nil {
 		if le, ok := err.(*frontmatter.LineError); ok {
-			return "", []string{fmt.Sprintf("%s: frontmatter unreadable, line %d: %s — infix read from the body", path, le.Line, le.Reason)}
+			return "", "", []string{fmt.Sprintf("%s: frontmatter unreadable, line %d: %s — infix read from the body", path, le.Line, le.Reason)}
 		}
-		return "", []string{fmt.Sprintf("%s: frontmatter unreadable — infix read from the body", path)}
+		return "", "", []string{fmt.Sprintf("%s: frontmatter unreadable — infix read from the body", path)}
 	}
+	rbc, _ = doc.Meta.Get(rbcversion.Key)
 	value, ok := doc.Meta.Get("infix")
 	if !ok {
-		return "", nil
+		return "", rbc, nil
 	}
 	if !infix.Valid(value) {
-		return "", []string{fmt.Sprintf("%s: frontmatter infix %q breaks the infix rule: %s — infix read from the body", path, value, infix.Rule)}
+		return "", rbc, []string{fmt.Sprintf("%s: frontmatter infix %q breaks the infix rule: %s — infix read from the body", path, value, infix.Rule)}
 	}
-	return value, nil
+	return value, rbc, nil
 }
 
 // infixOf: the frontmatter, then the bold marker, then the infix of the first keyed entry, then none.
-func infixOf(text, path string, section *docSection) (string, []string) {
-	infix, warnings := frontmatterInfix(text, path)
-	if infix == "" {
-		infix = boldInfixOf(text)
+func infixOf(text, path string, section *docSection) (found, rbc string, warnings []string) {
+	found, rbc, warnings = frontmatterOf(text, path)
+	if found == "" {
+		found = boldInfixOf(text)
 	}
-	if infix == "" {
-		infix = firstKeyInfix(section)
+	if found == "" {
+		found = firstKeyInfix(section)
 	}
-	return infix, warnings
+	return found, rbc, warnings
 }
 
 func firstKeyInfix(section *docSection) string {
@@ -67,16 +69,16 @@ func parseDocument(text, path string) (*sourceDoc, *ParseError) {
 	if len(canonical) == 1 {
 		heading := canonical[0]
 		s := sectionSpan(lines, heading)
-		entries, perr := parseEntries(bodyLines(lines, heading, s), path)
+		entries, perr := parseEntries(bodyLines(lines, heading, s), path, parseFieldLine)
 		if perr != nil {
 			return nil, perr
 		}
 		section = &docSection{span: s, entries: entries}
 	}
 
-	infix, warnings := infixOf(text, path, section)
+	infix, rbc, warnings := infixOf(text, path, section)
 	if len(legacy) > 0 {
 		warnings = append(warnings, path+": legacy heading `"+trimJS(legacy[0].text)+"` is not a section — no entry read from this file")
 	}
-	return &sourceDoc{path: path, kind: kind, infix: infix, text: text, section: section, warnings: warnings}, nil
+	return &sourceDoc{path: path, kind: kind, infix: infix, rbc: rbc, text: text, section: section, warnings: warnings}, nil
 }

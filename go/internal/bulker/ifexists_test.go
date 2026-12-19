@@ -39,7 +39,7 @@ func TestIfExistsWithNoBulkDoesNotReadAnUnparsableSource(t *testing.T) {
 
 func TestIfExistsWithABulkResolvesAsToday(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	report := bulker.Resolve(f.dir, ifExists(f))
 	if report.ExitCode != 0 || len(report.Applied) != 1 || !strings.Contains(f.read("feat.story.md"), "- Answer: oui") {
@@ -49,7 +49,7 @@ func TestIfExistsWithABulkResolvesAsToday(t *testing.T) {
 
 func TestIfExistsWithAnUnreadableBulkKeepsExit3(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	text := f.read("feat.bulk.md")
 	write(t, f.path("feat.bulk.md"), strings.Replace(text, "- Answer:", "- Surprise: x\n- Answer:", 1))
 	if report := bulker.Resolve(f.dir, ifExists(f)); report.ExitCode != 3 {
@@ -66,7 +66,7 @@ func TestIfExistsOnAnUnknownTargetKeepsExit1(t *testing.T) {
 
 func TestCLIIfExistsOnAGatheringIsAUsageError(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	got := runCLI(f.root, f.dir, "--if-exists")
+	got := runCLI(f.root, f.dir, "--markdown", "--if-exists")
 	if got.code != 1 || got.out != "" || !strings.HasPrefix(got.err, "--if-exists applies to resolve only") {
 		t.Fatalf("%+v", got)
 	}

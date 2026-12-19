@@ -58,7 +58,7 @@ func gatherVariant(t *testing.T, src string, change func(name, text string) stri
 	root = newProject(t)
 	dir = filepath.Join(root, "features", filepath.Base(src))
 	transformTree(t, src, dir, change)
-	return root, dir, runCLI(root, dir, "--json")
+	return root, dir, runCLI(root, dir, "--markdown", "--json")
 }
 
 func TestMigratedDocumentsGiveTheBulkOfTheBoldMarkers(t *testing.T) {
@@ -125,7 +125,7 @@ func TestAFrontmatterThatParseRefusesDoesNotFailTheDocument(t *testing.T) {
 				t.Fatalf("the fixture must be refused by Parse, got %v", perr)
 			}
 
-			report := bulker.Gather(f.dir, f.opts())
+			report := bulker.Gather(f.dir, markdown, f.opts())
 
 			want := fmt.Sprintf("%s: frontmatter unreadable, line %d: %s — infix read from the body", f.path("feat.story.md"), le.Line, le.Reason)
 			if report.ExitCode != 0 || len(report.Unparsable) != 0 || len(report.Pending) != 1 {
@@ -141,7 +141,7 @@ func TestAFrontmatterThatParseRefusesDoesNotFailTheDocument(t *testing.T) {
 	}
 	t.Run("the unclosed block names line 1", func(t *testing.T) {
 		f := newFeature(t, map[string]string{"feat.story.md": cases["unclosed block"] + story("**Infix:** BULKER", section)})
-		got := bulker.Gather(f.dir, f.opts())
+		got := bulker.Gather(f.dir, markdown, f.opts())
 		want := f.path("feat.story.md") + ": frontmatter unreadable, line 1: unclosed-block — infix read from the body"
 		if len(got.Warnings) != 1 || got.Warnings[0] != want {
 			t.Errorf("%q", got.Warnings)
@@ -154,7 +154,7 @@ func TestAFrontmatterInfixOutsideTheGrammarWarnsAndFallsBackToTheBody(t *testing
 		t.Run(value, func(t *testing.T) {
 			f := newFeature(t, map[string]string{"feat.story.md": withInfix(t, story("**Infix:** BULKER", section), value)})
 
-			report := bulker.Gather(f.dir, f.opts())
+			report := bulker.Gather(f.dir, markdown, f.opts())
 
 			want := fmt.Sprintf("%s: frontmatter infix %q breaks the infix rule: "+infix.Rule+" — infix read from the body", f.path("feat.story.md"), value)
 			if report.ExitCode != 0 || len(report.Warnings) != 1 || report.Warnings[0] != want {
@@ -172,7 +172,7 @@ func TestAFrontmatterInfixInsideTheRuleIsRead(t *testing.T) {
 		t.Run(value, func(t *testing.T) {
 			f := newFeature(t, map[string]string{"feat.story.md": withInfix(t, story("**Infix:** BULKER", section), value)})
 
-			report := bulker.Gather(f.dir, f.opts())
+			report := bulker.Gather(f.dir, markdown, f.opts())
 
 			if len(report.Warnings) != 0 || !strings.Contains(f.read("feat.bulk.md"), "## Story "+value+"\n") {
 				t.Errorf("%+v\n%s", report.Warnings, f.read("feat.bulk.md"))
@@ -194,7 +194,7 @@ func TestTheInfixFallsBackFromTheFrontmatterToTheMarkerThenTheFirstKey(t *testin
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFeature(t, map[string]string{"feat.story.md": c.text})
-			report := bulker.Gather(f.dir, f.opts())
+			report := bulker.Gather(f.dir, markdown, f.opts())
 			if len(report.Warnings) > 1 || (len(report.Warnings) == 1 && !strings.Contains(report.Warnings[0], "keyless")) {
 				t.Errorf("no frontmatter warning expected: %v", report.Warnings)
 			}
@@ -209,7 +209,7 @@ func TestResolveEditsASourceWhoseFrontmatterParseRefusesAndLeavesItsBytes(t *tes
 	head := "---\ninfix: [ZZZZZZZ]\n---\n"
 	src := head + story("**Infix:** BULKER", section)
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 
 	report := bulker.Resolve(f.dir, f.opts())
@@ -227,7 +227,7 @@ func TestACrlfSourceWithABomAndAFrontmatterChangesOnlyItsAnswerLine(t *testing.T
 	lf := withInfix(t, story("**Infix:** BULKER", section), "BULKER")
 	src := "\xEF\xBB\xBF" + strings.ReplaceAll(lf, "\n", "\r\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui,\nsur deux lignes")
 
 	report := bulker.Resolve(f.dir, f.opts())
@@ -245,7 +245,7 @@ func TestACrlfSourceWithABomAndAFrontmatterChangesOnlyItsAnswerLine(t *testing.T
 func TestACrlfSourceReceivesAnAnswerLineWhereNoneExisted(t *testing.T) {
 	src := strings.ReplaceAll(story("**Infix:** BULKER", "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: q ?\n- Proposition: oui"), "\n", "\r\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "lgtm")
 	bulker.Resolve(f.dir, f.opts())
 	eq(t, "source", f.read("feat.story.md"), src+"\r\n- Answer: lgtm")
@@ -254,7 +254,7 @@ func TestACrlfSourceReceivesAnAnswerLineWhereNoneExisted(t *testing.T) {
 func TestABomAloneSurvivesAndHidesNeitherTheMarkerNorTheHeading(t *testing.T) {
 	src := "\xEF\xBB\xBF# Story\n\n**Infix:** BULKER\n" + section
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	bulker.Resolve(f.dir, f.opts())
 	eq(t, "source", f.read("feat.story.md"), strings.Replace(src, "- Answer:\n", "- Answer: oui\n", 1))
@@ -266,7 +266,7 @@ func TestABomAloneSurvivesAndHidesNeitherTheMarkerNorTheHeading(t *testing.T) {
 func TestParseRepairsAreIgnoredAndNoFrontmatterIsEverWritten(t *testing.T) {
 	src := "---\ninfix: BULKER\n# a comment the parser would drop\nfeature: feat\n---\n" + story("", section)
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	report := bulker.Gather(f.dir, f.opts())
+	report := bulker.Gather(f.dir, markdown, f.opts())
 	if report.ExitCode != 0 || len(report.Warnings) != 0 {
 		t.Errorf("%+v", report)
 	}

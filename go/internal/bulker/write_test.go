@@ -56,7 +56,7 @@ func TestAWriteFailureIsExit4AndLeavesTheTargetAsItWas(t *testing.T) {
 	root, dir := ioProject(t)
 	failRenameOnto(t, "feat.bulk.md")
 
-	report := Gather(dir, Options{Cwd: root, Today: "2026-08-08"})
+	report := Gather(dir, []Form{FormMarkdown}, Options{Cwd: root, Today: "2026-08-08"})
 
 	if report.ExitCode != 4 || report.Bulk.Action != "written" {
 		t.Fatalf("%+v", report)
@@ -76,7 +76,7 @@ func TestAWriteFailureIsExit4AndLeavesTheTargetAsItWas(t *testing.T) {
 func TestAFailureOnTheBulkNamesTheSourcesAlreadyReplaced(t *testing.T) {
 	root, dir := ioProject(t)
 	opts := Options{Cwd: root, Today: "2026-08-08"}
-	Gather(dir, opts)
+	Gather(dir, []Form{FormMarkdown}, opts)
 	bulk := filepath.Join(dir, "feat.bulk.md")
 	data, _ := os.ReadFile(bulk)
 	answered := strings.Replace(string(data), "- Answer:", "- Answer: oui", 1)
@@ -113,7 +113,7 @@ func TestTemporarySiblingIsNamedAfterTheTargetTheProcessAndTheIndex(t *testing.T
 
 func TestACleanRunLeavesNoTemporaryFile(t *testing.T) {
 	root, dir := ioProject(t)
-	Gather(dir, Options{Cwd: root, Today: "2026-08-08"})
+	Gather(dir, []Form{FormMarkdown}, Options{Cwd: root, Today: "2026-08-08"})
 	if len(leftovers(t, dir)) != 0 {
 		t.Errorf("%v", leftovers(t, dir))
 	}

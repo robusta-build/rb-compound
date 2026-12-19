@@ -38,14 +38,14 @@ The entry file is named directly, no script chooses the binary:
 - macOS and Linux, with the Bash tool:
 
 ```
-"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" bulker <target> [--json] [--dry-run]
+"${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" bulker <target> --markdown [--json] [--dry-run]
 "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc" bulker resolve <target> [--json] [--dry-run]
 ```
 
 - Windows, with the PowerShell tool:
 
 ```
-& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" bulker <target> [--json] [--dry-run]
+& "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" bulker <target> --markdown [--json] [--dry-run]
 & "${CLAUDE_PLUGIN_ROOT}/go/bin/rbc.exe" bulker resolve <target> [--json] [--dry-run]
 ```
 

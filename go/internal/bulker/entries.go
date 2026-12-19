@@ -37,10 +37,10 @@ func build(d *draft) *entry {
 	return e
 }
 
-// parseEntries reads the entry blocks of one section body. An entry is a head line followed by its field lines, ended by a blank
-// line, the next head line, or the end of the section. A document fails whole on a `- Word:` line the grammar does not model, a
-// field line before any head line, or a duplicate key.
-func parseEntries(lines []textLine, path string) ([]*entry, *ParseError) {
+// parseEntries reads the entry blocks of one section body, its field lines read by parseField. An entry is a head line followed by
+// its field lines, ended by a blank line, the next head line, or the end of the section. A document fails whole on a `- Word:` line
+// the grammar does not model, a field line before any head line, or a duplicate key.
+func parseEntries(lines []textLine, path string, parseField func(string) *labelledLine) ([]*entry, *ParseError) {
 	var entries []*entry
 	var current *draft
 	var field *labelledLine
@@ -64,13 +64,15 @@ func parseEntries(lines []textLine, path string) ([]*entry, *ParseError) {
 		}
 		if head := parseHeadLine(line.text); head != nil {
 			closeDraft()
+			head.line = line.number
 			current = &draft{head: head, line: line.number, start: line.start, end: line.end}
 			continue
 		}
-		if parsed := parseFieldLine(line.text); parsed != nil {
+		if parsed := parseField(line.text); parsed != nil {
 			if current == nil {
 				return nil, &ParseError{path, line.number, "field line `" + trimJS(line.text) + "` before any entry head"}
 			}
+			parsed.line = line.number
 			current.fields = append(current.fields, parsed)
 			current.end = line.end
 			field = parsed

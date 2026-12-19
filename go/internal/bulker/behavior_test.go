@@ -44,7 +44,7 @@ func (f fixture) answer(bulk, key, value string) {
 
 func TestGatheringIsIdempotentAndKeepsStampAndMtime(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	first := bulker.Gather(f.dir, f.opts())
+	first := bulker.Gather(f.dir, markdown, f.opts())
 	if first.ExitCode != 0 || first.Bulk.Action != "written" {
 		t.Fatalf("first %+v", first)
 	}
@@ -56,7 +56,7 @@ func TestGatheringIsIdempotentAndKeepsStampAndMtime(t *testing.T) {
 
 	later := f.opts()
 	later.Today = "2027-01-01"
-	second := bulker.Gather(f.dir, later)
+	second := bulker.Gather(f.dir, markdown, later)
 
 	if second.Bulk.Action != "unchanged" {
 		t.Errorf("action %q", second.Bulk.Action)
@@ -72,10 +72,10 @@ func TestGatheringIsIdempotentAndKeepsStampAndMtime(t *testing.T) {
 
 func TestGatheringKeepsAFilledBulkAnswerWhileTheSourceIsEmpty(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 
-	report := bulker.Gather(f.dir, f.opts())
+	report := bulker.Gather(f.dir, markdown, f.opts())
 
 	if !strings.Contains(f.read("feat.bulk.md"), "- Answer: oui\n") {
 		t.Errorf("answer lost:\n%s", f.read("feat.bulk.md"))
@@ -86,19 +86,19 @@ func TestGatheringKeepsAFilledBulkAnswerWhileTheSourceIsEmpty(t *testing.T) {
 	if !strings.Contains(f.read("feat.bulk.md"), "1 filled Answer ready for `bulker resolve`, 0 pending.") {
 		t.Errorf("the worklist counts the answer:\n%s", f.read("feat.bulk.md"))
 	}
-	if again := bulker.Gather(f.dir, f.opts()); again.Bulk.Action != "unchanged" {
+	if again := bulker.Gather(f.dir, markdown, f.opts()); again.Bulk.Action != "unchanged" {
 		t.Errorf("a rerun is unchanged: %s", again.Bulk.Action)
 	}
 }
 
 func TestTheSourceWinsAndTheDroppedAnswerIsNamedOnce(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	src := f.read("feat.story.md")
 	write(t, f.path("feat.story.md"), strings.Replace(src, "- Answer:", "- Answer: non", 1))
 
-	report := bulker.Gather(f.dir, f.opts())
+	report := bulker.Gather(f.dir, markdown, f.opts())
 
 	if len(report.Skipped) != 1 || report.Skipped[0].Reason != "answered-in-source" {
 		t.Fatalf("skipped %+v", report.Skipped)
@@ -112,7 +112,7 @@ func TestTheSourceWinsAndTheDroppedAnswerIsNamedOnce(t *testing.T) {
 func TestResolveRefusesAKeylessEntryAndWritesNothing(t *testing.T) {
 	legacy := "# S\n\n## Open Questions & Gaps\n\n- Open Question 1 : quoi ?\n- Answer:\n"
 	f := newFeature(t, map[string]string{"feat.story.md": legacy})
-	gathered := bulker.Gather(f.dir, f.opts())
+	gathered := bulker.Gather(f.dir, markdown, f.opts())
 	if len(gathered.Warnings) != 1 || !strings.Contains(gathered.Warnings[0], "keyless entry carried on its legacy identity: `Open Question 1 : quoi ?` in feat.story.md") {
 		t.Errorf("warnings %v", gathered.Warnings)
 	}
@@ -136,7 +136,7 @@ func TestResolveRefusesAKeylessEntryAndWritesNothing(t *testing.T) {
 
 func TestResolveRefusesADriftedQuestion(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	write(t, f.path("feat.story.md"), strings.Replace(f.read("feat.story.md"), "faut-il publier ?", "faut-il vraiment publier ?", 1))
 	before := snapshot(t, f.dir)
@@ -158,7 +158,7 @@ func TestResolveRefusesADriftedQuestion(t *testing.T) {
 func TestResolveGivesAnEntryWithoutAnswerLineOneAsItsLastField(t *testing.T) {
 	src := story("**Infix:** BULKER", "\n## Open Questions & Gaps\n\n- OQ-BULKER-1: sans ligne ?\n- Proposition: oui\n\nSuite de la page.\n")
 	f := newFeature(t, map[string]string{"feat.story.md": src})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "lgtm")
 
 	report := bulker.Resolve(f.dir, f.opts())
@@ -186,11 +186,11 @@ func TestResolveWithoutABulkGathersAndSaysSo(t *testing.T) {
 
 func TestAnUnreadableBulkIsNeverRebuilt(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	broken := strings.Replace(f.read("feat.bulk.md"), "- Proposition", "- Surprise: x\n- Proposition", 1)
 	write(t, f.path("feat.bulk.md"), broken)
 
-	gathered := bulker.Gather(f.dir, f.opts())
+	gathered := bulker.Gather(f.dir, markdown, f.opts())
 	if gathered.ExitCode != 1 || gathered.Bulk.Action != "none" || len(gathered.Unparsable) != 1 {
 		t.Fatalf("%+v", gathered)
 	}
@@ -214,7 +214,7 @@ func TestAnUnparsableSourceIsSkippedByAGatheringAndAbortsAResolve(t *testing.T) 
 		"feat.story.md":  story("**Infix:** BULKER", section),
 		"other.story.md": "# S\n\n## Open Questions & Gaps\n\n- Answer: before any head\n",
 	})
-	gathered := bulker.Gather(f.dir, f.opts())
+	gathered := bulker.Gather(f.dir, markdown, f.opts())
 	if gathered.ExitCode != 0 || len(gathered.Unparsable) != 1 || len(gathered.Pending) != 1 {
 		t.Fatalf("%+v", gathered)
 	}
@@ -235,15 +235,15 @@ func TestTargetsAreAFolderAnEpicFileOrABulkFileWithEitherSeparator(t *testing.T)
 		f.dir, f.dir + "/", f.path("feat.epic.md"), f.path("feat.bulk.md"),
 		filepath.Join("features", "feat"), "features\\feat", "features\\feat\\feat.epic.md",
 	} {
-		report := bulker.Gather(target, f.opts())
+		report := bulker.Gather(target, markdown, f.opts())
 		if report.ExitCode != 0 || report.Bulk.Path != f.path("feat.bulk.md") {
 			t.Errorf("%q: %+v", target, report)
 		}
 	}
-	if got := bulker.Gather("features/feat/feat.story.md", f.opts()); got.ExitCode != 1 {
+	if got := bulker.Gather("features/feat/feat.story.md", markdown, f.opts()); got.ExitCode != 1 {
 		t.Errorf("a story is no target: %+v", got)
 	}
-	if got := bulker.Gather("  ", f.opts()); got.ExitCode != 1 {
+	if got := bulker.Gather("  ", markdown, f.opts()); got.ExitCode != 1 {
 		t.Errorf("a blank target: %+v", got)
 	}
 }
@@ -256,7 +256,7 @@ func TestATargetOutsideTheProjectIsRefusedWithExit2EvenThroughASymlink(t *testin
 		t.Skip("no symlink:", err)
 	}
 	for _, target := range []string{filepath.Join(f.root, "features", "link"), "features/link", outside, "../../.."} {
-		report := bulker.Gather(target, f.opts())
+		report := bulker.Gather(target, markdown, f.opts())
 		if report.ExitCode != 2 || report.Target != target || report.Bulk.Action != "none" {
 			t.Errorf("%q: %+v", target, report)
 		}
@@ -267,7 +267,7 @@ func TestATargetOutsideTheProjectIsRefusedWithExit2EvenThroughASymlink(t *testin
 	if len(snapshot(t, outside)) != 1 {
 		t.Errorf("something was written outside: %v", names(snapshot(t, outside)))
 	}
-	nowhere := bulker.Gather("x", bulker.Options{Cwd: t.TempDir(), Today: today})
+	nowhere := bulker.Gather("x", markdown, bulker.Options{Cwd: t.TempDir(), Today: today})
 	if nowhere.ExitCode != 2 || !strings.Contains(nowhere.Warnings[0], "no Claude project found from") {
 		t.Errorf("%+v", nowhere)
 	}
@@ -277,11 +277,11 @@ func TestDryRunWritesNothingAndReturnsTheRealReport(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
 	opts := f.opts()
 	opts.DryRun = true
-	report := bulker.Gather(f.dir, opts)
+	report := bulker.Gather(f.dir, markdown, opts)
 	if report.Bulk.Action != "written" || report.ExitCode != 0 || exists(f.path("feat.bulk.md")) {
 		t.Errorf("%+v", report)
 	}
-	bulker.Gather(f.dir, f.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
 	f.answer("feat.bulk.md", "OQ-BULKER-1", "oui")
 	before := snapshot(t, f.dir)
 	resolved := bulker.Resolve(f.dir, opts)
@@ -309,7 +309,7 @@ func TestSkippedFoldersAndFixDocumentsAreNotScanned(t *testing.T) {
 		"feat.fix.md":             q,
 		"notes.md":                q,
 	})
-	report := bulker.Gather(f.dir, f.opts())
+	report := bulker.Gather(f.dir, markdown, f.opts())
 	if len(report.Pending) != 1 || report.Pending[0].Source != "feat.story.md" {
 		t.Errorf("%+v", report.Pending)
 	}
@@ -317,7 +317,7 @@ func TestSkippedFoldersAndFixDocumentsAreNotScanned(t *testing.T) {
 
 func TestAFailedGatheringReportEncodesEmptyListsAsArrays(t *testing.T) {
 	f := newFeature(t, map[string]string{})
-	b, err := json.Marshal(bulker.Gather(f.dir, f.opts()))
+	b, err := json.Marshal(bulker.Gather(f.dir, markdown, f.opts()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -339,8 +339,8 @@ func TestResultIsDeterministicWhateverTheCreationOrder(t *testing.T) {
 	}
 	f := newFeature(t, files)
 	g := newFeature(t, map[string]string{"c.design.md": files["c.design.md"], "a.story.md": files["a.story.md"], "b.story.md": files["b.story.md"]})
-	bulker.Gather(f.dir, f.opts())
-	bulker.Gather(g.dir, g.opts())
+	bulker.Gather(f.dir, markdown, f.opts())
+	bulker.Gather(g.dir, markdown, g.opts())
 	eq(t, "bulk", f.read("feat.bulk.md"), g.read("feat.bulk.md"))
 }
 
@@ -348,7 +348,7 @@ func TestALegacyLineOfTheOldFormatIsUnparsableAndNeverReadAsAnAnswer(t *testing.
 	legacy := read(t, filepath.Join("testdata", "legacy", "feat.story.md"))
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section), "old.story.md": legacy})
 
-	gathered := bulker.Gather(f.dir, f.opts())
+	gathered := bulker.Gather(f.dir, markdown, f.opts())
 	if gathered.ExitCode != 0 || len(gathered.Unparsable) != 1 || gathered.Unparsable[0].Line != 9 {
 		t.Fatalf("%+v", gathered)
 	}

@@ -8,6 +8,7 @@ import (
 type runner struct {
 	env      targetEnv
 	today    string
+	version  string
 	dryRun   bool
 	ifExists bool
 }
@@ -32,10 +33,6 @@ func (r runner) relativiser(dir string) func(string) string {
 	return func(path string) string { return strings.ReplaceAll(r.env.relative(dir, path), `\`, "/") }
 }
 
-func (r runner) refreshOptions(t target) refreshOptions {
-	return refreshOptions{bulkPath: t.bulkPath, slug: t.slug, today: r.today, relativise: r.relativiser(t.dir)}
-}
-
 func (r runner) loadSources(t target) loaded {
 	l := loaded{}
 	for _, path := range r.scanSources(t.dir) {
@@ -53,17 +50,6 @@ func (r runner) loadSources(t target) loaded {
 		l.warnings = append(l.warnings, doc.warnings...)
 	}
 	return l
-}
-
-func (r runner) loadBulk(t target) (*bulkFile, *ParseError) {
-	if !r.env.exists(t.bulkPath) {
-		return nil, nil
-	}
-	data, err := os.ReadFile(t.bulkPath)
-	if err != nil {
-		return nil, &ParseError{t.bulkPath, 1, "cannot read the file: " + err.Error()}
-	}
-	return parseBulk(string(data), t.bulkPath)
 }
 
 func (r runner) write(edits []fileEdit, report Report) Report {
@@ -92,13 +78,9 @@ func refusalReport(phase Phase, input string, ref *refusal) Report {
 	return report
 }
 
-func gatheringWarnings(plan refreshPlan) []string {
-	var out []string
-	// Named once, so it can be keyed by hand before `resolve` needs it.
-	for _, ref := range plan.keyless {
-		out = append(out, "keyless entry carried on its legacy identity: `"+ref.Head+"` in "+ref.Source+" — key it before `bulker resolve`")
-	}
-	return append(out, plan.duplicates...)
+// gatheringWarnings names each keyless entry once, so it can be keyed by hand before `resolve` needs it, then the duplicate keys.
+func gatheringWarnings(plan refreshPlan, yamlWritten bool) []string {
+	return append(leftOutWarnings(plan.docs, yamlWritten), plan.duplicates...)
 }
 
 func answeredInSource(plan refreshPlan) []SkippedEntry {
@@ -109,16 +91,60 @@ func answeredInSource(plan refreshPlan) []SkippedEntry {
 	return out
 }
 
-// gather rebuilds the bulk from the sources, the only file written.
-func (r runner) gather(phase Phase, t target, l loaded, existing *bulkFile, notes []string) Report {
-	plan := planRefresh(l.sources, existing, r.refreshOptions(t))
+const (
+	noFormMessage       = "a gathering names its form: --yaml, --markdown or both"
+	refusedWriteMessage = "refused entries — nothing was written"
+)
+
+// unreadableReport refuses a run that finds a form it cannot read: rebuilding over it would discard the Answers typed there.
+func unreadableReport(phase Phase, t target, write formSet, code int, errs []ParseError, warnings []string) Report {
 	report := newReport(phase, t.dir)
-	report.Bulk = BulkOutcome{t.bulkPath, plan.bulkAction}
+	report.ExitCode = code
+	report.Bulk, report.BulkYaml = outcomes(t, write, "none")
+	report.Unparsable = errs
+	report.Warnings = warnings
+	return report
+}
+
+func refusingLines(errs []ParseError) []string {
+	var out []string
+	for _, e := range errs {
+		out = append(out, "refusing to rebuild an unreadable bulk: "+e.Path+":"+itoa(e.Line)+" — "+e.Reason)
+	}
+	return out
+}
+
+// refusedWrite refuses a gathering or a conversion over conflicting Answers or a text the Markdown cannot carry.
+func refusedWrite(phase Phase, t target, write formSet, refused []RefusedEntry, warnings []string) Report {
+	report := newReport(phase, t.dir)
+	report.ExitCode = 1
+	report.Bulk, report.BulkYaml = outcomes(t, write, "none")
+	report.Refused = refused
+	report.Warnings = concat(warnings, []string{refusedWriteMessage})
+	return report
+}
+
+// gather writes each form of write from the sources; it never opens a source for writing.
+func (r runner) gather(phase Phase, t target, l loaded, previous *bulkFile, on onDisk, write formSet, notes []string) Report {
+	plan := planRefresh(l.sources, previous, r.relativiser(t.dir))
+	view := formsView{docs: plan.docs, epicInfix: plan.epicInfix, epicSlug: t.slug}
+	if previous != nil {
+		view.extras = previous.extras
+	}
+	if write.yaml {
+		view.header = r.epicHeaderOf(t)
+	}
+	forms := r.planForms(t, view, on, write)
+	if len(forms.refused) > 0 {
+		return refusedWrite(phase, t, write, forms.refused, l.warnings)
+	}
+	report := newReport(phase, t.dir)
+	report.Bulk, report.BulkYaml = forms.md, forms.yaml
 	report.Pending = plan.pending
 	report.Skipped = answeredInSource(plan)
 	report.Unparsable = l.unparsable
-	report.Warnings = concat(l.warnings, gatheringWarnings(plan), notes)
-	return r.write(plan.edits, report)
+	report.Warnings = concat(l.warnings, gatheringWarnings(plan, write.yaml), notes)
+	return r.write(forms.edits, report)
 }
 
 func concat(lists ...[]string) []string {
@@ -158,55 +184,67 @@ func (r runner) resolveTarget(input string) (target, *refusal) {
 	return r.env.resolveTarget(input, r.env.cwd)
 }
 
-// refresh writes exactly one file, the bulk, and never opens a source for writing.
-func (r runner) refresh(input string) Report {
+func knownForms(forms []Form) bool {
+	for _, form := range forms {
+		if form != FormYAML && form != FormMarkdown {
+			return false
+		}
+	}
+	return true
+}
+
+// refresh writes the forms asked and every form on disk, and never opens a source for writing.
+func (r runner) refresh(input string, asked []Form) Report {
+	if len(asked) == 0 || !knownForms(asked) {
+		report := newReport("refresh", input)
+		report.ExitCode = 1
+		report.Warnings = []string{noFormMessage}
+		return report
+	}
 	t, ref := r.resolveTarget(input)
 	if ref != nil {
 		return refusalReport("refresh", input, ref)
 	}
 	l := r.loadSources(t)
-	existing, perr := r.loadBulk(t)
-	if perr != nil {
-		// Rebuilding over a bulk we cannot read would discard the human's filled Answers.
-		report := newReport("refresh", t.dir)
-		report.ExitCode = 1
-		report.Bulk = BulkOutcome{t.bulkPath, "none"}
-		report.Unparsable = []ParseError{*perr}
-		report.Warnings = concat(l.warnings, []string{"refusing to rebuild an unreadable bulk: " + perr.Path + ":" + itoa(perr.Line) + " — " + perr.Reason})
-		return report
+	on, errs := r.loadForms(t)
+	write := formsOf(asked, on)
+	if len(errs) > 0 {
+		return unreadableReport("refresh", t, write, 1, errs, concat(l.warnings, refusingLines(errs)))
 	}
-	return r.gather("refresh", t, l, existing, nil)
+	previous, conflicts := mergeForms(on.md, on.yml)
+	if len(conflicts) > 0 {
+		return refusedWrite("refresh", t, write, conflicts, l.warnings)
+	}
+	return r.gather("refresh", t, l, previous, on, write, nil)
 }
 
-// resolve copies, then rebuilds the bulk from the post-copy sources. No bulk on disk: it gathers, phase "resolve".
+// resolve copies, then rebuilds each form on disk from the post-copy sources. No form on disk: it gathers the Markdown form, phase
+// "resolve".
 func (r runner) resolve(input string) Report {
 	t, ref := r.resolveTarget(input)
 	if ref != nil {
 		return refusalReport("resolve", input, ref)
 	}
-	if r.ifExists && !r.env.exists(t.bulkPath) {
+	if r.ifExists && !r.env.exists(t.bulkPath) && !r.env.exists(t.yamlPath) {
 		report := newReport("resolve", t.dir)
 		report.Bulk = BulkOutcome{t.bulkPath, "none"}
 		return report
 	}
 	l := r.loadSources(t)
-	existing, perr := r.loadBulk(t)
-	if perr != nil {
-		report := newReport("resolve", t.dir)
-		report.ExitCode = 3
-		report.Bulk = BulkOutcome{t.bulkPath, "none"}
-		report.Unparsable = []ParseError{*perr}
-		report.Warnings = concat(l.warnings)
-		return report
+	on, errs := r.loadForms(t)
+	if len(errs) > 0 {
+		found := formSet{md: r.env.exists(t.bulkPath), yaml: r.env.exists(t.yamlPath)}
+		return unreadableReport("resolve", t, found, 3, errs, concat(l.warnings))
 	}
-	if existing == nil {
-		return r.gather("resolve", t, l, nil, []string{"no bulk at " + t.bulkPath + " — nothing to resolve, gathered from the sources"})
+	if on.none() {
+		return r.gather("resolve", t, l, nil, on, formSet{md: true}, []string{"no bulk at " + t.bulkPath + " — nothing to resolve, gathered from the sources"})
 	}
+	write := formsOf(nil, on)
 
 	refused := func(unparsable []ParseError, refusedEntries []RefusedEntry) Report {
 		report := newReport("resolve", t.dir)
 		report.ExitCode = 3
-		report.Bulk = BulkOutcome{t.bulkPath, "unchanged"}
+		report.Bulk, report.BulkYaml = outcomes(t, write, "unchanged")
 		if refusedEntries != nil {
 			report.Refused = refusedEntries
 		}
@@ -215,7 +253,11 @@ func (r runner) resolve(input string) Report {
 		return report
 	}
 
-	// Both plans are computed before the first byte is written.
+	existing, conflicts := mergeForms(on.md, on.yml)
+	if len(conflicts) > 0 {
+		return refused(nil, conflicts)
+	}
+	// Every plan is computed before the first byte is written.
 	plan, failure := planResolve(existing, l.sources, r.relativiser(t.dir), l.unparsable)
 	if failure != nil {
 		return refused(failure.unparsable, failure.refused)
@@ -224,16 +266,24 @@ func (r runner) resolve(input string) Report {
 	if len(errs) > 0 {
 		return refused(errs, nil)
 	}
-	rebuild := planRefresh(post, existing, r.refreshOptions(t))
+	rebuild := planRefresh(post, existing, r.relativiser(t.dir))
+	view := formsView{docs: rebuild.docs, extras: existing.extras, epicInfix: rebuild.epicInfix, epicSlug: t.slug}
+	if write.yaml {
+		view.header = r.epicHeaderOf(t)
+	}
+	forms := r.planForms(t, view, on, write)
+	if len(forms.refused) > 0 {
+		return refused(nil, forms.refused)
+	}
 
 	report := newReport("resolve", t.dir)
-	report.Bulk = BulkOutcome{t.bulkPath, rebuild.bulkAction}
+	report.Bulk, report.BulkYaml = forms.md, forms.yaml
 	report.Applied = plan.applied
 	report.Pending = rebuild.pending
 	report.Skipped = append(append([]SkippedEntry{}, plan.skipped...), answeredInSource(rebuild)...)
 	report.Unparsable = l.unparsable
-	report.Warnings = concat(l.warnings, gatheringWarnings(rebuild))
+	report.Warnings = concat(l.warnings, gatheringWarnings(rebuild, write.yaml))
 	report.FollowUps = plan.followUps
-	// Sources first, then the bulk: an exit 4 on the bulk leaves a state a second resolve repairs.
-	return r.write(append(append([]fileEdit{}, plan.edits...), rebuild.edits...), report)
+	// Sources first, then the forms: an exit 4 on a form leaves a state a second resolve repairs.
+	return r.write(append(append([]fileEdit{}, plan.edits...), forms.edits...), report)
 }

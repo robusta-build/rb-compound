@@ -22,10 +22,12 @@ const (
 )
 
 var (
-	headRe    = regexp.MustCompile(`^- (` + keySource + `|` + legacySource + `)( ?:)(` + notEOL + `*)$`)
-	fieldRe   = regexp.MustCompile(`^- (Proposition|Rationale|Answer|Route|Rloq|Note)( ?:)(` + notEOL + `*)$`)
-	unknownRe = regexp.MustCompile(`^- ([A-Za-z][A-Za-z0-9 ]{0,29}?)( ?:)(` + notEOL + `*)$`)
-	keyRe     = regexp.MustCompile(`^` + keySource + `$`)
+	headRe  = regexp.MustCompile(`^- (` + keySource + `|` + legacySource + `)( ?:)(` + notEOL + `*)$`)
+	fieldRe = regexp.MustCompile(`^- (Proposition|Rationale|Answer|Route|Rloq|Note)( ?:)(` + notEOL + `*)$`)
+	// bulkFieldRe adds the `- Yaml:` line, read in the bulk only.
+	bulkFieldRe = regexp.MustCompile(`^- (Proposition|Rationale|Answer|Route|Rloq|Note|Yaml)( ?:)(` + notEOL + `*)$`)
+	unknownRe   = regexp.MustCompile(`^- ([A-Za-z][A-Za-z0-9 ]{0,29}?)( ?:)(` + notEOL + `*)$`)
+	keyRe       = regexp.MustCompile(`^` + keySource + `$`)
 )
 
 // labelledLine is a head or field line split so it renders back byte for byte.
@@ -35,6 +37,8 @@ type labelledLine struct {
 	text  string // rest of the line after the separator, verbatim
 	// continuations are the following lines, verbatim and without their line endings
 	continuations []string
+	line          int     // 1-based, 0 when the line was not read from a file
+	yaml          *string // the YAML text the line was built from, nil when read from Markdown
 }
 
 type entryKey struct {
@@ -66,6 +70,9 @@ func isKeyLabel(label string) bool {
 // parseFieldLine is a recognised field line; `Note` is legacy noise.
 func parseFieldLine(line string) *labelledLine { return parseLine(fieldRe, line) }
 
+// parseBulkFieldLine is a field line of the bulk, `- Yaml:` included.
+func parseBulkFieldLine(line string) *labelledLine { return parseLine(bulkFieldRe, line) }
+
 // parseUnknownFieldLine is a `- Word:` line the grammar does not model: the document must be refused.
 func parseUnknownFieldLine(line string) *labelledLine { return parseLine(unknownRe, line) }
 
@@ -93,4 +100,28 @@ func entryTypeOf(label string) string {
 func renderLine(l *labelledLine, eol string) string {
 	head := "- " + l.label + l.sep + l.text
 	return strings.Join(append([]string{head}, l.continuations...), eol)
+}
+
+// markdownValue is the text after the separator minus one leading space, then the continuation lines, joined by LF.
+func markdownValue(l *labelledLine) string {
+	return strings.Join(append([]string{strings.TrimPrefix(l.text, " ")}, l.continuations...), "\n")
+}
+
+// yamlValue is the text the YAML form carries: the YAML text the line was built from, else its Markdown value.
+func yamlValue(l *labelledLine) string {
+	if l.yaml != nil {
+		return *l.yaml
+	}
+	return markdownValue(l)
+}
+
+// lineOfYAML is the Markdown line a YAML text gives: `- <label>:`, one space and its first line when not empty, then its other lines;
+// its trailing line breaks are dropped.
+func lineOfYAML(label, value string) *labelledLine {
+	lines := strings.Split(strings.TrimRight(value, "\n"), "\n")
+	l := &labelledLine{label: label, sep: ":", continuations: lines[1:], yaml: &value}
+	if lines[0] != "" {
+		l.text = " " + lines[0]
+	}
+	return l
 }

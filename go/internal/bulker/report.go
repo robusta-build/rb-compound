@@ -14,8 +14,11 @@ var skipLabels = map[string]string{
 }
 
 func invocationOf(phase Phase) string {
-	if phase == "resolve" {
+	switch phase {
+	case "resolve":
 		return "bulker resolve"
+	case "convert":
+		return "bulker convert"
 	}
 	return "bulker"
 }
@@ -50,6 +53,9 @@ func renderReport(report Report, dryRun bool) string {
 		bulk += " (" + report.Bulk.Path + ")"
 	}
 	lines := []string{header + " — " + report.Target, bulk}
+	if report.BulkYaml != nil {
+		lines = append(lines, "bulk yaml: "+report.BulkYaml.Action+" ("+report.BulkYaml.Path+")")
+	}
 	var items []string
 	for _, ref := range report.Applied {
 		items = append(items, nameOf(ref))

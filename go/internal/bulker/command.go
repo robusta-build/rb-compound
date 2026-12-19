@@ -8,49 +8,59 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/cli"
 )
 
-const version = "0.6.0"
+const version = "0.7.0"
 
 const usage = `bulker — the Compound bulk round trip, as a deterministic command
 
-  bulker <target> [--json] [--dry-run]                         gather the Open Questions & Gaps into <epic>.bulk.md
-  bulker resolve <target> [--json] [--dry-run] [--if-exists]   copy filled Answers into their sources, then rebuild the bulk
+  bulker <target> (--yaml | --markdown) [--json] [--dry-run]     gather the Open Questions & Gaps into the forms named
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]     copy filled Answers into their sources, then rebuild each form on disk
+  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]   write the other form of a bulk file
   bulker --help | --version
 
---if-exists (resolve only): with no bulk on disk, exit 0 and write nothing.
+A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
+<epic>.bulk.md, both flags write both. Every run also rewrites each form on disk,
+after reading the Answers of each.
 
-<target> is required and never inferred: an epic folder, an <epic>.epic.md or an
-<epic>.bulk.md, relative or absolute, with either path separator.
+--if-exists (resolve only): with no form on disk, exit 0 and write nothing.
+
+<target> is required and never inferred: an epic folder, an <epic>.epic.md, an
+<epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path
+separator. <bulk file> is an <epic>.bulk.md or an <epic>.bulk.yaml on disk.
 
 Exit codes are the machine contract:
   0  success, a no-op run included
-  1  usage error: unknown option, no target, two targets, or a target that cannot be read
+  1  usage error: unknown option, no target, two targets, no form, or a target that cannot be read;
+     or a gathering or a conversion refused — nothing was written
   2  safety refusal: the target resolves outside the current Claude project
   3  preflight failure (resolve only) — nothing was written
   4  I/O failure during the write phase; the report lists the files already replaced`
 
 // Command is the subcommand `bulker`; its zero value is the production command.
 type Command struct {
-	Cwd   string // "" reads the working directory
-	Today string // "" takes the current UTC date
+	Cwd     string // "" reads the working directory
+	Today   string // "" takes the current UTC date
+	Version string // "" takes rbcversion.Current()
 }
 
 // Name returns "bulker".
 func (Command) Name() string { return "bulker" }
 
 type parsedArgs struct {
-	command  string // "refresh", "resolve", "help", "version"
+	command  string // "refresh", "resolve", "convert", "help", "version"
 	target   string
+	forms    []Form
+	to       string
+	hasTo    bool
 	json     bool
 	dryRun   bool
 	ifExists bool
 	err      string
 }
 
-// parseArgs: flags anywhere; a first positional other than `resolve` or `refresh` is the target of a gathering.
-func parseArgs(args []string) parsedArgs {
-	var p parsedArgs
-	var positional []string
-	for _, arg := range args {
+// scanArgs reads the flags anywhere and keeps the positionals in order; `--to` takes the next argument, or its value after `=`.
+func scanArgs(args []string) (p parsedArgs, positional []string) {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
 		switch {
 		case arg == "--json":
 			p.json = true
@@ -58,6 +68,15 @@ func parseArgs(args []string) parsedArgs {
 			p.dryRun = true
 		case arg == "--if-exists":
 			p.ifExists = true
+		case arg == "--yaml":
+			p.forms = append(p.forms, FormYAML)
+		case arg == "--markdown":
+			p.forms = append(p.forms, FormMarkdown)
+		case arg == "--to" && i+1 < len(args):
+			p.to, p.hasTo = args[i+1], true
+			i++
+		case strings.HasPrefix(arg, "--to="):
+			p.to, p.hasTo = strings.TrimPrefix(arg, "--to="), true
 		case arg == "--help" || arg == "-h":
 			if p.command == "" {
 				p.command = "help"
@@ -72,42 +91,91 @@ func parseArgs(args []string) parsedArgs {
 			positional = append(positional, arg)
 		}
 	}
-	if p.command == "help" || p.command == "version" {
+	return p, positional
+}
+
+// parseArgs: a first positional other than `resolve`, `convert` or `refresh` is the target of a gathering.
+func parseArgs(args []string) parsedArgs {
+	p, positional := scanArgs(args)
+	if p.command == "help" || p.command == "version" || p.err != "" {
 		return p
 	}
 	// `refresh` is a hidden alias of the gathering: parsed, never named back to a human.
 	p.command = "refresh"
 	targets := positional
-	if len(positional) > 0 && positional[0] == "resolve" {
-		p.command = "resolve"
-		targets = positional[1:]
-	} else if len(positional) > 0 && positional[0] == "refresh" {
+	if len(positional) > 0 && (positional[0] == "resolve" || positional[0] == "convert" || positional[0] == "refresh") {
+		p.command = positional[0]
 		targets = positional[1:]
 	}
-	if p.ifExists && p.command != "resolve" {
-		p.err = "--if-exists applies to resolve only"
+	if p.err = flagError(p); p.err != "" {
 		return p
 	}
-	invocation := "bulker"
-	if p.command == "resolve" {
-		invocation = "resolve"
-	}
 	switch {
-	case len(targets) == 0 && p.command == "resolve":
-		p.err = "resolve needs a target"
 	case len(targets) == 0:
-		p.err = "no target given"
+		p.err = map[string]string{"refresh": "no target given", "resolve": "resolve needs a target", "convert": "convert needs a bulk file"}[p.command]
 	case len(targets) > 1:
-		p.err = fmt.Sprintf("%s takes exactly one target, got %d", invocation, len(targets))
+		p.err = fmt.Sprintf("%s takes exactly one %s, got %d", invocationName(p.command), targetName(p.command), len(targets))
 	default:
 		p.target = targets[0]
+		p.err = formError(p)
 	}
 	return p
 }
 
+func invocationName(command string) string {
+	if command == "refresh" {
+		return "bulker"
+	}
+	return command
+}
+
+func targetName(command string) string {
+	if command == "convert" {
+		return "bulk file"
+	}
+	return "target"
+}
+
+// flagError is a flag given to a command it does not apply to.
+func flagError(p parsedArgs) string {
+	switch {
+	case p.ifExists && p.command != "resolve":
+		return "--if-exists applies to resolve only"
+	case len(p.forms) > 0 && p.command != "refresh":
+		return "--yaml and --markdown apply to a gathering only"
+	case p.hasTo && p.command != "convert":
+		return "--to applies to convert only"
+	}
+	return ""
+}
+
+// formError checks the forms once the target is known: a gathering names one, a conversion turns a bulk file into the other.
+func formError(p parsedArgs) string {
+	switch p.command {
+	case "refresh":
+		if len(p.forms) == 0 {
+			return noFormMessage
+		}
+	case "convert":
+		if !p.hasTo {
+			return "convert needs --to yaml or --to md"
+		}
+		return convertRefusal(p.target, p.toForm())
+	}
+	return ""
+}
+
+// toForm is the form `--to` names, its raw value when it names none.
+func (p parsedArgs) toForm() Form {
+	if form, ok := formsByFlag[p.to]; ok {
+		return form
+	}
+	return Form(p.to)
+}
+
 func line(w io.Writer, text string) { fmt.Fprint(w, text+"\n") }
 
-// Run parses args, runs Gather or Resolve, prints the report, returns its exit code; it never calls os.Exit.
+// Run parses args, runs Gather, Resolve or Convert, prints the report, returns its exit code; it never calls os.Exit.
 func (c Command) Run(args []string, stdio cli.Stdio) int {
 	p := parseArgs(args)
 	switch {
@@ -122,12 +190,15 @@ func (c Command) Run(args []string, stdio cli.Stdio) int {
 		return 1
 	}
 
-	opts := Options{Cwd: c.Cwd, Today: c.Today, DryRun: p.dryRun, IfExists: p.ifExists}
+	opts := Options{Cwd: c.Cwd, Today: c.Today, Version: c.Version, DryRun: p.dryRun, IfExists: p.ifExists}
 	var report Report
-	if p.command == "resolve" {
+	switch p.command {
+	case "resolve":
 		report = Resolve(p.target, opts)
-	} else {
-		report = Gather(p.target, opts)
+	case "convert":
+		report = Convert(p.target, p.toForm(), opts)
+	default:
+		report = Gather(p.target, p.forms, opts)
 	}
 	if p.json {
 		fmt.Fprint(stdio.Out, jsonReport(report))

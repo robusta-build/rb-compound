@@ -30,9 +30,13 @@ func orderedFields(e *entry) []*labelledLine {
 	return ordered
 }
 
+// renderEntry gives the `- Yaml:` line, when the entry has an rbc or unknown keys, just before its Answer line, always the last.
 func renderEntry(e *entry) string {
 	parts := []string{renderLine(e.headLine, eol)}
 	for _, f := range orderedFields(e) {
+		if f.label == "Answer" && len(e.extras) > 0 {
+			parts = append(parts, "- Yaml: "+flowLine(e.extras.firstly("rbc")))
+		}
 		parts = append(parts, renderLine(f, eol))
 	}
 	return strings.Join(parts, eol)
@@ -108,17 +112,17 @@ func groupOf(sourcePath string) string {
 	return dir + stemSuffixRe.ReplaceAllString(normalised[len(dir):], "")
 }
 
-// renderBulk renders the bulk in the format of the `bulk` skill. Non-epic documents are grouped under `## Story <INFIX>` by the
-// feature stem their file names share.
-func renderBulk(epicInfix, epicSlug, lastUpdate string, docs []*bulkDoc) string {
+// renderBulk renders the Markdown form in the format of the `bulk` skill. Non-epic documents are grouped under `## Story <INFIX>`
+// by the feature stem their file names share; extras, the keys bulker does not rebuild from the epic, give the `**Yaml:**` line.
+func renderBulk(epicInfix, epicSlug, lastUpdate string, extras yamlFields, docs []*bulkDoc) string {
 	if epicInfix == "" {
 		epicInfix = "UNKNOWN"
 	}
-	blocks := []string{
-		"# Epic " + epicInfix,
-		"**Last update:** " + lastUpdate + eol + "**Epic:** " + epicSlug,
-		synthesise(docs),
+	header := "**Last update:** " + lastUpdate + eol + "**Epic:** " + epicSlug
+	if kept := extras.without(rebuiltKeys...); len(kept) > 0 {
+		header += eol + "**Yaml:** " + flowLine(kept.firstly("project", "module"))
 	}
+	blocks := []string{"# Epic " + epicInfix, header, synthesise(docs)}
 	group, grouped := "", false
 	for _, doc := range docs {
 		if doc.kind == kindEpic {
@@ -128,7 +132,10 @@ func renderBulk(epicInfix, epicSlug, lastUpdate string, docs []*bulkDoc) string 
 		stem := groupOf(doc.sourcePath)
 		if !grouped || stem != group {
 			group, grouped = stem, true
-			name := doc.infix
+			name := doc.storyName
+			if name == "" {
+				name = doc.infix
+			}
 			if name == "" {
 				name = strings.ToUpper(stem)
 			}

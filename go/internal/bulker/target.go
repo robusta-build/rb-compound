@@ -243,7 +243,8 @@ type target struct {
 	input    string
 	dir      string // absolute epic folder
 	slug     string // `<epic>` of `<epic>.bulk.md`
-	bulkPath string
+	bulkPath string // the Markdown form
+	yamlPath string // the YAML form
 	epicPath string // "" when the folder carries no epic
 	root     string
 }
@@ -299,8 +300,9 @@ func (e targetEnv) toAbsolute(raw string) string {
 }
 
 const (
-	epicSuffix = ".epic.md"
-	bulkSuffix = ".bulk.md"
+	epicSuffix     = ".epic.md"
+	bulkSuffix     = ".bulk.md"
+	bulkYAMLSuffix = ".bulk.yaml"
 )
 
 func (e targetEnv) slugOfDirectory(dir string) (slug, epicPath string) {
@@ -321,7 +323,7 @@ func (e targetEnv) slugOfDirectory(dir string) (slug, epicPath string) {
 // resolveTarget judges the project boundary before any file content is read; a target outside the project is refused, not resolved.
 func (e targetEnv) resolveTarget(input, cwd string) (target, *refusal) {
 	if trimJS(input) == "" {
-		return target{}, &refusal{"usage", "a target is required: an epic folder, an <epic>.epic.md or an <epic>.bulk.md"}
+		return target{}, &refusal{"usage", "a target is required: an epic folder, an <epic>.epic.md, an <epic>.bulk.md or an <epic>.bulk.yaml"}
 	}
 	scoped := e
 	scoped.cwd = cwd
@@ -339,17 +341,17 @@ func (e targetEnv) resolveTarget(input, cwd string) (target, *refusal) {
 	}
 	if scoped.isDir(real) {
 		slug, epicPath := scoped.slugOfDirectory(real)
-		return target{input, real, slug, scoped.join(real, slug+bulkSuffix), epicPath, realRoot}, nil
+		return target{input, real, slug, scoped.join(real, slug+bulkSuffix), scoped.join(real, slug+bulkYAMLSuffix), epicPath, realRoot}, nil
 	}
 	name := scoped.basename(real)
 	suffix := ""
-	switch {
-	case strings.HasSuffix(name, epicSuffix):
-		suffix = epicSuffix
-	case strings.HasSuffix(name, bulkSuffix):
-		suffix = bulkSuffix
-	default:
-		return target{}, &refusal{"usage", "target must be an epic folder, an <epic>.epic.md or an <epic>.bulk.md, got " + name}
+	for _, candidate := range []string{epicSuffix, bulkSuffix, bulkYAMLSuffix} {
+		if strings.HasSuffix(name, candidate) {
+			suffix = candidate
+		}
+	}
+	if suffix == "" {
+		return target{}, &refusal{"usage", "target must be an epic folder, an <epic>.epic.md, an <epic>.bulk.md or an <epic>.bulk.yaml, got " + name}
 	}
 	dir := scoped.dirname(real)
 	slug := strings.TrimSuffix(name, suffix)
@@ -358,5 +360,5 @@ func (e targetEnv) resolveTarget(input, cwd string) (target, *refusal) {
 	if scoped.exists(epicCandidate) {
 		epicPath = epicCandidate
 	}
-	return target{input, dir, slug, scoped.join(dir, slug+bulkSuffix), epicPath, realRoot}, nil
+	return target{input, dir, slug, scoped.join(dir, slug+bulkSuffix), scoped.join(dir, slug+bulkYAMLSuffix), epicPath, realRoot}, nil
 }

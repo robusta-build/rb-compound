@@ -1,4 +1,4 @@
-// Package bulker — the bulk round trip: gathers the Open Questions & Gaps of an epic folder into <epic>.bulk.md, copies the filled Answers back into their sources.
+// Package bulker — the bulk round trip: gathers the Open Questions & Gaps of an epic folder into the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md, converts one form into the other, copies the filled Answers back into their sources.
 //
 // Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
 // Requirements: R-FRONTBULKER-01, R-FRONTBULKER-02, R-FRONTBULKER-03, R-FRONTBULKER-04, R-FRONTBULKER-21, R-FRONTBULKER-22, R-FRONTBULKER-23, R-FRONTBULKER-24, R-FRONTBULKER-41, R-FRONTBULKER-42, R-FRONTBULKER-43, R-FRONTBULKER-44, R-FRONTBULKER-61, R-FRONTBULKER-62, R-FRONTBULKER-63, R-FRONTBULKER-81, R-FRONTBULKER-82, R-FRONTBULKER-83, R-FRONTBULKER-85
@@ -14,23 +14,37 @@
 //
 // Design: features/agent-iteration-3/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-82
+//
+// Design: features/frontmatter/bulker-yaml/bulker-yaml.design.md
+// Requirements: R-BULKERYAML-01, R-BULKERYAML-02, R-BULKERYAML-03, R-BULKERYAML-04, R-BULKERYAML-05, R-BULKERYAML-06, R-BULKERYAML-07, R-BULKERYAML-21, R-BULKERYAML-22, R-BULKERYAML-23, R-BULKERYAML-24, R-BULKERYAML-25, R-BULKERYAML-26, R-BULKERYAML-27, R-BULKERYAML-28, R-BULKERYAML-29, R-BULKERYAML-41, R-BULKERYAML-42, R-BULKERYAML-43, R-BULKERYAML-44, R-BULKERYAML-45, R-BULKERYAML-61, R-BULKERYAML-62, R-BULKERYAML-63, R-BULKERYAML-64, R-BULKERYAML-65, R-BULKERYAML-66, R-BULKERYAML-81, R-BULKERYAML-82, R-BULKERYAML-83, R-BULKERYAML-84, R-BULKERYAML-85, R-BULKERYAML-121, R-BULKERYAML-122
 package bulker
 
 import (
 	"os"
 	"time"
+
+	"github.com/robusta-build/rb-compound/go/internal/rbcversion"
 )
 
-// Options of one run. Cwd anchors the project boundary; Today is the bulk's Last update.
+// Form names a form of the bulk: the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md.
+type Form string
+
+const (
+	FormYAML     Form = "yaml"
+	FormMarkdown Form = "markdown"
+)
+
+// Options of one run. Cwd anchors the project boundary; Today is the Markdown Last update; Version is the rbc of the YAML form.
 type Options struct {
-	Cwd    string
-	Today  string // YYYY-MM-DD
-	DryRun bool
-	// IfExists makes Resolve return at once when no bulk is on disk.
+	Cwd     string
+	Today   string // YYYY-MM-DD
+	Version string // "" takes rbcversion.Current()
+	DryRun  bool
+	// IfExists makes Resolve return at once when no form is on disk.
 	IfExists bool
 }
 
-// Phase of a report: a gathering is "refresh", the copy of the Answers is "resolve".
+// Phase of a report: a gathering is "refresh", the copy of the Answers is "resolve", a conversion is "convert".
 type Phase string
 
 // BulkOutcome is what the run did to the bulk: "written", "unchanged", "deleted" or "none".
@@ -73,6 +87,7 @@ type Report struct {
 	Target     string         `json:"target"`
 	ExitCode   int            `json:"exitCode"`
 	Bulk       BulkOutcome    `json:"bulk"`
+	BulkYaml   *BulkOutcome   `json:"bulkYaml,omitempty"`
 	Applied    []EntryRef     `json:"applied"`
 	Pending    []EntryRef     `json:"pending"`
 	Skipped    []SkippedEntry `json:"skipped"`
@@ -91,11 +106,22 @@ func newRunner(opts Options) runner {
 	if today == "" {
 		today = time.Now().UTC().Format("2006-01-02")
 	}
-	return runner{env: hostEnv(cwd), today: today, dryRun: opts.DryRun, ifExists: opts.IfExists}
+	version := opts.Version
+	if version == "" {
+		version = rbcversion.Current()
+	}
+	return runner{env: hostEnv(cwd), today: today, version: version, dryRun: opts.DryRun, ifExists: opts.IfExists}
 }
 
-// Gather rebuilds <epic>.bulk.md from the sources; it never opens a source for writing.
-func Gather(target string, opts Options) Report { return newRunner(opts).refresh(target) }
+// Gather writes each form of forms from the sources and rewrites each form on disk; it never opens a source for writing. No form is a usage refusal.
+func Gather(target string, forms []Form, opts Options) Report {
+	return newRunner(opts).refresh(target, forms)
+}
 
-// Resolve copies the filled Answers of the bulk into their sources, then rebuilds the bulk; IfExists with no bulk on disk reads and writes nothing.
+// Resolve copies the filled Answers of the forms on disk into their sources, then rebuilds or deletes each form on disk; IfExists with no form on disk reads and writes nothing.
 func Resolve(target string, opts Options) Report { return newRunner(opts).resolve(target) }
+
+// Convert writes the to form of the bulk of bulkFile, from the forms on disk and the epic, and rewrites each form on disk.
+func Convert(bulkFile string, to Form, opts Options) Report {
+	return newRunner(opts).convert(bulkFile, to)
+}
