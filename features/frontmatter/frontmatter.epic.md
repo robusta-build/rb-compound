@@ -26,26 +26,40 @@ Ordre : cette épique passe avant la famille `harness` (`harness`, `harness-mech
 
 Effet sur `harness` : le YAML est lu par une bibliothèque Go compilée dans l'exécutable. La contrainte de `harness.epic.md` §Contraintes (« Node 20.11+, un script lit du JSON, pas du YAML ») devient fausse une fois cette épique livrée : un programme Go lit du YAML, sans Node. À revoir côté `harness`, pas ici. Idem pour README §Compatibility (Node 20.11+) et §bulker, à réécrire quand le Go est livré.
 
-```
-  Arrow = depends on, from client code to the API it uses.
-  Zoom: the packages of the plugin. Nothing points into an app, no loop.
-
-  package `bulker` (Go)       skills `*-method` and agents
-  [rewritten: frontmatter-    [modified: frontmatter-agents]
-   bulker]                         │
-      │                            │ CLI (check, by hand)
-      │ library                    │
-      ↓                            ↓
-  package `frontmatter` (Go)
-  [new: frontmatter-schema, frontmatter-parser, frontmatter-migrate]
-      ↑
-  hook `SessionStart` (Go)    all on the Go foundation: frontmatter-go
-  [rewritten: frontmatter-hook]
-```
-
 ## Boundaries
 
-Zoom : les packages du plugin. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms sont des esquisses, fixés par designman.
+Zoom : les packages du plugin. Aucun `roadmap.yaml` à la racine : pas de module déclaré. Les noms sont des esquisses, fixés par designman. Tout repose sur la fondation Go de `frontmatter-go`.
+
+```likec4
+specification {
+  element package
+  element external
+  tag new
+  tag modified
+}
+model {
+  frontmatter = package 'internal/frontmatter' {
+    #new
+    description 'frontmatter-schema, frontmatter-parser, frontmatter-migrate'
+  }
+  bulker = package 'internal/bulker' {
+    #modified
+    description 'frontmatter-bulker, bulker-yaml'
+  }
+  hook = package 'internal/hook' {
+    #modified
+    description 'frontmatter-hook'
+  }
+  frontmatterSkill = external 'skill rbc:frontmatter'
+  bulkAgents = external 'agents rbc:bulkman, rbc:boss'
+  clientTool = external 'outil client (Skyscraper, relay)'
+  frontmatterSkill -> frontmatter 'CLI'
+  bulkAgents -> bulker 'CLI'
+  clientTool -> bulker 'CLI'
+  bulker -> frontmatter 'library'
+  hook -> frontmatter 'library'
+}
+```
 
 ### library API of package `frontmatter` — new
 
@@ -73,9 +87,37 @@ func Stringify(doc Document) (string, error)
 - `frontmatter check <target> [--json]` : signale un frontmatter absent, invalide ou à valeur structurée
 - Exit codes : 0 succès (un run sans effet compris), 1 usage, 2 cible hors du projet Claude, 3 document en conflit ou illisible, 4 échec d'écriture. À fixer par designman sur le modèle de `bulker`.
 
-### library API of package `bulker` — rewritten in Go
+### library API of package `bulker` — modified
 
-Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ; le TypeScript, `skills/bulkman-method/scripts/` et `@masala/parser` sont supprimés. `bulker` lit la clé `infix` du frontmatter via `Codec`, avec le marqueur gras en repli. Le comportement et les commandes de `bulker` ne changent pas.
+Réécrit en Go par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ; le TypeScript, `skills/bulkman-method/scripts/` et `@masala/parser` sont supprimés. `bulker` lit la clé `infix` du frontmatter via `Codec`, avec le marqueur gras en repli. Avec `frontmatter-bulker`, le comportement et les commandes de `bulker` ne changent pas. `bulker-yaml` ajoute `Convert` ; le modèle du bulk et ses deux adaptateurs, YAML et Markdown, restent du code interne derrière `Command`.
+
+Client code: `cmd/rbc`, qui n'appelle que `Command`.
+
+```ts
+// internal/bulker/command.go, enregistré par cmd/rbc
+interface Command {
+  Name(): string;              // `bulker`
+  Run(args: string[]): number; // rassemble dans les formes nommées, résout ou convertit ; code de sortie
+}
+// exportés : Gather, Resolve (frontmatter-bulker) ; Convert, un fichier de bulk (bulker-yaml)
+```
+
+### CLI API of package `bulker` — modified
+
+Sous-commande `bulker` de l'exécutable `rbc` (`bulker.Command`), modifiée par `bulker-yaml`.
+
+```
+rbc bulker <target> (--yaml | --markdown) [--json] [--dry-run]
+rbc bulker resolve <target> [--json] [--dry-run] [--if-exists]
+rbc bulker convert <bulk file> --to yaml|md [--dry-run]
+fichiers : <slug>.bulk.yaml (YAML 0.2) et <slug>.bulk.md (Markdown), dans le dossier de l'epic
+codes : 0 fait, 1 usage, 2 hors du projet, 3 préflight, 4 écriture
+stdout : le rapport, --json version 2
+```
+
+Sans `--yaml` ni `--markdown` : erreur d'usage, pas de défaut. `resolve` et `convert` lisent l'une ou l'autre forme. Toute écriture lit les Answers de chaque forme sur disque et réécrit chaque forme présente en plus des formes demandées ; deux Answers remplies différentes pour une même entrée arrêtent l'écriture sans rien écrire : code 3 dans `resolve`, code 1 dans un rassemblement ou une conversion.
+
+Client code: `rbc:bulkman` (`--markdown`), `rbc:boss` (une forme par fichier présent sur disque, jamais de création de la forme YAML), l'outil client, qui crée la forme YAML en appelant le CLI.
 
 ## Fait
 
@@ -90,7 +132,7 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 
 ## À faire
 
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — ready
+- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — brainstorm
 - [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
 
 ## Décisions structurantes
@@ -119,6 +161,11 @@ Livré par `frontmatter-bulker` (`go/internal/bulker`, sous-commande `bulker`) ;
 - 2026-11-28 — Les agents modifient le frontmatter avec Edit sur la ligne concernée, comme avec les marqueurs gras ; le programme ne fait que `migrate` et `check`. Pourquoi : un aller-retour par le programme pour changer une ligne est plus lourd.
 
 - 2026-12-10 — L'épique se rouvre pour deux stories, `rbc-standard` et `bulker-yaml`, demandées par Nicolas depuis le projet Rooftop. `rbc-standard` : RBC est un standard, une clé de frontmatter inconnue ajoutée par un outil tiers n'est jamais une erreur et n'est jamais retirée ni réordonnée par un écrivain, contrat écrit pour les tiers (source : OQ-STDCREATION-2 de l'epic `standard-creation` de Rooftop). `bulker-yaml` : `rbc bulker` produit le bulk d'epic en YAML 0.2, qui devient la base, un modèle unique, deux adaptateurs YAML et Markdown, conversions dans les deux sens par le code de `bulker`, jamais par un agent, Skyscraper n'ajoute que `project` et `module` (source : Gap-OQFORMAT-6 de la story `oq-bulk-format` de Rooftop). Pourquoi : le package `bulker` figure dans les Boundaries de l'épique et le schéma du frontmatter y est défini. Les stories portent leur attente dans leur `dependsOn` (`resolved-key`, `answer-resolve`).
+
+- 2026-12-19 — Le bulk YAML 0.2 s'écrit dans `<slug>.bulk.yaml`, dans le dossier de l'epic à côté de `<slug>.bulk.md`, et `resolve` et `convert` l'acceptent comme cible. Pourquoi : même nom, même dossier, l'extension dit la forme. Réf : Gap-BULKERYAML-6
+- 2026-12-19 — Boss reconstruit chaque forme du bulk présente sur disque, `--yaml` quand la forme YAML existe, `--markdown` quand la forme Markdown existe, et ne crée jamais la forme YAML : l'outil client la crée en appelant le CLI. Pourquoi : un fichier sur disque est le seul signal que boss lit sans connaître l'outil. Réf : Gap-BULKERYAML-8
+- 2026-12-19 — Toute écriture de `bulker` (rassemblement, conversion, resolve) lit les Answers de chaque forme sur disque et réécrit chaque forme présente en plus de celles demandées ; une Answer remplie dans une seule forme est gardée, deux Answers remplies différentes pour une même entrée arrêtent l'écriture sans rien écrire, code 3 dans `resolve`, code 1 dans un rassemblement ou une conversion. Pourquoi : les formes ne divergent jamais, et 3 reste le code du seul préflight de `resolve`. Réf : OQ-BULKERYAML-10
+- 2026-12-19 — Le modèle du bulk et ses deux adaptateurs, YAML et Markdown, sont du code interne de `go/internal/bulker`, derrière `Command` ; `Convert` rejoint `Gather` et `Resolve` parmi les exportés. Pourquoi : `cmd/rbc` n'appelle que `Command`, et aucun second client du module `go` n'a besoin du modèle. Réf : OQ-BULKERYAML-11
 
 ## Hors scope
 
