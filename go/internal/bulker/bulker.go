@@ -40,7 +40,7 @@ type Options struct {
 	Today   string // YYYY-MM-DD
 	Version string // "" takes rbcversion.Current()
 	DryRun  bool
-	// IfExists makes Resolve return at once when no form is on disk.
+	// IfExists makes Gather and Resolve return at once when no form is on disk, and lets Gather name no form.
 	IfExists bool
 }
 
@@ -113,7 +113,7 @@ func newRunner(opts Options) runner {
 	return runner{env: hostEnv(cwd), today: today, version: version, dryRun: opts.DryRun, ifExists: opts.IfExists}
 }
 
-// Gather writes each form of forms from the sources and rewrites each form on disk; it never opens a source for writing. No form is a usage refusal.
+// Gather writes each form of forms from the sources and rewrites each form on disk; it never opens a source for writing. No form is a usage refusal, unless IfExists.
 func Gather(target string, forms []Form, opts Options) Report {
 	return newRunner(opts).refresh(target, forms)
 }

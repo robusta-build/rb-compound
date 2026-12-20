@@ -116,7 +116,7 @@ func isUnmerged(xy string) bool {
 	return strings.Contains(xy, "U") || xy == "AA" || xy == "DD"
 }
 
-var compoundSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md"}
+var compoundSuffixes = []string{".epic.md", ".story.md", ".brainstorm.md", ".design.md", ".fix.md", ".bulk.md", ".bulk.yaml"}
 
 var skippedEpicFolders = map[string]bool{"__done": true, "__cancelled": true, "__future": true, "__chore": true}
 

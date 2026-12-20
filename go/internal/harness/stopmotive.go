@@ -65,6 +65,9 @@
 //
 // Design: features/agent-iteration-3/no-git-flow/no-git-flow.design.md
 // Requirements: R-NOGITFLOW-41, R-NOGITFLOW-42, R-NOGITFLOW-43, R-NOGITFLOW-61, R-NOGITFLOW-62, R-NOGITFLOW-81
+//
+// Design: features/frontmatter/bulker-yaml/bulker-yaml.design.md
+// Requirements: R-BULKERYAML-161
 package harness
 
 import (

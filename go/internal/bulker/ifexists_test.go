@@ -7,7 +7,9 @@ import (
 	"github.com/robusta-build/rb-compound/go/internal/bulker"
 )
 
-// R-BOSSUPDATE-01 to R-BOSSUPDATE-03: `resolve --if-exists`.
+// `--if-exists` on `resolve` and on a gathering.
+
+const unparsableStory = "# Story\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: a\n- Surprise: x\n- Answer:\n"
 
 func ifExists(f fixture) bulker.Options {
 	o := f.opts()
@@ -31,7 +33,7 @@ func TestIfExistsWithNoBulkReadsAndWritesNothing(t *testing.T) {
 }
 
 func TestIfExistsWithNoBulkDoesNotReadAnUnparsableSource(t *testing.T) {
-	f := newFeature(t, map[string]string{"feat.story.md": "# Story\n\n**Infix:** BULKER\n\n## Open Questions & Gaps\n\n- OQ-BULKER-1: a\n- Answer: x\n- Answer: y\n"})
+	f := newFeature(t, map[string]string{"feat.story.md": unparsableStory})
 	if report := bulker.Resolve(f.dir, ifExists(f)); report.ExitCode != 0 || len(report.Unparsable) != 0 || len(report.Warnings) != 0 {
 		t.Fatalf("%+v", report)
 	}
@@ -64,15 +66,109 @@ func TestIfExistsOnAnUnknownTargetKeepsExit1(t *testing.T) {
 	}
 }
 
-func TestCLIIfExistsOnAGatheringIsAUsageError(t *testing.T) {
+func TestCLIAGatheringIfExistsWithNoFormOnDiskExits0AndWritesNothing(t *testing.T) {
 	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
-	got := runCLI(f.root, f.dir, "--markdown", "--if-exists")
-	if got.code != 1 || got.out != "" || !strings.HasPrefix(got.err, "--if-exists applies to resolve only") {
+	before := snapshot(t, f.root)
+	for _, args := range [][]string{
+		{f.dir, "--if-exists"}, {f.dir, "--yaml", "--if-exists"}, {f.dir, "--markdown", "--if-exists"}, {"refresh", f.dir, "--if-exists", "--json"},
+	} {
+		if got := runCLI(f.root, args...); got.code != 0 || got.err != "" {
+			t.Errorf("%v: %+v", args, got)
+		}
+	}
+	unchanged(t, before, f.root)
+}
+
+func TestCLIAGatheringIfExistsRebuildsTheMarkdownFormOnDisk(t *testing.T) {
+	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
+	bulker.Gather(f.dir, markdown, f.opts())
+	write(t, f.path("feat.story.md"), story("**Infix:** BULKER", section+"\n- OQ-BULKER-2: et après ?\n- Answer:\n"))
+
+	got := runCLI(f.root, f.dir, "--if-exists", "--json")
+
+	if got.code != 0 || !strings.Contains(got.out, `"phase": "refresh"`) || strings.Contains(got.out, "bulkYaml") {
 		t.Fatalf("%+v", got)
 	}
-	if exists(f.path("feat.bulk.md")) {
-		t.Fatal("a bulk was gathered")
+	if !strings.Contains(f.read("feat.bulk.md"), "OQ-BULKER-2") || exists(f.path("feat.bulk.yaml")) {
+		t.Errorf("%s", f.read("feat.bulk.md"))
 	}
+}
+
+func TestAGatheringIfExistsWithNoFormOnDiskReadsNoSource(t *testing.T) {
+	f := newFeature(t, map[string]string{"feat.story.md": unparsableStory})
+	before := snapshot(t, f.root)
+
+	alone := bulker.Gather(f.dir, nil, ifExists(f))
+	asked := bulker.Gather(f.dir, yamlOnly, ifExists(f))
+
+	none := bulker.BulkOutcome{Path: f.path("feat.bulk.md"), Action: "none"}
+	if alone.ExitCode != 0 || alone.Phase != "refresh" || alone.Bulk != none || alone.BulkYaml != nil {
+		t.Errorf("alone: %+v", alone)
+	}
+	if asked.ExitCode != 0 || asked.Bulk != none || asked.BulkYaml == nil || *asked.BulkYaml != (bulker.BulkOutcome{Path: f.path("feat.bulk.yaml"), Action: "none"}) {
+		t.Errorf("--yaml: %+v", asked)
+	}
+	for _, r := range []bulker.Report{alone, asked} {
+		if len(r.Pending)+len(r.Skipped)+len(r.Unparsable)+len(r.Warnings) != 0 {
+			t.Errorf("a source was read: %+v", r)
+		}
+	}
+	unchanged(t, before, f.root)
+}
+
+func TestAGatheringIfExistsRebuildsAYamlOnlyBulkAndCreatesNoMarkdown(t *testing.T) {
+	f := cranes(t)
+	bulker.Gather(f.dir, yamlOnly, f.opts())
+	write(t, f.path("feat.story.md"), craneStory+"\n- OQ-CRANE_FEED-4: Which feed first?\n- Answer:\n")
+
+	report := bulker.Gather(f.dir, nil, ifExists(f))
+
+	if report.ExitCode != 0 || report.Bulk.Action != "none" || report.BulkYaml == nil || report.BulkYaml.Action != "written" {
+		t.Fatalf("%+v", report)
+	}
+	if exists(f.path("feat.bulk.md")) || !strings.Contains(f.read("feat.bulk.yaml"), "OQ-CRANE_FEED-4") {
+		t.Errorf("%s", f.read("feat.bulk.yaml"))
+	}
+}
+
+func TestAGatheringIfExistsDeletesEachFormWhenEverySourceIsAnswered(t *testing.T) {
+	f := cranes(t)
+	bulker.Gather(f.dir, twoForms, f.opts())
+	write(t, f.path("feat.epic.md"), strings.Replace(craneEpic, "- Answer:\n", "- Answer: the red one\n", 1))
+	write(t, f.path("feat.story.md"), strings.Replace(craneStory, "- Answer:\n", "- Answer: yes\n", 1))
+
+	report := bulker.Gather(f.dir, nil, ifExists(f))
+
+	if report.ExitCode != 0 || report.Bulk.Action != "deleted" || report.BulkYaml == nil || report.BulkYaml.Action != "deleted" {
+		t.Fatalf("%+v", report)
+	}
+	if exists(f.path("feat.bulk.md")) || exists(f.path("feat.bulk.yaml")) {
+		t.Error("a form survived")
+	}
+}
+
+func TestAGatheringIfExistsWithAFormOnDiskWritesTheFormsAskedAsWithoutIt(t *testing.T) {
+	f := cranes(t)
+	bulker.Gather(f.dir, yamlOnly, f.opts())
+
+	report := bulker.Gather(f.dir, markdown, ifExists(f))
+
+	if report.ExitCode != 0 || report.Bulk.Action != "written" || report.BulkYaml == nil || report.BulkYaml.Action != "unchanged" {
+		t.Fatalf("%+v", report)
+	}
+	eq(t, "markdown form", f.read("feat.bulk.md"), craneMarkdown)
+}
+
+func TestAGatheringIfExistsOverAnUnreadableFormIsRefusedWithExit1(t *testing.T) {
+	f := newFeature(t, map[string]string{"feat.story.md": story("**Infix:** BULKER", section)})
+	bulker.Gather(f.dir, markdown, f.opts())
+	write(t, f.path("feat.bulk.md"), strings.Replace(f.read("feat.bulk.md"), "- Answer:", "- Surprise: x\n- Answer:", 1))
+	before := snapshot(t, f.root)
+
+	if report := bulker.Gather(f.dir, nil, ifExists(f)); report.ExitCode != 1 || len(report.Unparsable) != 1 {
+		t.Fatalf("%+v", report)
+	}
+	unchanged(t, before, f.root)
 }
 
 func TestCLIIfExistsCombinesWithJSONAndDryRun(t *testing.T) {

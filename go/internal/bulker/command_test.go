@@ -46,6 +46,7 @@ func TestUsageErrorsPrintTheErrorThenTheUsageOnStderrAndExit1(t *testing.T) {
 		"convert-not-a-bulk.err":  {"convert", "a.epic.md", "--to", "md"},
 		"convert-no-file.err":     {"convert", "--to", "md"},
 		"to-outside-convert.err":  {"a", "--markdown", "--to", "md"},
+		"convert-if-exists.err":   {"convert", "a.bulk.md", "--to", "yaml", "--if-exists"},
 	}
 	for file, args := range cases {
 		got := runCLI(root, args...)

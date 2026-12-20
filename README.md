@@ -98,7 +98,7 @@ An `RLOQ`, a **R**e**L**evant **O**pen **Q**uestion, would change the direction 
 
 The `resolve` action on a document integrates the Answer into the appropriate document and deletes the entry.
 
-`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back. `epicman resolve <epic>` integrates the bulk directly into the appropriate documents.
+`bulkman <epic>` gathers the open entries of an epic into one file, `<epic>.bulk.md`, to answer them in one place; `bulkman resolve <epic>` copies the answers back, then `storyman resolve <epic>` carries them into the stories.
 
 ## Boss: one command, the whole pipeline
 
@@ -153,6 +153,10 @@ Same plugin, same version, same license.
 Off by default. An `audit: true` key in the `rbc.yaml` of a project makes the hook append one JSON line per action or interruption to `${CLAUDE_PLUGIN_DATA}/rbc-audit/<YYYY-MM>.jsonl`, created at the first line. One journal serves all projects: filter on the `project` key. No prompt, command, commit message or question text is written. Fields and the fourteen `kind` values: [go/internal/audit](go/internal/audit/audit.go).
 
 The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run: `run` holds its run id, `agentId` the sub-agent concerned. A shell line carries the SHA-256 of the command, never its text.
+
+## External clients
+
+A tool outside Claude Code answers the open entries of an epic through the YAML form of its bulk, `<epic>.bulk.yaml`, next to `<epic>.bulk.md`. It gets the file by `rbc:bulkman <epic> yaml` in a session, or by `rbc bulker <epic folder> --yaml` from a shell, `rbc` being the harness in `go/bin/` of the plugin. It fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the YAML form is rebuilt by every run of bulker, the resync of boss included. Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md).
 
 ## Price
 

@@ -2,16 +2,17 @@ a.bulk.yaml is already the YAML form
 
 bulker — the Compound bulk round trip, as a deterministic command
 
-  bulker <target> (--yaml | --markdown) [--json] [--dry-run]     gather the Open Questions & Gaps into the forms named
-  bulker resolve <target> [--json] [--dry-run] [--if-exists]     copy filled Answers into their sources, then rebuild each form on disk
-  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]   write the other form of a bulk file
+  bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]                 copy filled Answers into their sources, then rebuild each form on disk
+  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]               write the other form of a bulk file
   bulker --help | --version
 
 A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
-<epic>.bulk.md, both flags write both. Every run also rewrites each form on disk,
-after reading the Answers of each.
+<epic>.bulk.md, both flags write both; --if-exists alone names none and rewrites
+the forms on disk only. Every run also rewrites each form on disk, after reading
+the Answers of each.
 
---if-exists (resolve only): with no form on disk, exit 0 and write nothing.
+--if-exists (a gathering or resolve): with no form on disk, exit 0 and write nothing.
 
 <target> is required and never inferred: an epic folder, an <epic>.epic.md, an
 <epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path

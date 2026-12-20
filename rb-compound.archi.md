@@ -94,7 +94,7 @@ rbc:donebot [<feature>]
 rbc:wkbot wk <name> | wk open <name> | wk close <name>
 ```
 
-- Outputs: `<epic>.epic.md`, `<feature>.story.md`, `<feature>.brainstorm.md`, `<epic>.bulk.md` and the `Answer:` lines copied back into their sources, `<feature>.design.md` in DRAFT, the code and tests of an APPROVED design, `<owner>.fix.md` and the `Fixed:` line of its entries, the documentation of a story's plan, `*.archi.md` and package headers, a feature or epic moved into `__done/` or `__cancelled/` with the paths pointing into it rewritten, a linked worktree and its one-block report.
+- Outputs: `<epic>.epic.md`, `<feature>.story.md`, `<feature>.brainstorm.md`, `<epic>.bulk.md` or `<epic>.bulk.yaml` and the `Answer:` lines copied back into their sources, `<feature>.design.md` in DRAFT, the code and tests of an APPROVED design, `<owner>.fix.md` and the `Fixed:` line of its entries, the documentation of a story's plan, `*.archi.md` and package headers, a feature or epic moved into `__done/` or `__cancelled/` with the paths pointing into it rewritten, a linked worktree and its one-block report.
 - `storyman resolve <epic>` launches `rbc:storyman` per story; `submit` launches `rbc:docman`, `rbc:archiman` and `rbc:epicman`, `done` launches `rbc:donebot`. An agent the session does not list stops the sequence at its step.
 - tddman and codebot never write the design doc: their final report hands the `## Progress` counts to the main agent.
 - A subagent without the Agent tool returns the launch lines to its caller.
@@ -161,17 +161,19 @@ ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc hook
 
 ### CLI API of subcommand `bulker`
 
-Client code: agent `bulkman`, through `go/bin/rbc`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
+Client code: agents `bulkman` and `boss`, an external client, through `go/bin/rbc`. The code is package `internal/bulker` of module `go`, [go.archi.md](go/go.archi.md).
 
 ```
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <target> [--json] [--dry-run]
-${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker resolve <target> [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker resolve <target> [--json] [--dry-run] [--if-exists]
+${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker convert <bulk file> --to yaml|md [--json] [--dry-run]
 ${CLAUDE_PLUGIN_ROOT}/go/bin/rbc bulker --help | --version
 ```
 
-- `<target>`: an epic folder, an `<epic>.epic.md` or an `<epic>.bulk.md`, required, never inferred.
-- Exit codes: 0 success, 1 usage, 2 target outside the Claude project, 3 preflight refusal (`resolve`, nothing written), 4 I/O failure during the write phase.
-- Stdout: prose by default; with `--json`, one report, `version: 2`. Version 0.6.0.
+- `<target>`: an epic folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`, required, never inferred. `<bulk file>`: an `<epic>.bulk.md` or an `<epic>.bulk.yaml` on disk.
+- Forms: a gathering writes the forms it names, `--yaml` (`<epic>.bulk.yaml`), `--markdown` (`<epic>.bulk.md`) or both, and rewrites every form on disk; `--if-exists` alone names none and rewrites only the forms on disk. `convert` writes the other form of a bulk file. `--if-exists`, on a gathering or `resolve`: no form on disk, exit 0 and nothing written.
+- Exit codes: 0 success, 1 usage, or a gathering or a conversion refused (nothing written), 2 target outside the Claude project, 3 preflight refusal (`resolve`, nothing written), 4 I/O failure during the write phase.
+- Stdout: prose by default; with `--json`, one report, `version: 2`. Version 0.7.0.
 - The infix of a document is read from its frontmatter key `infix`, then from its `**Infix :**` marker, then from its entry keys.
 
 ## Dependencies

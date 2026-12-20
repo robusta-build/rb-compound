@@ -92,7 +92,7 @@ func answeredInSource(plan refreshPlan) []SkippedEntry {
 }
 
 const (
-	noFormMessage       = "a gathering names its form: --yaml, --markdown or both"
+	noFormMessage       = "a gathering names its form: --yaml, --markdown, or --if-exists to rebuild the forms on disk"
 	refusedWriteMessage = "refused entries — nothing was written"
 )
 
@@ -193,9 +193,18 @@ func knownForms(forms []Form) bool {
 	return true
 }
 
+func (r runner) noFormOnDisk(phase Phase, t target, write formSet) (Report, bool) {
+	if !r.ifExists || r.env.exists(t.bulkPath) || r.env.exists(t.yamlPath) {
+		return Report{}, false
+	}
+	report := newReport(phase, t.dir)
+	report.Bulk, report.BulkYaml = outcomes(t, write, "none")
+	return report, true
+}
+
 // refresh writes the forms asked and every form on disk, and never opens a source for writing.
 func (r runner) refresh(input string, asked []Form) Report {
-	if len(asked) == 0 || !knownForms(asked) {
+	if (len(asked) == 0 && !r.ifExists) || !knownForms(asked) {
 		report := newReport("refresh", input)
 		report.ExitCode = 1
 		report.Warnings = []string{noFormMessage}
@@ -204,6 +213,9 @@ func (r runner) refresh(input string, asked []Form) Report {
 	t, ref := r.resolveTarget(input)
 	if ref != nil {
 		return refusalReport("refresh", input, ref)
+	}
+	if report, done := r.noFormOnDisk("refresh", t, formsOf(asked, onDisk{})); done {
+		return report
 	}
 	l := r.loadSources(t)
 	on, errs := r.loadForms(t)
@@ -225,9 +237,7 @@ func (r runner) resolve(input string) Report {
 	if ref != nil {
 		return refusalReport("resolve", input, ref)
 	}
-	if r.ifExists && !r.env.exists(t.bulkPath) && !r.env.exists(t.yamlPath) {
-		report := newReport("resolve", t.dir)
-		report.Bulk = BulkOutcome{t.bulkPath, "none"}
+	if report, done := r.noFormOnDisk("resolve", t, formSet{}); done {
 		return report
 	}
 	l := r.loadSources(t)
