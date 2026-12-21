@@ -13,16 +13,22 @@ const version = "0.7.0"
 const usage = `bulker — the Compound bulk round trip, as a deterministic command
 
   bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
+  bulker show <target>                                                       print the YAML bulk on stdout and the JSON report on stderr
   bulker resolve <target> [--json] [--dry-run] [--if-exists]                 copy filled Answers into their sources, then rebuild each form on disk
   bulker convert <bulk file> --to yaml|md [--json] [--dry-run]               write the other form of a bulk file
   bulker --help | --version
 
 A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
 <epic>.bulk.md, both flags write both; --if-exists alone names none and rewrites
-the forms on disk only. Every run also rewrites each form on disk, after reading
-the Answers of each.
+the forms on disk only. Every run but show also rewrites each form on disk, after
+reading the Answers of each.
 
 --if-exists (a gathering or resolve): with no form on disk, exit 0 and write nothing.
+
+show takes no option, reads the sources alone, never a form on disk, and writes no
+file. With exit 0, stdout holds the YAML bulk and stderr the JSON report. With any
+other code, stderr gives the cause and stdout is empty, or maybe truncated with 4.
+To gather a folder named show, write ./show: bulker ./show --yaml.
 
 <target> is required and never inferred: an epic folder, an <epic>.epic.md, an
 <epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path
@@ -30,11 +36,12 @@ separator. <bulk file> is an <epic>.bulk.md or an <epic>.bulk.yaml on disk.
 
 Exit codes are the machine contract:
   0  success, a no-op run included
-  1  usage error: unknown option, no target, two targets, no form, or a target that cannot be read;
-     or a gathering or a conversion refused — nothing was written
+  1  usage error: unknown option, option given to show, no target, two targets, no form, or a target
+     that cannot be read; or a gathering or a conversion refused — nothing was written
   2  safety refusal: the target resolves outside the current Claude project
   3  preflight failure (resolve only) — nothing was written
-  4  I/O failure during the write phase; the report lists the files already replaced`
+  4  I/O failure during the write phase; the report lists the files already replaced;
+     or show failed to write the bulk to stdout — no report`
 
 // Command is the subcommand `bulker`; its zero value is the production command.
 type Command struct {
@@ -47,7 +54,8 @@ type Command struct {
 func (Command) Name() string { return "bulker" }
 
 type parsedArgs struct {
-	command  string // "refresh", "resolve", "convert", "help", "version"
+	command  string // "refresh", "show", "resolve", "convert", "help", "version"
+	option   string // the first option of the call, as written
 	target   string
 	forms    []Form
 	to       string
@@ -62,6 +70,9 @@ type parsedArgs struct {
 func scanArgs(args []string) (p parsedArgs, positional []string) {
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
+		if p.option == "" && strings.HasPrefix(arg, "-") {
+			p.option = arg
+		}
 		switch {
 		case arg == "--json":
 			p.json = true
@@ -95,9 +106,27 @@ func scanArgs(args []string) (p parsedArgs, positional []string) {
 	return p, positional
 }
 
-// parseArgs: a first positional other than `resolve`, `convert` or `refresh` is the target of a gathering.
+func showArgs(option string, targets []string) parsedArgs {
+	p := parsedArgs{command: "show"}
+	switch {
+	case option != "":
+		p.err = "show takes no option, got " + option
+	case len(targets) == 0:
+		p.err = "show needs a target"
+	case len(targets) > 1:
+		p.err = fmt.Sprintf("show takes exactly one target, got %d", len(targets))
+	default:
+		p.target = targets[0]
+	}
+	return p
+}
+
+// parseArgs: a first positional other than `show`, `resolve`, `convert` or `refresh` is the target of a gathering.
 func parseArgs(args []string) parsedArgs {
 	p, positional := scanArgs(args)
+	if len(positional) > 0 && positional[0] == "show" {
+		return showArgs(p.option, positional[1:])
+	}
 	if p.command == "help" || p.command == "version" || p.err != "" {
 		return p
 	}
@@ -176,7 +205,7 @@ func (p parsedArgs) toForm() Form {
 
 func line(w io.Writer, text string) { fmt.Fprint(w, text+"\n") }
 
-// Run parses args, runs Gather, Resolve or Convert, prints the report, returns its exit code; it never calls os.Exit.
+// Run parses args, runs a gathering, `show`, a resolve or a conversion, prints its outputs, returns its exit code; it never calls os.Exit.
 func (c Command) Run(args []string, stdio cli.Stdio) int {
 	p := parseArgs(args)
 	switch {
@@ -192,6 +221,9 @@ func (c Command) Run(args []string, stdio cli.Stdio) int {
 	}
 
 	opts := Options{Cwd: c.Cwd, Today: c.Today, Version: c.Version, DryRun: p.dryRun, IfExists: p.ifExists}
+	if p.command == "show" {
+		return printShown(p.target, opts, stdio)
+	}
 	var report Report
 	switch p.command {
 	case "resolve":

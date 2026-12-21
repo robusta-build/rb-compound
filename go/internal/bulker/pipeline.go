@@ -14,9 +14,10 @@ type runner struct {
 }
 
 type loaded struct {
-	sources    []*sourceDoc
-	unparsable []ParseError
-	warnings   []string
+	sources         []*sourceDoc
+	unparsable      []ParseError
+	unopenedFolders []ParseError
+	warnings        []string
 }
 
 func newReport(phase Phase, target string) Report {
@@ -34,8 +35,9 @@ func (r runner) relativiser(dir string) func(string) string {
 }
 
 func (r runner) loadSources(t target) loaded {
-	l := loaded{}
-	for _, path := range r.scanSources(t.dir) {
+	paths, unopened := r.scanSources(t.dir)
+	l := loaded{unopenedFolders: unopened}
+	for _, path := range paths {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			l.unparsable = append(l.unparsable, ParseError{path, 1, "cannot read the file: " + err.Error()})
@@ -124,26 +126,37 @@ func refusedWrite(phase Phase, t target, write formSet, refused []RefusedEntry, 
 	return report
 }
 
-// gather writes each form of write from the sources; it never opens a source for writing.
-func (r runner) gather(phase Phase, t target, l loaded, previous *bulkFile, on onDisk, write formSet, notes []string) Report {
-	plan := planRefresh(l.sources, previous, r.relativiser(t.dir))
+func (r runner) bulkOf(t target, sources []*sourceDoc, previous *bulkFile, withYAML bool) (refreshPlan, formsView) {
+	plan := planRefresh(sources, previous, r.relativiser(t.dir))
 	view := formsView{docs: plan.docs, epicInfix: plan.epicInfix, epicSlug: t.slug}
 	if previous != nil {
 		view.extras = previous.extras
 	}
-	if write.yaml {
+	if withYAML {
 		view.header = r.epicHeaderOf(t)
 	}
+	return plan, view
+}
+
+func gatheringReport(phase Phase, t target, l loaded, plan refreshPlan, withYAML bool) Report {
+	report := newReport(phase, t.dir)
+	report.Pending = plan.pending
+	report.Skipped = answeredInSource(plan)
+	report.Unparsable = l.unparsable
+	report.Warnings = concat(l.warnings, gatheringWarnings(plan, withYAML))
+	return report
+}
+
+// gather writes each form of write from the sources; it never opens a source for writing.
+func (r runner) gather(phase Phase, t target, l loaded, previous *bulkFile, on onDisk, write formSet, notes []string) Report {
+	plan, view := r.bulkOf(t, l.sources, previous, write.yaml)
 	forms := r.planForms(t, view, on, write)
 	if len(forms.refused) > 0 {
 		return refusedWrite(phase, t, write, forms.refused, l.warnings)
 	}
-	report := newReport(phase, t.dir)
+	report := gatheringReport(phase, t, l, plan, write.yaml)
 	report.Bulk, report.BulkYaml = forms.md, forms.yaml
-	report.Pending = plan.pending
-	report.Skipped = answeredInSource(plan)
-	report.Unparsable = l.unparsable
-	report.Warnings = concat(l.warnings, gatheringWarnings(plan, write.yaml), notes)
+	report.Warnings = append(report.Warnings, notes...)
 	return r.write(forms.edits, report)
 }
 
@@ -276,11 +289,7 @@ func (r runner) resolve(input string) Report {
 	if len(errs) > 0 {
 		return refused(errs, nil)
 	}
-	rebuild := planRefresh(post, existing, r.relativiser(t.dir))
-	view := formsView{docs: rebuild.docs, extras: existing.extras, epicInfix: rebuild.epicInfix, epicSlug: t.slug}
-	if write.yaml {
-		view.header = r.epicHeaderOf(t)
-	}
+	rebuild, view := r.bulkOf(t, post, existing, write.yaml)
 	forms := r.planForms(t, view, on, write)
 	if len(forms.refused) > 0 {
 		return refused(nil, forms.refused)

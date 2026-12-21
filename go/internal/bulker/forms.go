@@ -61,6 +61,10 @@ type formsView struct {
 	header    epicHeader
 }
 
+func (v formsView) yaml(version string) string {
+	return renderYAMLBulk(version, v.header, v.extras, v.docs)
+}
+
 type formsPlan struct {
 	edits   []fileEdit
 	md      BulkOutcome
@@ -99,13 +103,12 @@ func (r runner) planForms(t target, view formsView, on onDisk, write formSet) fo
 		plan.edits = appendEdit(plan.edits, edit)
 	}
 	if write.yaml {
-		render := func(stamp string) string { return renderYAMLBulk(stamp, view.header, view.extras, view.docs) }
 		stamp := ""
 		if on.yml != nil {
 			stamp = on.yml.version
 		}
 		var edit *fileEdit
-		plan.yaml.Action, edit = formEdit(t.yamlPath, yamlEntryCount(view.docs) > 0, on.yml, render, stamp, r.version)
+		plan.yaml.Action, edit = formEdit(t.yamlPath, yamlEntryCount(view.docs) > 0, on.yml, view.yaml, stamp, r.version)
 		plan.edits = appendEdit(plan.edits, edit)
 	}
 	return plan

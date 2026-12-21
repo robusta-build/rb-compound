@@ -1,0 +1,34 @@
+show takes no option, got --json
+
+bulker — the Compound bulk round trip, as a deterministic command
+
+  bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]   gather the Open Questions & Gaps into the forms named
+  bulker show <target>                                                       print the YAML bulk on stdout and the JSON report on stderr
+  bulker resolve <target> [--json] [--dry-run] [--if-exists]                 copy filled Answers into their sources, then rebuild each form on disk
+  bulker convert <bulk file> --to yaml|md [--json] [--dry-run]               write the other form of a bulk file
+  bulker --help | --version
+
+A gathering names its form: --yaml writes <epic>.bulk.yaml, --markdown writes
+<epic>.bulk.md, both flags write both; --if-exists alone names none and rewrites
+the forms on disk only. Every run but show also rewrites each form on disk, after
+reading the Answers of each.
+
+--if-exists (a gathering or resolve): with no form on disk, exit 0 and write nothing.
+
+show takes no option, reads the sources alone, never a form on disk, and writes no
+file. With exit 0, stdout holds the YAML bulk and stderr the JSON report. With any
+other code, stderr gives the cause and stdout is empty, or maybe truncated with 4.
+To gather a folder named show, write ./show: bulker ./show --yaml.
+
+<target> is required and never inferred: an epic folder, an <epic>.epic.md, an
+<epic>.bulk.md or an <epic>.bulk.yaml, relative or absolute, with either path
+separator. <bulk file> is an <epic>.bulk.md or an <epic>.bulk.yaml on disk.
+
+Exit codes are the machine contract:
+  0  success, a no-op run included
+  1  usage error: unknown option, option given to show, no target, two targets, no form, or a target
+     that cannot be read; or a gathering or a conversion refused — nothing was written
+  2  safety refusal: the target resolves outside the current Claude project
+  3  preflight failure (resolve only) — nothing was written
+  4  I/O failure during the write phase; the report lists the files already replaced;
+     or show failed to write the bulk to stdout — no report

@@ -1,4 +1,4 @@
-// Package bulker — the bulk round trip: gathers the Open Questions & Gaps of an epic folder into the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md, converts one form into the other, copies the filled Answers back into their sources.
+// Package bulker — the bulk round trip: gathers the Open Questions & Gaps of an epic folder into the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md, shows the YAML form without writing it, converts one form into the other, copies the filled Answers back into their sources.
 //
 // Design: features/frontmatter/__done/frontmatter-bulker/frontmatter-bulker.design.md
 // Requirements: R-FRONTBULKER-01, R-FRONTBULKER-02, R-FRONTBULKER-03, R-FRONTBULKER-04, R-FRONTBULKER-21, R-FRONTBULKER-22, R-FRONTBULKER-23, R-FRONTBULKER-24, R-FRONTBULKER-41, R-FRONTBULKER-42, R-FRONTBULKER-43, R-FRONTBULKER-44, R-FRONTBULKER-61, R-FRONTBULKER-62, R-FRONTBULKER-63, R-FRONTBULKER-81, R-FRONTBULKER-82, R-FRONTBULKER-83, R-FRONTBULKER-85
@@ -17,6 +17,9 @@
 //
 // Design: features/frontmatter/__done/bulker-yaml/bulker-yaml.design.md
 // Requirements: R-BULKERYAML-01, R-BULKERYAML-02, R-BULKERYAML-03, R-BULKERYAML-04, R-BULKERYAML-05, R-BULKERYAML-06, R-BULKERYAML-07, R-BULKERYAML-21, R-BULKERYAML-22, R-BULKERYAML-23, R-BULKERYAML-24, R-BULKERYAML-25, R-BULKERYAML-26, R-BULKERYAML-27, R-BULKERYAML-28, R-BULKERYAML-29, R-BULKERYAML-41, R-BULKERYAML-42, R-BULKERYAML-43, R-BULKERYAML-44, R-BULKERYAML-45, R-BULKERYAML-61, R-BULKERYAML-62, R-BULKERYAML-63, R-BULKERYAML-64, R-BULKERYAML-65, R-BULKERYAML-66, R-BULKERYAML-81, R-BULKERYAML-82, R-BULKERYAML-83, R-BULKERYAML-84, R-BULKERYAML-85, R-BULKERYAML-121, R-BULKERYAML-122
+//
+// Design: features/frontmatter/bulker-show/bulker-show.design.md
+// Requirements: R-BULKER_SHOW-01, R-BULKER_SHOW-02, R-BULKER_SHOW-03, R-BULKER_SHOW-21, R-BULKER_SHOW-22, R-BULKER_SHOW-23, R-BULKER_SHOW-24, R-BULKER_SHOW-41, R-BULKER_SHOW-42, R-BULKER_SHOW-43, R-BULKER_SHOW-61, R-BULKER_SHOW-62, R-BULKER_SHOW-63, R-BULKER_SHOW-81
 package bulker
 
 import (

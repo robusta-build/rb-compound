@@ -14,24 +14,28 @@ type dirEntry struct {
 	isDir bool
 }
 
-func readDirEntries(path string) []dirEntry {
+func readDirEntries(path string) ([]dirEntry, error) {
 	entries, err := os.ReadDir(path)
 	if err != nil {
-		return nil
+		return nil, err
 	}
 	out := make([]dirEntry, len(entries))
 	for i, e := range entries {
 		out[i] = dirEntry{e.Name(), e.IsDir()}
 	}
-	return out
+	return out, nil
 }
 
-// scanSources lists the source documents of an epic folder, sorted in English collation, so no filesystem ordering reaches the output.
-func (r runner) scanSources(dir string) []string {
-	var found []string
+// scanSources lists the source documents of an epic folder and its folders that do not open, both sorted in English collation, so no
+// filesystem ordering reaches the output.
+func (r runner) scanSources(dir string) (found []string, unopened []ParseError) {
 	var walk func(current string)
 	walk = func(current string) {
-		entries := readDirEntries(current)
+		entries, err := readDirEntries(current)
+		if err != nil {
+			unopened = append(unopened, ParseError{current, 1, "cannot open the folder: " + err.Error()})
+			return
+		}
 		sort.SliceStable(entries, func(i, j int) bool { return compareEN(entries[i].name, entries[j].name) < 0 })
 		for _, e := range entries {
 			if strings.HasPrefix(e.name, ".") {
@@ -51,5 +55,6 @@ func (r runner) scanSources(dir string) []string {
 	}
 	walk(dir)
 	sort.SliceStable(found, func(i, j int) bool { return compareEN(found[i], found[j]) < 0 })
-	return found
+	sort.SliceStable(unopened, func(i, j int) bool { return compareEN(unopened[i].Path, unopened[j].Path) < 0 })
+	return found, unopened
 }

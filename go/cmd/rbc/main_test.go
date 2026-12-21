@@ -24,18 +24,27 @@ func TestVersionPrintsOSArchVersionAndTwelveHexOfTheFingerprint(t *testing.T) {
 	}
 }
 
-// The hook replay: the built executable spawned directly, no shell,
-// from a path holding a space and an accent.
-func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
+func buildExecutable(t *testing.T) string {
+	t.Helper()
 	dir := filepath.Join(t.TempDir(), "plugin é espace")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	exe := filepath.Join(dir, "rbc-test")
+	if runtime.GOOS == "windows" {
+		exe += ".exe"
+	}
 	build := exec.Command("go", "build", "-ldflags", "-X main.sources=abcdef0123456789 -X github.com/robusta-build/rb-compound/go/internal/rbcversion.version=0.1.0-rc.3", "-o", exe, ".")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
+	return exe
+}
+
+// The hook replay: the built executable spawned directly, no shell,
+// from a path holding a space and an accent.
+func TestVersionRunsFromAPathWithSpaceAndAccent(t *testing.T) {
+	exe := buildExecutable(t)
 	got, err := exec.Command(exe, "version").Output()
 	if err != nil {
 		t.Fatal(err)

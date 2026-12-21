@@ -47,6 +47,9 @@ func TestUsageErrorsPrintTheErrorThenTheUsageOnStderrAndExit1(t *testing.T) {
 		"convert-no-file.err":     {"convert", "--to", "md"},
 		"to-outside-convert.err":  {"a", "--markdown", "--to", "md"},
 		"convert-if-exists.err":   {"convert", "a.bulk.md", "--to", "yaml", "--if-exists"},
+		"show-option.err":         {"show", "a", "--json"},
+		"show-no-target.err":      {"show"},
+		"show-two-targets.err":    {"show", "a", "b"},
 	}
 	for file, args := range cases {
 		got := runCLI(root, args...)
