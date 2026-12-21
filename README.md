@@ -156,7 +156,17 @@ The kinds `agent`, `decision`, `running`, `shell` and `test` trace a `boss` run:
 
 ## External clients
 
-A tool outside Claude Code answers the open entries of an epic through the YAML form of its bulk, `<epic>.bulk.yaml`, next to `<epic>.bulk.md`. It gets the file by `rbc:bulkman <epic> yaml` in a session, or by `rbc bulker <epic folder> --yaml` from a shell, `rbc` being the harness in `go/bin/` of the plugin. It fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the YAML form is rebuilt by every run of bulker, the resync of boss included. Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md).
+The external client is a tool outside Claude Code that reads the open entries of an epic and answers them. From the root of the project:
+
+```
+rbc bulker show <epic folder>
+```
+
+`rbc` is the harness in `go/bin/` of the plugin. The YAML bulk comes out on stdout, the JSON report on stderr, and no file is written. To answer, the external client fills the `Answer:` line of the entry in its source document.
+
+The bulk as a file, `<epic>.bulk.yaml`, comes from `rbc:bulkman <epic> yaml` in a session, or from `rbc bulker <epic folder> --yaml` in a shell. The external client fills the `answer` fields; `bulkman resolve <epic>` copies them into their documents. Once on disk, the file is rebuilt by every run of bulker but `show`, the resync of boss included.
+
+Format: [BULK-FORMAT.md](go/internal/bulker/BULK-FORMAT.md). Reading the two outputs: [Output of `show`](go/internal/bulker/README.md#output-of-show).
 
 ## Price
 

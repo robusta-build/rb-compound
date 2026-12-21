@@ -100,7 +100,7 @@ type Options, Report
 
 interface Command {
   Name(): string;                                // `bulker`
-  Run(args: string[], stdio: cli.Stdio): number; // rassemble dans les formes nommées, résout ou convertit ; code de sortie
+  Run(args: string[], stdio: cli.Stdio): number; // rassemble dans les formes nommées, montre, résout ou convertit ; code de sortie
 }
 // exportés : Gather(target, forms, opts), Resolve(target, opts) (frontmatter-bulker, formes nommées par bulker-yaml) ; Convert(bulkFile, to, opts), un fichier de bulk (bulker-yaml)
 ```
@@ -141,10 +141,10 @@ Client code: `rbc:bulkman` (`--markdown`, `--yaml` sur `rbc:bulkman <epic> yaml`
 - [frontmatter-agents](__done/frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — done
 - [frontmatter-dogfood](__done/frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — done
 - [bulker-yaml](__done/bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — done
+- [bulker-show](bulker-show/bulker-show.story.md) — `rbc bulker show` donne sur stdout le bulk YAML d'un epic, sans rien écrire dans le projet — submitted
 
 ## À faire
 
-- [bulker-show](bulker-show/bulker-show.story.md) — `rbc bulker show` donne sur stdout le bulk YAML d'un epic, sans rien écrire dans le projet — brainstorm
 - [rbc-standard](rbc-standard/rbc-standard.story.md) — Contrat écrit : une clé de frontmatter tierce n'est jamais une erreur, retirée ni réordonnée — ready
 
 ## Décisions structurantes

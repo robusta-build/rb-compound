@@ -1,41 +1,54 @@
 # bulker
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-21
 
 `bulker` runs the Compound bulk round trip: it gathers the `## Open Questions & Gaps` entries of an epic's documents into the epic's bulk, and copies the Answers filled there back into the documents they came from. The bulk has two forms, in the epic folder: the YAML form `<epic>.bulk.yaml`, described in [BULK-FORMAT.md](BULK-FORMAT.md), and the Markdown form `<epic>.bulk.md`.
 
 ## In rb-compound
 
-`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `rbc:bulkman` and `rbc:boss` run it from the plugin root, through the entry of the platform: `rbc:bulkman <epic>` gathers with `--markdown`, `rbc:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. An external client gets the YAML form by `rbc:bulkman <epic> yaml` or by `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
+`bulker` is the subcommand `bulker` of the executable `go/bin/rbc`. The agents `rbc:bulkman` and `rbc:boss` run it from the plugin root, through the entry of the platform: `rbc:bulkman <epic>` gathers with `--markdown`, `rbc:bulkman <epic> yaml` with `--yaml`, boss resyncs with `--if-exists`. The external client reads the YAML bulk with `rbc bulker show <target>` ([Output of `show`](#output-of-show)), or gets it as a file by `rbc:bulkman <epic> yaml` or `rbc bulker <target> --yaml`. Below, `bulker` stands for that command.
 
 ## Commands
 
-- `bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]` gathers the entries into the forms named: `--yaml` the YAML form, `--markdown` the Markdown form, both flags both; `--if-exists` alone names none and rewrites the forms on disk only, creating none. A gathering with none of the three is a usage error. It never opens a source for writing.
+- `bulker <target> [--yaml] [--markdown] [--if-exists] [--json] [--dry-run]` gathers the entries into the forms named: `--yaml` the YAML form, `--markdown` the Markdown form, both flags both; `--if-exists` alone names none and rewrites the forms on disk only, creating none.
+- `bulker show <target>` prints the YAML bulk of the epic on stdout, then the JSON report on stderr, and writes no file. It reads the sources only, never a form on disk: stdout holds the bytes `--yaml` writes when no form is on disk. It takes no option.
 - `bulker resolve <target> [--json] [--dry-run] [--if-exists]` copies each filled Answer of the bulk into the empty `Answer:` line of its source entry, then rebuilds each form on disk from the sources.
 - `bulker convert <bulk file> --to yaml|md [--json] [--dry-run]` writes the other form of `<bulk file>`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml` on disk, from the forms on disk and the epic. It reads no source.
-- `bulker --help` and `bulker --version` print and exit 0.
+- `bulker --help` and `bulker --version` print and exit 0, except with `show`, which refuses them.
 
 The round trip is `bulker <target> --markdown`, then arbitration by hand in the bulk, then `bulker resolve <target>`.
 
-Every run reads the Answers of each form on disk before writing anything, then writes the forms asked and rewrites each form on disk. Two different filled Answers for one entry across the forms refuse the run (`conflict`).
+Every run but `show` reads the Answers of each form on disk before writing anything, then writes the forms asked and rewrites each form on disk. Two different filled Answers for one entry across the forms refuse the run (`conflict`).
 
 With no form on disk, `resolve` copies nothing and gathers the Markdown form from the sources, saying so; it never creates the YAML form.
 
-Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries an Answer. A form left with no entry is deleted.
+Gathering and `resolve` share one removal rule: an entry leaves the bulk when its question is gone from its source, or when its source entry carries an Answer. A form left with no entry is deleted; `show` prints `questions: []`.
 
 `resolve` computes the copy and the rebuild before writing anything, then writes the sources, then the forms.
 
+### Output of `show`
+
+For the external client:
+
+- Run it from the root of the project to read.
+- Read stdout and stderr at the same time, or redirect each to a file outside the project. Reading one to its end before the other can leave `rbc` blocked on a full pipe.
+- Read `unparsable` before trusting an empty bulk. Exit 0 covers a document that does not open or parse and a folder of the epic that does not open (`line` 1); their questions are missing from the bulk. A gathering and `resolve` do not report such a folder.
+- `pending` can count more questions than the bulk: a question without a key (`key: null`) or whose text is not UTF-8 is in `pending` and named in `warnings`, never in the bulk.
+- `path` in `unparsable` is absolute; `source`, in `pending` and in the bulk, is relative to the epic folder.
+- `bulk` and `bulkYaml` are both present, with `action: "none"`, whether their files exist or not.
+- An answer goes to the `Answer:` line of the entry in its source document.
+
 ### The target
 
-`<target>` is required. It accepts an epic folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`, relative or absolute, with either path separator.
+`<target>` is required. It accepts an epic folder, an `<epic>.epic.md`, an `<epic>.bulk.md` or an `<epic>.bulk.yaml`, relative or absolute, with either path separator. A folder named like a subcommand is written with its path: `bulker ./show --yaml`.
 
-The folder is scanned recursively for `*.epic.md`, `*.story.md`, `*.brainstorm.md`, `*.design.md` and legacy `*.prd.md`. `__done/`, `__cancelled/`, `_done/`, `__future/`, `__chore/`, `node_modules/`, `dist/` and dotted entries are skipped at any depth. A folder with no `.epic.md` is a feature standing alone, and its folder name names its bulk.
+The folder is scanned recursively for `*.epic.md`, `*.story.md`, `*.brainstorm.md`, `*.design.md` and legacy `*.prd.md`. `__done/`, `__cancelled/`, `_done/`, `__future/`, `__chore/`, `node_modules/`, `dist/` and dotted entries are skipped at any depth. The slug of the `.epic.md` names the bulk; a folder with none is a feature standing alone, and its folder name names its bulk.
 
 The project boundary is the nearest ancestor of the working directory carrying a `CLAUDE.md` or a `.claude/` directory. A target resolving outside it, symlinks followed, is refused before any file is read.
 
 ### Infix
 
-The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the rule of package `internal/infix` (ubiquitous-language.md §Identifiers). A value outside the rule is one warning and does not stop the run; a frontmatter that does not parse is reported the same way. Otherwise the infix comes from the bold marker `**Infix :**`, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line). Both forms are named from the epic infix, by the slug derivation (`CRANE_WATCH` gives `crane-watch.bulk.md` and `crane-watch.bulk.yaml`).
+The infix of a document is read from its frontmatter key `infix`, when the frontmatter parses and the value follows the rule of package `internal/infix` (ubiquitous-language.md §Identifiers). A value outside the rule is one warning and does not stop the run; a frontmatter that does not parse is reported the same way. Otherwise the infix comes from the bold marker `**Infix :**`, then from the keys of its entries; a key whose infix is outside the rule is no key (`OQ-ABCD-1` stays an ordinary line).
 
 ### Entries
 
@@ -59,8 +72,6 @@ A source document refuses a `- Yaml:` line like any unknown field line.
 
 ### Flags
 
-- `--yaml`, `--markdown` (gathering only) name the forms to write.
-- `--to yaml|md` (`convert` only) names the form to write.
 - `--json` prints the report as one JSON object, `version: 2`. `bulk` is the Markdown form; `bulkYaml`, same shape, is the YAML form, present when the run asks for it or finds it on disk. Script against this form; the prose form is for humans.
 - `--dry-run` computes the whole run and writes nothing. The report is the one the real run would have produced.
 - `--if-exists` (gathering and `resolve`) returns at once when no form is on disk: exit 0, no source read, nothing written.
@@ -68,20 +79,22 @@ A source document refuses a `- Yaml:` line like any unknown field line.
 ## Exit codes
 
 - 0: success, a no-op run included.
-- 1: usage error: unknown command or option, missing or double target, a gathering with no form and no `--if-exists`, a flag given to a command it does not apply to, a target that does not exist or is not an epic folder, an `.epic.md`, a `.bulk.md` or a `.bulk.yaml`. Also a gathering or a conversion refused: a form on disk it cannot read, a `conflict`, or an `unrepresentable` text ([BULK-FORMAT.md](BULK-FORMAT.md) §Representability). Nothing was written.
-- 2: safety refusal: the target resolves outside the Claude project.
+- 1: usage error: unknown command or option, missing or double target, a gathering with no form and no `--if-exists`, a flag given to a command it does not apply to, any option given to `show`, a target that does not exist or is not an epic folder, an `.epic.md`, a `.bulk.md` or a `.bulk.yaml`. Also a gathering or a conversion refused: a form on disk it cannot read, a `conflict`, or an `unrepresentable` text ([BULK-FORMAT.md](BULK-FORMAT.md) §Representability). Nothing was written.
+- 2: safety refusal: the target resolves outside the Claude project, or the working directory is in none.
 - 3: preflight failure, `resolve` only. Nothing was written, neither a source nor a form.
-- 4: I/O failure during the write phase. The report names the file that failed and lists the files already replaced.
+- 4: I/O failure during the write phase. The report names the file that failed and lists the files already replaced. For `show`, stdout failed: stderr gives the cause in place of the report, and stdout may hold a truncated bulk.
 
-`resolve` aborts the whole run, exit 3, when a document of the epic fails to parse, a form on disk cannot be read, the forms carry a `conflict`, or an entry to apply has no key (`no-key`), asks a question that differs from its source (`drift`) or holds an `unrepresentable` text. The fix is by hand. Gathering is more forgiving: an unparsable document is skipped and reported, and the run ends at 0.
+`show` leaves stdout empty on 1 and 2, the cause on stderr.
+
+`resolve` aborts the whole run, exit 3, when a document of the epic fails to parse, a form on disk cannot be read, the forms carry a `conflict`, or an entry to apply has no key (`no-key`), asks a question that differs from its source (`drift`) or holds an `unrepresentable` text. The fix is by hand. Gathering and `show` skip an unparsable document, report it and end at 0.
 
 ## Guarantees
 
 The source documents are the truth and the bulk is disposable.
 
 - Gathering is idempotent: on unchanged sources, the second run writes nothing, whatever the version of `bulker`. The Markdown form keeps its `Last update` stamp, the YAML form its `rbc`.
+- `show` creates, changes and deletes no file, whatever its exit code.
 - Gathering and `convert` write the forms only, deletion included. They never open a source for writing.
-- `resolve` runs a read-only preflight over everything it would touch. A failing preflight aborts with exit 3 and zero writes.
 - Each file is written to a temporary sibling and renamed over its target.
 - `resolve` makes one edit per applied entry: the empty `Answer:` line receives the bulk Answer verbatim, a multi-line YAML Answer as continuation lines. An entry with no `Answer:` line receives one as its last field line. Everything else in the file stays untouched bytes.
 - A source Answer already filled is never overwritten.

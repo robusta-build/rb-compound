@@ -1,8 +1,9 @@
 ---
 feature: bulker-show
 infix: BULKER_SHOW
-status: APPROVED
+status: IMPLEMENTED
 statusDate: '2026-12-21'
+commit: '565acc9'
 sources: '[story](./bulker-show.story.md), [brainstorm](./bulker-show.brainstorm.md), [epic](../frontmatter.epic.md)'
 ---
 

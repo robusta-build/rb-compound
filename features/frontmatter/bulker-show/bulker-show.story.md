@@ -1,7 +1,9 @@
 ---
 feature: bulker-show
 infix: BULKER_SHOW
-status: ACTIVE
+status: SUBMITTED
+statusDate: '2026-12-21'
+commit: '565acc9'
 resolved: '2026-12-21'
 ---
 # Story : `rbc bulker show` donne le bulk YAML d'un epic sans rien écrire
@@ -12,13 +14,29 @@ En tant que client externe, je veux que `rbc bulker show <target>` donne sur std
 
 ## Contexte & objectif
 
-Un client externe lance `rbc` sur chaque epic de plusieurs projets et lit son bulk YAML. [bulker-yaml](../__done/bulker-yaml/bulker-yaml.story.md) ne le permet pas : `--yaml` écrit `<epic>.bulk.yaml` dans le projet, stdout ne porte que le rapport, et un epic sans question en attente ne donne aucun bulk.
+Un client externe lance `rbc bulker show` sur chaque epic de plusieurs projets et lit son bulk YAML 0.2 sur stdout, là où `--yaml` ([bulker-yaml](../__done/bulker-yaml/bulker-yaml.story.md)) écrit un fichier dans le projet. `show` ne lit que les sources : un bulk sur disque n'est pas lu, ni ses Answers pas encore reportées, ni ses `project`, `module` et clés inconnues.
 
-Priorité absolue : le client est déjà codé et n'attend que cette commande. Le périmètre est cette seule sous-commande ; les noms (`rbc`, clé `rbc`) et le format 0.2 ne changent pas.
+## Livré
 
-`show` ne lit que les sources. Un bulk sur disque n'est pas lu : ni ses Answers pas encore reportées, ni ses `project`, `module` et clés inconnues.
+### Requirements
 
-## Acceptance Criteria
+- R-BULKER_SHOW-01: A call is a `show` when its first positional argument is `show`, the second being its target; `show`, `resolve`, `convert` and `refresh` in second position are targets. A folder named `show` is gathered by `rbc bulker ./show --yaml`.
+- R-BULKER_SHOW-02: `show` refuses every option with code 1, before or after the word `show`: the options of the other forms, `--to` and its value, an unknown one, and `--help`, `-h`, `--version`, `-V`, which win over any other call. The parsing of a call that is not a `show` does not change.
+- R-BULKER_SHOW-03: The target goes through the resolution of a gathering, with its messages and its codes 1 and 2.
+- R-BULKER_SHOW-21: `show` never opens a form on disk, not even the one given as target: the bulk is the one a gathering computes when no form is on disk. None of the refusals over a form on disk (unreadable, `conflict`, bulk 0.1) applies to it.
+- R-BULKER_SHOW-22: `show` and a `--yaml` gathering share one path of code, from the reading of the sources to the text of the YAML form, version of the executable included. The gathering then decides the write, `show` prints the text; there is no second rendering.
+- R-BULKER_SHOW-23: The text is rendered with no entry too, `questions: []`: the rule that deletes or does not create an empty form (R-BULKERYAML-03) belongs to the gathering. The header follows R-BULKERYAML-81 to R-BULKERYAML-84 unchanged; when the questions section of the epic is malformed, `infix` comes from its frontmatter or its bold marker.
+- R-BULKER_SHOW-24: `show` creates, changes and deletes no file, no temporary file either, whatever its code.
+- R-BULKER_SHOW-41: The report is the current JSON report, `version: 2`, `phase: "refresh"`, `exitCode: 0`. `bulk` and `bulkYaml` are both present, each with the path a gathering would use and `action: "none"`, whatever is on disk. `applied`, `skipped`, `refused` and `followUps` are empty lists.
+- R-BULKER_SHOW-42: `pending` and `warnings` are those of a `--yaml` gathering with no form on disk: a question without a key (`key: null`) and a question that is not UTF-8 (with its key) stay in `pending`, each with its current warning.
+- R-BULKER_SHOW-43: `show` alone adds to `unparsable` each folder of the epic whose listing fails, the epic folder included: absolute path, line 1, `cannot open the folder: <cause>`, after the documents and in path order. A folder the scan skips (`__done/`, `__future/`, dotted…) is not named. The scan and the report of the gathering and of `resolve` do not change: such a folder stays unreported there and does not fail the preflight.
+- R-BULKER_SHOW-61: Every refusal is known before the first byte on stdout. The bulk is written whole on stdout, then the report on stderr.
+- R-BULKER_SHOW-62: Any error of the write on stdout gives code 4 and the cause on stderr, without the report. `show` ignores SIGPIPE, so a reader that closes its end gives the same code 4 as a full disk.
+- R-BULKER_SHOW-63: A failing stderr changes nothing to the code, as in the other forms.
+- R-BULKER_SHOW-81: The usage text of `bulker` gives `show`, its two outputs, `./show` and code 4 for stdout. It is code: it is written with the implementation, before `go/bin` is rebuilt, never after. The files of `testdata/cli` that print it follow; every other reference file stays byte for byte, and `rbc bulker --version` still prints `0.7.0`.
+- R-BULKER_SHOW-82: The checks AC-BULKER_SHOW-7 asks on the built executable are automated tests of package `cmd/rbc`, which already builds and runs `rbc` in `main_test.go`.
+
+### Acceptance Criteria
 
 - AC-BULKER_SHOW-1 : Given un epic avec des questions en attente et sans bulk sur disque, When `rbc bulker show <target>` tourne depuis la racine du projet, sur une cible qu'un rassemblement accepte, relative ou absolue, Then il sort en 0, stdout porte le bulk YAML 0.2 et rien d'autre, octet pour octet le fichier que `rbc bulker <target> --yaml` écrirait (`rbc` en tête : la version de l'exécutable), et stderr porte le rapport JSON `version: 2` et rien d'autre
 - AC-BULKER_SHOW-2 : Given un epic sans question en attente, When `show` tourne, Then il sort en 0 et stdout porte un bulk valide, son en-tête puis `questions: []` ; l'en-tête d'une feature sans epic porte `rbc` et l'`infix` de sa story, celui d'un dossier sans document Compound `rbc` seul
@@ -59,7 +77,7 @@ codes  : 0 fait, 1 usage ou cible introuvable, 2 hors du projet Claude courant,
          4 stdout en échec pendant l'écriture
 ```
 
-Client code: le client externe, qui lit dans le rapport `version`, `pending` (`key`, `head`, `source`), `unparsable` (`path`, `line`, `reason`) et `warnings` ; ces clés gardent leurs noms et leurs types. Dans `show` seul, `unparsable` nomme aussi chaque dossier de l'epic qui ne s'ouvre pas (`line` 1). Le contenu de `bulk` et `bulkYaml`, quand rien n'est écrit, revient au design.
+Client code: le client externe, qui lit dans le rapport `version`, `pending` (`key`, `head`, `source`), `unparsable` (`path`, `line`, `reason`) et `warnings` ; ces clés gardent leurs noms et leurs types. Dans `show` seul, `unparsable` nomme aussi chaque dossier de l'epic qui ne s'ouvre pas (`line` 1). `bulk` et `bulkYaml` sont toujours présents, avec `action: "none"`.
 
 La sous-commande est portée par `bulker.Command` (`internal/bulker`), dont la signature ne change pas. Aucun agent n'appelle `show`.
 
@@ -69,10 +87,10 @@ La sous-commande est portée par `bulker.Command` (`internal/bulker`), dont la s
 
 ## Documentation updates
 
-- modifier le texte d'usage de `bulker` (`go/internal/bulker/command.go`) — pourquoi : `show`, ses deux sorties et ses codes y manquent
-- modifier `go/internal/bulker/README.md` (accès du client externe, commandes, codes de sortie, garanties) — pourquoi : décrire `show`, qui n'écrit rien et ne lit que les sources, et ce que le client doit savoir : lire stdout et stderr en même temps, sinon `rbc` peut rester bloqué ; lire `unparsable` avant de croire un bulk vide ; `pending` peut compter plus de questions que le bulk ; le `path` d'`unparsable` est absolu, la `source` d'une question relative au dossier de l'epic
-- modifier `go/internal/bulker/BULK-FORMAT.md`, là où il dit comment obtenir un bulk — pourquoi : `show` le donne sans fichier, avec `questions: []` pour un epic sans question en attente
-- modifier `README.md` §External clients — pourquoi : dire de lancer `show` depuis la racine du projet, et comment reviennent les réponses : le client remplit la ligne `Answer:` du document source
+- modifié le texte d'usage de `bulker` dans `go/internal/bulker/command.go`, avec le code : `show`, ses deux sorties et ses codes
+- modifié l'accès du client externe, les commandes, les codes de sortie et les garanties dans `go/internal/bulker/README.md`, et créé sa section « Output of `show` »
+- modifié les deux accès au bulk YAML, stdout par `show` ou fichier, dans `go/internal/bulker/BULK-FORMAT.md`
+- modifié §External clients dans `README.md` : `show` depuis la racine du projet, réponse sur la ligne `Answer:` du document source
 - modifier `rb-compound.archi.md`, `go/go.archi.md` et `go/cmd/rbc/rbc.archi.md`, là où ils listent les appels de `rbc bulker` — pourquoi : `show`, ses deux sorties et ses codes y manquent
 
 Ces textes disent « le client externe », sans nommer d'outil ni d'autre projet. Aucun fichier d'agent ne change : parmi les agents, seul `rbc:bulkman` connaît la forme YAML.
