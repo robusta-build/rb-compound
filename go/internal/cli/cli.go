@@ -1,6 +1,6 @@
 // Package cli — subcommand dispatch shared by the executable and its later subcommands.
 //
-// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-41, R-GOFOUNDATION-43
 package cli
 

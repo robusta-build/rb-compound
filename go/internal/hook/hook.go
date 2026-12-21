@@ -3,16 +3,16 @@
 // Design: features/frontmatter/frontmatter-hook/frontmatter-hook.design.md
 // Requirements: R-FRONTHOOK-02, R-FRONTHOOK-21, R-FRONTHOOK-22, R-FRONTHOOK-23, R-FRONTHOOK-24, R-FRONTHOOK-41, R-FRONTHOOK-42, R-FRONTHOOK-43, R-FRONTHOOK-44, R-FRONTHOOK-45, R-FRONTHOOK-46, R-FRONTHOOK-61
 //
-// Design: features/harness-mechanics/atw-stop-hook/atw-stop-hook.design.md
+// Design: features/harness-mechanics/__done/atw-stop-hook/atw-stop-hook.design.md
 // Requirements: R-ATWSTOPHOOK-01, R-ATWSTOPHOOK-02, R-ATWSTOPHOOK-03, R-ATWSTOPHOOK-04, R-ATWSTOPHOOK-05, R-ATWSTOPHOOK-06, R-ATWSTOPHOOK-21, R-ATWSTOPHOOK-22, R-ATWSTOPHOOK-23, R-ATWSTOPHOOK-24, R-ATWSTOPHOOK-25, R-ATWSTOPHOOK-26, R-ATWSTOPHOOK-41, R-ATWSTOPHOOK-42, R-ATWSTOPHOOK-61, R-ATWSTOPHOOK-62, R-ATWSTOPHOOK-63, R-ATWSTOPHOOK-82, R-ATWSTOPHOOK-83
 //
-// Design: features/harness-mechanics/run-report/run-report.design.md
+// Design: features/harness-mechanics/__done/run-report/run-report.design.md
 // Requirements: R-RUNREPORT-01, R-RUNREPORT-02, R-RUNREPORT-03, R-RUNREPORT-04, R-RUNREPORT-05, R-RUNREPORT-06, R-RUNREPORT-41, R-RUNREPORT-44, R-RUNREPORT-61, R-RUNREPORT-62, R-RUNREPORT-63, R-RUNREPORT-64
 //
 // Design: features/harness-delivery/permission-guard/permission-guard.design.md
 // Requirements: R-PERMISSIONGUARD-01, R-PERMISSIONGUARD-02, R-PERMISSIONGUARD-03, R-PERMISSIONGUARD-04, R-PERMISSIONGUARD-21, R-PERMISSIONGUARD-22, R-PERMISSIONGUARD-23, R-PERMISSIONGUARD-24, R-PERMISSIONGUARD-25, R-PERMISSIONGUARD-26, R-PERMISSIONGUARD-27, R-PERMISSIONGUARD-28, R-PERMISSIONGUARD-29, R-PERMISSIONGUARD-30, R-PERMISSIONGUARD-41, R-PERMISSIONGUARD-81
 //
-// Design: features/harness-tuning/modes-presets/modes-presets.design.md
+// Design: features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-41
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md

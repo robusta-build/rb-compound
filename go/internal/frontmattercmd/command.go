@@ -1,6 +1,6 @@
 // Package frontmattercmd — the subcommand `frontmatter`: migrates and checks the documents of a Claude project.
 //
-// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Design: features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-61, R-FRONTMIGRATE-62, R-FRONTMIGRATE-63, R-FRONTMIGRATE-64, R-FRONTMIGRATE-65, R-FRONTMIGRATE-66, R-FRONTMIGRATE-67, R-FRONTMIGRATE-68
 package frontmattercmd
 

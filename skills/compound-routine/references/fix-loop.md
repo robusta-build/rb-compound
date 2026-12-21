@@ -1,6 +1,6 @@
 # Fix loop (ATW)
 
-Design: features/harness-mechanics/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run.
+Design: features/harness-mechanics/__done/fixman-budgets/fixman-budgets.design.md (R-FIXMANBUDGETS-42 to R-FIXMANBUDGETS-53). Read with Read by the Boss in an ATW run.
 
 ## Ladder
 

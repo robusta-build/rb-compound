@@ -1,6 +1,6 @@
 // Command launch — the Windows entry rbc.exe: starts the target of the declared architecture next to itself.
 //
-// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23, R-GOFOUNDATION-24, R-GOFOUNDATION-25, R-GOFOUNDATION-26
 package main
 

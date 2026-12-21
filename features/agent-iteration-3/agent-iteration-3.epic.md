@@ -21,22 +21,22 @@ project-config ajoute au CLI `rbc` du module `go` le groupe `config` (`check`, `
 
 ## Done
 
-- [document-access](document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — submitted
-- [integration](integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — submitted
+- [document-access](__done/document-access/document-access.story.md) — chaque agent déclare l'interface entre lui et ses documents, en deux sections au texte identique — done
+- [integration](__done/integration/integration.story.md) — `boss resolve <integration-source>` intègre une source (MCP, page, epic) via le propriétaire de chaque document — done
 - [project-config](project-config/project-config.story.md) — modèle et effort de chaque agent, défauts du harnais, dans un `rbc.yaml` lu et validé par l'exécutable Go — submitted
-- [lgtm-ok](lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — submitted
+- [lgtm-ok](__done/lgtm-ok/lgtm-ok.story.md) — `ok` dans l'`Answer:` d'une Open Question ou d'un Gap vaut `lgtm` — done
 - [no-slang](no-slang/no-slang.story.md) — le plugin ne définit aucun mot de slang conversationnel — submitted
 - [infix-grammar](infix-grammar/infix-grammar.story.md) — règle unique d'écriture d'un INFIX, bijective avec le slug des fichiers, alignée dans agents, références et Go — submitted
-- [epic-sections](epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — submitted
-- [fix-red-test](fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — submitted
+- [epic-sections](__done/epic-sections/epic-sections.story.md) — l'epic porte les sections `## Feature Statement` et `## Context`, identiques en français et en anglais — done
+- [fix-red-test](__done/fix-red-test/fix-red-test.story.md) — un fix passe par tddman avec un test rouge ; le Boss s'arrête sans réessayer si le test ne s'écrit pas — done
 - [ticket-key](ticket-key/ticket-key.story.md) — clé de ticket sur une story et une epic, obligatoire pour les stories si `rbc.yaml` le demande — submitted
 - [no-git-flow](no-git-flow/no-git-flow.story.md) — boss commite sur la branche courante, RBC ne réintègre ni ne livre rien (`deliver` retiré) — submitted
-- [free-spike](free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — submitted
-- [grave-objections](grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — submitted
-- [review-security](review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — submitted
+- [free-spike](__done/free-spike/free-spike.story.md) — les agents ne connaissent plus la notion de spike : codebot sans mention ni `Spike: yes/no`, boss sans branche spike — done
+- [grave-objections](__done/grave-objections/grave-objections.story.md) — les objections graves du reviewer parviennent à Nicolas même en `boss atw`, sans arrêter le run — done
+- [review-security](__done/review-security/review-security.story.md) — la review de tddman comprend toujours une vérification de sécurité et de performance — done
 - [version-key](version-key/version-key.story.md) — tout document YAML écrit par RBC porte en tête une clé `rbc` avec la version qui l'a écrit — submitted
 - [audit-journal](audit-journal/audit-journal.story.md) — journal des actions et interruptions écrit dans `rbc-audit/`, activé par une clé de `rbc.yaml` — submitted
-- [epic-done](epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — submitted
+- [epic-done](__done/epic-done/epic-done.story.md) — `rbc:epicman done <epic>` mène l'epic jusqu'à son archivage, sans passer par un `storyman done` par story — done
 - [run-trace](run-trace/run-trace.story.md) — le journal d'audit trace sous-agents, décisions des hooks et sous-agents en cours, sous un identifiant de run — submitted
 
 ## To do

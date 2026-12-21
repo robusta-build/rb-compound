@@ -1,6 +1,6 @@
 // Package platform — the five platforms of the plugin and the choice of one from a declared OS and architecture.
 //
-// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-22, R-GOFOUNDATION-23
 package platform
 

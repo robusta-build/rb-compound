@@ -1,6 +1,6 @@
 // Package bulker — the bulk round trip: gathers the Open Questions & Gaps of an epic folder into the YAML form <epic>.bulk.yaml or the Markdown form <epic>.bulk.md, converts one form into the other, copies the filled Answers back into their sources.
 //
-// Design: features/frontmatter/frontmatter-bulker/frontmatter-bulker.design.md
+// Design: features/frontmatter/__done/frontmatter-bulker/frontmatter-bulker.design.md
 // Requirements: R-FRONTBULKER-01, R-FRONTBULKER-02, R-FRONTBULKER-03, R-FRONTBULKER-04, R-FRONTBULKER-21, R-FRONTBULKER-22, R-FRONTBULKER-23, R-FRONTBULKER-24, R-FRONTBULKER-41, R-FRONTBULKER-42, R-FRONTBULKER-43, R-FRONTBULKER-44, R-FRONTBULKER-61, R-FRONTBULKER-62, R-FRONTBULKER-63, R-FRONTBULKER-81, R-FRONTBULKER-82, R-FRONTBULKER-83, R-FRONTBULKER-85
 //
 // Design: features/agent-iteration/boss-update/boss-update.design.md
@@ -12,10 +12,10 @@
 // Design: features/agent-iteration-3/infix-grammar/infix-grammar.design.md
 // Requirements: R-INFIXGRAMMAR-21, R-INFIXGRAMMAR-22, R-INFIXGRAMMAR-23, R-INFIXGRAMMAR-24
 //
-// Design: features/agent-iteration-3/epic-done/epic-done.design.md
+// Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-82
 //
-// Design: features/frontmatter/bulker-yaml/bulker-yaml.design.md
+// Design: features/frontmatter/__done/bulker-yaml/bulker-yaml.design.md
 // Requirements: R-BULKERYAML-01, R-BULKERYAML-02, R-BULKERYAML-03, R-BULKERYAML-04, R-BULKERYAML-05, R-BULKERYAML-06, R-BULKERYAML-07, R-BULKERYAML-21, R-BULKERYAML-22, R-BULKERYAML-23, R-BULKERYAML-24, R-BULKERYAML-25, R-BULKERYAML-26, R-BULKERYAML-27, R-BULKERYAML-28, R-BULKERYAML-29, R-BULKERYAML-41, R-BULKERYAML-42, R-BULKERYAML-43, R-BULKERYAML-44, R-BULKERYAML-45, R-BULKERYAML-61, R-BULKERYAML-62, R-BULKERYAML-63, R-BULKERYAML-64, R-BULKERYAML-65, R-BULKERYAML-66, R-BULKERYAML-81, R-BULKERYAML-82, R-BULKERYAML-83, R-BULKERYAML-84, R-BULKERYAML-85, R-BULKERYAML-121, R-BULKERYAML-122
 package bulker
 

@@ -34,18 +34,18 @@ Dépendances venues d'ailleurs : B6 attend goal-trial (B5), dont le compte rendu
 ## Fait
 
 - [atw-state-file](atw-state-file/atw-state-file.story.md) — fichier d'état écrit par `boss atw <batch>`, package Go `internal/harness` — submitted
-- [atw-stop-hook](atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` renvoyant le Boss au travail hors motif de la liste — submitted
+- [atw-stop-hook](__done/atw-stop-hook/atw-stop-hook.story.md) — hooks `Stop`, `SubagentStop` et `PreToolUse` renvoyant le Boss au travail hors motif de la liste — done
   - À vérifier au rejeu de bout en bout : `agent_type` `rbc:boss` et `stop_hook_active` (HARNESSMECH-1, HARNESSMECH-2).
-- [reintegration-check](reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, pas de design file sans réintégration — submitted
+- [reintegration-check](__done/reintegration-check/reintegration-check.story.md) — `rb-compound harness check reintegration`, pas de design file sans réintégration — done
 - boundaries-gate — `rb-compound harness check boundaries`, mode par boundary d'épique (`read-only`, `modifiable-by-this-epic`) — submitted
-- [fixman-budgets](fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — submitted
+- [fixman-budgets](__done/fixman-budgets/fixman-budgets.story.md) — bug du périmètre corrigé en boucle dans un budget, motif 7 à l'épuisement — done
   - Rejeu des parties prompt de AC-FIXMANBUDGETS-1, -4, -6 et -7 (D41 de `decisions-and-questions.md`).
-- [run-report](run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — submitted
+- [run-report](__done/run-report/run-report.story.md) — rapport factuel de chaque sous-agent, durées mesurées par le harnais — done
   - Rejeu : Gap-RUNREPORT-20 (timing `SubagentStart`/`SubagentStop` en arrière-plan, `agent_id` à la reprise, cwd d'un sous-agent en worktree). Consommé par merge-review (`harness-delivery`).
 
 ## À faire
 
-- [pmf-indicator](pmf-indicator/pmf-indicator.story.md) — indicateur pmf écrit par le hook sur `UserPromptSubmit`, lu par les gardes, au lieu de `pmf on` transmis — not-ready
+- [pmf-indicator](pmf-indicator/pmf-indicator.story.md) — indicateur pmf écrit par le hook sur `UserPromptSubmit`, lu par les gardes, au lieu de `pmf on` transmis — ready
 
 ## Décisions structurantes
 

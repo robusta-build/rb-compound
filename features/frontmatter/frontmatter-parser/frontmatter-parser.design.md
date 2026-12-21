@@ -4,7 +4,7 @@ infix: FRONTPARSER
 status: IMPLEMENTED
 statusDate: '2026-11-28'
 commit: 'a2c99ff'
-sources: '[story](./frontmatter-parser.story.md), [brainstorm](./frontmatter-parser.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md)'
+sources: '[story](./frontmatter-parser.story.md), [brainstorm](./frontmatter-parser.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../__done/frontmatter-go/frontmatter-go.design.md), [schema reference](../../../skills/compound-routine/references/frontmatter.md)'
 ---
 # Design: reading and writing the frontmatter in Go
 

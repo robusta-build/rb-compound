@@ -128,15 +128,15 @@ Client code: `rbc:bulkman` (`--markdown`, `--yaml` sur `rbc:bulkman <epic> yaml`
 
 ## Fait
 
-- [frontmatter-schema](frontmatter-schema/frontmatter-schema.story.md) — Les clés du frontmatter (une série anglaise), leurs types et la table marqueur gras vers clé, `.fix.md` compris — submitted
-- [frontmatter-go](frontmatter-go/frontmatter-go.story.md) — Fondation Go : module unique `go/`, exécutable à sous-commandes, binaires par plateforme commités dans `go/bin/`, lancés par OS sans shell — submitted
+- [frontmatter-schema](__done/frontmatter-schema/frontmatter-schema.story.md) — Les clés du frontmatter (une série anglaise), leurs types et la table marqueur gras vers clé, `.fix.md` compris — done
+- [frontmatter-go](__done/frontmatter-go/frontmatter-go.story.md) — Fondation Go : module unique `go/`, exécutable à sous-commandes, binaires par plateforme commités dans `go/bin/`, lancés par OS sans shell — done
 - [frontmatter-parser](frontmatter-parser/frontmatter-parser.story.md) — Lecture et écriture du frontmatter par une bibliothèque YAML Go, lecture tolérante du YAML mal formé — submitted
-- [frontmatter-migrate](frontmatter-migrate/frontmatter-migrate.story.md) — Migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` — submitted
+- [frontmatter-migrate](__done/frontmatter-migrate/frontmatter-migrate.story.md) — Migration et contrôle d'un projet entier, `__done/` et `__future/` compris, et le skill `rb-compound:frontmatter` — done
 - [frontmatter-hook](frontmatter-hook/frontmatter-hook.story.md) — Le hook `SessionStart` réécrit en Go — submitted
-- [frontmatter-bulker](frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — submitted
-- [frontmatter-agents](frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — submitted
-- [frontmatter-dogfood](frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — submitted
-- [bulker-yaml](bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — submitted
+- [frontmatter-bulker](__done/frontmatter-bulker/frontmatter-bulker.story.md) — `bulker` réécrit en Go, lisant le frontmatter, marqueurs gras en repli — done
+- [frontmatter-agents](__done/frontmatter-agents/frontmatter-agents.story.md) — Templates, skills, agents et README passent au frontmatter, marqueurs gras en repli — done
+- [frontmatter-dogfood](__done/frontmatter-dogfood/frontmatter-dogfood.story.md) — Migration des `features/` de rb-compound vers le frontmatter — done
+- [bulker-yaml](__done/bulker-yaml/bulker-yaml.story.md) — `rbc bulker` produit le bulk d'epic en YAML 0.2, un modèle, deux adaptateurs, conversions par le code — done
 
 ## À faire
 

@@ -1,6 +1,6 @@
 // Command build — the build tooling of module go: `build` writes go/bin/, `check` compares it with the sources.
 //
-// Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md
+// Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md
 // Requirements: R-GOFOUNDATION-02, R-GOFOUNDATION-03, R-GOFOUNDATION-04, R-GOFOUNDATION-61, R-GOFOUNDATION-62, R-GOFOUNDATION-63
 //
 // Design: features/agent-iteration-3/version-key/version-key.design.md

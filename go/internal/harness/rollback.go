@@ -1,6 +1,6 @@
 // Rollback tag of a PMF state — the lightweight local tag pmf/<epic>/avant set by Launch.
 //
-// Design: features/harness-tuning/modes-presets/modes-presets.design.md
+// Design: features/__done/harness-tuning/__done/modes-presets/modes-presets.design.md
 // Requirements: R-MODESPRESETS-21, R-MODESPRESETS-22, R-MODESPRESETS-23, R-MODESPRESETS-25
 package harness
 

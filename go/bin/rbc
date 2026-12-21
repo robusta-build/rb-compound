@@ -1,5 +1,5 @@
 #!/bin/sh
-# Design: features/frontmatter/frontmatter-go/frontmatter-go.design.md (R-GOFOUNDATION-22 to 25)
+# Design: features/frontmatter/__done/frontmatter-go/frontmatter-go.design.md (R-GOFOUNDATION-22 to 25)
 dir=$(cd "$(dirname "$0")" && pwd)
 os=$(uname -s)
 arch=$(uname -m)

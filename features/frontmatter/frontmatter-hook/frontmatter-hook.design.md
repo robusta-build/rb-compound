@@ -4,7 +4,7 @@ infix: FRONTHOOK
 status: IMPLEMENTED
 statusDate: '2026-11-28'
 commit: 'd98f339'
-sources: '[story](./frontmatter-hook.story.md), [brainstorm](./frontmatter-hook.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../frontmatter-go/frontmatter-go.design.md)'
+sources: '[story](./frontmatter-hook.story.md), [brainstorm](./frontmatter-hook.brainstorm.md), [epic](../frontmatter.epic.md), [frontmatter-go design](../__done/frontmatter-go/frontmatter-go.design.md)'
 ---
 # Design: the SessionStart hook in Go
 

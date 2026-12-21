@@ -34,14 +34,6 @@ Enchaînement des cinq stories :
 
 Attente des épiques voisines : `harness-mechanics` livre le fichier d'état, les hooks, le rapport d'exécution et la porte des boundaries (B6 à B8) ; `harness` livre la liste d'arrêts et le format du registre de décisions (B2), que la porte de merge lit.
 
-## Stories de l'epic
-
-- [merge-review](merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — landed
-- [branch-tidy](branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — landed
-- [permission-guard](permission-guard/permission-guard.story.md) — refus du push direct sur develop et main, journal des refus, modèle de permissions (B10) — landed
-- [merge-gate](merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — landed
-- [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) — auto-merge demandé à la forge, réglages vérifiés (B12) — landed
-
 ## Boundaries
 
 Zoom : les packages du module `rb-compound`, esquisse reprise de l'épique racine ; les noms sont fixés par designman. Le harnais est en Go : sous-commande `rb-compound harness …`, code dans `go/internal/harness` (D3 et D31 de `harness-mechanics`). Aucun `roadmap.yaml` : pas de module déclaré.
@@ -95,20 +87,13 @@ Livré : agent `reviewman` (`agents/reviewman.md`), méthode dans `skills/review
 
 ## Fait
 
-- 2026-11-29 — merge-review (B9), commit 4b775ae : agent `reviewman` avec sa méthode `reviewman-method`, `rb-compound harness check report|verdict` et écriture du verdict (`verdict write`), nouvelle étape de livraison du Boss en mode ATW. Voir [merge-review](merge-review/merge-review.story.md) et son [design](merge-review/merge-review.design.md).
-- 2026-11-29 — branch-tidy (B10), commit a0e6ab0 : commits fixup, `rebase -i --autosquash`, contrôle d'arbre identique (`rb-compound harness check tree`), `tidy run|push` avec `push --force-with-lease` sur la branche de feature seulement, livraison explicite. Voir [branch-tidy](branch-tidy/branch-tidy.story.md) et son [design](branch-tidy/branch-tidy.design.md).
-- 2026-11-29 — permission-guard (B10), commit db5c8be, validé par l'utilisateur : hook `PreToolUse` qui refuse le push direct sur une branche protégée, journal des refus (`PermissionDenied`), vérification en lecture seule des permissions. Story SUBMITTED, design IMPLEMENTED. AC-PERMISSIONGUARD-6 : le tableau a tourné sur macOS ; le passage sous Windows reste à Nicolas (D23). Voir [permission-guard](permission-guard/permission-guard.story.md) et son [design](permission-guard/permission-guard.design.md).
-
-- 2026-11-29 — merge-gate (B11), commit 44528b4, validé par l'utilisateur : `rb-compound harness check gate` (CI, relecteur, boundaries, registre de décisions ; exit 0/1/2/5), port `CIReader` avec adaptateur GitHub sur `gh`, phase de livraison et liste d'arrêts de `boss-method` mises à jour. Story SUBMITTED, design IMPLEMENTED. Voir [merge-gate](merge-gate/merge-gate.story.md) et son [design](merge-gate/merge-gate.design.md).
-
-- 2026-11-29 — forge-auto-merge (B12), commit 4d34987, validé par l'utilisateur : `rb-compound harness check forge`, `harness forge open-pr|auto-merge [--cancel]`, lecteur CI GitLab derrière `CIReader` (un `CIReader` nil de merge-gate désigne le lecteur de la forge détectée), phase de livraison et liste d'arrêts de `boss-method` mises à jour. Story SUBMITTED, design IMPLEMENTED. AC-FORGEAUTOMERGE-4 et -6, les sorties réelles de `gh`/`glab` et le rapport de mesure du classifieur restent à un rejeu réel (D45 de `decisions-and-questions.md`). B12 clôt les lots de l'épique. Voir [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) et son [design](forge-auto-merge/forge-auto-merge.design.md).
+- [merge-review](__done/merge-review/merge-review.story.md) — relecteur en deux étages, verdicts conformité et qualité (B9) — done
+- [branch-tidy](__done/branch-tidy/branch-tidy.story.md) — commits rangés, contrôle d'arbre identique, push de la branche de feature (B10) — done
+- [permission-guard](permission-guard/permission-guard.story.md) — refus du push direct sur develop et main, journal des refus, modèle de permissions (B10) — submitted
+- [merge-gate](__done/merge-gate/merge-gate.story.md) — porte de merge exécutable `rb-compound harness check gate` (B11) — done
+- [forge-auto-merge](forge-auto-merge/forge-auto-merge.story.md) — auto-merge demandé à la forge, réglages vérifiés (B12) — submitted
 
 ## À faire
-
-Ordre repris de l'épique racine. Tout ce qui est livré est dans Fait.
-
-- AC-PERMISSIONGUARD-6 sous Windows — à faire par Nicolas (D23) ; le tableau a déjà tourné sur macOS.
-- Rejeu réel de forge-auto-merge (D45) — à faire par Nicolas : livraison sur un dépôt GitHub aux réglages en place, AC-FORGEAUTOMERGE-4 et -6, mesure du classifieur avec et sans règle `allow` (rapport à écrire), passage GitLab 17.7+ au travail, sorties réelles de `gh`/`glab`.
 
 ## Décisions structurantes
 
@@ -119,7 +104,7 @@ Ordre repris de l'épique racine. Tout ce qui est livré est dans Fait.
 - 2026-11-29 — Le harnais est en Go : sous-commande `rb-compound harness …`, code dans `go/internal/harness`, non des scripts Node. Le modèle du relecteur est un palier (`high`), lu dans le `model:` du frontmatter de l'agent jusqu'à la livraison de `compound.yaml` (OQ-HARNESS-8 de `harness` ; D3 et D31 de `harness-mechanics` ; D3 de `decisions-and-questions.md`).
 - 2026-11-28 — Celui qui a fait le travail ne décide pas seul qu'il est bon. Le relecteur juge les pièces brutes, jamais le récit de l'auteur (plan, action 8). Copiée de `harness`.
 
-- 2026-11-29 — Le relecteur est l'agent `reviewman`, sa méthode est en skill (OQ-HARNESS-14 de `harness`). Le périmètre relu est la branche entière depuis le merge-base avec develop, sans option `--base` : l'auteur ne rétrécit jamais ce qui est relu. Le verdict est lié au sha de HEAD et écrit dans `.harness-verdict.json`, exclu de git ; `check verdict` lit ce fichier, sans argument d'épique. merge-gate lira ce verdict (D8, D9 de [merge-review.design.md](merge-review/merge-review.design.md)).
+- 2026-11-29 — Le relecteur est l'agent `reviewman`, sa méthode est en skill (OQ-HARNESS-14 de `harness`). Le périmètre relu est la branche entière depuis le merge-base avec develop, sans option `--base` : l'auteur ne rétrécit jamais ce qui est relu. Le verdict est lié au sha de HEAD et écrit dans `.harness-verdict.json`, exclu de git ; `check verdict` lit ce fichier, sans argument d'épique. merge-gate lira ce verdict (D8, D9 de [merge-review.design.md](__done/merge-review/merge-review.design.md)).
 - 2026-11-29 — Une épique dont des fichiers ont été committés avant les rapports d'exécution, ou modifiés à la main, échoue à l'étage 1 (`Unreported`) : `epic/harness` n'est pas relue par `reviewman` et est fusionnée par l'humain.
 - 2026-11-29 — Le Boss ouvre la pull request et demande l'auto-merge à la forge (GitHub sur `gh`, GitLab sur `glab`) ; les réglages de la forge sont vérifiés par `rb-compound harness check forge`. Le lecteur CI est un adaptateur de `CIReader` ; un `CIReader` nil dans merge-gate désigne le lecteur de la forge détectée. Le rejeu réel est laissé à Nicolas (D45 de `decisions-and-questions.md`, même logique que D41 de `harness-mechanics`).
 

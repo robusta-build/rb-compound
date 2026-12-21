@@ -326,4 +326,4 @@ Edge cases to test:
 ## Dependencies
 
 - Depends on: [audit-journal](../audit-journal/audit-journal.design.md) — journal writer, `rbc hook --audit`, audit key, `PostToolUse` registration, privacy rule.
-- Touches the guards of [run-report](../../harness-mechanics/run-report/run-report.design.md) and the state store of `internal/harness`.
+- Touches the guards of [run-report](../../harness-mechanics/__done/run-report/run-report.design.md) and the state store of `internal/harness`.

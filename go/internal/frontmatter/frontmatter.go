@@ -6,13 +6,13 @@
 // Design: features/agent-iteration/drop-roadmap-prepare/drop-roadmap-prepare.design.md
 // Requirements: R-DROPROADMAP-41, R-DROPROADMAP-42, R-DROPROADMAP-43, R-DROPROADMAP-44
 //
-// Design: features/frontmatter/frontmatter-schema/frontmatter-schema.design.md
+// Design: features/frontmatter/__done/frontmatter-schema/frontmatter-schema.design.md
 // Requirements: R-FRONTSCHEMA-01, R-FRONTSCHEMA-02, R-FRONTSCHEMA-03, R-FRONTSCHEMA-21, R-FRONTSCHEMA-22, R-FRONTSCHEMA-41, R-FRONTSCHEMA-42, R-FRONTSCHEMA-43, R-FRONTSCHEMA-61
 //
-// Design: features/frontmatter/frontmatter-migrate/frontmatter-migrate.design.md
+// Design: features/frontmatter/__done/frontmatter-migrate/frontmatter-migrate.design.md
 // Requirements: R-FRONTMIGRATE-01, R-FRONTMIGRATE-02, R-FRONTMIGRATE-03, R-FRONTMIGRATE-04, R-FRONTMIGRATE-05, R-FRONTMIGRATE-21, R-FRONTMIGRATE-22, R-FRONTMIGRATE-23, R-FRONTMIGRATE-24, R-FRONTMIGRATE-25, R-FRONTMIGRATE-26, R-FRONTMIGRATE-27, R-FRONTMIGRATE-41, R-FRONTMIGRATE-42
 //
-// Design: features/harness/reintegration-steps/reintegration-steps.design.md
+// Design: features/harness/__done/reintegration-steps/reintegration-steps.design.md
 // Requirements: R-REINTEGRATION-21, R-REINTEGRATION-22, R-REINTEGRATION-23, R-REINTEGRATION-24
 //
 // Design: features/agent-iteration/drop-batches/drop-batches.design.md
@@ -27,7 +27,7 @@
 // Design: features/agent-iteration-3/version-key/version-key.design.md
 // Requirements: R-VERSIONKEY-41, R-VERSIONKEY-42, R-VERSIONKEY-43
 //
-// Design: features/agent-iteration-3/epic-done/epic-done.design.md
+// Design: features/agent-iteration-3/__done/epic-done/epic-done.design.md
 // Requirements: R-EPICDONE-01, R-EPICDONE-02, R-EPICDONE-03
 package frontmatter
 

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-12
 
-Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`; `features/agent-iteration-3/epic-sections/epic-sections.design.md` (R-EPICSECTIONS-01, R-EPICSECTIONS-02, R-EPICSECTIONS-03, R-EPICSECTIONS-04). The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
+Design: `features/compound-plugins-epic/agents-english/agents-english.design.md`; `features/agent-iteration-3/__done/epic-sections/epic-sections.design.md` (R-EPICSECTIONS-01, R-EPICSECTIONS-02, R-EPICSECTIONS-03, R-EPICSECTIONS-04). The plugin is written in English. Compound documents exist in two series of markers, French and English. A writer picks a series by project language; a reader accepts both, with no conversion. The metadata of a document is its frontmatter, see `frontmatter.md`. The date labels, the composite statuses (`doneStatus`, `submittedStatus`, `onBranch`) and the shared bold markers below are read in fallback, mapped to keys by `frontmatter.md` §Markers to keys, and edited only on a document without a block.
 
 Line grammar: one marker per line, `- <key>: `<fr>` | `<en>``. Keys are unique across the file. A marker with two French forms gets two lines with distinct keys. The French column is copied byte for byte from the documents written before the English series existed.
 
